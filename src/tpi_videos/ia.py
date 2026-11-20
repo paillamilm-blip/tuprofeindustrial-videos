@@ -153,6 +153,14 @@ def es_cuota_agotada(error: Exception) -> bool:
     """Si Gemini contestó 429: esperando se levanta, pero cambiando de modelo se levanta ya."""
     from google.genai import errors
 
+    codigo = getattr(error, "code", None) or getattr(error, "status_code", None)
+    if codigo == 429:
+        return True
+    if type(error).__name__ in ("RateLimitError", "TooManyRequests", "ResourceExhausted"):
+        return True
+    msg = str(error).lower()
+    if "429" in msg or "rate limit" in msg or "too_many_requests" in msg or "quota" in msg:
+        return True
     return isinstance(error, errors.APIError) and getattr(error, "code", None) == 429
 
 
@@ -160,6 +168,14 @@ def saturado(error: Exception) -> bool:
     """5xx: ese modelo está saturado o caído ahora. Otro gratuito puede estar mejor."""
     from google.genai import errors
 
+    codigo = getattr(error, "code", None) or getattr(error, "status_code", None)
+    if isinstance(codigo, int) and codigo >= 500:
+        return True
+    if type(error).__name__ in ("InternalServerError", "ServiceUnavailable", "BadGateway", "ServerDisconnectError"):
+        return True
+    msg = str(error).lower()
+    if any(c in msg for c in ("500", "502", "503", "504", "overloaded", "unavailable", "bad gateway")):
+        return True
     codigo = getattr(error, "code", None) if isinstance(error, errors.APIError) else None
     return bool(codigo) and codigo >= 500
 
