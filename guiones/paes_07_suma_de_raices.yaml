@@ -1,83 +1,110 @@
-titulo: 'PAES M1: ¿Por qué √9 + √16 NO es √25?'
+titulo: |-
+  PAES M1:
+  ¿Por qué √9 + √16 NO es √25?
 materia: matematica
 nivel: "PAES M1"
 tema: consola_reto
+molde: reto
 camara: quieta
 
 gancho:
   texto: "¿Por qué √9 + √16 NO es √25?"
-  voz: "¿Por qué raíz de nueve más raíz de dieciséis nunca da raíz de veinticinco? ¡La trampa clásica de la PAES!"
+  voz: "¿Por qué raíz de nueve más raíz de dieciséis nunca da veinticinco? ¡Cuidado con esta trampa!"
   tex: '\sqrt{9} + \sqrt{16} \stackrel{?}{=} \sqrt{25}'
-  emoji: "⚠️"
+  emoji: "⚡"
 
 enunciado:
   texto: "En la PAES aparece la expresión: √9 + √16. ¿Cuál es su valor numérico real?"
-  voz: "Típica pregunta trampa de la prueba: calcula el valor de raíz de nueve más raíz de dieciséis."
+  voz: "Típica pregunta filtro: calcula el valor real de raíz de nueve más raíz de dieciséis."
   destacar:
     - "√9"
     - "√16"
 
-datos:
-  - tex: 'E = \sqrt{9} + \sqrt{16}'
-    voz: "Tenemos una suma de dos raíces cuadradas exactas."
-
 pasos:
-  - nota: "La trampa que todos marcan"
-    tex: '\sqrt{9} + \sqrt{16} = \sqrt{9 + 16} = \sqrt{25} = 5'
-    voz: "El error clásico es juntar todo bajo una sola raíz y marcar cinco. ¡Eso está matemáticamente prohibido!"
-    emoji: "❌"
+  - nota: "La trampa típica"
+    tex: '\sqrt{9 + 16} = \sqrt{25} = 5'
+    voz: "El error clásico es juntar todo bajo una raíz y marcar cinco. ¡Eso está prohibido!"
     error: true
+    emoji: "❌"
+    visual:
+      tipo: barras
+      categorias:
+        - "Raiz 9 3"
+        - "Raiz 16 4"
+        - "Real 7"
+        - "Trampa 5"
 
-  - nota: "La regla sagrada"
+  - nota: "Regla sagrada"
     tex: '\sqrt{a + b} \neq \sqrt{a} + \sqrt{b}'
-    voz: "¡Cuidado! Las raíces se pueden juntar al multiplicar, pero jamás en una suma."
+    voz: "Regla sagrada: las raíces se pueden juntar al multiplicar, pero jamás al sumar."
     emoji: "💡"
     visual:
       tipo: barras
-      categorias: ['Raiz de 9 3', 'Raiz de 16 4', 'Suma real 7', 'Error trampa 5']
+      categorias:
+        - "Raiz 9 3"
+        - "Raiz 16 4"
+        - "Real 7"
+        - "Trampa 5"
 
-  - nota: "Calculamos por separado"
+  - nota: "Paso 1: Resolver por separado"
+    tex: '\sqrt{9} + \sqrt{16} = 3 + 4'
+    voz: "Calculamos por separado: raíz de nueve es tres, y raíz de dieciséis es cuatro."
+    destacar:
+      - "3 + 4"
+    emoji: "⚙️"
+    visual:
+      tipo: barras
+      categorias:
+        - "Raiz 9 3"
+        - "Raiz 16 4"
+        - "Real 7"
+        - "Trampa 5"
+
+  - nota: "Paso 2: Sumar los valores"
     tex: '3 + 4 = 7'
-    voz: "Lo correcto es resolver cada una: tres más cuatro nos da el resultado verdadero, siete."
+    voz: "Y tres más cuatro nos da el resultado verdadero, exactamente siete."
     destacar:
       - "7"
     emoji: "✅"
     visual:
       tipo: barras
-      categorias: ['Raiz de 9 3', 'Raiz de 16 4', 'Suma real 7', 'Error trampa 5']
+      categorias:
+        - "Raiz 9 3"
+        - "Raiz 16 4"
+        - "Real 7"
+        - "Trampa 5"
 
 resultado:
   tex: '\sqrt{9} + \sqrt{16} = 7 \neq 5'
-  voz: "La respuesta correcta es siete. El cinco es solo el distractor de la prueba."
-  emoji: "🎯"
+  texto: "El valor real es 7 (no 5)."
+  voz: "La respuesta correcta es siete. El cinco es solo el distractor del DEMRE."
+  emoji: "🏆"
 
 verificacion:
-  texto: "Siete al cuadrado es 49, mientras que 9 + 16 es 25. Son números totalmente distintos."
-  voz: "Siete al cuadrado es cuarenta y nueve, no veinticinco. Las raíces cuadradas no se suman hacia adentro."
+  texto: "Comprobación: 7² = 49, mientras que (√25)² = 25. Son números totalmente distintos."
+  voz: "Comprobémoslo: siete al cuadrado es cuarenta y nueve, no veinticinco. Jamás se suman hacia adentro."
 
 reto:
   texto: "¿Cuánto es √100 - √64? ¿Da 2 o da 6?"
-  voz: "Ahora para ti: ¿cuánto da raíz de cien menos raíz de sesenta y cuatro? ¿Da dos o da seis? Compruébalo y háblame al WhatsApp de mi perfil."
+  voz: "Ahora tú: ¿cuánto da raíz de cien menos raíz de sesenta y cuatro? ¿Da dos o da seis? Coméntalo abajo y compárteselo a tu compa PAES."
   emoji: "🤔"
 
 cierre:
-  texto: "Clases particulares PAES M1. Háblame directo al WhatsApp de mi perfil."
-  voz: "Si quieres asegurar tu puntaje en la M1 para la Admisión 2027, háblame directo al WhatsApp que está en mi perfil."
-  emoji: "🔥"
-
-llamado: "Clases particulares PAES · Online y presencial · WhatsApp en mi perfil (link en bio)"
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso y no regales estos puntos en la prueba."
+  emoji: logo
 
 portada:
   estilo: verde
-  badge: "PAES M1 · ADMISIÓN 2027"
-  emoji_badge: divide.png
+  badge: "PAES M1 · RETO ALGORÍTMICO"
+  emoji_badge: rayo.png
   titular: |-
     ¿√9 + √16 = √25?
     ¡LA TRAMPA CLÁSICA!
   pregunta: "¿DA 5 O DA 7 EN LA PRUEBA?"
   alerta: "¡NO SE JUNTAN! DA 7, NO 5"
-  emoji_alerta: incorrecto.png
-  detalle: "√9 = 3  y  √16 = 4  →  3 + 4 = 7"
+  emoji_alerta: cerebro.png
+  detalle: "√9 + √16 = 3 + 4 -> Resultado = 7"
   pie: "Las raíces jamás se suman bajo un radical"
 
 historias:
