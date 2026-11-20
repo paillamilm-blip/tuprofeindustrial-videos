@@ -1,100 +1,97 @@
 titulo: 'PAES M1: ¿Cómo comprobar tu ecuación?'
 materia: matematica
 nivel: "PAES M1"
-tema: consola_pasos
+molde: mito_realidad
+tema: consola_error
 camara: quieta
 
 gancho:
-  texto: "¡Nunca entregues una ecuación sin comprobar!"
-  voz: "¡Nunca entregues una ecuación en la PAES sin comprobar! Te toma diez segundos y asegura tus puntos."
+  texto: "¡Cuidado al despejar! ¿Comprobaste tu resultado?"
+  voz: "¡Cuidado al resolver ecuaciones en la PAES! El ochenta por ciento cae en esta trampa."
   tex: '3x + 2 = 14'
-  emoji: "🎯"
+  emoji: "🚨"
 
 enunciado:
-  texto: "Resuelve la ecuación 3x + 2 = 14 y verifica el resultado sustituyendo en la igualdad original."
-  voz: "Resolvemos tres equis más dos igual a catorce y la verificamos de inmediato."
+  texto: "Resuelve 3x + 2 = 14 y compruébalo en 5 segundos sustituyendo en la igualdad."
+  voz: "Resolvemos tres equis más dos igual a catorce y te enseño a comprobarla al instante."
   destacar:
     - "3x + 2 = 14"
 
+datos:
+  - tex: '3x + 2 = 14'
+    voz: "Partimos de la ecuación original."
+
 pasos:
-  - nota: "Error típico al despejar"
-    tex: '3x = 14 + 2 \rightarrow 3x = 16'
-    voz: "El error común: pasar el dos sumando y decir tres equis igual a dieciséis."
+  - nota: "La trampa típica DEMRE"
+    tex: '3x = 14 + 2 \rightarrow x = \frac{16}{3}'
+    voz: "El error común: pasar el dos sumando y decir dieciséis tercios. ¡Está completamente mal!"
     error: true
     emoji: "❌"
 
-  - nota: "Paso 1: Despejar x correctamente"
-    tex: '3x = 14 - 2 \rightarrow 3x = 12 \rightarrow x = 4'
-    voz: "El dos pasa restando: tres equis es doce, por lo tanto equis vale cuatro."
+  - nota: "Despeje correcto"
+    tex: '3x = 14 - 2 = 12 \rightarrow x = 4'
+    voz: "Lo correcto: el dos pasa restando, y doce dividido por tres nos da cuatro."
     destacar:
       - 'x = 4'
     emoji: "💡"
-    visual:
-      tipo: grafico_funcion
-      funcion: '3x + 2'
-      variable: x
-      rango: [0, 5]
-      eje_x: "x"
-      eje_y: "3x + 2"
-      marcar: [4]
 
-  - nota: "Paso 2: Comprobación por sustitución"
+  - nota: "Comprobación en 5 segundos"
     tex: '3(4) + 2 = 12 + 2 = 14'
-    voz: "Comprobamos reemplazando equis por cuatro: tres por cuatro doce, más dos catorce."
+    voz: "Ahora comprobamos: reemplazas equis por cuatro. Tres por cuatro doce, más dos catorce. ¡Dio catorce!"
     destacar:
-      - '12 + 2 = 14'
+      - '3(4)'
+      - '14'
     emoji: "✅"
-    visual:
-      tipo: grafico_funcion
-      funcion: '3x + 2'
-      variable: x
-      rango: [0, 5]
-      eje_x: "x"
-      eje_y: "3x + 2"
-      marcar: [4]
 
 resultado:
   tex: '14 = 14 \quad \checkmark \quad (x = 4)'
-  voz: "Catorce es igual a catorce: la solución es correcta y tu puntaje está asegurado."
+  texto: "¡Comprobado al 100%!"
+  voz: "Catorce es igual a catorce: tu respuesta es correcta y aseguras el puntaje."
+  destello: true
   emoji: "🏆"
 
 verificacion:
-  texto: "Sustituir en la ecuación original valida cualquier solución sin dudar."
-  voz: "Sustituir en la ecuación original te da certeza absoluta antes de marcar tu respuesta."
+  texto: "Sustituir en la ecuación original valida cualquier ejercicio antes de entregar."
+  voz: "Comprobar antes de entregar la hoja te asegura el puntaje sin dudar."
 
 reto:
-  texto: "¿Cuánto vale x en 4x - 5 = 11? ¿Comprobaste tu resultado?"
-  voz: "Ahora tú: en cuatro equis menos cinco igual a once, ¿cuánto vale equis? Compruébalo y háblame al WhatsApp de mi perfil."
+  texto: "¿Cuánto vale x en 4x - 5 = 11? ¿Comprobaste?"
+  voz: "Ahora tú: en cuatro equis menos cinco igual a once, ¿cuánto vale equis? Compruébalo y escríbeme por interno."
   emoji: "✍️"
 
+cierre:
+  texto: "Clases particulares PAES M1 · Escríbeme un mensaje por interno"
+  voz: "Si quieres preparar la PAES M1 y asegurar tu puntaje, escríbeme un mensaje por interno y coordinamos tus clases."
+  emoji: ""
+
 portada:
-  estilo: cian
+  estilo: rojo
   badge: "PAES M1 · ADMISIÓN 2027"
-  emoji_badge: cronometro.png
+  emoji_badge: alerta.png
   titular: |-
-    ¿CÓMO REVISAR
-    TU ECUACIÓN?
-  pregunta: "¿3x + 2 = 14 EN 10 SEGUNDOS?"
+    ¡EL 80% CAE EN
+    ESTA ECUACIÓN!
+  pregunta: "¿3x + 2 = 14 EN 5 SEGUNDOS?"
   alerta: "¡NO ENTREGUES SIN COMPROBAR!"
-  emoji_alerta: objetivo.png
+  emoji_alerta: fuego.png
   detalle: "3(4) + 2 = 12 + 2 = 14 ✓"
-  pie: "Asegura tus puntos reemplazando tu resultado"
+  pie: "Reemplaza tu x en la ecuación y asegura tus puntos"
 
 historias:
   encuesta:
     badge: "RETO PAES M1"
     titulo: |-
-      ¿ESTÁ BIEN DESPEJADA
-      ESTA ECUACIÓN?
+      ¿CAERÍAS EN LA TRAMPA
+      DE LA ECUACIÓN?
     pregunta: |-
-      Si resuelves:
+      Al resolver:
       3x + 2 = 14
       ¿Cuánto vale la incógnita x?
     opcion_a: "x = 4  («Comprobado: 3·4+2=14»)"
-    opcion_b: "x = 16/3  («Error al pasar sumando»)"
+    opcion_b: "x = 16/3  («Pasó el 2 sumando»)"
 
 metadatos:
-  titulo: 'Comprueba tu ecuación en 10 segundos y asegura el puntaje ⏱️ PAES M1'
+  titulo: '¡El 80% cae en esta ecuación! ❌ Comprueba en 5 segundos · PAES M1'
   descripcion: 'El truco infalible para asegurar preguntas de álgebra en la PAES M1: cómo comprobar ecuaciones lineales sustituyendo en la igualdad original.'
   hashtags:
     - '#tuprofeindustrial'

@@ -68,12 +68,14 @@ Este documento recopila las lecciones técnicas, visuales y de contenido derivad
 
 ---
 
-## 7. 💼 Estrategia de Embudo y Reglas Comerciales
-* **Prohibido en audio:** No decir precios en pesos (`$18.000`) ni dictar números de teléfono en el guion hablado para evitar penalización y shadowban algorítmico en TikTok e Instagram Reels.
-* **Llamado a la acción (CTA) unificado:**
-  * Audio: *"Háblame directo al WhatsApp que está en mi perfil"* / *"Enlace en bio"*.
-  * Copy escrito (`publicacion.md`): Información detallada de clases particulares PAES M1, cupos y link de bio.
-  * Historias de soporte (20:35 y 21:15): Story Quiz interactivo con encuesta A vs B y story directa de WhatsApp.
+## 7. 💼 Estrategia de Embudo y Reglas Comerciales (Anti-Shadowban Estricto)
+* **Prohibido terminantemente en audio y subtítulos:** No decir precios en pesos (`$18.000`), ni números de teléfono, ni pronunciar o escribir nombres de apps externas como **`WhatsApp`** o **`link`**. Los algoritmos de TikTok e Instagram penalizan severamente y mandan a shadowban las cuentas que intentan sacar al usuario de la plataforma.
+* **Llamado a la acción oficial (Opción 3 · Conversación en Directo):**
+  * Audio oficial de cierre: *«Si quieres preparar la PAES M1 y asegurar tu puntaje, escríbeme un mensaje por interno y coordinamos tus clases.»*
+  * Texto en pantalla: `Clases particulares PAES M1 · Escríbeme un mensaje por interno 📩`.
+  * Copy escrito (`publicacion.md`): Información detallada de clases particulares y llamado a mandar mensaje directo (DM).
+  * En Instagram/TikTok: La conversión a WhatsApp se hace dentro del chat privado (DM), donde el algoritmo no interfiere.
+* **Historias de soporte (20:35 y 21:15):** Story Quiz interactivo con encuesta A vs B y story directa invitando a responder por mensaje privado.
 
 ---
 
@@ -104,3 +106,54 @@ Este documento recopila las lecciones técnicas, visuales y de contenido derivad
   * Al indicar rótulos que tienen un parche blanco detrás (`medida`), se debe indicar el texto interno (`target = mob[1]`), evitando que el fondo blanco se rellene de color sólido y tape las letras.
 * **Cámara dinámica:**
   * Si el guion no está en `camara: quieta`, la cámara realiza micro-encuadres suaves hacia la pieza que se está explicando (`_animaciones_camara`), creando una sensación pedagógica y cinematográfica inmersiva para TikTok / Reels / Shorts.
+
+---
+
+## 10. 🎯 Matriz de Sinergia Total para los 5 Formatos Oficiales
+
+Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de animación, gancho y quiz para provocar una emoción pedagógica específica:
+
+### 1. 🚨 Consola · Error (`consola_error`) — Sensación: *Tensión, Alerta y Rescate de Puntaje*
+* **Paleta:** Carbón Grafito (`#0B0E14`) con **Rojo Carmesí Eléctrico (`#EF4444`)** y rescate en **Verde Neón (`#22C55E`)**.
+* **Música (`--musica`):** `motivado` (sintetizador continuo y enérgico de TikTok para mantener la tensión) o `suave` con silencios tensos.
+* **Efecto visual clave:** Cruz gigante que tacha el error + temblor sísmico simultáneo (`Wiggle`) + subtítulo rojo gritando (*«¡COMPLETAMENTE MAL!»*) + corrección destacada en verde neón + tarjeta de conclusión final ($14 = 14$ ✓).
+* **Cámara:** `camara: quieta` obligatoria para que las fórmulas y términos no se corten en los bordes de la pantalla vertical 9:16.
+* **Estructura del guion:** Gancho de trampa DEMRE (*«¡El 80% cae en esta ecuación... NO HAGAS ESTO!»*) $\rightarrow$ la trampa tachada al centro $\rightarrow$ despeje correcto express $\rightarrow$ comprobación que asegura los puntos.
+* **Duración óptima:** 45 a 50 segundos (ritmo ágil de alto impacto para retención).
+* **Story & Quiz:** Encuesta A/B donde una de las opciones es exactamente la trampa del error demostrada en el video.
+
+### 2. ⚡ Consola · Pasos (`consola_pasos`) — Sensación: *Orden, Eficiencia y Maestría*
+* **Paleta:** Azul Marino (`#0B0E14`) con **Cian Eléctrico (`#38BDF8`)**.
+* **Música (`--musica`):** `motivado` (sintetizador tecnológico continuo de ritmo ágil).
+* **Efecto visual clave:** Pestañas superiores `(1) (2) (3)` numeradas + `camara: suave` con zooms dinámicos al paso activo + desglose de términos en viaje.
+* **Estructura del guion:** Gancho de método (*«Cómo resolver X en 3 pasos infalibles»*) $\rightarrow$ paso 1, paso 2 y paso 3 encadenados.
+* **Story & Quiz:** Ejercicio análogo para que el alumno aplique el método de 3 pasos en 10 segundos.
+
+### 3. 📐 Pizarra Acrílica (`pizarra_acrilica`) — Sensación: *Comprensión Visual y Calma*
+* **Paleta:** Blanco Hielo / Papel Técnico (`#F8FAFC`) con **Azul Cobalto (`#2563EB`)**.
+* **Música (`--musica`):** `lofi` (música de estudio relajante y limpia).
+* **Efecto visual clave:** Trazos tipo plumón de alta visibilidad (`Write`) + dibujo geométrico / gráfico 3D como protagonista absoluto antes de los números.
+* **Estructura del guion:** Gancho visual (*«Si te cuesta el álgebra abstracta, míralo así...»*) $\rightarrow$ la figura demuestra la verdad geométrica.
+* **Story & Quiz:** Pregunta visual sobre la figura o gráfico.
+
+### 4. 🔮 Consola · Mito (`consola_mito`) — Sensación: *Curiosidad y Giro Mental*
+* **Paleta:** Obsidiana Violeta (`#0B0E14`) con **Púrpura Cyber (`#A855F7`)**.
+* **Música (`--musica`):** `lofi` misterioso que desemboca en la revelación.
+* **Efecto visual clave:** Pantalla partida en casilleros (arriba rótulo **MITO**, abajo entra **REALIDAD**) + resplandores `halo` en púrpura.
+* **Estructura del guion:** Gancho de creencia común falsa (*«¿Crees que si baja 20% y sube 20% queda igual? MITO»*) $\rightarrow$ demostración con números reales.
+* **Story & Quiz:** Encuesta trampa que desafía el sentido común.
+
+### 5. 🏆 Consola · Reto (`consola_reto`) — Sensación: *Competitividad y Desafío*
+* **Paleta:** Grafito Puro (`#0B0F19`) con **Verde Esmeralda Neón (`#22C55E`)**.
+* **Música (`--musica`):** `motivado` enérgico con sensación de cronómetro.
+* **Efecto visual clave:** Tarjeta central gigante de pregunta + pausa interactiva de 3 segundos + trofeo `🏆` o cerebro `🧠`.
+* **Estructura del guion:** Gancho directo (*«Pregunta filtro PAES M1: Tienes 3 segundos para responder esto...»*) $\rightarrow$ llamado a pausar o comentar $\rightarrow$ solución express.
+* **Story & Quiz:** El mismo reto con sticker interactivo para votar.
+
+---
+
+## 11. 🏹 Despejes con Flechas y Salto de Términos (Efecto Pizarra en Vivo)
+* **Regla pedagógica:** Los números no deben simplemente "desvanecerse a la izquierda y aparecer a la derecha". Cuando la locución indica que un término pasa al otro lado, debe haber continuidad visual de viaje:
+  * Desglose con `resaltar_cambio: true`.
+  * La ecuación base debe permanecer como referencia viva.
+  * Los números se escriben con ritmo de plumón al compás de la explicación, no en bloques impresos estáticos.

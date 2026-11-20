@@ -24,6 +24,17 @@ usuario: "@tuprofeindustrial"
 # 5. Figuras con volumen: el generador promociona el sólido plano al cuerpo 3D (solido → solido_3d),
 #    con caras, luz Lambert y relieve, en vez de un contorno de alambre (redactor.py; dibujos_3d.py).
 # 6. El video se juzga viéndolo: fluidez, fotogramas completos y números de los rótulos legibles.
+# 7. Despejes y transformaciones algebraicas: cuando se explica que un término «pasa» al otro lado
+#    (restando, dividiendo, etc.), el paso debe desglosarse con resaltar_cambio: true y transformar: true
+#    para que Manim anime el viaje del término cruzando el signo igual. Nunca empaquetar todo el despeje
+#    en una sola línea estática con flechas si la voz narra el movimiento.
+# 8. Cámara dinámica: en ejercicios y desarrollos paso a paso se usa camara: suave (o fuerte) para
+#    acompañar con zoom y seguimiento visual los términos activos. Evitar camara: quieta salvo estricta
+#    excepción estática.
+# 9. Cero mención a apps externas (Anti-Shadowban): queda estrictamente prohibido decir en voz o
+#    subtítulos palabras como «WhatsApp», «link» o nombres de apps externas para evitar bloqueos
+#    o penalización del algoritmo en TikTok e Instagram. El llamado oficial es invitar al mensaje por
+#    interno («escríbeme un mensaje por interno y coordinamos») o remitir al perfil.
 
 # Estilo de respaldo (ver ./tpi temas). Casi nunca se usa: cada video lleva la variante de la familia
 # Consola neón que le toca por su forma de contenido (paso a paso, error, mito, dato o reto), o la que
@@ -49,8 +60,8 @@ materias:           # color de la etiqueta de cada materia
 
 voz:
   # gemini (natural, misma clave de Gemini) | edge (neural, gratis, más robótica) | gtts | silencio
-  proveedor: gemini
-  nombre: "Charon"                # voz de Gemini (ver ./tpi voces --gemini); con edge: es-CL-LorenzoNeural
+  proveedor: edge
+  nombre: "es-CL-LorenzoNeural"                # voz de Gemini (ver ./tpi voces --gemini); con edge: es-CL-LorenzoNeural
   # Solo con gemini: cómo tiene que sonar, en palabras. Vacío = profe chileno cercano, con calma.
   estilo: ""
   velocidad: "+5%"
@@ -61,8 +72,8 @@ cama:
   estilo: "motivado"             # Modo Bestia: sintetizador enérgico y continuo por defecto
 
 cierre:
-  texto: "Clases particulares PAES M1 · Escríbeme al WhatsApp de mi perfil"
-  voz: "Si quieres preparar la PAES M1 y asegurar tu puntaje, háblame directo al WhatsApp que está en mi perfil."
+  texto: "Clases particulares PAES M1 · Escríbeme un mensaje por interno"
+  voz: "Si quieres preparar la PAES M1 y asegurar tu puntaje, escríbeme un mensaje por interno y coordinamos tus clases."
   emoji: ""
 
 subtitulos:         # estilo CapCut
