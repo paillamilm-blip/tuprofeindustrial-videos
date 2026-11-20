@@ -1,4 +1,6 @@
-titulo: 'PAES M1: ¡Nunca taches la equis en una ecuación!'
+titulo: |-
+  PAES M1:
+  ¡Nunca taches la equis en la ecuación!
 materia: matematica
 nivel: "PAES M1"
 tema: consola_pasos
@@ -6,26 +8,26 @@ camara: quieta
 
 gancho:
   texto: "¡Nunca taches la equis en esta ecuación!"
-  voz: "¡Nunca taches la equis en esta ecuación! Si lo haces, acabas de perder la mitad de tu puntaje."
+  voz: "¡Nunca taches la equis en una ecuación! Si lo haces, pierdes la mitad de tus puntos."
   tex: 'x^2 = 5x'
   emoji: "🚨"
 
 enunciado:
   texto: "Resuelve la ecuación x² = 5x encontrando todas sus soluciones en los números reales."
-  voz: "Tenemos equis al cuadrado igual a cinco equis. Casi todos caen en esta trampa del DEMRE."
+  voz: "Trampa DEMRE: resuelve equis al cuadrado igual a cinco equis en los reales."
   destacar:
     - "x^2 = 5x"
 
 pasos:
   - nota: "Error típico al simplificar"
     tex: 'x = 5 \quad \text{(¡Falta el cero!)}'
-    voz: "El error clásico: dividir por equis y decir que equis solo vale cinco. ¡Eso borra una solución!"
+    voz: "El error clásico es dividir por equis y decir que solo vale cinco. ¡Eso borra una solución!"
     error: true
     emoji: "❌"
 
   - nota: "Paso 1: Igualar a cero"
     tex: 'x^2 - 5x = 0'
-    voz: "Lo correcto en una cuadrática es pasar todo a un lado e igualar a cero."
+    voz: "En una cuadrática, siempre pasamos todo a un lado e igualamos a cero."
     destacar:
       - 'x^2 - 5x = 0'
     emoji: "💡"
@@ -39,7 +41,7 @@ pasos:
 
   - nota: "Paso 2: Factorizar por factor común"
     tex: 'x(x - 5) = 0'
-    voz: "Factorizamos por equis: equis por equis menos cinco es igual a cero."
+    voz: "Factorizamos por equis: equis factor de equis menos cinco es igual a cero."
     destacar:
       - 'x(x - 5)'
     emoji: "💡"
@@ -51,12 +53,12 @@ pasos:
       rango: [-1.0, 6.0]
       marcar: [0.0, 5.0]
 
-  - nota: "Paso 3: Propiedad del producto cero"
-    tex: 'x = 0 \quad \text{o} \quad x - 5 = 0 \rightarrow x = 5'
-    voz: "Para que una multiplicación dé cero, el primer factor es cero o el segundo es cinco."
+  - nota: "Paso 3: Obtener las dos soluciones"
+    tex: 'x_1 = 0 \quad \text{o} \quad x_2 = 5'
+    voz: "Por producto cero: o equis vale cero, o equis vale cinco. ¡Dos soluciones reales!"
     destacar:
-      - 'x = 0'
-      - 'x = 5'
+      - 'x_1 = 0'
+      - 'x_2 = 5'
     emoji: "✅"
     visual:
       tipo: grafico_funcion
@@ -68,36 +70,35 @@ pasos:
 
 resultado:
   tex: 'x_1 = 0 \quad \text{y} \quad x_2 = 5'
-  voz: "La ecuación tiene dos soluciones reales: cero y cinco. ¡Aseguraste tus puntos!"
+  texto: "La ecuación tiene dos soluciones reales: x = 0 y x = 5."
+  voz: "La ecuación tiene dos soluciones reales: cero y cinco. ¡Aseguraste tu puntaje!"
   emoji: "🏆"
 
 verificacion:
   texto: "Comprueba con x = 0: 0² = 5(0) da 0 = 0. El cero es solución válida."
-  voz: "Si reemplazas con cero: cero al cuadrado es igual a cinco por cero. El cero sí es solución."
+  voz: "Comprobémoslo: cero al cuadrado es cinco por cero. La igualdad se cumple perfecta."
 
 reto:
   texto: "¿Cuáles son las soluciones de x² = 7x? ¿Es solo 7 o son dos?"
-  voz: "Ahora para ti: en equis al cuadrado igual a siete equis, ¿cuáles son las soluciones? Compruébalo y háblame al WhatsApp de mi perfil."
+  voz: "Ahora tú: en equis al cuadrado igual a siete equis, ¿cuáles son las soluciones? Coméntalo abajo."
   emoji: "✍️"
 
 cierre:
-  texto: "Clases particulares PAES M1. Háblame directo al WhatsApp de mi perfil."
-  voz: "Si quieres dominar el álgebra de la PAES M1 y asegurar tu cupo universitario, háblame al WhatsApp de mi perfil."
-  emoji: "🔥"
-
-llamado: "Clases particulares PAES · Online y presencial · WhatsApp en mi perfil (link en bio)"
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso y compárteselo a tu compa PAES."
+  emoji: logo
 
 portada:
   estilo: cian
-  badge: "PAES M1 · ÁLGEBRA"
+  badge: "PAES M1 · MÉTODO ALGORÍTMICO"
   emoji_badge: cronometro.png
   titular: |-
     ¡NUNCA TACHES
     LA EQUIS!
   pregunta: "¿x² = 5x TIENE UNA O DOS SOLUCIONES?"
-  alerta: "¡NO OLVIDES EL CERO!"
-  emoji_alerta: alerta.png
-  detalle: "x₁ = 0   y   x₂ = 5"
+  alerta: "¡NO OLVIDES EL CERO! FALLA EL 85%"
+  emoji_alerta: cerebro.png
+  detalle: "x(x - 5) = 0  ->  x₁ = 0   y   x₂ = 5"
   pie: "Al dividir por x eliminas la solución cero"
 
 historias:
