@@ -99,6 +99,15 @@ reto:
 `verificacion`, `reto` y `cierre` también aceptan `emoji:`. En el `cierre`, el emoji o tu sticker
 reemplaza al engranaje de la marca.
 
+> [!CAUTION]
+> **REGLA ALGORÍTMICA DE CIERRE: CERO VENTA DIRECTA EN EL AUDIO**
+> Está terminantemente prohibido incluir precios (`$18.000`), números de teléfono o llamados a «escríbeme por interno para clases» en la locución de `cierre:` o `reto:`. Eso activa el filtro de contenido comercial pasivo y frena el video en 240 vistas.
+> * **En el audio:** Usa exclusivamente **Gatillos Virales** de compartir, guardar o retar:
+>   * *Gatillo Compartir:* «Mándale esto a tu compa que va a dar la PAES para que no pierda estos puntos.»
+>   * *Gatillo Guardar:* «Guarda este video para tu repaso rápido antes de la prueba.»
+>   * *Gatillo Reto:* «¿Te dio la opción A o la B? Déjamelo en comentarios y te digo si entras a la U.»
+> * **En el texto exterior:** La venta de clases particulares se realiza a través del **primer comentario fijado (Pin)** en TikTok/Reels, en las historias interactivas (`_quiz.png`) y en el enlace de WhatsApp de tu perfil.
+
 ### El dibujo de un paso (`visual:`)
 
 Un paso puede llevar un dibujo, que se traza en el pie de la hoja mientras suena la voz de ese paso.

@@ -68,14 +68,33 @@ Este documento recopila las lecciones técnicas, visuales y de contenido derivad
 
 ---
 
-## 7. 💼 Estrategia de Embudo y Reglas Comerciales (Anti-Shadowban Estricto)
-* **Prohibido terminantemente en audio y subtítulos:** No decir precios en pesos (`$18.000`), ni números de teléfono, ni pronunciar o escribir nombres de apps externas como **`WhatsApp`** o **`link`**. Los algoritmos de TikTok e Instagram penalizan severamente y mandan a shadowban las cuentas que intentan sacar al usuario de la plataforma.
-* **Llamado a la acción oficial (Opción 3 · Conversación en Directo):**
-  * Audio oficial de cierre: *«Si quieres preparar la PAES M1 y asegurar tu puntaje, escríbeme un mensaje por interno y coordinamos tus clases.»*
-  * Texto en pantalla: `Clases particulares PAES M1 · Escríbeme un mensaje por interno 📩`.
-  * Copy escrito (`publicacion.md`): Información detallada de clases particulares y llamado a mandar mensaje directo (DM).
-  * En Instagram/TikTok: La conversión a WhatsApp se hace dentro del chat privado (DM), donde el algoritmo no interfiere.
-* **Historias de soporte (20:35 y 21:15):** Story Quiz interactivo con encuesta A vs B y story directa invitando a responder por mensaje privado.
+## 7. 💼 Estrategia de Embudo en Dos Capas (Ruptura del Techo de 250 Views y Captación de Clases)
+* **Causa Raíz del Estancamiento en ~240 Reproducciones (Videos 01 al 03):**
+  * En TikTok e Instagram Reels, cada video entra a una *cohorte de prueba* inicial de 200–300 usuarios.
+  * Si el guion hablado o texto de cierre pide venta directa (*«escríbeme un mensaje por interno y coordinamos tus clases»*), los alumnos perciben el video como publicidad, la retención cae bruscamente antes del final y el algoritmo clasifica el video como «consumo pasivo comercial», **congelando el alcance en ~240 vistas**.
+* **La Nueva Regla de Oro: Embudo en Dos Capas (Viralidad en Video + Venta Fuera del Video):**
+
+  ### Capa 1: Dentro del Video y Audio (100% Viralidad, Retención y Algoritmo)
+  * **Prohibido terminantemente en audio y subtítulos:**
+    * No vender directamente ni pedir que te escriban por clases particulares en la locución.
+    * No pronunciar precios en pesos (`$18.000`), ni números de teléfono, ni mencionar apps externas como **`WhatsApp`** o **`link`** (regla anti-shadowban estricto).
+  * **Obligatorio en el cierre del video / audio (`cierre:` / `reto:`):** Activar los tres gatillos del algoritmo:
+    1. **🔄 Gatillo de Compartir (Share Trigger - Métrica #1 de TikTok):** Incitar a compartir con un compañero (*«Mándale este video a tu compa que va a dar la PAES para que no pierda esta pregunta»* / *«Compártelo con quien siempre se equivoca sumando fracciones hacia el lado»*).
+    2. **🔖 Gatillo de Guardar (Save Trigger):** Incitar a guardar en favoritos (*«Guarda este video para tu repaso rápido antes de la prueba»*).
+    3. **💬 Reto / Debate en Comentarios:** Opciones binarias o trampas evidentes donde el usuario siente la necesidad de opinar (*«¿Te dio 3 o 12 días? El 90% se equivoca... comenta tu resultado abajo»*).
+    4. **Pausa Activa / Retención > 100%:** Tarjeta tapada o cuenta regresiva de 3 s que obliga a pausar el video.
+
+  ### Capa 2: Fuera del Video (Conversión Comercial y Venta de Clases a $18.000/h)
+  * **📌 El Comentario Fijado Oficial (Lead Magnet):**
+    En cada video publicado en TikTok, Reels y Shorts, se copia y fija como **primer comentario** (pin):
+    > *«📌 ¿Quieres asegurar 800+ puntos en la PAES M1? Estoy tomando los últimos alumnos para clases intensivas personalizadas de última semana (online para todo Chile). Escríbeme por mensaje interno (DM) o al enlace de mi perfil 📩»*
+    *Beneficio:* El video rankea y se viraliza porque no es un anuncio, pero cada persona que abre los comentarios para responder el reto ve de inmediato la oferta comercial de clases.
+  * **📱 Coreografía de Historias Diarias (Conversión Activa):**
+    * **13:35 / 20:35:** Reel compartido con texto gancho (*«El 80% cae en esta trampa del DEMRE... mira cómo comprobar en 5 segundos 👇»*).
+    * **21:15:** Historia con el gráfico `_quiz.png` (Encuesta A/B interactiva). A cada estudiante que vota por la opción errónea (la trampa), se le envía un mensaje privado (DM): *«¡Hola! Vi que votaste en la historia. Esa es la trampa típica del DEMRE. Si quieres reforzar este y otros temas clave, tengo cupos abiertos para clases particulares...»*
+  * **📲 Enlace Seguro en Perfil (Bio):**
+    * Enlace directo a WhatsApp: `https://wa.me/56957936649?text=Hola%20profe,%20vi%20tu%20video%20y%20quiero%20consultar%20por%20clases%20PAES`
+    * En TikTok e Instagram: La conversación inicial se hace en DM y desde ahí se deriva al WhatsApp oficial sin penalización algorítmica.
 
 ---
 
@@ -157,3 +176,15 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * Desglose con `resaltar_cambio: true`.
   * La ecuación base debe permanecer como referencia viva.
   * Los números se escriben con ritmo de plumón al compás de la explicación, no en bloques impresos estáticos.
+
+---
+
+## 12. ⚡ Explotación del Motor al 100% por Profesionalismo
+* **Principio Rector:** La calidad cinematográfica y el rigor pedagógico del motor son la principal credencial de autoridad para justificar el valor de **$18.000/h** por clase particular. Ningún video puede parecer un PowerPoint estático o una plantilla genérica de Canva.
+* **El Estándar Técnico Intocable:**
+  1. **Animación Contextual Obligatoria en Cada Paso:** Cero fórmulas desnudas. Toda igualdad o despeje algebraico debe tener en la parte inferior su representación gráfica viva (Manim `Write`, `TransformMatchingTex`, `Indicate`, `Wiggle`).
+  2. **Coherencia y Continuidad Semántica (Cero Parpadeos):** Las figuras geométricas (`triangulo_rectangulo`, etc.) y gráficos de funciones (`grafico_funcion`) deben conservarse entre pasos, actualizando sus incógnitas a valores finales resueltos en color verde esmeralda (`col.exito`).
+  3. **Voz Institucional Charon con Fallback Automático:** Locución pausada, cálida y chilena; nunca usar voces genéricas robóticas.
+  4. **Subtítulos de Alto Contraste estilo CapCut:** Renderizados con libass/Bangers con resaltado dinámico de la palabra hablada en amarillo neón.
+  5. **Rotación Rítmica de los 5 Formatos Oficiales:** Rotar diariamente entre *Consola Pasos*, *Consola Error*, *Pizarra Acrílica*, *Consola Mito* y *Consola Reto* para mantener el feed fresco, adictivo y pedagógicamente variado.
+
