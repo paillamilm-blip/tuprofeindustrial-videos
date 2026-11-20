@@ -1,4 +1,6 @@
-titulo: 'PAES M1: ¿Cuál era el precio original?'
+titulo: |-
+  PAES M1:
+  ¿Cuál era el precio original?
 materia: matematica
 nivel: "PAES M1"
 tema: consola_mito
@@ -6,41 +8,73 @@ molde: mito_realidad
 camara: quieta
 
 gancho:
-  texto: "Con 20% de descuento pagaste $16.000. ¿Cuál era el precio original?"
-  voz: "Con veinte por ciento de descuento pagaste dieciséis mil pesos. ¿Cuál era el precio original?"
-  tex: 'P - 20\% = \$16.000 \rightarrow P = \text{¿?}'
+  texto: "Pagaste $16.000 con 20% de descuento. ¿El original era $19.200?"
+  voz: "Pagaste dieciséis mil con veinte por ciento de descuento. ¿El original costaba diecinueve mil doscientos?"
+  tex: 'P - 20\% = \$16.000 \quad (P = \text{¿?})'
   emoji: "📉"
 
 enunciado:
-  texto: "Determina el valor inicial P de un producto si tras un 20% de rebaja su precio final es $16.000."
-  voz: "El error que comete casi todo el mundo es sumarle el veinte por ciento a los dieciséis mil."
+  texto: "Determina el valor inicial P si tras un 20% de rebaja su precio final es $16.000."
+  voz: "El mito que casi todos cometen es sumarle el veinte por ciento a los dieciséis mil."
   destacar:
     - "$16.000"
     - "20%"
 
 pasos:
-  - nota: "La creencia falsa"
+  - nota: "El mito popular"
     tex: '16.000 + 0{,}20(16.000) = 19.200'
-    voz: "Calcular el veinte por ciento de dieciséis mil y sumarlo te da diecinueve mil doscientos. ¡Eso está pésimo!"
+    voz: "Calcular el veinte por ciento y sumarlo da diecinueve mil doscientos. ¡Eso es un mito!"
     error: true
     emoji: "❌"
+    visual:
+      tipo: barras
+      categorias:
+        - "Pagado 16"
+        - "Mito 19.2"
+        - "Real 20"
 
-  - nota: "Paso 1: Plantear la fracción que pagas"
-    tex: '100\% - 20\% = 80\% \rightarrow 0{,}80 \cdot P = 16.000'
-    voz: "Si te descontaron el veinte por ciento, lo que pagaste en caja equivale al ochenta por ciento del total pe."
+  - nota: "Paso 1: Plantear la ecuación real"
+    tex: '0{,}80 \cdot P = 16.000'
+    voz: "El descuento aplica sobre el total. Si te rebajan veinte por ciento, pagas el ochenta por ciento."
     destacar:
       - '0{,}80 \cdot P = 16.000'
     emoji: "💡"
+    visual:
+      tipo: barras
+      categorias:
+        - "Pagado 16"
+        - "Mito 19.2"
+        - "Real 20"
 
   - nota: "Paso 2: Despejar el precio original"
-    tex: 'P = \frac{16.000}{0{,}80} \rightarrow P = 20.000'
-    voz: "Despejamos pe dividiendo dieciséis mil entre cero coma ocho, y obtenemos exactamente veinte mil pesos."
+    tex: 'P = \frac{16.000}{0{,}80}'
+    voz: "Para despejar P, dividimos dieciséis mil entre cero coma ocho."
+    destacar:
+      - 'P = \frac{16.000}{0{,}80}'
+    emoji: "⚙️"
+    visual:
+      tipo: barras
+      categorias:
+        - "Pagado 16"
+        - "Mito 19.2"
+        - "Real 20"
+
+  - nota: "Paso 3: Calcular el valor real"
+    tex: 'P = 20.000'
+    voz: "Y dieciséis mil entre cero coma ocho nos da veinte mil pesos."
     destacar:
       - 'P = 20.000'
     emoji: "✅"
+    visual:
+      tipo: barras
+      categorias:
+        - "Pagado 16"
+        - "Mito 19.2"
+        - "Real 20"
 
 resultado:
   tex: '\text{Precio original} = \$20.000'
+  texto: "El valor inicial del producto era $20.000 (no $19.200)."
   voz: "El precio original era de veinte mil pesos. Ni diecinueve mil ni dieciocho mil."
   emoji: "🏆"
 
@@ -50,17 +84,17 @@ verificacion:
 
 reto:
   texto: "¿Y si pagas $24.000 con 20% de descuento? ¿Cuánto costaba?"
-  voz: "Ahora tú: si pagaste veinticuatro mil con veinte por ciento de descuento, ¿cuál era el precio original? Déjamelo en comentarios y compárteselo a tu compa PAES."
+  voz: "Ahora tú: si pagaste veinticuatro mil con veinte por ciento de descuento, ¿cuál era el original? Coméntalo abajo y compárteselo a tu compa."
   emoji: "✍️"
 
 cierre:
   texto: "Guarda este video para tu repaso PAES M1"
-  voz: "Guarda este video para tu repaso de porcentajes y no regales estos puntos en la prueba."
+  voz: "Guarda este video para tu repaso PAES y no regales estos puntos en la prueba."
   emoji: logo
 
 portada:
-  estilo: cian
-  badge: "PAES M1 · ADMISIÓN 2027"
+  estilo: morado
+  badge: "PAES M1 · EL MITO DEL DESCUENTO"
   emoji_badge: alerta.png
   titular: |-
     PAGASTE $16.000
@@ -68,7 +102,7 @@ portada:
   pregunta: "¿EL PRECIO ORIGINAL ERA $19.200?"
   alerta: "¡NO SE LE SUMA EL 20%! FALLA EL 90%"
   emoji_alerta: cerebro.png
-  detalle: "0,80 · P = 16.000  ➔  P = $20.000"
+  detalle: "0,80 · P = 16.000  ->  P = $20.000"
   pie: "Descubre cómo calcular el valor original sin trampas"
 
 historias:
