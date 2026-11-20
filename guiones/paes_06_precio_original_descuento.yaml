@@ -50,13 +50,13 @@ verificacion:
 
 reto:
   texto: "¿Y si pagas $24.000 con 20% de descuento? ¿Cuánto costaba?"
-  voz: "Ahora tú: si pagaste veinticuatro mil con veinte por ciento de descuento, ¿cuál era el precio original? Deja tu cálculo en los comentarios."
+  voz: "Ahora tú: si pagaste veinticuatro mil con veinte por ciento de descuento, ¿cuál era el precio original? Déjamelo en comentarios y compárteselo a tu compa PAES."
   emoji: "✍️"
 
 cierre:
-  texto: "Clases particulares PAES M1 · Escríbeme al WhatsApp de mi perfil"
-  voz: "Si quieres asegurar tu puntaje para la Admisión 2027, háblame directo al WhatsApp que está en mi perfil."
-  emoji: "🔥"
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso de porcentajes y no regales estos puntos en la prueba."
+  emoji: logo
 
 portada:
   estilo: cian
