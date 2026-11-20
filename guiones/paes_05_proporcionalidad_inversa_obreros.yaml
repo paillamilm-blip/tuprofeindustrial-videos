@@ -52,13 +52,13 @@ verificacion:
 
 reto:
   texto: "¿Y si fueran 12 obreros? ¿Cuántos días tardan? Comenta abajo."
-  voz: "Ahora tú: en la misma obra con doce obreros, ¿cuántos días tardan? Compruébalo y escríbeme por interno."
+  voz: "Ahora tú: en la misma obra con doce obreros, ¿cuántos días tardan? Déjamelo en comentarios y compárteselo a tu compa PAES."
   emoji: "✍️"
 
 cierre:
-  texto: "Clases particulares PAES M1 · Escríbeme un mensaje por interno"
-  voz: "Si quieres preparar la PAES M1 y asegurar tu puntaje, escríbeme un mensaje por interno y coordinamos tus clases."
-  emoji: ""
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso de proporciones y no regales estos puntos en la prueba."
+  emoji: logo
 
 portada:
   estilo: rojo
