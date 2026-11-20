@@ -188,3 +188,27 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   4. **Subtítulos de Alto Contraste estilo CapCut:** Renderizados con libass/Bangers con resaltado dinámico de la palabra hablada en amarillo neón.
   5. **Rotación Rítmica de los 5 Formatos Oficiales:** Rotar diariamente entre *Consola Pasos*, *Consola Error*, *Pizarra Acrílica*, *Consola Mito* y *Consola Reto* para mantener el feed fresco, adictivo y pedagógicamente variado.
 
+---
+
+## 13. ⚖️ Resolución Vertical de Ecuaciones: Hacia Abajo Respetando la Igualdad
+* **Principio Pedagógico y Matemático Sagrado:**
+  * Una ecuación es una **balanza en equilibrio**, no una cuenta aritmética continua.
+  * Escribir cadenas horizontales amontonadas como `$3x = 14 - 2 = 12 \rightarrow x = 4$` o `$3x = 14 + 2 \rightarrow x = 16/3$` es una **mala práctica didáctica**:
+    * Mezcla proposiciones con incógnitas ($3x = 14 - 2$), operaciones aritméticas ($14 - 2 = 12$) e implicancias lógicas ($\rightarrow x = 4$) en un solo renglón forzado.
+    * Desorienta al estudiante de enseñanza media / PAES, quien está entrenado para resolver renglón por renglón en su cuaderno y en el facsímil DEMRE.
+    * Provoca que las fórmulas queden apretadas y con letras pequeñas contra los bordes laterales de la pantalla móvil vertical 9:16, desaprovechando la altura de la pantalla.
+* **El Estándar Oficial de Resolución de Ecuaciones:**
+  1. **Cada paso es un descenso vertical (Hacia Abajo):**
+     * Línea 1 (Original): $3x + 2 = 14$
+     * Línea 2 (Transposición): $3x = 14 - 2$
+     * Línea 3 (Operación): $3x = 12$
+     * Línea 4 (Despeje): $x = 4$
+  2. **El Signo Igual ($=$) como Eje de Simetría:**
+     * El signo igual debe mantenerse en la misma columna o alineación vertical, de modo que el estudiante vea con total nitidez el cruce de términos de izquierda a derecha (lo que suma a la izquierda pasa restando a la derecha).
+  3. **Comprobaciones Verticales:**
+     * Sustitución: $3(4) + 2 = 14$
+     * Operación: $12 + 2 = 14$
+     * Verificación de la identidad: $14 = 14 \quad \checkmark$
+  4. **Prohibición Terminante en Guiones:** Queda prohibido escribir cadenas horizontales con `\rightarrow` o encadenar múltiples signos igual en un solo campo `tex:`. Cada cambio algebraico debe ser su propio paso en el guion.
+
+

@@ -72,6 +72,16 @@ pasos:
     voz: "Mucha gente olvida la raíz. Así el tiempo sale mal."
     error: true                     # se tacha con una ✗ roja (ver sección 5)
 
+> [!IMPORTANT]
+> **REGLA DE ÁLGEBRA: RESOLUCIÓN VERTICAL HACIA ABAJO (RESPETANDO LA IGUALDAD)**
+> Al resolver una ecuación, el paso a paso debe progresar **hacia abajo**, un movimiento por paso.
+> * **PROHIBIDO:** Escribir cadenas horizontales amontonadas con flechas o múltiples signos igual (ej: `tex: '3x = 14 - 2 = 12 \rightarrow x = 4'`).
+> * **OBLIGATORIO:** Cada paso del guion es una ecuación equivalente independiente que desciende verticalmente, manteniendo el signo igual (`=`) como eje central de la balanza:
+>   - Paso 1: `tex: '3x = 14 - 2'` (el 2 que suma a la izquierda pasa restando a la derecha)
+>   - Paso 2: `tex: '3x = 12'` (se opera el lado derecho)
+>   - Paso 3: `tex: 'x = 4'` (se despeja dividiendo por 3)
+> Así se respeta la balanza de la igualdad, se aprovecha el alto vertical de la pantalla 9:16 y el alumno sigue visualmente el despeje sin saltos confusos.
+
 resultado:
   tex: 't \approx 2,02\ \text{s}'
   voz: "La piedra tarda unos dos segundos."
