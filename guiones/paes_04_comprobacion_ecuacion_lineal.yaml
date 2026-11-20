@@ -1,13 +1,14 @@
-titulo: 'PAES M1: ¿Cómo comprobar tu ecuación?'
+titulo: |-
+  PAES M1:
+  ¿Cómo comprobar tu ecuación?
 materia: matematica
 nivel: "PAES M1"
-molde: mito_realidad
 tema: consola_error
 camara: quieta
 
 gancho:
   texto: "¡Cuidado al despejar! ¿Comprobaste tu resultado?"
-  voz: "¡Cuidado al resolver ecuaciones en la PAES! El ochenta por ciento cae en esta trampa."
+  voz: "¡Cuidado al resolver ecuaciones en la PAES! Mucha gente cae en esta trampa."
   tex: '3x + 2 = 14'
   emoji: "🚨"
 
@@ -23,30 +24,43 @@ datos:
 
 pasos:
   - nota: "La trampa típica DEMRE"
-    tex: '3x = 14 + 2 \rightarrow x = \frac{16}{3}'
-    voz: "El error común: pasar el dos sumando y decir dieciséis tercios. ¡Está completamente mal!"
+    tex: '3x = 14 + 2'
+    voz: "El error común: pasar el dos sumando y arruinar toda la ecuación. ¡Completamente mal!"
     error: true
     emoji: "❌"
 
-  - nota: "Despeje correcto"
-    tex: '3x = 14 - 2 = 12 \rightarrow x = 4'
-    voz: "Lo correcto: el dos pasa restando, y doce dividido por tres nos da cuatro."
+  - nota: "Paso 1: Transposición correcta"
+    tex: '3x = 14 - 2'
+    voz: "Lo correcto: el dos está sumando a la izquierda, así que pasa restando a la derecha."
     destacar:
-      - 'x = 4'
+      - '14 - 2'
     emoji: "💡"
 
-  - nota: "Comprobación en 5 segundos"
-    tex: '3(4) + 2 = 12 + 2 = 14'
-    voz: "Ahora comprobamos: reemplazas equis por cuatro. Tres por cuatro doce, más dos catorce. ¡Dio catorce!"
+  - nota: "Paso 2: Resolver la resta"
+    tex: '3x = 12'
+    voz: "Catorce menos dos nos da doce. Mantenemos el tres equis."
+    destacar:
+      - '12'
+    emoji: "💡"
+
+  - nota: "Paso 3: Despejar la incógnita"
+    tex: 'x = 4'
+    voz: "El tres pasa dividiendo, y doce entre tres nos da exactamente cuatro."
+    destacar:
+      - 'x = 4'
+    emoji: "✅"
+
+  - nota: "Comprobación en la igualdad original"
+    tex: '3(4) + 2 = 14'
+    voz: "Ahora comprobamos en la igualdad original: sustituyes equis por cuatro. Tres por cuatro doce, más dos catorce."
     destacar:
       - '3(4)'
-      - '14'
-    emoji: "✅"
+    emoji: "👀"
 
 resultado:
   tex: '14 = 14 \quad \checkmark \quad (x = 4)'
   texto: "¡Comprobado al 100%!"
-  voz: "Catorce es igual a catorce: tu respuesta es correcta y aseguras el puntaje."
+  voz: "Catorce es igual a catorce: la igualdad se cumple y aseguras tus puntos."
   destello: true
   emoji: "🏆"
 
@@ -56,13 +70,13 @@ verificacion:
 
 reto:
   texto: "¿Cuánto vale x en 4x - 5 = 11? ¿Comprobaste?"
-  voz: "Ahora tú: en cuatro equis menos cinco igual a once, ¿cuánto vale equis? Compruébalo y escríbeme por interno."
+  voz: "Ahora tú: en cuatro equis menos cinco igual a once, ¿cuánto vale equis? Déjamelo en comentarios y compárteselo a tu compa PAES."
   emoji: "✍️"
 
 cierre:
-  texto: "Clases particulares PAES M1 · Escríbeme un mensaje por interno"
-  voz: "Si quieres preparar la PAES M1 y asegurar tu puntaje, escríbeme un mensaje por interno y coordinamos tus clases."
-  emoji: ""
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso de álgebra y no regales estos puntos en la prueba."
+  emoji: logo
 
 portada:
   estilo: rojo
@@ -74,7 +88,7 @@ portada:
   pregunta: "¿3x + 2 = 14 EN 5 SEGUNDOS?"
   alerta: "¡NO ENTREGUES SIN COMPROBAR!"
   emoji_alerta: fuego.png
-  detalle: "3(4) + 2 = 12 + 2 = 14 ✓"
+  detalle: "3(4) + 2 = 14  (x = 4)"
   pie: "Reemplaza tu x en la ecuación y asegura tus puntos"
 
 historias:
