@@ -1,4 +1,6 @@
-titulo: 'PAES M1: ¿Duplicas obreros o días?'
+titulo: |-
+  PAES M1:
+  ¿Cuánto tardan 8 obreros?
 materia: matematica
 nivel: "PAES M1"
 tema: consola_pasos
@@ -18,8 +20,8 @@ enunciado:
     - "6 días"
 
 datos:
-  - tex: '4\ \text{obreros} \cdot 6\ \text{días}'
-    voz: "Partimos de la obra inicial: cuatro obreros por seis días."
+  - tex: '4\ \text{obreros} \rightarrow 6\ \text{días}'
+    voz: "Partimos del dato inicial: cuatro obreros tardan seis días."
 
 pasos:
   - nota: "Paso 1: Calcular la constante de obra"

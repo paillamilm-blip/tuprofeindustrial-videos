@@ -389,6 +389,21 @@ def grafico_funcion(
         )
         if not hacia_arriba:
             fila.append((rotulo.get_x(), rotulo.width))
+        if abs(y) >= 0.05:
+            # Líneas guía de proyección desde los ejes hacia el punto en la curva
+            guia_v = DashedLine(
+                [punto[0], horizontal, 0],
+                punto,
+                dash_length=0.08,
+                buff=0,
+            ).set_stroke(col.acento, 2.5, 0.75)
+            guia_h = DashedLine(
+                [vertical, punto[1], 0],
+                punto,
+                dash_length=0.08,
+                buff=0,
+            ).set_stroke(col.acento, 2.5, 0.75)
+            marcas.add(guia_v, guia_h)
         marcas.add(
             Dot(punto, radius=0.07).set_fill(col.acento, 1).set_stroke(col.formulas, 2),
             _parche(rotulo, papel, 0.18),
