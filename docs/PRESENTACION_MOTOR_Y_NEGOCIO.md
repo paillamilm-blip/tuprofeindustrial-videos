@@ -66,10 +66,14 @@ Para escalar la cuenta sin caer en penalizaciones algorítmicas, separamos la **
 
 ---
 
-## 5. 🛡️ Las 5 Reglas de Oro Inviolables
+## 5. 🛡️ Las Reglas de Oro Inviolables del Sistema
 
-1. **Voz Intocable:** Solo voz Charon (Gemini TTS). Prohibido Edge-TTS Lorenzo para parrilla oficial.
-2. **Cero Fórmulas Desnudas:** Toda ecuación debe tener su dibujo o animación gráfica viva en la parte inferior.
-3. **Cámara Vertical Estable:** `camara: quieta` en álgebra y aritmética para no recortar términos contra el borde de la pantalla 9:16.
-4. **Cero Venta Directa en Audio:** Prohibido decir precios, WhatsApp o links en la locución. El audio se dedica 100% a retener y hacer que compartan/comenten.
-5. **Comentario Fijado Obligatorio:** Todo video subido debe llevar inmediatamente el comentario fijado del Profe como gancho de captación de clases particulares.
+1. **Voz Institucional Intocable:** Solo voz Charon (Gemini TTS) con timbre chileno pausado y natural. Prohibido Edge-TTS Lorenzo para parrilla oficial.
+2. **Cero Fórmulas Desnudas:** Toda ecuación debe tener su dibujo o animación gráfica viva en la parte inferior (Manim en vivo).
+3. **Resolución Vertical Hacia Abajo (Regla #13):** Despeje estrictamente descendente respetando el signo igual ($=$) como eje de simetría. Prohibidas las cadenas horizontales con flechas ($A = B \rightarrow C$).
+4. **Anclaje Cartesiano («De Dónde Nace»):** Todo punto $(x, y)$ graficado sobre curvas o funciones lleva líneas segmentadas (`DashedLine`) de proyección a los ejes X e Y para vincular magnitudes físicas con el plano.
+5. **Rotación Visual Anti-Clones (5 Formatos):** Prohibido repetir tema o paleta en videos consecutivos. Cada video rota entre Pasos (Cian), Error (Rojo), Mito (Morado), Reto (Verde) y Pizarra (Cobalto). Portadas 100% alineadas al tema.
+6. **Cámara Vertical Estable:** `camara: quieta` en álgebra y aritmética para no recortar términos contra el borde de la pantalla 9:16.
+7. **Cero Venta Directa en Audio (Anti-Shadowban):** Prohibido decir precios, WhatsApp o links en la locución. El audio se dedica 100% a retener y activar gatillos virales (compartir, guardar, comentar).
+8. **Comentario Fijado Obligatorio (Conversión a $18.000/h):** Todo video subido debe llevar inmediatamente el comentario fijado del Profe como lead magnet para cerrar clases particulares por mensaje privado / WhatsApp.
+

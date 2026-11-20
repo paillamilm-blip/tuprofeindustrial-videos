@@ -211,4 +211,53 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
      * Verificación de la identidad: $14 = 14 \quad \checkmark$
   4. **Prohibición Terminante en Guiones:** Queda prohibido escribir cadenas horizontales con `\rightarrow` o encadenar múltiples signos igual en un solo campo `tex:`. Cada cambio algebraico debe ser su propio paso en el guion.
 
+---
+
+## 14. 📍 Anclaje Cartesiano y Líneas de Proyección de Puntos («Saber de Dónde Nace»)
+* **Principio Didáctico Visual:**
+  * Al graficar puntos en planos cartesianos o sobre curvas de funciones (e.g. hipérbolas $y = k/x$, parábolas, rectas o dispersión), **un punto flotando aislado en el plano carece de anclaje pedagógico**.
+  * El estudiante necesita entender visualmente la relación causa-efecto entre las magnitudes de los ejes $X$ e $Y$.
+* **El Estándar Oficial en el Motor (`dibujos.py`):**
+  * Para cada punto $(x, y)$ graficado sobre una función o curva, es **obligatorio trazar líneas segmentadas de proyección (`DashedLine`)**:
+    * Una línea vertical punteada desde el eje horizontal ($X$) hasta el punto.
+    * Una línea horizontal punteada desde el eje vertical ($Y$) hasta el punto.
+  * Ambas líneas deben usar el color de acento del tema (`col.acento`) con grosor visible y transparencia armónica.
+  * *Ejemplo pedagógico concreto:* En proporcionalidad inversa de obreros y días ($y = 24/x$), el punto $(4, 6)$ muestra claramente su línea saliendo desde $x = 4\text{ obreros}$ y desde $y = 6\text{ días}$, y el punto $(8, 3)$ desde $x = 8$ e $y = 3$. El alumno comprende de inmediato *de dónde nace* cada coordenada.
+
+---
+
+## 15. 📱 Jerarquía de Títulos Móviles y Salto de Línea en Preguntas (`PAES M1: \n ¿...?`)
+* **Regla de Formato:**
+  * En pantallas verticales de 9:16 (TikTok, Reels, Shorts), los títulos largos de una sola línea provocan que el motor achique la fuente o corte palabras en posiciones desprolijas (ej. `PAES M1: ¿CUÁNTOS`).
+  * Todo guion con prefijo de examen debe estructurar el título **obligatoriamente en dos líneas**:
+    ```yaml
+    titulo: |-
+      PAES M1:
+      ¿Cuánto tardan 8 obreros?
+    ```
+  * La primera línea establece el contexto académico institucional (`PAES M1:`) y la segunda línea presenta el desafío o pregunta con tipografía grande, legible e impactante.
+
+---
+
+## 16. 🎨 Consistencia Cromática y Blindaje Anti-Copy-Paste en Portadas (`portada.estilo`)
+* **Regla de Coherencia 360°:**
+  * Al rotar el tema visual de un guion para cumplir con la Regla Anti-Clones, el bloque `portada:` debe actualizarse en completa sinergia con el `tema:` del video.
+  * **Mapeo estricto de estilos de portada:**
+    * `consola_pasos` $\rightarrow$ `portada.estilo: cian`
+    * `consola_error` $\rightarrow$ `portada.estilo: rojo`
+    * `consola_mito` $\rightarrow$ `portada.estilo: morado`
+    * `consola_reto` $\rightarrow$ `portada.estilo: verde`
+    * `pizarra_acrilica` $\rightarrow$ `portada.estilo: ambar` o blanco
+  * **Prohibido:** Dejar estilos residuales por copiar y pegar guiones anteriores (por ejemplo, tener un video con `tema: consola_mito` y dejar `portada.estilo: cian`). Todo el paquete (video, portada, historias y miniatura) debe hablar el mismo idioma cromático.
+
+---
+
+## 17. 📈 Coherencia de Modelado Matemático: Curvas Continuas vs. Barras Categóricas
+* **Principio de Representación Fiel:**
+  * Cada concepto matemático debe representarse con la herramienta gráfica idónea para su naturaleza:
+    * **Proporcionalidad inversa y leyes continuas ($x \cdot y = k$):** Es obligatorio usar la **hipérbola cartesiana decreciente** (`tipo: grafico_funcion` con $f(x) = k/x$). Queda prohibido usar gráficos de barras categóricas para magnitudes continuas, ya que las barras sugieren variables discretas no correlacionadas.
+    * **Geometría euclidiana:** `tipo: triangulo_rectangulo` o polígonos explícitos con ángulos y catetos rotulados.
+    * **Álgebra cuadrática:** Parábola cartesiana viva mostrando las raíces como intersecciones reales con el eje X.
+    * **Comparaciones aritméticas / Magnitudes puras:** Diagramas de barras comparativas o balanzas.
+
 

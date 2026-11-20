@@ -369,6 +369,15 @@ Ejemplo con todo: `guiones/ejemplos/motor_vivo.yaml`.
 - **Lo concreto antes que lo abstracto:** primero la piedra que cae, después la fórmula.
 - **Un paso = un cambio.** Si en un paso pasan dos cosas (despejar *y* reemplazar), divídelo en dos.
   Máximo ~6 pasos; si son más, haz "Parte 1" y "Parte 2".
+- **Resolución vertical hacia abajo (Regla #13):** Las ecuaciones se resuelven renglón por renglón hacia abajo, manteniendo el signo igual ($=$) como eje. **Prohibido encadenar igualdades o implicancias horizontales** como `A = B = C \rightarrow D` o `0,8P = 16.000 \rightarrow P = 20.000`.
+- **Título en dos líneas:** Cuando el título lleva prefijo PAES, divídelo siempre en dos líneas:
+  ```yaml
+  titulo: |-
+    PAES M1:
+    ¿Pregunta o reto?
+  ```
+- **Consistencia en portadas:** El campo `portada.estilo` debe coincidir exactamente con el color del `tema:` del video (cian para pasos, rojo para error, morado para mito, verde para reto, ambar/azul para pizarra).
+- **Anclaje cartesiano en funciones:** Al graficar puntos $(x, y)$ sobre curvas, siempre deben conectarse con líneas punteadas hacia los ejes para mostrar con claridad de dónde nacen.
 - **Muestra el cambio, no lo narres:** escribe cada paso como fórmula completa; el motor mueve los términos
   que se repiten de una a otra.
 - **Verifica:** una frase de "¿tiene sentido?" ayuda a pensar, no solo a calcular.
