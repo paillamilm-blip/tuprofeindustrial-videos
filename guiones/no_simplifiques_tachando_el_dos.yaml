@@ -1,7 +1,11 @@
-titulo: "¡No simplifiques así! El error con fracciones"
+titulo: |-
+  PAES M1:
+  ¡No simplifiques tachando el dos!
 materia: matematica
-nivel: "1° medio"
+nivel: "PAES M1"
+tema: consola_error
 molde: mito_realidad
+camara: quieta
 
 gancho:
   texto: "¿Tú también tachas el dos?"
@@ -19,15 +23,32 @@ pasos:
     tex: '\frac{x + 2}{2} = x'
     voz: "Tachar el dos arriba y abajo no se puede: el dos de arriba está sumando, no multiplicando."
     error: true
+    visual:
+      tipo: barras
+      categorias:
+        - "Tachar: x=4 4"
+        - "Real: (4+2)/2 3"
+
   - nota: "Separar la suma"
     tex: '\frac{x + 2}{2} = \frac{x}{2} + \frac{2}{2}'
     voz: "La forma correcta es separar la fracción: equis medios más dos medios."
     destacar: ['\frac{x}{2} + \frac{2}{2}']
     emoji: "💡"
+    visual:
+      tipo: barras
+      categorias:
+        - "Tachar: x=4 4"
+        - "Real: (4+2)/2 3"
+
   - nota: "Simplificar la división"
     tex: '\frac{x}{2} + \frac{2}{2} = \frac{x}{2} + 1'
     voz: "Ahora sí: dos dividido en dos es uno. Queda equis medios más uno."
     destacar: ['\frac{x}{2} + 1']
+    visual:
+      tipo: barras
+      categorias:
+        - "Tachar: x=4 4"
+        - "Real: (4+2)/2 3"
 
 resultado:
   tex: '\frac{x + 2}{2} = \frac{x}{2} + 1'

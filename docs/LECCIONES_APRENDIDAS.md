@@ -65,6 +65,7 @@ Este documento recopila las lecciones técnicas, visuales y de contenido derivad
   * **Álgebra y funciones cuadráticas:** **OBLIGATORIO `tipo: grafico_funcion`**. Traza la parábola viva con sus raíces marcadas en el eje ($x_1=0$, $x_2=5$), demostrando visualmente que cancelar una variable elimina un punto de corte real en el plano cartesiano.
   * **Aritmética y raíces numéricas:** `tipo: barras` para comparar magnitudes abstractas (ej. $\sqrt{9} + \sqrt{16} = 7$ vs la trampa errónea $5$).
   * **Cero fórmulas desnudas:** Queda terminantemente prohibido dejar un paso algebraico sin su correspondiente representación gráfica en la parte inferior.
+* **Blindaje en Código (tpi revisar):** `src/tpi_videos/revision.py` emite automáticamente una advertencia (`Aviso("advertencia", "visual", ...)`) si un guion carece de bloque `visual:` en sus pasos. Está estrictamente prohibido aprobar o renderizar un guion con esta advertencia activa.
 
 ---
 

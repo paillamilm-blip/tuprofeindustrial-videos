@@ -36,14 +36,26 @@ pasos:
     destacar: ['2,5 \cdot 100']
     emoji: "❌"
     error: true   # error típico: se muestra tachado
+    visual:
+      tipo: poligono_regular
+      lados: 4
+      lado: '100 cm'
   - nota: "Factor real"
     tex: '1\ \text{m}^2 = 10000\ \text{cm}^2'
     voz: "Un metro cuadrado son diez mil centímetros cuadrados."
     destacar: ['10000\ \text{cm}^2']
     emoji: "💡"
+    visual:
+      tipo: poligono_regular
+      lados: 4
+      lado: '100 cm'
   - nota: "Multiplicamos"
     tex: 'A = 2,5 \cdot 10000'
     voz: "Multiplicamos dos coma cinco por diez mil."
+    visual:
+      tipo: poligono_regular
+      lados: 4
+      lado: '100 cm'
 
 resultado:
   tex: 'A = 25000\ \text{cm}^2'

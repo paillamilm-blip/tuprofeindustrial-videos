@@ -241,6 +241,17 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
         avisos.append(Aviso("sugerencia", "duración", f"~{segundos:.0f} s es muy corto; ¿falta algún paso?"))
 
     # El dibujo acompaña la explicación: en un ejercicio, el mismo dibujo en cada paso que se puede ver.
+    tiene_visual = any(p.visual is not None for p in guion.pasos) or (guion.gancho.visual is not None)
+    if not tiene_visual:
+        avisos.append(
+            Aviso(
+                "advertencia",
+                "visual",
+                "Regla #6 (Cero Fórmulas Desnudas): El guion no incluye ningún bloque 'visual:' en sus pasos. "
+                "Todo video oficial requiere apoyo gráfico animado (barras, función, geometría, etc.) para no dejar la pantalla vacía.",
+            )
+        )
+
     intenciones = guion.contenido.intenciones if guion.contenido else ["ejercicio"]
     pasos_a_revisar = [
         PasoParaRevisar(
