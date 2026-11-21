@@ -124,11 +124,47 @@ PALETAS: dict[str, dict[str, Any]] = {
         "detalle_fill": (250, 204, 21),
         "flecha_color": (244, 63, 94, 255),
     },
+    "noche": {
+        "fondo": "plano_noche.png",
+        "vineta": "vineta_cine.png",
+        "blend": 0.50,
+        "glow": (99, 102, 241, 75),
+        "badge_fill": (79, 70, 229, 245),
+        "badge_emoji": "estrella.png",
+        "titular_l2_fill": (165, 180, 252),
+        "box_fill": (10, 14, 26, 235),
+        "box_border": (129, 140, 248, 210),
+        "alerta_fill": (255, 255, 255, 255),
+        "alerta_border": (99, 102, 241, 255),
+        "alerta_text": (79, 70, 229),
+        "alerta_emoji": "cerebro.png",
+        "detalle_fill": (250, 204, 21),
+        "flecha_color": (129, 140, 248, 255),
+    },
+    "consola_noche": {
+        "fondo": "plano_noche.png",
+        "vineta": "vineta_cine.png",
+        "blend": 0.50,
+        "glow": (99, 102, 241, 75),
+        "badge_fill": (79, 70, 229, 245),
+        "badge_emoji": "estrella.png",
+        "titular_l2_fill": (165, 180, 252),
+        "box_fill": (10, 14, 26, 235),
+        "box_border": (129, 140, 248, 210),
+        "alerta_fill": (255, 255, 255, 255),
+        "alerta_border": (99, 102, 241, 255),
+        "alerta_text": (79, 70, 229),
+        "alerta_emoji": "cerebro.png",
+        "detalle_fill": (250, 204, 21),
+        "flecha_color": (129, 140, 248, 255),
+    },
 }
 
 
 def inferir_paleta(guion: Guion) -> str:
     """Deduce una paleta temática armónica según el contenido matemático/físico."""
+    if guion.tema and any(k in guion.tema.lower() for k in ["noche", "nocturno"]):
+        return "noche"
     texto_total = f"{guion.titulo} {guion.gancho.texto} {guion.enunciado.texto}".lower()
     if any(k in texto_total for k in ["obrero", "trabajador", "días", "inversa", "proporcionalidad"]):
         return "naranja"

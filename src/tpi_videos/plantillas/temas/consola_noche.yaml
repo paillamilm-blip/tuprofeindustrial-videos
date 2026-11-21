@@ -1,0 +1,50 @@
+# Familia Consola · NOCHE (Datos Nocturnos).
+# Versión Noche Estelar: fondo azul noche espacial con índigo eléctrico (#6366F1) y oro estelar (#F59E0B).
+nombre: Consola · Noche
+descripcion: 'Azul noche espacial con índigo eléctrico y destellos de oro estelar: curiosidades matemáticas y física nocturna.'
+rotulo: DATO NOCTURNO
+marco: pizarra
+resplandor: false
+colores:
+  fondo: '#070A12'
+  panel: '#101524'
+  borde: '#1E293B'
+  titulos: '#F8FAFC'
+  texto: '#F1F5F9'
+  formulas: '#FFFFFF'
+  tenue: '#94A3B8'
+  acento: '#6366F1'
+  exito: '#22C55E'
+  cuadricula: '#818CF8'
+  error: '#EF4444'
+materias: {matematica: '#6366F1', fisica: '#6366F1', ingenieria: '#6366F1'}
+tipografia:
+  titulos: {familia: Montserrat, grosor: HEAVY, mayusculas: true}
+  texto: {familia: Montserrat, grosor: SEMIBOLD}
+nota: {rol: texto, escala: 1.0, color: acento}
+formulas_negrita: true
+fondo: {tipo: degradado, degradado: ['#0A0E1A', '#060810']}
+subtitulos:
+  fuente: Montserrat Black
+  tamano: 84
+  color: '#FFFFFF'
+  color_activo: '#818CF8'
+  borde: 6
+  sombra: 2
+  posicion_y: 0.82
+  mayusculas: true
+  max_palabras: 3
+  max_caracteres: 18
+  resaltar: true
+animacion: {titulos: plumon}
+emojis: true
+layout:
+  banda_subtitulo: 0.28
+  banda_panel: 0.0
+  y_zona_pasos: -2.2
+gramatica:
+  tabs: false
+  panel: false
+  mapa_color: true
+  micro: true
+  paleta_pasos: ['#6366F1', '#818CF8', '#F59E0B', '#38BDF8', '#22C55E', '#A78BFA']

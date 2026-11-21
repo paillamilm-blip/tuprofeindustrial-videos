@@ -75,6 +75,17 @@ MOLDES: dict[str, Molde] = {
         ),
         ejemplo='«Nadie te enseñó que una TV de 55" mide 55 pulgadas en diagonal».',
     ),
+    "dato_nocturno": Molde(
+        clave="dato_nocturno",
+        nombre="Dato nocturno",
+        estructura="Curiosidad o secreto matemático → demostración o por qué funciona → resultado visual",
+        regla="",
+        pista=(
+            "Para consumir de noche (20:30): inicia con tono reflexivo o fascinación («Mientras todos duermen repasando fórmulas...»), "
+            "revela el secreto detrás del concepto con elegancia y cierra con autoridad."
+        ),
+        ejemplo="«Por qué las potencias negativas no dan números negativos».",
+    ),
 }
 
 _OTRAS_PALABRAS = {
@@ -88,6 +99,14 @@ _OTRAS_PALABRAS = {
         "nadieloenseno",
         "nadiemeenseno",
         "nadie",
+    ),
+    "dato_nocturno": (
+        "datonocturno",
+        "datosnocturnos",
+        "noche",
+        "nocturno",
+        "datos_nocturnos",
+        "dato_nocturno",
     ),
 }
 

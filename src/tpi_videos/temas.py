@@ -48,6 +48,7 @@ TEMA_POR_MOLDE: dict[str, str] = {
     "mito_realidad": "consola_mito",
     "nadie_te_enseno": "pizarra_acrilica",
     "reto": "consola_reto",
+    "dato_nocturno": "consola_noche",
 }
 MOTIVO_POR_MOLDE = {
     "pov": "Un paso a paso: desarrollo con tabs numeradas en cian.",
@@ -55,6 +56,7 @@ MOTIVO_POR_MOLDE = {
     "mito_realidad": "Mito vs realidad: contraste conceptual en púrpura ciber.",
     "nadie_te_enseno": "Dato o geometría 3D: la pizarra acrílica blanca aporta luz y volumen.",
     "reto": "Un reto: pasos numerados en verde y la respuesta tapada para que lo intentes.",
+    "dato_nocturno": "Dato nocturno: curiosidades y conceptos en azul espacial y luz índigo lunar.",
 }
 
 # 2° Sin molde, si corrige un error típico.
@@ -65,8 +67,15 @@ MOTIVO_DE_ERROR = "Corrige un error típico: el rojo eléctrico de alerta lo mar
 TEMA_DE_PASOS = "consola_pasos"
 MOTIVO_DE_PASOS = "Un ejercicio paso a paso: pasos numerados y panel que acumula."
 
-# Las cinco variantes, en el orden en que se muestran (catálogo, QC y ./tpi temas).
-FAMILIA: tuple[str, ...] = ("consola_pasos", "consola_error", "pizarra_acrilica", "consola_mito", "consola_reto")
+# Las seis variantes, en el orden en que se muestran (catálogo, QC y ./tpi temas).
+FAMILIA: tuple[str, ...] = (
+    "consola_pasos",
+    "consola_error",
+    "pizarra_acrilica",
+    "consola_mito",
+    "consola_reto",
+    "consola_noche",
+)
 
 
 class EstiloSugerido(BaseModel):
@@ -348,7 +357,12 @@ def id_tema(nombre: str) -> str:
 def _rutas(identificador: str) -> list[Path]:
     if not _ID_VALIDO.fullmatch(identificador):  # nunca una ruta como «../otra_carpeta»
         return []
-    alias = {"consola_dato": "pizarra_acrilica"}
+    alias = {
+        "consola_dato": "pizarra_acrilica",
+        "noche": "consola_noche",
+        "datos_nocturnos": "consola_noche",
+        "dato_nocturno": "consola_noche",
+    }
     clave = alias.get(identificador, identificador)
     rutas = [
         temas_usuario_dir() / f"{clave}.yaml",
