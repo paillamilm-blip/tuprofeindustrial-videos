@@ -287,6 +287,28 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
     * **Supresión de Ruido Visual:** Prohibido saturar el encuadre vertical 9:16 con stickers decorativos cuando el ejercicio involucre gráficos continuos (`grafico_funcion`, funciones o geometría). El 100% de la atención y del bitrate de video debe invertirse en los trazos matemáticos, los ejes cartesianos y las líneas de cota.
     * **Subtítulos de Alta Definición:** Contorno sólido negro (`borde: 6`, sombra `2`) y palabra activa en color de acento de alta luminancia, garantizando legibilidad instantánea incluso en pantallas móviles pequeñas.
 
+---
+
+## 20. 🎨 Diferenciación Atmosférica de Fondos, Grilla 3x Diaria y Blindaje Algorítmico (Chile 2026)
+* **Principio Anti-Ceguera de Feed (Creative Fatigue):**
+  * Queda estrictamente prohibido usar un fondo gris neutro idéntico en múltiples formatos. Al publicar 3 videos diarios (21 a la semana), la repetición del fondo induce abandono temprano en los primeros 0.5 segundos.
+  * **Ecosistema Oficial de 6 Atmósferas Calibradas:**
+    1. **Pizarra Acrílica (`pizarra_acrilica`):** Gradiente blanco hielo satinado (`#FFFFFF → #E2E8F0`) con trazos azul noche `#0F172A` y acento azul Klein `#2563EB`. Faro luminoso diurno para PAES y geometría formal.
+    2. **Consola Pasos (`consola_pasos`):** Atmósfera azul abisal profundo (`#070D18 → #020408`) con acento cian tecnológico `#38BDF8`.
+    3. **Consola Error (`consola_error`):** Atmósfera carbón volcánico (`#16080A → #050102`) con acento coral alerta `#EF4444`. Psicológicamente activa la atención ante trampas DEMRE.
+    4. **Consola Mito (`consola_mito`):** Atmósfera amatista noche (`#0F0618 → #030106`) con acento púrpura cibernético `#A855F7`.
+    5. **Consola Reto (`consola_reto`):** Atmósfera grafito esmeralda (`#05120B → #010503`) con acento verde radar `#22C55E`.
+    6. **Consola Blackprint (`consola_noche`):** Negro obsidiana mate puro (`#05070B → #010203`) con acento oro telemétrico `#F59E0B`. Exclusivo para el bloque nocturno (21:15 CLT).
+* **Sincronización con Normativa y Rutinas Chilenas (2026):**
+  * **12:30 (Diurno 1):** Captura ventanas de almuerzo universitario y colación de apoderados en Instagram. Formato recomendado: Pizarra Acrílica o Consola Pasos.
+  * **17:30 (Diurno 2):** Captura la salida de colegios de 1° a 4° Medio (desbloqueo de celulares post Ley N° 21.801 «Modo Aula») y salida laboral anticipada por Ley de 42 horas (Ley N° 21.561). Formato recomendado: Consola Error (cazabobos PAES) o Consola Reto.
+  * **21:15 (Nocturno):** Captura el pico de estudio nocturno y retraso de melatonina juvenil en cama, junto a la ventana de decisión familiar de apoderados. Formato exclusivo: Consola Blackprint (Dato Nocturno).
+* **Blindaje contra Penalizaciones de TikTok y Meta:**
+  * **Cero Fricción en Audio y Subtítulos:** Prohibido mencionar números de teléfono, tarifas o «escríbeme a WhatsApp» dentro del video. Las plataformas detectan desvío de tráfico y restringen la pestaña «Para ti» / Reels.
+  * **Llamados Nativos de Alto Rendimiento:** El CTA final debe impulsar las métricas prioritarias de 2026: *«Guarda este ejercicio»* (Saves) y *«Compártelo con quien rinda la PAES este año»* (Sends per reach).
+  * **Conversión Segura (Inbound):** La conversión vive exclusivamente en el enlace oficial de la Biografía hacia WhatsApp Business y en respuestas automatizadas a comentarios autorizados (API oficial de Meta).
+
+
 
 
 

@@ -1,14 +1,14 @@
 # Familia Consola · PASO A PASO (molde POV y guiones sin molde).
-# Versión Neón Moderna: fondo oscuro grafito de alto contraste con cian eléctrico (#38BDF8).
+# Versión Neón Moderna: atmósfera azul abisal ultra-oscura con cian eléctrico (#38BDF8).
 nombre: Consola · Paso a paso
-descripcion: 'Grafito oscuro con cian eléctrico: pasos numerados, barra tecnológica y panel acumulativo.'
+descripcion: 'Azul abisal profundo con cian eléctrico: pasos numerados, barra tecnológica y panel acumulativo.'
 rotulo: PASO A PASO
 marco: pizarra
 resplandor: false
 colores:
-  fondo: '#0B0E14'
-  panel: '#161922'
-  borde: '#2C3446'
+  fondo: '#070D18'
+  panel: '#0C1626'
+  borde: '#1E293B'
   titulos: '#F8FAFC'
   texto: '#F1F5F9'
   formulas: '#FFFFFF'
@@ -23,7 +23,7 @@ tipografia:
   texto: {familia: Montserrat, grosor: SEMIBOLD}
 nota: {rol: texto, escala: 1.0, color: acento}
 formulas_negrita: true
-fondo: {tipo: degradado, degradado: ['#121620', '#0A0C10']}
+fondo: {tipo: degradado, degradado: ['#070D18', '#020408']}
 subtitulos:
   fuente: Montserrat Black
   tamano: 84

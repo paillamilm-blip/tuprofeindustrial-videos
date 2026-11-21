@@ -1,14 +1,14 @@
 # Familia Consola · MITO (molde Mito vs realidad).
-# Versión Neón Moderna: fondo oscuro grafito de alto contraste con púrpura cibernético (#A855F7).
+# Versión Neón Moderna: atmósfera amatista noche ultra-oscura con púrpura cibernético (#A855F7).
 nombre: Consola · Mito
-descripcion: 'Grafito oscuro con púrpura tecnológico: el mito se contrasta con la realidad y la verdad se revela con brillo.'
+descripcion: 'Amatista noche profundo con púrpura tecnológico: el mito se contrasta con la realidad y la verdad se revela con brillo.'
 rotulo: MITO
 marco: pizarra
 resplandor: false
 colores:
-  fondo: '#0B0E14'
-  panel: '#161922'
-  borde: '#2C3446'
+  fondo: '#0F0618'
+  panel: '#1A0B2A'
+  borde: '#2D1445'
   titulos: '#F8FAFC'
   texto: '#F1F5F9'
   formulas: '#FFFFFF'
@@ -23,7 +23,7 @@ tipografia:
   texto: {familia: Montserrat, grosor: SEMIBOLD}
 nota: {rol: texto, escala: 1.0, color: acento}
 formulas_negrita: true
-fondo: {tipo: degradado, degradado: ['#121620', '#0A0C10']}
+fondo: {tipo: degradado, degradado: ['#0F0618', '#030106']}
 subtitulos:
   fuente: Montserrat Black
   tamano: 84

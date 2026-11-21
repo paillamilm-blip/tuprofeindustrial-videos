@@ -1,14 +1,14 @@
 # Familia Consola · RETO (molde Reto).
-# Versión Neón Moderna: fondo oscuro grafito de alto contraste con verde esmeralda eléctrico (#22C55E).
+# Versión Neón Moderna: atmósfera grafito esmeralda ultra-oscura con verde esmeralda eléctrico (#22C55E).
 nombre: Consola · Reto
-descripcion: 'Grafito oscuro con verde esmeralda eléctrico: pasos numerados y el reto final en primer plano.'
+descripcion: 'Grafito esmeralda profundo con verde esmeralda eléctrico: pasos numerados y el reto final en primer plano.'
 rotulo: RETO
 marco: pizarra
 resplandor: false
 colores:
-  fondo: '#0B0E14'
-  panel: '#161922'
-  borde: '#2C3446'
+  fondo: '#05120B'
+  panel: '#0A1E13'
+  borde: '#163624'
   titulos: '#F8FAFC'
   texto: '#F1F5F9'
   formulas: '#FFFFFF'
@@ -23,7 +23,7 @@ tipografia:
   texto: {familia: Montserrat, grosor: SEMIBOLD}
 nota: {rol: texto, escala: 1.0, color: acento}
 formulas_negrita: true
-fondo: {tipo: degradado, degradado: ['#121620', '#0A0C10']}
+fondo: {tipo: degradado, degradado: ['#05120B', '#010503']}
 subtitulos:
   fuente: Montserrat Black
   tamano: 84
