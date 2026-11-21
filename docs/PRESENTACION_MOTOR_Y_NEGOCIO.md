@@ -56,13 +56,13 @@ Para escalar la cuenta sin caer en penalizaciones algorítmicas, separamos la **
 
 ---
 
-## 4. 📅 Calendario de Publicación: Campamento PAES M1
+## 4. 📅 Calendario de Publicación: Estrategia de Triple Impacto Diario
 
 | Turno | Formato y Emoción | Canal y Horario | Acción de Conversión |
 | :--- | :--- | :--- | :--- |
-| **Almuerzo (13:30)** | **Cazador de Errores / Método**<br>(Consola Error / Consola Pasos) | Video TikTok / Reel (50s) | Story Reel (13:35): *«El 80% cae en esto... mira la comprobación»*. |
-| **Noche (20:30)** | **Simulación Visual / Reto**<br>(Consola Reto / Pizarra Acrílica) | Video TikTok / Reel (55s) | Debate activo en comentarios forzando retención > 100%. |
-| **Cierre Noche (21:15)** | **Story Quiz Interactivo** | Historia de Instagram con encuesta A/B | **DM Directo:** Mensaje personalizado a cada alumno que vota la opción incorrecta. |
+| **Diurno 1 (12:30)** | **Cazador de Errores / Alerta**<br>(Consola Error / Consola Pasos) | Video TikTok / Reel (50s) | **Alerta PAES:** Story (12:45) con sticker «¿Habrías caído?». Fijado de clases PAES M1 a $18.000/h. |
+| **Diurno 2 (17:30)** | **Reto Interactivo / Mito**<br>(Consola Reto / Consola Mito) | Video TikTok / Reel (55s) | **Debate Viral:** Debate activo en comentarios + Story (17:45) con quiz de 2 opciones. |
+| **Nocturno (21:15)** | **Dato Nocturno** 🌙<br>(Consola Noche: Índigo / Oro) | Video TikTok / Reel (55s) | **Fascinación & Nivelación:** Guardados masivos + Story (21:30) «¿Sabías esto?». Captación de Cálculo Universitario ($20.000–$25.000/h). |
 
 ---
 
@@ -72,8 +72,8 @@ Para escalar la cuenta sin caer en penalizaciones algorítmicas, separamos la **
 2. **Cero Fórmulas Desnudas:** Toda ecuación debe tener su dibujo o animación gráfica viva en la parte inferior (Manim en vivo).
 3. **Resolución Vertical Hacia Abajo (Regla #13):** Despeje estrictamente descendente respetando el signo igual ($=$) como eje de simetría. Prohibidas las cadenas horizontales con flechas ($A = B \rightarrow C$).
 4. **Anclaje Cartesiano («De Dónde Nace»):** Todo punto $(x, y)$ graficado sobre curvas o funciones lleva líneas segmentadas (`DashedLine`) de proyección a los ejes X e Y para vincular magnitudes físicas con el plano.
-5. **Rotación Visual Anti-Clones (5 Formatos):** Prohibido repetir tema o paleta en videos consecutivos. Cada video rota entre Pasos (Cian), Error (Rojo), Mito (Morado), Reto (Verde) y Pizarra (Cobalto). Portadas 100% alineadas al tema.
+5. **Rotación Visual Anti-Clones (6 Formatos):** Prohibido repetir tema o paleta en videos consecutivos. Cada video rota entre Pasos (Cian), Error (Rojo), Mito (Morado), Reto (Verde), Pizarra (Cobalto) y Noche (Índigo Lunar). Portadas 100% alineadas al tema.
 6. **Cámara Vertical Estable:** `camara: quieta` en álgebra y aritmética para no recortar términos contra el borde de la pantalla 9:16.
 7. **Cero Venta Directa en Audio (Anti-Shadowban):** Prohibido decir precios, WhatsApp o links en la locución. El audio se dedica 100% a retener y activar gatillos virales (compartir, guardar, comentar).
-8. **Comentario Fijado Obligatorio (Conversión a $18.000/h):** Todo video subido debe llevar inmediatamente el comentario fijado del Profe como lead magnet para cerrar clases particulares por mensaje privado / WhatsApp.
+8. **Comentario Fijado Obligatorio (Conversión a $18.000/h y $25.000/h):** Todo video subido debe llevar inmediatamente el comentario fijado del Profe como lead magnet para cerrar clases particulares por mensaje privado / WhatsApp.
 
