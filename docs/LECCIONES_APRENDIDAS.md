@@ -262,15 +262,17 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
 
 ---
 
-## 18. 🌙 Formato y Tema «Datos Nocturnos» (`consola_noche` / `molde: dato_nocturno`)
+## 18. 📐 Formato y Tema «Consola · Blackprint» (`consola_noche` / `molde: dato_nocturno`)
 * **Psicología y Franja Horaria:** 
-  * Turno nocturno oficial (20:30 a 23:00 hrs). El estudiante está descansando en cama con luz tenue y receptividad a la curiosidad profunda, la fascinación conceptual y los secretos matemáticos/físicos que no se explican en el colegio.
-* **Atmósfera y Paleta Oficial:**
-  * Fondo: Azul Medianoche casi negro (`#070A12`) con degradado espacial.
-  * Acento principal: Índigo Lunar Eléctrico (`#6366F1`).
-  * Destellos y llamada de atención: Oro Estelar (`#F59E0B` / `#FACC15`).
-  * Rótulo/Badge en video: `DATO NOCTURNO` 🌙.
-  * Portada oficial: `portada.estilo: noche` (resplandor índigo, badge con `estrella.png` y detalle en oro estelar).
+  * Turno nocturno oficial (21:15 a 23:00 hrs). El estudiante y universitario está en cama con luz tenue y receptividad a la curiosidad profunda, la fascinación conceptual y los secretos matemáticos/físicos explicados con rigor técnico.
+* **Atmósfera y Paleta Blackprint Oficial (Cero Emojis / Full Ingeniería):**
+  * **Cero stickers:** Se suprimen los emojis 3D (`emojis: false`) para lograr una sobriedad y seriedad técnica impecable.
+  * **Lienzo CAD:** Fondo Negro Obsidiana mate profundo (`#05070B` a `#020305`) que apaga los píxeles en pantallas OLED.
+  * **Trazos Vectoriales:** Blanco Titanio Puro (`#FFFFFF`) para fórmulas y texto de alta nitidez.
+  * **Acento de Telemetría:** Oro Industrial (`#F59E0B`) para cotas, puntos críticos y palabras activas.
+  * **Proyecciones Cartesianas:** Cian Láser (`#38BDF8`) en líneas segmentadas (`DashedLine`) hacia los ejes.
+  * **Rótulo Oficial:** `BLACKPRINT` 📐 en la cabecera.
+  * **Portada Oficial:** `portada.estilo: noche` (caja obsidiana mate, resplandor oro industrial y badge con `escuadra.png`).
 * **Mapeo de Conversión y Negocio:**
   * Atrae directamente al segmento de alta exigencia (postulantes a Medicina, Ingeniería y alumnos de primer año universitario).
   * Posiciona la oferta de tutorías particulares de Nivelación Universitaria (Cálculo Diferencial e Integral, Álgebra Lineal, Mecánica Clásica) a tarifas premium ($20.000 a $25.000/h).
