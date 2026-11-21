@@ -1,0 +1,116 @@
+titulo: |-
+  DATO NOCTURNO:
+  ¿Por qué 2⁻³ = 1/8?
+materia: matematica
+nivel: "Dato Nocturno"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+gancho:
+  texto: "¿Por qué un exponente negativo no da un número negativo?"
+  voz: "Dato Nocturno: ¿por qué dos a la menos tres no da menos ocho, sino un octavo?"
+  tex: '2^{-3} \stackrel{?}{=} \frac{1}{8}'
+
+enunciado:
+  texto: "Un exponente negativo no cambia el signo: invierte la operación."
+  voz: "Un exponente negativo jamás cambia el signo. En ingeniería, significa división sucesiva."
+  destacar:
+    - "2^{-3} = \\frac{1}{8}"
+
+pasos:
+  - nota: "El origen en el neutro multiplicativo"
+    tex: '2^0 = 1 \quad \xrightarrow{\div 2} \quad 2^{-1} = \frac{1}{2}'
+    voz: "Partimos en uno. Al reducir el exponente, divides entre dos. Dos a la menos uno es un medio."
+    destacar:
+      - '2^{-1} = \frac{1}{2}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-3.5, 3.0]
+      marcar: [-3.0, -1.0, 0.0]
+
+  - nota: "La cascada hacia el octavo"
+    tex: '2^{-2} = \frac{1}{4} \quad \xrightarrow{\div 2} \quad 2^{-3} = \frac{1}{8}'
+    voz: "Vuelves a dividir: la mitad de un medio es un cuarto. Y su mitad es exactamente un octavo."
+    destacar:
+      - '2^{-3} = \frac{1}{8}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-3.5, 3.0]
+      marcar: [-3.0, -1.0, 0.0]
+
+  - nota: "Demostración formal del cociente"
+    tex: '2^{-3} = \frac{2^0}{2^3} = \frac{1}{8}'
+    voz: "Analíticamente: dos a la cero es uno, y abajo queda dos al cubo. El resultado es un octavo."
+    destacar:
+      - '\frac{1}{8}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-3.5, 3.0]
+      marcar: [-3.0, -1.0, 0.0]
+
+resultado:
+  tex: 'a^{-n} = \frac{1}{a^n} \quad (a \neq 0)'
+  texto: "El exponente negativo invierte la base, no cambia su signo."
+  voz: "La regla de oro: el exponente negativo no hace negativo al número; lo invierte hacia el denominador."
+
+verificacion:
+  texto: "En el plano cartesiano, la curva y = 2ˣ es siempre positiva y asintótica al eje X."
+  voz: "En el plano cartesiano: para cualquier equis negativo, la curva siempre es positiva y jamás toca el cero."
+
+reto:
+  texto: "¿Cuánto es (-2)⁻³ y cuánto es -(2)⁻³?"
+  voz: "Ahora tú antes de dormir: ¿cuánto da menos dos con paréntesis a la menos tres, y sin paréntesis?"
+
+cierre:
+  texto: "Guarda este dato nocturno y compártelo con tu compañero"
+  voz: "Guarda este dato nocturno para tu certamen o la PAES, y compártelo con tu compañero."
+  emoji: logo
+
+portada:
+  estilo: noche
+  badge: "DATO NOCTURNO"
+  emoji_badge: escuadra.png
+  titular: |-
+    ¿POR QUÉ 2⁻³ = 1/8?
+    EXPONENTES NEGATIVOS
+  pregunta: "¿POR QUÉ NO DA -8?"
+  alerta: "2⁻³ = 1/8 (PLANO CAD)"
+  emoji_alerta: engranaje.png
+  detalle: "2⁻³ -> 1/8 (División sucesiva)"
+  pie: "Plano Técnico · Tu Profe Industrial"
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO 🌙"
+    titulo: |-
+      EL MISTERIO DEL
+      EXPONENTE NEGATIVO
+    pregunta: |-
+      ¿Cuánto es:
+      3⁻² ?
+    opcion_a: "1/9  («Se invierte la potencia»)"
+    opcion_b: "-9  («Da número negativo»)"
+
+metadatos:
+  titulo: '¿Por qué 2⁻³ = 1/8 y no -8? 📐 Dato Nocturno'
+  descripcion: 'En el Dato Nocturno de hoy: demostración técnica de por qué los exponentes negativos generan fracciones (a⁻ⁿ = 1/aⁿ) y no números negativos, mediante cascada analítica y la curva y = 2ˣ en Manim.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#datosnocturnos'
+    - '#ingenieria'
+    - '#matematica'
+    - '#calculo'
+    - '#paes'
+    - '#paesm1'
+    - '#aprendeentiktok'
+    - '#chile'
