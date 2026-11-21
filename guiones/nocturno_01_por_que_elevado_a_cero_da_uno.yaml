@@ -1,0 +1,123 @@
+titulo: |-
+  DATO NOCTURNO:
+  ¿Por qué a⁰ = 1?
+materia: matematica
+nivel: "Dato Nocturno"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+gancho:
+  texto: "¿Por qué todo número elevado a 0 es 1?"
+  voz: "¿Te has preguntado por qué cualquier número elevado a cero da uno y no cero?"
+  tex: 'a^0 \stackrel{?}{=} 1'
+  emoji: estrella
+
+enunciado:
+  texto: "El secreto de a⁰ = 1 explicado con la curva 2ˣ."
+  voz: "No es una regla inventada. La matemática no funciona por magia, funciona por simetría."
+  destacar:
+    - "a^0 = 1"
+
+pasos:
+  - nota: "Escalera descendente de potencias"
+    tex: '2^3 = 8 \quad \xrightarrow{\div 2} \quad 2^2 = 4'
+    voz: "Mira el patrón: al bajar el exponente, divides por dos. De ocho pasas a cuatro."
+    destacar:
+      - "2^2 = 4"
+    emoji: divide
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-2.0, 3.5]
+      marcar: [0.0, 1.0, 2.0]
+
+  - nota: "El paso hacia el cero"
+    tex: '2^1 = 2 \quad \xrightarrow{\div 2} \quad 2^0 = 1'
+    voz: "Vuelves a dividir: dos a la uno es dos. Y dos entre dos da exactamente uno."
+    destacar:
+      - "2^0 = 1"
+    emoji: idea
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-2.0, 3.5]
+      marcar: [0.0, 1.0, 2.0]
+
+  - nota: "Demostración algebraica"
+    tex: '\frac{a^n}{a^n} = a^{n-n} = a^0 \implies a^0 = 1'
+    voz: "Por división de potencias restas exponentes y da a a la cero. Pero toda cantidad sobre sí misma es uno."
+    destacar:
+      - "a^0 = 1"
+    emoji: cerebro
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-2.0, 3.5]
+      marcar: [0.0, 1.0, 2.0]
+
+resultado:
+  tex: 'a^0 = 1 \quad (a \neq 0)'
+  texto: "Por simetría algebraica, a⁰ siempre es 1."
+  voz: "Por coherencia lógica del plano y del álgebra, todo número a la cero es uno."
+  emoji: correcto
+
+verificacion:
+  texto: "Comprobación: la curva exponencial y = 2ˣ corta el eje en (0, 1)."
+  voz: "Comprobémoslo en el gráfico: la curva corta al eje vertical exactamente en el punto cero coma uno."
+
+reto:
+  texto: "¿Cuánto da (-3)⁰ y cuánto da -3⁰?"
+  voz: "Ahora tú antes de dormir: ¿cuánto da menos tres con paréntesis a la cero, y sin paréntesis? Coméntalo abajo."
+  emoji: piensa
+
+cierre:
+  texto: "Guarda este dato nocturno para tu repaso"
+  voz: "Guarda este video para tu repaso y sígueme para más datos nocturnos."
+  emoji: logo
+
+portada:
+  estilo: noche
+  badge: "DATO NOCTURNO"
+  emoji_badge: estrella.png
+  titular: |-
+    ¿POR QUÉ a⁰ = 1?
+    EL SECRETO DEL CERO
+  pregunta: "¿POR QUÉ NO DA CERO?"
+  alerta: "2^0 = 1 (POR SIMETRÍA)"
+  emoji_alerta: cerebro.png
+  detalle: "2^0 -> 1 (Escalera descendente)"
+  pie: "La matemática no es magia, es simetría"
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO 🌙"
+    titulo: |-
+      EL MISTERIO DEL
+      EXPONENTE CERO
+    pregunta: |-
+      ¿Cuánto es el valor de:
+      -3^0 (sin paréntesis)?
+    opcion_a: "1  («Todo a la 0 es 1»)"
+    opcion_b: "-1  («El menos queda fuera»)"
+
+metadatos:
+  titulo: '¿Por qué cualquier número elevado a 0 es 1? 🌙 Dato Nocturno'
+  descripcion: '¿Por qué a⁰ = 1 y no 0? Revelamos el secreto de las potencias con la escalera descendente y la curva exponencial animada en Manim.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#datosnocturnos'
+    - '#matematica'
+    - '#paes'
+    - '#paesm1'
+    - '#calculo'
+    - '#ingenieria'
+    - '#ciencia'
+    - '#aprendeentiktok'
+    - '#chile'
