@@ -271,11 +271,22 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * **Trazos Vectoriales:** Blanco Titanio Puro (`#FFFFFF`) para fórmulas y texto de alta nitidez.
   * **Acento de Telemetría:** Oro Industrial (`#F59E0B`) para cotas, puntos críticos y palabras activas.
   * **Proyecciones Cartesianas:** Cian Láser (`#38BDF8`) en líneas segmentadas (`DashedLine`) hacia los ejes.
-  * **Rótulo Oficial:** `BLACKPRINT` 📐 en la cabecera.
+  * **Rótulo Oficial:** Chip `DATO NOCTURNO` 🌙 en la cabecera (comunicación inmediata con la audiencia).
   * **Portada Oficial:** `portada.estilo: noche` (caja obsidiana mate, resplandor oro industrial y badge con `escuadra.png`).
 * **Mapeo de Conversión y Negocio:**
   * Atrae directamente al segmento de alta exigencia (postulantes a Medicina, Ingeniería y alumnos de primer año universitario).
   * Posiciona la oferta de tutorías particulares de Nivelación Universitaria (Cálculo Diferencial e Integral, Álgebra Lineal, Mecánica Clásica) a tarifas premium ($20.000 a $25.000/h).
+
+---
+
+## 19. 🔬 Estándar de Nitidez Óptica Titanio (>20:1) y Despeje de Cuadro
+* **Principio de Claridad Láser:**
+  * El estándar visual descubierto en Blackprint se convierte en la norma de nitidez para todas las plantillas del motor:
+    * **Fórmulas en Blanco Titanio Puro (`#FFFFFF`):** Cero tonos grises o desgastados en las ecuaciones principales.
+    * **Contraste de Fondo:** Relación de contraste mayor a 20:1 respecto al fondo para eliminar halos borrosos y compresión sucia de códec.
+    * **Supresión de Ruido Visual:** Prohibido saturar el encuadre vertical 9:16 con stickers decorativos cuando el ejercicio involucre gráficos continuos (`grafico_funcion`, funciones o geometría). El 100% de la atención y del bitrate de video debe invertirse en los trazos matemáticos, los ejes cartesianos y las líneas de cota.
+    * **Subtítulos de Alta Definición:** Contorno sólido negro (`borde: 6`, sombra `2`) y palabra activa en color de acento de alta luminancia, garantizando legibilidad instantánea incluso en pantallas móviles pequeñas.
+
 
 
 

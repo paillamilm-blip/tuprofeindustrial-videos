@@ -1,15 +1,15 @@
 titulo: |-
-  BLACKPRINT:
+  DATO NOCTURNO:
   ¿Por qué a⁰ = 1?
 materia: matematica
-nivel: "Blackprint Ingeniería"
+nivel: "Dato Nocturno"
 tema: consola_noche
 molde: dato_nocturno
 camara: quieta
 
 gancho:
   texto: "¿Por qué todo número elevado a 0 es 1?"
-  voz: "En el Blackprint de esta noche: ¿por qué cualquier número elevado a cero da uno y no cero?"
+  voz: "En el Dato Nocturno de hoy: ¿por qué cualquier número elevado a cero da uno y no cero?"
   tex: 'a^0 \stackrel{?}{=} 1'
 
 enunciado:
@@ -69,16 +69,16 @@ verificacion:
 
 reto:
   texto: "¿Cuánto da (-3)⁰ y cuánto da -3⁰?"
-  voz: "Ahora tú en el Blackprint: ¿cuánto da menos tres con paréntesis a la cero, y sin paréntesis? Deja tu respuesta abajo."
+  voz: "Ahora tú antes de dormir: ¿cuánto da menos tres con paréntesis a la cero, y sin paréntesis? Deja tu respuesta abajo."
 
 cierre:
-  texto: "Guarda este Blackprint para tu estudio"
-  voz: "Guarda este Blackprint para tu estudio y sígueme para más análisis de ingeniería y matemáticas."
+  texto: "Guarda este dato nocturno para tu estudio"
+  voz: "Guarda este dato nocturno para tu estudio y sígueme para más análisis de ingeniería y matemáticas."
   emoji: logo
 
 portada:
   estilo: noche
-  badge: "BLACKPRINT DE INGENIERÍA"
+  badge: "DATO NOCTURNO"
   emoji_badge: escuadra.png
   titular: |-
     ¿POR QUÉ a⁰ = 1?
@@ -91,7 +91,7 @@ portada:
 
 historias:
   encuesta:
-    badge: "BLACKPRINT · TELEMETRÍA 📐"
+    badge: "DATO NOCTURNO 🌙"
     titulo: |-
       EL MISTERIO DEL
       EXPONENTE CERO
@@ -102,11 +102,11 @@ historias:
     opcion_b: "-1  («El menos queda fuera»)"
 
 metadatos:
-  titulo: '¿Por qué cualquier número elevado a 0 es 1? 📐 Blackprint de Ingeniería'
-  descripcion: 'En el Blackprint de esta noche: demostración técnica de por qué a⁰ = 1 mediante la escalera descendente de potencias y la curva exponencial y = 2ˣ en Manim.'
+  titulo: '¿Por qué cualquier número elevado a 0 es 1? 📐 Dato Nocturno'
+  descripcion: 'En el Dato Nocturno de hoy: demostración técnica de por qué a⁰ = 1 mediante la escalera descendente de potencias y la curva exponencial y = 2ˣ en Manim.'
   hashtags:
     - '#tuprofeindustrial'
-    - '#blackprint'
+    - '#datosnocturnos'
     - '#ingenieria'
     - '#matematica'
     - '#calculo'
