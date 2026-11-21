@@ -260,4 +260,20 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
     * **Álgebra cuadrática:** Parábola cartesiana viva mostrando las raíces como intersecciones reales con el eje X.
     * **Comparaciones aritméticas / Magnitudes puras:** Diagramas de barras comparativas o balanzas.
 
+---
+
+## 18. 🌙 Formato y Tema «Datos Nocturnos» (`consola_noche` / `molde: dato_nocturno`)
+* **Psicología y Franja Horaria:** 
+  * Turno nocturno oficial (20:30 a 23:00 hrs). El estudiante está descansando en cama con luz tenue y receptividad a la curiosidad profunda, la fascinación conceptual y los secretos matemáticos/físicos que no se explican en el colegio.
+* **Atmósfera y Paleta Oficial:**
+  * Fondo: Azul Medianoche casi negro (`#070A12`) con degradado espacial.
+  * Acento principal: Índigo Lunar Eléctrico (`#6366F1`).
+  * Destellos y llamada de atención: Oro Estelar (`#F59E0B` / `#FACC15`).
+  * Rótulo/Badge en video: `DATO NOCTURNO` 🌙.
+  * Portada oficial: `portada.estilo: noche` (resplandor índigo, badge con `estrella.png` y detalle en oro estelar).
+* **Mapeo de Conversión y Negocio:**
+  * Atrae directamente al segmento de alta exigencia (postulantes a Medicina, Ingeniería y alumnos de primer año universitario).
+  * Posiciona la oferta de tutorías particulares de Nivelación Universitaria (Cálculo Diferencial e Integral, Álgebra Lineal, Mecánica Clásica) a tarifas premium ($20.000 a $25.000/h).
+
+
 
