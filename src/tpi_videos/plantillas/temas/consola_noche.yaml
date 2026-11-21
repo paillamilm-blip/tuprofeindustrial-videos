@@ -1,34 +1,36 @@
-# Familia Consola · NOCHE (Datos Nocturnos).
-# Versión Noche Estelar: fondo azul noche espacial con índigo eléctrico (#6366F1) y oro estelar (#F59E0B).
-nombre: Consola · Noche
-descripcion: 'Azul noche espacial con índigo eléctrico y destellos de oro estelar: curiosidades matemáticas y física nocturna.'
-rotulo: DATO NOCTURNO
+# Familia Consola · BLACKPRINT (Ingeniería & Datos Nocturnos).
+# Versión Blackprint CAD: Negro obsidiana mate (#05070B a #020305),
+# blanco titanio puro (#FFFFFF) y cotas de telemetría en oro industrial (#F59E0B) y cian (#38BDF8).
+nombre: Consola · Blackprint
+descripcion: 'Plano técnico de ingeniería en negro obsidiana mate, blanco titanio y cotas de telemetría en oro.'
+rotulo: BLACKPRINT
 marco: pizarra
 resplandor: false
 colores:
-  fondo: '#070A12'
-  panel: '#101524'
+  fondo: '#05070B'
+  panel: '#0B0F17'
   borde: '#1E293B'
-  titulos: '#F8FAFC'
-  texto: '#F1F5F9'
+  titulos: '#FFFFFF'
+  texto: '#F8FAFC'
   formulas: '#FFFFFF'
-  tenue: '#94A3B8'
-  acento: '#6366F1'
-  exito: '#22C55E'
-  cuadricula: '#818CF8'
+  tenue: '#64748B'
+  acento: '#F59E0B'
+  exito: '#10B981'
+  cuadricula: '#38BDF8'
   error: '#EF4444'
-materias: {matematica: '#6366F1', fisica: '#6366F1', ingenieria: '#6366F1'}
+materias: {matematica: '#F59E0B', fisica: '#F59E0B', ingenieria: '#F59E0B'}
 tipografia:
   titulos: {familia: Montserrat, grosor: HEAVY, mayusculas: true}
   texto: {familia: Montserrat, grosor: SEMIBOLD}
-nota: {rol: texto, escala: 1.0, color: acento}
+nota: {rol: texto, escala: 0.95, color: acento}
 formulas_negrita: true
-fondo: {tipo: degradado, degradado: ['#0A0E1A', '#060810']}
+fondo: {tipo: degradado, degradado: ['#05070B', '#020305']}
 subtitulos:
   fuente: Montserrat Black
-  tamano: 84
+  tamano: 80
   color: '#FFFFFF'
-  color_activo: '#818CF8'
+  color_activo: '#F59E0B'
+  color_borde: '#05070B'
   borde: 6
   sombra: 2
   posicion_y: 0.82
@@ -37,7 +39,7 @@ subtitulos:
   max_caracteres: 18
   resaltar: true
 animacion: {titulos: plumon}
-emojis: true
+emojis: false
 layout:
   banda_subtitulo: 0.28
   banda_panel: 0.0
@@ -47,4 +49,4 @@ gramatica:
   panel: false
   mapa_color: true
   micro: true
-  paleta_pasos: ['#6366F1', '#818CF8', '#F59E0B', '#38BDF8', '#22C55E', '#A78BFA']
+  paleta_pasos: ['#F59E0B', '#38BDF8', '#FFFFFF', '#10B981', '#FCD34D']
