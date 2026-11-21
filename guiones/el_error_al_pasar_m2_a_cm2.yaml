@@ -3,10 +3,14 @@
 #
 # Revisión automática: fórmulas compiladas y cálculos revisados por la IA (sin observaciones).
 
-titulo: "El error al pasar m² a cm²"
-materia: ingenieria
-nivel: "enseñanza media (Chile)"
+titulo: |-
+  PAES M1:
+  ¿1 m² equivale a 100 cm²?
+materia: matematica
+nivel: "PAES M1"
+tema: consola_error
 molde: mito_realidad
+camara: quieta
 
 gancho:
   texto: "¿1 m² equivale a 100 cm²?"
