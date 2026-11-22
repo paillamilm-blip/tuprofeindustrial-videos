@@ -309,6 +309,15 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * **Llamados Nativos de Alto Rendimiento:** El CTA final debe impulsar las métricas prioritarias de 2026: *«Guarda este ejercicio»* (Saves) y *«Compártelo con quien rinda la PAES este año»* (Sends per reach).
   * **Conversión Segura (Inbound):** La conversión vive exclusivamente en el enlace oficial de la Biografía hacia WhatsApp Business y en respuestas automatizadas a comentarios autorizados (API oficial de Meta).
 
+---
+
+## 21. 📐 Didáctica Integral y Componentes Visuales Obligatorios ("Si hablas de una figura, muestra todos sus componentes")
+* **Regla:** Ningún objeto geométrico o gráfico puede aparecer como un simple trazo hueco o incompleto. Debe desglosar visualmente los componentes exactos de los que habla la locución:
+  * **Si se habla de área / conversión de unidades (ej. $1\text{ m}^2 = 10.000\text{ cm}^2$):** La figura (el cuadrado) debe mostrar **todos sus componentes**: la base horizontal ($100\text{ cm}$), la altura vertical ($100\text{ cm}$) y el área interna calculada ($A = 10.000\text{ cm}^2$).
+  * **Si se habla de triángulos (Pitágoras):** Debe mostrar cateto $a$, cateto $b$, hipotenusa $c$ y el ángulo recto ($\llcorner$).
+  * **Si se habla de funciones (cuadráticas/exponenciales):** Debe mostrar la curva viva, sus ejes rotulados y los puntos de corte/raíces que interactúan con el problema.
+* **Causa raíz evitada:** Figuras ambiguas o fórmulas desconectadas del dibujo. El estudiante debe ver en pantalla la relación matemática física exacta de lo que el profesor está explicando.
+
 
 
 

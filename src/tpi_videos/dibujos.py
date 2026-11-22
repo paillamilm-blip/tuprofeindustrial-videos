@@ -913,6 +913,22 @@ def poligono_regular(
         26,
     )
 
+    if figura.lados == 4 or "altura" in marcas:
+        # En el cuadrado o cuando se pide altura: muestra el lado vertical izquierdo bien afuera para no topar con el centro
+        medida(
+            f"{_numero_latex(figura.lado)}{_sufijo(figura)}",
+            [izq_base[0] - 0.75, (abajo + arriba) / 2, 0.0],
+            22,
+        )
+
+    if "area" in marcas:
+        total_area = round(figura.lado * figura.lado, 2)
+        medida(
+            f"A = {_numero_latex(total_area)}{_sufijo(figura)}²",
+            [0.0, (abajo + arriba) / 2, 0.0],
+            21,
+        )
+
     if "perimetro" in marcas:
         # Arriba, donde no hay nada: n lados iguales dan la vuelta entera.
         total = figura.lados * figura.lado

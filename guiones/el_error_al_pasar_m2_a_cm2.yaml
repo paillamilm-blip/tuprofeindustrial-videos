@@ -40,6 +40,7 @@ pasos:
       tipo: poligono_regular
       lados: 4
       lado: '100 cm'
+      anotar: ['altura']
   - nota: "Factor real"
     tex: '1\ \text{m}^2 = 10000\ \text{cm}^2'
     voz: "Un metro cuadrado son diez mil centímetros cuadrados."
@@ -49,6 +50,7 @@ pasos:
       tipo: poligono_regular
       lados: 4
       lado: '100 cm'
+      anotar: ['altura', 'area']
   - nota: "Multiplicamos"
     tex: 'A = 2,5 \cdot 10000'
     voz: "Multiplicamos dos coma cinco por diez mil."
@@ -56,6 +58,7 @@ pasos:
       tipo: poligono_regular
       lados: 4
       lado: '100 cm'
+      anotar: ['altura', 'area']
 
 resultado:
   tex: 'A = 25000\ \text{cm}^2'

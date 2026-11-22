@@ -66,7 +66,7 @@ MARCAS_PLACA = ("centro", "isotermas")
 MARCAS_FLUJO = ("esfuerzo",)
 
 # Lo que se puede anotar en un polígono regular.
-MARCAS_POLIGONO = ("apotema", "radio", "angulo_central", "angulo_interior", "perimetro")
+MARCAS_POLIGONO = ("apotema", "radio", "angulo_central", "angulo_interior", "perimetro", "area", "altura")
 
 # Lo que se puede anotar en un triángulo rectángulo.
 MARCAS_TRIANGULO = ("angulo_recto", "catetos", "hipotenusa", "pitagoras")
