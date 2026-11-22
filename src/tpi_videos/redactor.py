@@ -405,7 +405,7 @@ class PasoIA(BaseModel):
         default_factory=list,
         description=(
             'Hasta 2 marcas: con "poligono", de "apotema", "radio", "angulo_central", "angulo_interior", '
-            '"perimetro"; '
+            '"perimetro", "area", "altura"; '
             'con "proyectil", de "alcance", "altura_maxima", "componentes", "tiempo"; '
             'con "circulo", de "seno", "coseno", "tangente"; '
             'con "solido" o "solido3d", de "volumen", "area"; '

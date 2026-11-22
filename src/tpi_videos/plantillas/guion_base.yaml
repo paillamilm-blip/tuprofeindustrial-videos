@@ -41,10 +41,20 @@ pasos:
     voz: "El error común es creer esto. ¡Eso está mal!"
     error: true
     emoji: "❌"
+    visual:
+      tipo: barras
+      categorias:
+        - "Mito 5"
+        - "Real 7"
   - nota: "Forma correcta"
     tex: 'x = \text{correcto}'
     voz: "La forma correcta de resolverlo es esta."
     emoji: "💡"
+    visual:
+      tipo: barras
+      categorias:
+        - "Mito 5"
+        - "Real 7"
 
 resultado:
   tex: 'x = \text{resultado}'
