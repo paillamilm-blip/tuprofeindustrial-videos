@@ -1,0 +1,124 @@
+titulo: |-
+  Dato Nocturno:
+  ¿Por qué no se puede dividir por cero?
+materia: matematica
+nivel: "Nivelación"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+gancho:
+  texto: "¿Por qué 1 / 0 rompe las matemáticas?"
+  voz: "¿Por qué está estrictamente prohibido dividir por cero en matemáticas?"
+  tex: '\frac{1}{0} = \text{¿?}'
+  emoji: "🤯"
+
+enunciado:
+  texto: "Desde el colegio te dicen que no se puede dividir por cero, pero casi nadie te explica qué pasa en el plano cartesiano."
+  voz: "Todos los profesores te dicen que no dividas por cero, pero casi nadie te muestra qué ocurre con la gráfica."
+  destacar:
+    - "dividir por cero"
+
+pasos:
+  - nota: "Acercarse al cero por la derecha"
+    tex: '\frac{1}{0{,}1} = 10 \implies \lim_{x \to 0^+} \frac{1}{x} = +\infty'
+    voz: "Al dividir uno entre números cada vez más chicos como cero coma uno, el resultado explota hacia más infinito."
+    destacar:
+      - '+\infty'
+    emoji: "📈"
+    visual:
+      tipo: grafico_funcion
+      funcion: "1 / x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [0.2, 5.0]
+      marcar: [1.0, 2.0]
+
+  - nota: "Acercarse al cero por la izquierda"
+    tex: '\frac{1}{-0{,}1} = -10 \implies \lim_{x \to 0^-} \frac{1}{x} = -\infty'
+    voz: "Pero si te acercas por los negativos, la curva se desploma hacia menos infinito. ¡Dos caminos opuestos!"
+    destacar:
+      - '-\infty'
+    emoji: "📉"
+    visual:
+      tipo: grafico_funcion
+      funcion: "1 / x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [0.2, 5.0]
+      marcar: [1.0, 2.0]
+
+  - nota: "El colapso del álgebra"
+    tex: '0 \cdot a = 0 \cdot b \implies a = b \quad \text{(Falso)}'
+    voz: "Si pudieras dividir por cero, podrías demostrar que uno es igual a dos y toda la ciencia colapsaría."
+    destacar:
+      - "a = b"
+    emoji: "💡"
+    visual:
+      tipo: grafico_funcion
+      funcion: "1 / x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [0.2, 5.0]
+      marcar: [1.0]
+
+resultado:
+  tex: '\frac{1}{0} \implies \text{Indefinido (Asíntota)}'
+  texto: "Dividir por cero no da infinito: es indefinido porque no converge a un único valor real."
+  voz: "Dividir por cero es una indeterminación absoluta. Por eso no existe ningún número real que lo resuelva."
+  emoji: "🏆"
+
+verificacion:
+  texto: "En cálculo, f(x) = 1/x tiene una asíntota vertical en x = 0, rompiendo la continuidad."
+  voz: "En cálculo universitario, esto se conoce como una asíntota vertical donde la función se rompe."
+
+reto:
+  texto: "¿Cuánto da 0 / 0? ¿Cero, uno o infinito?"
+  voz: "Ahora tú antes de dormir: ¿cuánto da cero dividido entre cero? ¿Cero, uno o infinito? Coméntalo abajo."
+  emoji: "🤔"
+
+cierre:
+  texto: "Guarda este video para tu repaso nocturno"
+  voz: "Guarda este dato nocturno y compártelo con tu compa que trasnocha estudiando."
+  emoji: logo
+
+portada:
+  estilo: noche
+  badge: "DATO NOCTURNO · CÁLCULO"
+  emoji_badge: cerebro.png
+  titular: |-
+    ¿POR QUÉ NO SE PUEDE
+    DIVIDIR POR CERO?
+  pregunta: "¿DA INFINITO O INDEFINIDO?"
+  alerta: "¡COLAPSA TODA EL ÁLGEBRA!"
+  emoji_alerta: fuego.png
+  detalle: "La curva 1/x choca con +infinito y -infinito a la vez"
+  pie: "Blackprint Nocturno · Análisis matemático y cálculo universitario"
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO"
+    titulo: |-
+      ¿CUÁNTO DA 1 / 0?
+    pregunta: |-
+      Según el límite
+      en el plano real:
+    opcion_a: "Da Infinito (∞)"
+    opcion_b: "Es Indefinido (Asíntota)"
+
+metadatos:
+  titulo: '¿Por qué está prohibido dividir por cero? 🌙 El colapso del álgebra'
+  descripcion: 'Explicación geométrica de por qué no se puede dividir por cero analizando la curva 1/x, límites laterales y asíntotas verticales.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#datosnocturnos'
+    - '#calculo'
+    - '#algebra'
+    - '#matematica'
+    - '#ingenieria'
+    - '#ciencia'
+    - '#aprendeentiktok'
+    - '#chile'
