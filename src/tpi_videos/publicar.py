@@ -282,7 +282,12 @@ def _limpiar(textos: TextosPublicacion) -> TextosPublicacion:
 
 
 def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
-    etiquetas = " ".join(textos.hashtags)
+    # Estrategia 2026: IG máximo 5 hashtags; TikTok 1 a 5 temáticos sin etiquetas genéricas
+    prohibidos = {"#fyp", "#parati", "#viral", "#foryou", "#paratii", "#lentejas", "#foryoupage"}
+    etiquetas_limpias = [h for h in textos.hashtags if h.lower() not in prohibidos]
+    etiquetas_ig = " ".join(etiquetas_limpias[:5])
+    etiquetas_tiktok = " ".join(etiquetas_limpias[:5])
+    etiquetas_yt = " ".join(textos.hashtags[:8])
     return "\n".join(
         [
             f"# Kit de publicación · {guion.titulo}",
@@ -292,15 +297,19 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
             "",
             textos.descripcion_youtube,
             "",
-            etiquetas,
+            etiquetas_yt,
             "",
             "## TikTok",
-            f"{textos.texto_tiktok} {etiquetas}",
+            f"{textos.texto_tiktok} {etiquetas_tiktok}",
+            "",
+            "> 💡 **Tip TikTok 2026:** Marca siempre «Contenido generado por IA». Responde preguntas en comentarios durante la primera hora.",
             "",
             "## Instagram Reels",
             textos.texto_instagram,
             "",
-            etiquetas,
+            etiquetas_ig,
+            "",
+            "> 🔍 **SEO Instagram & Google:** Primeros 125 caracteres optimizados para búsqueda. CTA enfocado en envíos por DM.",
             "",
             "## Historias (Instagram & TikTok Stories)",
             "",

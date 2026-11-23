@@ -178,7 +178,7 @@ Así explican los mejores divulgadores de matemática y ciencia en video corto. 
 - metadatos es obligatorio: el texto con el que se publica el video en YouTube Shorts, Instagram Reels y TikTok.
 - metadatos.titulo: máximo 70 caracteres, pensado para que den ganas de tocarlo (CTR): una pregunta o un dato concreto con su número, sin revelar el resultado ni prometer lo que el video no muestra. Puede llevar 1 emoji al final.
 - metadatos.descripcion: 2 o 3 frases cortas que digan qué se aprende y terminen con una pregunta para los comentarios. Sin hashtags dentro.
-- metadatos.hashtags: de 8 a 12, en español, en minúscula, sin tildes, sin espacios ni signos, cada uno con #. Siempre #tuprofeindustrial; después la materia y el tema (#fisica, #tiroparabolico), el público (#estudiantes, #paes, #tecnicoprofesional) y el formato según lo que enseña (#ejerciciosresueltos solo si hay ejercicio; para un dato o un mito, #sabiasque o #mitos). Un hashtag con espacios o signos hace que el motor rechace el guion.
+- metadatos.hashtags: de 3 a 6 hashtags específicos (norma 2026 para no ser penalizado en IG ni TikTok), en español, en minúscula, sin tildes, sin espacios ni signos, cada uno con #. Siempre #tuprofeindustrial; después la materia y el tema puntual (#paesm1, #geometria). PROHIBIDO usar etiquetas genéricas como #fyp, #parati, #viral o #foryou. Un hashtag con espacios o signos hace que el motor rechace el guion.
 
 ## Ejemplo de una buena respuesta
 Enunciado: "Se deja caer una piedra desde 20 metros de altura. ¿Cuánto tarda en llegar al suelo? Usa g = 9,8 m/s²."

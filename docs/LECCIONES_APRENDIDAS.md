@@ -318,6 +318,37 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * **Si se habla de funciones (cuadráticas/exponenciales):** Debe mostrar la curva viva, sus ejes rotulados y los puntos de corte/raíces que interactúan con el problema.
 * **Causa raíz evitada:** Figuras ambiguas o fórmulas desconectadas del dibujo. El estudiante debe ver en pantalla la relación matemática física exacta de lo que el profesor está explicando.
 
+---
+
+## 22. 📱 Estrategia Dual TikTok vs Instagram (Guía Estratégica 2026)
+* **Principio de Diferenciación de Ecosistemas:**
+  * Publicar exactamente el mismo copy y estructura en ambas redes reduce el alcance. Cada algoritmo premia señales opuestas en 2026.
+* **Normas Estrictas de Hashtags:**
+  * **Instagram:** Máximo **3 a 5 hashtags hiperespecíficos** (ej: `#paesm1 #matematicas #geometria #demre #tuprofeindustrial`). *Evidencia Metricool 2026:* Posts con exceso de hashtags sufrieron -31% de vistas y -33% de interacciones. Meta eliminó el seguimiento de hashtags y fijó límite oficial de 5.
+  * **TikTok:** **1 a 5 hashtags descriptivos del tema real**. *Evidencia:* Tráfico por hashtags creció +114% interanual.
+  * **PROHIBICIÓN TOTAL:** Jamás incluir `#fyp`, `#parati`, `#viral`, `#foryou`, `#lentejas`. Diluyen la categorización algorítmica y restringen la distribución hacia audiencias cualificadas.
+* **Llamados a la Acción (CTA) Diferenciados:**
+  * **Instagram (Métrica Rey = Sends per Reach):** El algoritmo de Reels (confirmado por Adam Mosseri) prioriza los **envíos por DM** por sobre los comentarios y likes para llegar a no-seguidores. CTA obligatorio: *«Envíaselo a tu compañero que rinde la PAES este año»* o *«Compártelo con quien necesite salvar Geometría»*.
+  * **TikTok (Métrica Rey = Retención + Conversación):** La retención de los primeros 3 segundos (Skip Rate < 60%) y la tasa de finalización son la llave. Al cierre, **formular una pregunta abierta** eleva comentarios un +26%.
+  * **PROHIBIDO TERMINANTEMENTE:** Pedir *"dale like"* o *"deja tu me gusta"*. Los datos demuestran que pedir likes **reduce las interacciones un -60%** en TikTok.
+* **SEO Social e Indexación en Buscadores (Google y Bing):**
+  * Desde julio de 2025, el contenido público de cuentas profesionales de Instagram es indexado por Google y Bing.
+  * Los primeros **125 caracteres del caption** deben contener la frase exacta que un alumno o apoderado buscaría (ej. *"Cómo resolver ecuaciones cuadráticas PAES M1"*).
+  * Multimodalidad obligatoria: la palabra clave debe ser **pronunciada en el audio** (subtítulos Whisper / transcripción algorítmica) y **aparecer en pantalla** en los primeros 3 segundos.
+
+---
+
+## 23. 🇨🇱 Realismo de Monetización en Chile y Embudos Operativos (2026)
+* **Estado de Plataformas en Chile (a Noviembre 2026):**
+  * **TikTok Shop & Creator Rewards:** NO disponibles en Chile. No basar ingresos en vistas pagadas de TikTok.
+  * **Instagram Gifts (Regalos en Reels):** Reportado disponible para Chile (cuentas profesionales +18, >500 seguidores). Activar en Panel Profesional.
+  * **Instagram Suscripciones:** Activo (>10K seguidores).
+* **Los 3 Embudos que Sí Convierten en Chile hoy:**
+  1. **Reel/TikTok → Comentario/Palabra Clave → Cierre por DM o WhatsApp Business:** Gran parte de las compras de clases particulares ($15k-$25k/hr) se cierran por chat 1-a-1.
+  2. **Reel → Enlace en Bio → Contacto Directo:** Enlace limpio hacia WhatsApp de clases (+56 9 5793 6649).
+  3. **Canal de Difusión de Instagram:** Espacio sin algoritmo para primicias, ejercicios diarios y alertas de cupos disponibles.
+
+
 
 
 

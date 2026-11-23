@@ -51,6 +51,9 @@ _SIMBOLOS_PROBLEMATICOS = {
     "—": "un guion largo",
     "–": "un guion medio",
 }
+_TERMINOS_SHADOWBAN = ("whatsapp", "link en bio", "link en la bio", "enlace en bio", "enlace en la bio")
+_TERMINOS_LIKE = ("dale like", "deja tu like", "dame un like", "deja un like", "tu me gusta", "deja tu me gusta")
+_HASHTAGS_PROHIBIDOS_2026 = {"fyp", "parati", "viral", "foryou", "paratii", "lentejas", "foryoupage"}
 
 
 def estimar_segundos(texto: str) -> float:
@@ -307,6 +310,27 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                         "(ej.: 'metros por segundo', 'al cuadrado', 'igual a').",
                     )
                 )
+        texto_bajo = texto.lower()
+        for term in _TERMINOS_SHADOWBAN:
+            if term in texto_bajo:
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Anti-Shadowban (Regla #20): la voz contiene «{term}». "
+                        "Las plataformas detectan desvío de tráfico y restringen el alcance. Toda conversión debe ser inbound.",
+                    )
+                )
+        for term in _TERMINOS_LIKE:
+            if term in texto_bajo:
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Optimización Algorítmica (Regla #22): la voz pide likes («{term}»). "
+                        "Pedir likes reduce un 60% la interacción en TikTok. Usa 'guarda este ejercicio', 'envíaselo a tu compañero' o una pregunta abierta.",
+                    )
+                )
 
     # Pedagogía
     if len(guion.pasos) > 7:
@@ -403,6 +427,28 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
 
     for problema in problemas_de_molde(guion):
         avisos.append(Aviso("advertencia", "molde", problema))
+
+    if guion.metadatos and guion.metadatos.hashtags:
+        etiquetas_limpias = [h.lstrip("#").lower() for h in guion.metadatos.hashtags]
+        prohibidos = [h for h in etiquetas_limpias if h in _HASHTAGS_PROHIBIDOS_2026]
+        if prohibidos:
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    "metadatos",
+                    f"Hashtags prohibidos (Regla #22): #{', #'.join(prohibidos)}. "
+                    "TikTok e Instagram diluyen la categorización con etiquetas genéricas; usa 3 a 5 temáticas específicas.",
+                )
+            )
+        if len(guion.metadatos.hashtags) > 6:
+            avisos.append(
+                Aviso(
+                    "sugerencia",
+                    "metadatos",
+                    f"Estrategia 2026 (Regla #22): el guion tiene {len(guion.metadatos.hashtags)} hashtags. "
+                    "En Instagram el exceso reduce vistas (-31%) y TikTok premia 1 a 5 temáticos precisos.",
+                )
+            )
 
     return Revision(
         segundos=segundos,
