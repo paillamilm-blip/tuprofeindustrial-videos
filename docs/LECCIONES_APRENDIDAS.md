@@ -23,7 +23,7 @@ Este documento recopila las lecciones técnicas, visuales y de contenido derivad
   2. **`ERROR`** → `consola_error`: Fondo Carbón (`#0B0E14`) / Rojo Carmesí Eléctrico (`#EF4444`). Chip superior: `ERROR`.
   3. **`MITO`** → `consola_mito`: Fondo Obsidiana (`#0B0E14`) / Púrpura Cyber (`#A855F7`). Pantalla dividida Mito vs Realidad. Chip superior: `MITO`.
   4. **`RETO`** → `consola_reto`: Fondo Grafito (`#0B0F19`) / Verde Esmeralda Eléctrico (`#22C55E`). Chip superior: `RETO`.
-  5. **`DATO`** → `pizarra_acrilica`: Fondo Blanco Hielo (`#F8FAFC`) / Azul Cobalto (`#2563EB`). Trazos tipo plumón de alta visibilidad. Chip superior: `DATO`.
+  5. **`EXAMEN`** → `consola_examen` (alias `pizarra_acrilica`): Fondo Blanco Hielo (`#F8FAFC`) / Azul Cobalto (`#2563EB`). Simulador universal de preguntas de prueba real (Media, PAES M1/M2, Certámenes universitarios e ingeniería). Rótulo: `EXAMEN`.
 * **Causa raíz evitada:** No aplicar `molde: mito_realidad` a todos los guiones por defecto. El molde y tema deben rotar armónicamente.
 
 ---
@@ -294,7 +294,7 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
 * **Principio Anti-Ceguera de Feed (Creative Fatigue):**
   * Queda estrictamente prohibido usar un fondo gris neutro idéntico en múltiples formatos. Al publicar 3 videos diarios (21 a la semana), la repetición del fondo induce abandono temprano en los primeros 0.5 segundos.
   * **Ecosistema Oficial de 6 Atmósferas Calibradas:**
-    1. **Pizarra Acrílica (`pizarra_acrilica`):** Gradiente blanco hielo satinado (`#FFFFFF → #E2E8F0`) con trazos azul noche `#0F172A` y acento azul Klein `#2563EB`. Faro luminoso diurno para PAES y geometría formal.
+    1. **Consola Examen (`consola_examen` / `pizarra_acrilica`):** Gradiente blanco hielo satinado (`#FFFFFF → #E2E8F0`) con trazos azul noche `#0F172A` y acento azul Klein `#2563EB`. Simulador universal de preguntas reales (PAES M1/M2, Certámenes universitarios y preguntas de la audiencia) en formato facsímil oficial de alto contraste. Faro luminoso diurno (12:30 CLT).
     2. **Consola Pasos (`consola_pasos`):** Atmósfera azul abisal profundo (`#070D18 → #020408`) con acento cian tecnológico `#38BDF8`.
     3. **Consola Error (`consola_error`):** Atmósfera carbón volcánico (`#16080A → #050102`) con acento coral alerta `#EF4444`. Psicológicamente activa la atención ante trampas DEMRE.
     4. **Consola Mito (`consola_mito`):** Atmósfera amatista noche (`#0F0618 → #030106`) con acento púrpura cibernético `#A855F7`.

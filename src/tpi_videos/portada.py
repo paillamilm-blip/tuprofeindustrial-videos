@@ -166,6 +166,7 @@ PALETAS["consola_mito"] = PALETAS["morado"]
 PALETAS["consola_reto"] = PALETAS["verde"]
 PALETAS["consola_pasos"] = PALETAS["cian"]
 PALETAS["pizarra_acrilica"] = PALETAS["ambar"]
+PALETAS["consola_examen"] = PALETAS["ambar"]
 PALETAS["cuaderno_del_profe"] = PALETAS["naranja"]
 
 
@@ -183,7 +184,7 @@ def inferir_paleta(guion: Guion) -> str:
             return "cian"
         if any(k in t for k in ["noche", "nocturno", "blackprint"]):
             return "noche"
-        if any(k in t for k in ["acrilica", "pizarra"]):
+        if any(k in t for k in ["examen", "acrilica", "pizarra"]):
             return "ambar"
         if any(k in t for k in ["cuaderno"]):
             return "naranja"
