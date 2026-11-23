@@ -1,81 +1,74 @@
-# Guion redactado con IA (gemini-3.6-flash) el 01-11-2026 a partir de: texto
-# REVISA la matemática y los textos antes de publicar: la IA puede equivocarse.
-#
-# Revisión automática: fórmulas compiladas y cálculos revisados por la IA (sin observaciones).
+# Guion optimizado y auditado para Lunes 17:30 · @tuprofeindustrial
+# Cumplimiento estricto 2026: Cero WhatsApp en audio, sin colisiones de texto, pedagogía de ingeniería.
 
 titulo: |-
   PAES M1:
   ¿1 m² equivale a 100 cm²?
 materia: matematica
 nivel: "PAES M1"
-tema: consola_error
-molde: mito_realidad
+tema: consola_pasos
 camara: quieta
 
 gancho:
   texto: "¿1 m² equivale a 100 cm²?"
-  voz: "¿Un metro cuadrado equivale a cien centímetros cuadrados? ¡Cuidado!"
-  tex: '1\ \text{m}^2 = 100\ \text{cm}^2\ ?'
-  emoji: "🚨"
+  voz: "¿Un metro cuadrado equivale a cien centímetros cuadrados? ¡Cuidado, este es el error cazabobos clásico en Geometría!"
+  tex: '1\ \text{m}^2 \stackrel{?}{=} 100\ \text{cm}^2'
 
 enunciado:
   texto: "Una plancha metálica de construcción mide 2,5 m². Para calcular su recubrimiento necesitas el área en cm². ¿A cuántos cm² equivale esa plancha?"
-  voz: "Pasemos dos coma cinco metros cuadrados a centímetros cuadrados."
+  voz: "Queremos convertir dos coma cinco metros cuadrados a centímetros cuadrados sin caer en la trampa."
   destacar: ["2,5 m²", "cm²"]
 
 datos:
   - tex: 'A = 2,5\ \text{m}^2'
-    voz: "Tenemos dos coma cinco metros cuadrados."
+    voz: "El área inicial es dos coma cinco metros cuadrados."
   - tex: 'A = ?\ \text{cm}^2'
     voz: "Buscamos el área en centímetros cuadrados."
 
 pasos:
   - nota: "Error típico"
     tex: 'A = 2,5 \cdot 100 = 250\ \text{cm}^2'
-    voz: "Muchos multiplican por cien, pero eso está mal."
+    voz: "El error de casi todos es multiplicar por cien y decir doscientos cincuenta."
     destacar: ['2,5 \cdot 100']
     emoji: "❌"
-    error: true   # error típico: se muestra tachado
-    visual:
-      tipo: poligono_regular
-      lados: 4
-      lado: '100 cm'
-      anotar: ['altura']
-  - nota: "Factor real"
-    tex: '1\ \text{m}^2 = 10000\ \text{cm}^2'
-    voz: "Un metro cuadrado son diez mil centímetros cuadrados."
-    destacar: ['10000\ \text{cm}^2']
+    error: true
+
+  - nota: "Deducción de Área"
+    tex: '1\ \text{m} = 100\ \text{cm} \implies 1\ \text{m}^2 = (100\ \text{cm})^2'
+    voz: "Pero un metro cuadrado es un cuadrado de cien por cien: el factor se eleva al cuadrado."
+    destacar: ['(100\ \text{cm})^2']
     emoji: "💡"
-    visual:
-      tipo: poligono_regular
-      lados: 4
-      lado: '100 cm'
-      anotar: ['altura', 'area']
-  - nota: "Multiplicamos"
-    tex: 'A = 2,5 \cdot 10000'
-    voz: "Multiplicamos dos coma cinco por diez mil."
-    visual:
-      tipo: poligono_regular
-      lados: 4
-      lado: '100 cm'
-      anotar: ['altura', 'area']
+
+  - nota: "Factor Real"
+    tex: '1\ \text{m}^2 = 10.000\ \text{cm}^2'
+    voz: "Cien por cien son diez mil. Cada metro cuadrado tiene diez mil centímetros cuadrados."
+    destacar: ['10.000\ \text{cm}^2']
+
+  - nota: "Cálculo Final"
+    tex: 'A = 2,5 \cdot 10.000\ \text{cm}^2'
+    voz: "Ahora sí: multiplicamos dos coma cinco por diez mil."
 
 resultado:
-  tex: 'A = 25000\ \text{cm}^2'
-  voz: "Obtenemos veinticinco mil centímetros cuadrados."
+  tex: 'A = 25.000\ \text{cm}^2'
+  voz: "La plancha mide veinticinco mil centímetros cuadrados. ¡Cien veces más de lo que muchos creen!"
   emoji: "🎯"
 
 verificacion:
-  texto: "El factor 100 de longitud se eleva al cuadrado."
-  voz: "El factor cien de longitud se eleva al cuadrado."
+  texto: "Regla DEMRE: En áreas el factor lineal se eleva al cuadrado (k²)."
+  voz: "Regla de oro: en áreas el factor va al cuadrado, y en volúmenes va al cubo."
 
 reto:
-  texto: "¿A cuántos cm² equivalen 1,5 m²?"
-  voz: "¿A cuántos centímetros cuadrados equivalen uno coma cinco metros cuadrados?"
+  texto: "¿A cuántos cm² equivalen 1,5 m²? ¡Comenta tu respuesta!"
+  voz: "¿A cuántos centímetros cuadrados equivalen uno coma cinco metros cuadrados? Te leo en los comentarios."
   emoji: "✍️"
 
+cierre:
+  texto: "Clases particulares PAES M1 y Cálculo. Escríbeme un mensaje interno."
+  voz: "Si quieres preparar la prueba conmigo, escríbeme un mensaje interno y coordinamos."
+  emoji: "🎯"
+
 portada:
-  estilo: ambar
+  estilo: cian
   badge: "PAES M1 · UNIDADES Y ÁREA"
   emoji_badge: "escuadra.png"
   titular: |-

@@ -2317,13 +2317,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if hasattr(self, "datos_fijos") and self.datos_fijos is not None:
             salen.append(self.datos_fijos)
         for linea in self.pila:
-            salen += [m for m in linea.mobs if m is not self.ultima]
+            salen += [m for m in linea.mobs]
+        if self.ultima is not None and self.ultima not in salen:
+            salen.append(self.ultima)
         with self.hablar(r.voz, "resultado") as tr:
-            mapa = c.coincidencias(self.ultima, eq) if self.ultima is not None else None
-            if mapa is not None:
-                aparecer = [TransformMatchingTex(self.ultima, eq, key_map=mapa)]
-            else:
-                aparecer = [Write(eq)] + ([FadeOut(self.ultima)] if self.ultima is not None else [])
+            aparecer = [Write(eq)]
             if barra is not None:
                 self.add(barra)
                 aparecer.append(barra.animate.move_to(caja))
