@@ -73,3 +73,26 @@ reto:
   texto: "¿A cuántos cm² equivalen 1,5 m²?"
   voz: "¿A cuántos centímetros cuadrados equivalen uno coma cinco metros cuadrados?"
   emoji: "✍️"
+
+portada:
+  estilo: ambar
+  badge: "PAES M1 · UNIDADES Y ÁREA"
+  emoji_badge: "escuadra.png"
+  titular: |-
+    ¿1 m² ES 100 cm²?
+    ¡ERROR CLÁSICO!
+  pregunta: "¿MULTIPLICAS POR 100 O POR 10.000?"
+  alerta: "¡EL FACTOR 100 VA AL CUADRADO!"
+  emoji_alerta: "alerta.png"
+  detalle: "1 m² = (100 cm)² = 10.000 cm²"
+  pie: "Las áreas siempre escalan al cuadrado"
+
+metadatos:
+  titulo: "¿1 m² equivale a 100 cm²? Trampa de unidades PAES M1 📏"
+  descripcion: "¿Cómo convertir metros cuadrados a centímetros cuadrados sin equivocarte en la PAES M1? El factor lineal se eleva al cuadrado: un metro cuadrado son 10.000 cm²."
+  hashtags:
+    - "#tuprofeindustrial"
+    - "#paesm1"
+    - "#geometria"
+    - "#unidades"
+    - "#demre"

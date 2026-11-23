@@ -62,3 +62,26 @@ verificacion:
 reto:
   texto: "¿Cuánto da (x + 6) / 6? ¡Comenta tu respuesta!"
   voz: "¿Cuánto da equis más seis partido en seis? Déjalo en los comentarios."
+
+portada:
+  estilo: rojo
+  badge: "PAES M1 · TRAMPA DE ÁLGEBRA"
+  emoji_badge: "fuego.png"
+  titular: |-
+    ¿TACHAS EL DOS?
+    ¡ERROR FATAL!
+  pregunta: "¿QUEDA x O x/2 + 1?"
+  alerta: "¡EN UNA SUMA NUNCA SE TACHA!"
+  emoji_alerta: "incorrecto.png"
+  detalle: "(x + 2)/2 = x/2 + 1  ≠  x"
+  pie: "Regla PAES: solo se simplifica lo que multiplica"
+
+metadatos:
+  titulo: "¡No simplifiques tachando el dos! Trampa PAES M1 ❌"
+  descripcion: "¿Cómo simplificar fracciones algebraicas con suma en la PAES M1? Jamás taches términos que están sumando. Aprende la forma correcta en 40 segundos."
+  hashtags:
+    - "#tuprofeindustrial"
+    - "#paesm1"
+    - "#algebra"
+    - "#fracciones"
+    - "#demre"

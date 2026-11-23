@@ -86,16 +86,16 @@ cierre:
   emoji: logo
 
 portada:
-  estilo: cian
+  estilo: morado
   badge: "PAES M1 · GEOMETRÍA 3D"
-  emoji_badge: cerebro.png
+  emoji_badge: rayo.png
   titular: |-
     ¿DUPLICAS LA ARISTA?
-    ¡NO ES EL DOBLE DE VOLUMEN!
+    ¡NO ES EL DOBLE!
   pregunta: "¿CRECE 2, 4 U 8 VECES?"
   alerta: "¡CRECE 8 VECES! V₂ = 2³ V₁ = 8V₁"
   emoji_alerta: fuego.png
-  detalle: "El volumen se expande en las 3 direcciones a la vez"
+  detalle: "El volumen escala al cubo: 2³ = 8"
   pie: "Pregunta clásica de semejanza y cuerpos 3D en la PAES"
 
 historias:

@@ -87,6 +87,19 @@ reto:
   voz: "Tu turno nocturno: si giras un cuarto de vuelta, ¿qué número obtienes? Déjamelo en comentarios."
   emoji: "✍️"
 
+portada:
+  estilo: noche
+  badge: "DATO NOCTURNO · LA FÓRMULA MÁS BELLA"
+  emoji_badge: "cerebro.png"
+  titular: |-
+    LA FÓRMULA MÁS
+    BELLA DEL MUNDO
+  pregunta: "¿CÓMO e, i Y π SUMAN CERO?"
+  alerta: "¡e^(iπ) + 1 = 0!"
+  emoji_alerta: "estrella.png"
+  detalle: "Une 5 constantes clave: e, i, π, 1 y 0"
+  pie: "Blackprint Nocturno · Trigonometría y cálculo unificados"
+
 metadatos:
   titulo: "¿Por qué la identidad de Euler da cero? 🌙"
   descripcion: "¿Por qué e, i, pi, uno y cero se unen en una sola ecuación perfecta? La identidad de Euler conecta el análisis, la geometría y la física cuántica. ¿Pudiste resolver el reto?"

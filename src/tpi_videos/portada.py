@@ -160,11 +160,36 @@ PALETAS: dict[str, dict[str, Any]] = {
     },
 }
 
+# Alias de temas para herencia visual automática y coherente:
+PALETAS["consola_error"] = PALETAS["rojo"]
+PALETAS["consola_mito"] = PALETAS["morado"]
+PALETAS["consola_reto"] = PALETAS["verde"]
+PALETAS["consola_pasos"] = PALETAS["cian"]
+PALETAS["pizarra_acrilica"] = PALETAS["ambar"]
+PALETAS["cuaderno_del_profe"] = PALETAS["naranja"]
+
 
 def inferir_paleta(guion: Guion) -> str:
-    """Deduce una paleta temática armónica según el contenido matemático/físico."""
-    if guion.tema and any(k in guion.tema.lower() for k in ["noche", "nocturno"]):
-        return "noche"
+    """Deduce una paleta temática armónica según el tema del video y su contenido."""
+    if guion.tema:
+        t = guion.tema.lower()
+        if any(k in t for k in ["error"]):
+            return "rojo"
+        if any(k in t for k in ["mito"]):
+            return "morado"
+        if any(k in t for k in ["reto"]):
+            return "verde"
+        if any(k in t for k in ["pasos"]):
+            return "cian"
+        if any(k in t for k in ["noche", "nocturno", "blackprint"]):
+            return "noche"
+        if any(k in t for k in ["acrilica", "pizarra"]):
+            return "ambar"
+        if any(k in t for k in ["cuaderno"]):
+            return "naranja"
+        if t in PALETAS:
+            return t
+
     texto_total = f"{guion.titulo} {guion.gancho.texto} {guion.enunciado.texto}".lower()
     if any(k in texto_total for k in ["obrero", "trabajador", "días", "inversa", "proporcionalidad"]):
         return "naranja"
@@ -356,16 +381,34 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         outline=paleta["box_border"],
         width=3,
     )
-    pregunta_txt = (
-        cfg.pregunta
-        if cfg and cfg.pregunta
-        else ("¿QUEDA EN EL MISMO PRECIO?" if "20%" in guion.gancho.texto else "¿CÓMO SE RESUELVE?")
-    )
+    if cfg and cfg.pregunta:
+        pregunta_txt = cfg.pregunta
+    elif guion.molde == "dato_nocturno":
+        pregunta_txt = "¿CUÁL ES EL SECRETO?"
+    elif guion.molde in ["mito_realidad", "tres_errores"]:
+        pregunta_txt = "¿VERDADERO O FALSO?"
+    elif guion.molde == "reto":
+        pregunta_txt = "¿LO PUEDES RESOLVER?"
+    elif "20%" in guion.gancho.texto:
+        pregunta_txt = "¿QUEDA EN EL MISMO PRECIO?"
+    else:
+        pregunta_txt = "¿CÓMO SE RESUELVE?"
     f_preg = _fuente_adaptada(pregunta_txt, f_extra, tam_inicial=44, max_ancho=800, min_tam=24)
     d.text((540, 905), pregunta_txt, font=f_preg, fill=(241, 245, 249), anchor="mm")
 
     # 6. Sello Alerta: FONDO BLANCO con BORDE DINÁMICO adaptado al texto
-    alerta_txt = cfg.alerta if cfg and cfg.alerta else "¡NO! EL 85% SE EQUIVOCA"
+    if cfg and cfg.alerta:
+        alerta_txt = cfg.alerta
+    elif guion.molde == "mito_realidad":
+        alerta_txt = "¡EL MITO QUEDA AL DESCUBIERTO!"
+    elif guion.molde == "tres_errores":
+        alerta_txt = "¡EL ERROR QUE MÁS PUNTOS CUESTA!"
+    elif guion.molde == "dato_nocturno":
+        alerta_txt = "¡RIGOR Y FASCINACIÓN TÉCNICA!"
+    elif guion.molde == "reto":
+        alerta_txt = "¡EL TEST DE 5 SEGUNDOS!"
+    else:
+        alerta_txt = "¡MÉTODO RÁPIDO PASO A PASO!"
     f_alerta = _fuente_adaptada(alerta_txt, f_black, tam_inicial=36, max_ancho=700, min_tam=20)
     bbox_al = f_alerta.getbbox(alerta_txt)
     w_al = bbox_al[2] - bbox_al[0]

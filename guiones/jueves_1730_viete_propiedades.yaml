@@ -94,6 +94,19 @@ reto:
   voz: "Tu turno: la ecuación es equis cuadrado menos siete equis más k igual a cero. Si una raíz es tres, ¿cuánto vale k?"
   emoji: "✍️"
 
+portada:
+  estilo: naranja
+  badge: "PAES M1 · TRUCO DE VIÈTE"
+  emoji_badge: "rayo.png"
+  titular: |-
+    HALLA k EN 5 SEG
+    ¡SIN FÓRMULA LARGA!
+  pregunta: "¿SUMA DE RAÍCES = -b/a?"
+  alerta: "¡x₁ + x₂ = 5 ⟹ k = 6!"
+  emoji_alerta: "cerebro.png"
+  detalle: "x₁ = 2  y  x₂ = 3  ⟹  k = 2 × 3 = 6"
+  pie: "Las relaciones de Viète ahorran minutos valiosos"
+
 metadatos:
   titulo: "¿Cómo hallar k con las propiedades de Viète? ⚡"
   descripcion: "¿Sabías que en la PAES no necesitas hacer la fórmula cuadrática para hallar parámetros? Con la suma -b/a y el producto c/a lo sacas en 20 segundos. ¿Resolviste el reto?"

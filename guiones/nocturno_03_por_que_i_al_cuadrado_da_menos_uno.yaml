@@ -42,6 +42,9 @@ pasos:
     voz: "Euler unió crecimiento y giro en una sola línea: e a la i pi más uno igual a cero."
     destacar:
       - 'e^{i\pi} + 1 = 0'
+    visual:
+      tipo: circulo_trig
+      angulo: 180
 
 resultado:
   tex: 'i^2 = -1 \iff \text{Giro de } 180^\circ'
@@ -58,3 +61,26 @@ cierre:
 reto:
   texto: "¿Cuánto vale i³? ¿A dónde apunta?"
   voz: "Reto nocturno: si rotamos noventa grados más, ¿cuánto vale i al cubo? Coméntalo antes de dormir."
+
+portada:
+  estilo: noche
+  badge: "DATO NOCTURNO · NÚMEROS COMPLEJOS"
+  emoji_badge: "cerebro.png"
+  titular: |-
+    ¿POR QUÉ i² = -1?
+    ¡NO ES UN INVENTO!
+  pregunta: "¿CÓMO SURGIÓ LA UNIDAD IMAGINARIA?"
+  alerta: "¡ES UN GIRO DE 180° EN EL PLANO!"
+  emoji_alerta: "rayo.png"
+  detalle: "i × i = Rotación 90° + 90° = -1"
+  pie: "Blackprint Nocturno · Geometría de los números complejos"
+
+metadatos:
+  titulo: "¿Por qué i² = -1? El secreto del plano complejo 🌙"
+  descripcion: "¿Por qué i al cuadrado da menos uno? No es un truco inventado, es una rotación exacta de 180 grados en el plano complejo. ¿Pudiste resolver el reto?"
+  hashtags:
+    - "#tuprofeindustrial"
+    - "#matematicas"
+    - "#numeroscomplejos"
+    - "#ingenieria"
+    - "#cienciachile"

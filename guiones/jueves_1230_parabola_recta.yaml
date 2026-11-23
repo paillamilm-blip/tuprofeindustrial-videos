@@ -94,6 +94,19 @@ reto:
   voz: "Tu turno: si la recta fuera y igual a dos x menos cinco, ¿se tocarían? Déjamelo en los comentarios."
   emoji: "✍️"
 
+portada:
+  estilo: cian
+  badge: "PAES M1 · PARÁBOLA Y RECTA"
+  emoji_badge: "objetivo.png"
+  titular: |-
+    ¿SE CORTAN O
+    SON TANGENTES?
+  pregunta: "¿CUÁNTOS PUNTOS DE CORTE TIENEN?"
+  alerta: "¡TANGENTES: EN UN SOLO PUNTO (1, 1)!"
+  emoji_alerta: "correcto.png"
+  detalle: "x² = 2x - 1  ⟹  (x - 1)² = 0  (Δ = 0)"
+  pie: "Iguala las dos ecuaciones para hallar las intersecciones"
+
 metadatos:
   titulo: "¿Parábola y recta se cortan en la PAES? 📐"
   descripcion: "¿Cómo saber si una recta y una parábola se intersectan o son tangentes? En la PAES M1 solo debes igualar y evaluar el discriminante. ¿Pudiste resolver el reto?"
