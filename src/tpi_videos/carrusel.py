@@ -55,16 +55,9 @@ def _logo_oficial(tamano: int = 56) -> Image.Image:
 
 
 def _crear_lienzo_base() -> tuple[Image.Image, ImageDraw.ImageDraw]:
-    """Crea el fondo minimalista con micro-cuadrícula arquitectónica tenue."""
+    """Crea el fondo minimalista limpio, sin cuadrícula para evitar sobrecarga visual."""
     im = Image.new("RGBA", (ANCHO, ALTO), COLOR_BG)
     d = ImageDraw.Draw(im)
-
-    # Cuadrícula técnica sutil (tinte 3% de teal de marca)
-    for x in range(0, ANCHO, 60):
-        d.line([(x, 0), (x, ALTO)], fill=(8, 118, 117, 7), width=1)
-    for y in range(0, ALTO, 60):
-        d.line([(0, y), (ANCHO, y)], fill=(8, 118, 117, 7), width=1)
-
     return im, d
 
 
