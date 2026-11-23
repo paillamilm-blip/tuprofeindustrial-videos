@@ -1250,6 +1250,67 @@ def circulo_trig(
     rad = float(np.radians(figura.grados))
     punto = np.array([radio * float(np.cos(rad)), radio * float(np.sin(rad)), 0.0])
 
+    if "complejo" in marcas:
+        # Plano Complejo de Argand auto-explicativo (La Prueba del Mudo):
+        eje_h = Arrow([-radio - 0.5, 0, 0], [radio + 0.8, 0, 0], buff=0, stroke_width=3, max_tip_length_to_length_ratio=0.15).set_color(col.tenue)
+        eje_v = Arrow([0, -radio - 0.4, 0], [0, radio + 0.7, 0], buff=0, stroke_width=3, max_tip_length_to_length_ratio=0.15).set_color(col.tenue)
+        circulo = Circle(radius=radio).set_stroke(col.cuadricula, 2.5, opacity=0.7)
+        rayas_c: list = [eje_h, eje_v, circulo]
+        parches, rótulos, puntos_vivos = VGroup(), VGroup(), []
+
+        def medida_c(texto: str, donde: np.ndarray, tam: float = 22, color_t: Any = None) -> None:
+            c_txt = color_t if color_t is not None else col.texto
+            rotulo = c.texto(texto, tam, BOLD if color_t is not None else SEMIBOLD, c_txt).move_to(donde)
+            fondo, rotulo = _parche(rotulo, papel, 0.16)
+            parches.add(fondo)
+            rótulos.add(rotulo)
+
+        # Rótulos de ejes: Re e Im
+        medida_c("Re", np.array([radio + 0.95, 0.28, 0.0]), tam=24, color_t=col.acento)
+        medida_c("Im", np.array([0.38, radio + 0.75, 0.0]), tam=24, color_t=col.acento)
+
+        p_uno = np.array([radio, 0.0, 0.0])
+        p_menos_uno = np.array([-radio, 0.0, 0.0])
+        p_i = np.array([0.0, radio, 0.0])
+
+        medida_c("+1", p_uno + np.array([0.15, -0.32, 0.0]), tam=22)
+        puntos_vivos.append(Dot(p_uno, radius=0.06, color=col.texto))
+
+        if figura.grados >= 90:
+            medida_c("+i", p_i + np.array([-0.30, 0.22, 0.0]), tam=24, color_t=col.acento)
+            puntos_vivos.append(Dot(p_i, radius=0.07, color=col.acento))
+
+        if figura.grados >= 180:
+            medida_c("-1", p_menos_uno + np.array([-0.25, -0.32, 0.0]), tam=24, color_t=col.acento)
+            puntos_vivos.append(Dot(p_menos_uno, radius=0.07, color=col.acento))
+
+        # Vector activo: flecha hacia el punto del ángulo actual
+        vector = Arrow(np.zeros(3), punto, buff=0, stroke_width=6, max_tip_length_to_length_ratio=0.22).set_color(col.acento)
+        rayas_c.append(vector)
+        puntos_vivos.append(Dot(punto, radius=0.08, color=col.acento))
+
+        # Arcos de rotación didácticos
+        if figura.grados == 90:
+            arco1 = Arc(radius=radio * 0.48, start_angle=0, angle=np.pi / 2).set_stroke(col.acento, 3.5)
+            rayas_c.append(arco1)
+            medida_c("× i  (90°)", np.array([radio * 0.52, radio * 0.52, 0.0]), tam=20, color_t=col.acento)
+            medida_c("1 · i = i", punto + np.array([0.82, -0.18, 0.0]), tam=22, color_t=col.acento)
+        elif figura.grados == 180:
+            arco1 = Arc(radius=radio * 0.48, start_angle=0, angle=np.pi / 2).set_stroke(col.tenue, 2.5)
+            arco2 = Arc(radius=radio * 0.48, start_angle=np.pi / 2, angle=np.pi / 2).set_stroke(col.acento, 3.5)
+            rayas_c.extend([arco1, arco2])
+            medida_c("× i", np.array([radio * 0.42, radio * 0.42, 0.0]), tam=18)
+            medida_c("× i", np.array([-radio * 0.42, radio * 0.42, 0.0]), tam=18, color_t=col.acento)
+            medida_c("i · i = i² = -1", np.array([0.0, -radio * 0.62, 0.0]), tam=24, color_t=col.acento)
+        else:
+            arco = Arc(radius=radio * 0.48, start_angle=0, angle=rad).set_stroke(col.acento, 3.5)
+            rayas_c.append(arco)
+            medida_c(f"{_numero_latex(figura.grados)}°", np.array([np.cos(rad / 2), np.sin(rad / 2), 0.0]) * radio * 0.55, tam=20)
+
+        todo_c = VGroup(*rayas_c, parches, *puntos_vivos, rótulos)
+        _encajar(todo_c, ancho, alto)
+        return Dibujo(mobs=todo_c, trazo=rayas_c, aparece=[*puntos_vivos, *rótulos])
+
     eje_h = Line([-radio - 0.35, 0, 0], [radio + 0.8, 0, 0], buff=0).set_stroke(col.tenue, 3)
     eje_v = Line([0, -radio - 0.25, 0], [0, radio + 0.25, 0], buff=0).set_stroke(col.tenue, 3)
     circulo = Circle(radius=radio).set_stroke(col.tenue, 4)

@@ -75,7 +75,7 @@ MARCAS_TRIANGULO = ("angulo_recto", "catetos", "hipotenusa", "pitagoras")
 MARCAS_PROYECTIL = ("alcance", "altura_maxima", "componentes", "tiempo")
 
 # Lo que se puede anotar en el círculo trigonométrico.
-MARCAS_CIRCULO = ("seno", "coseno", "tangente")
+MARCAS_CIRCULO = ("seno", "coseno", "tangente", "complejo", "giro")
 
 # Lo que se puede anotar en un sólido.
 MARCAS_SOLIDO = ("volumen", "area", "area_base", "altura", "radio", "lado", "generatriz")

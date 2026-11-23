@@ -1630,6 +1630,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if paso.visual is not None:
             texto_contexto = f"{paso.nota or ''} {paso.voz or ''} {' '.join(paso.destacar or [])} {paso.tex or ''}".lower()
             setattr(paso.visual, "_contexto_paso", texto_contexto)
+            setattr(paso.visual, "_es_error", getattr(paso, "error", False))
+            setattr(paso.visual, "_molde", getattr(self.guion, "molde", ""))
         porte = escala if escala is not None else (previo.escala_3d if previo is not None else None)
         encuadre = (porte, previo.luz_3d if previo is not None else None) if porte is not None else None
         marca = d.desde_vista.set(desde) if desde is not None else None

@@ -27,6 +27,8 @@ pasos:
     visual:
       tipo: circulo_trig
       angulo: 90
+      anotar:
+        - complejo
 
   - nota: "Paso 2: Segundo giro de noventa grados"
     tex: 'i \cdot i = i^2 = -1 \quad (180^\circ)'
@@ -36,6 +38,8 @@ pasos:
     visual:
       tipo: circulo_trig
       angulo: 180
+      anotar:
+        - complejo
 
   - nota: "La identidad más bella de Euler"
     tex: 'e^{i\pi} + 1 = 0'
@@ -45,6 +49,8 @@ pasos:
     visual:
       tipo: circulo_trig
       angulo: 180
+      anotar:
+        - complejo
 
 resultado:
   tex: 'i^2 = -1 \iff \text{Giro de } 180^\circ'
