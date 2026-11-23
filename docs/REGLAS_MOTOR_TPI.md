@@ -91,3 +91,32 @@ El dibujo técnico no puede ser estilísticamente neutro ni genérico. Su compos
    - **Misión visual:** El alumno debe sentirse en la planta o taller frente al fenómeno físico real.
    - **Tinta y acentos:** Cuerpos con espesor y volumen real (planchas de 20 cm, tanques con fluidos graduados, vigas con apoyos y reacciones, circuitos con flujo de corriente).
    - **Auto-explicatividad:** Los esfuerzos, tensiones y vectores de fuerza se dibujan aplicados exactamente en sus puntos de contacto reales.
+
+---
+
+## 6. Catálogo Oficial de los 7 Productos del Motor TPI (6 Videos + 1 Carrusel)
+
+El motor `tpi_videos` produce exactamente 7 tipos de productos estandarizados:
+
+### Los 6 Moldes de Video Vertical (9:16 para Reels, TikTok y Shorts):
+1. **`mito_realidad` (Mito vs Realidad):**
+   - Estructura: Afirmación incorrecta que casi todos creen → Demostración geométrica del fallo (en rojo alerta `#EF4444`) → Forma correcta y deducción → Resultado en recuadro.
+2. **`tres_errores` (3 Errores Frecuentes):**
+   - Estructura: 3 pasos consecutivos con `error: true` (tachas rojas y contador `✗ 1 de 3`) → Demostración limpia de la regla real → Resultado final.
+3. **`pov` (Punto de Vista / Simulación Real):**
+   - Estructura: Narrativa en 2ª persona («Estás en el certamen/taller y tienes que calcular...») → Desglose paso a paso con plano de ingeniería → Resultado numérico.
+4. **`reto` (Reto Interactivo):**
+   - Estructura: Ejercicio técnico resuelto en vivo → Desafío abierto en bloque `reto:` con incógnita brillante (\(?\)) → Llamado a comentar la respuesta.
+5. **`nadie_te_enseno` (Nadie te enseñó esto):**
+   - Estructura: Paradoja o propiedad contra-intuitiva en el gancho → Verificación rigurosa en el cuerpo del problema → Conclusión indiscutible.
+6. **`dato_nocturno` (Dato Nocturno / Blackprint):**
+   - Estructura: Mística y curiosidad matemática profunda para las 21:15 → Revelación geométrica (ej. plano de Argand con ejes $\text{Re}$, $\text{Im}$ y arcos de rotación $\times i$) → Cierre reflexivo.
+
+### El 7° Producto: El Carrusel Educativo (4:5 para Instagram y TikTok):
+7. **`carrusel` (Carrusel de 6 Láminas HD 1080×1350):**
+   - **Slide 1:** Portada viral gancho con badge de materia.
+   - **Slide 2:** Enunciado oficial tipo DEMRE / PAES / Certamen.
+   - **Slide 3:** Desarrollo algebraico-geométrico paso a paso.
+   - **Slide 4:** Descarte visual de alternativas trampa.
+   - **Slide 5:** Formulario Oficial de la Marca (Dossier coleccionable).
+   - **Slide 6:** Llamado a la acción nativo a mensaje interno (DM) para clases particulares.
