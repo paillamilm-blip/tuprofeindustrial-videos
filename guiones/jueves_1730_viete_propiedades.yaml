@@ -1,0 +1,105 @@
+titulo: |-
+  PAES M1:
+  El truco de las raíces de Viète
+materia: matematica
+nivel: "PAES M1"
+camara: quieta
+molde: reto
+tema: consola_reto
+
+gancho:
+  texto: "¿Cómo hallar k sin usar la fórmula larga?"
+  voz: "El truco de Viète para hallar el parámetro k en menos de treinta segundos."
+  tex: 'x^2 - 5x + k = 0 \quad (x_1 = 2)'
+  emoji: "⚡"
+
+enunciado:
+  texto: "En la ecuación x² - 5x + k = 0, una de sus raíces es 2. ¿Cuánto vale el parámetro k?"
+  voz: "En la ecuación equis cuadrado menos cinco equis más k igual a cero, una raíz es dos. ¿Cuánto vale k?"
+  destacar:
+    - "x² - 5x + k = 0"
+    - "2"
+
+datos:
+  - tex: 'a = 1, \quad b = -5, \quad c = k'
+    voz: "Identificamos los tres coeficientes de la ecuación cuadrática."
+  - tex: 'x_1 = 2'
+    voz: "Sabemos que la primera raíz vale dos."
+
+pasos:
+  - nota: "La suma de las raíces es -b/a"
+    tex: 'x_1 + x_2 = -\frac{b}{a} = -\frac{-5}{1} = 5'
+    voz: "Por las propiedades de Viète, la suma de las raíces es menos b partido por a, que da cinco."
+    destacar:
+      - "5"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 5*x + 6"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [0.0, 5.0]
+      marcar: [2.0, 3.0]
+
+  - nota: "Despejamos la segunda raíz"
+    tex: '2 + x_2 = 5 \implies x_2 = 3'
+    voz: "Como la primera raíz es dos, la segunda raíz tiene que ser tres para sumar cinco."
+    destacar:
+      - "x_2 = 3"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 5*x + 6"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [0.0, 5.0]
+      marcar: [2.0, 3.0]
+
+  - nota: "El producto de las raíces es c/a"
+    tex: 'x_1 \cdot x_2 = \frac{c}{a} = \frac{k}{1} = k'
+    voz: "Ahora usamos el producto de raíces: ce partido por a es k partido en uno, es decir, k."
+    destacar:
+      - "k"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 5*x + 6"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [0.0, 5.0]
+      marcar: [2.0, 3.0]
+
+  - nota: "Multiplicamos para hallar k"
+    tex: 'k = x_1 \cdot x_2 = 2 \cdot 3 = 6'
+    voz: "Multiplicamos dos por tres y obtenemos que k vale seis, sin hacer ninguna raíz cuadrada."
+    destacar:
+      - "6"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 5*x + 6"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [0.0, 5.0]
+      marcar: [2.0, 3.0]
+
+resultado:
+  texto: "El parámetro k es igual a 6."
+  tex: 'k = 6'
+  voz: "El parámetro k vale exactamente seis."
+  emoji: "🏆"
+
+verificacion:
+  texto: "Reemplazando x = 2: 2² - 5(2) + 6 = 4 - 10 + 6 = 0, se cumple a la perfección."
+  voz: "Si reemplazas equis por dos, cuatro menos diez más seis da cero: calza perfecto."
+
+reto:
+  texto: "¿Y si la ecuación fuera x² - 7x + k = 0 con x₁ = 3? ¿Cuánto vale k?"
+  voz: "Tu turno: la ecuación es equis cuadrado menos siete equis más k igual a cero. Si una raíz es tres, ¿cuánto vale k?"
+  emoji: "✍️"
+
+metadatos:
+  titulo: "¿Cómo hallar k con las propiedades de Viète? ⚡"
+  descripcion: "¿Sabías que en la PAES no necesitas hacer la fórmula cuadrática para hallar parámetros? Con la suma -b/a y el producto c/a lo sacas en 20 segundos. ¿Resolviste el reto?"
+  hashtags:
+    - "#tuprofeindustrial"
+    - "#paesm1"
+    - "#algebra"
+    - "#ecuaciones"
+    - "#demre"
