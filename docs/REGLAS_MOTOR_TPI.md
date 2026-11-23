@@ -57,3 +57,37 @@
 3. **Hashtags y Metadatos:**
    - Exactamente 3 a 5 hashtags específicos del nicho (`#tuprofeindustrial #paesm1 #geometria #demre`).
    - Cero hashtags spam prohibidos (`#fyp`, `#parati`, `#viral`).
+
+---
+
+## 5. Matriz de Diseño Visual por Arquetipo de Producto (El Dibujo Asume el ADN del Formato)
+El dibujo técnico no puede ser estilísticamente neutro ni genérico. Su composición, colorimetría, anotaciones y dinámica geométrica deben responder al arquetipo del producto que se está enseñando:
+
+1. **Arquetipo ERROR COMÚN / MITO VS REALIDAD (`consola_error`, `mito_realidad`, `tres_errores`):**
+   - **Misión visual:** Desmantelar la falsa intuición mostrando el error físicamente en la figura antes de corregirlo.
+   - **Tinta y acentos:** En el paso con `error: true`, la cota, arista, vector o segmento erróneo se dibuja y destaca en **Rojo Eléctrico Alerta (`col.error` / `#EF4444`)** con una tacha visual (\(❌\)) o badge de alerta.
+   - **Diferencia de escala / Pieza faltante:**
+     - Si el error confunde una escala ($100\text{ cm}^2$ vs $10.000\text{ cm}^2$), el dibujo contrasta la diminuta losa de $10 \times 10\text{ cm}$ contra la plancha real completa de $100 \times 100\text{ cm}$.
+     - Si el error olvida un término ($(a+b)^2 = a^2+b^2$), el dibujo resalta en rojo las dos áreas rectangulares $2ab$ que el alumno olvidó sumar.
+   - **Transición al éxito:** En el paso siguiente (`error: false`), el rojo se transmuta en cian neón (`col.acento`) o verde éxito (`col.exito`), sellando la corrección visual.
+
+2. **Arquetipo DATO NOCTURNO / BLACKPRINT (`consola_noche`, `dato_nocturno`):**
+   - **Misión visual:** Revelar la belleza y el sentido oculto tras fórmulas abstractas con elegancia oscura (terminal de alta ingeniería).
+   - **Tinta y acentos:** Fondo negro carbón satinado (`#080F18`), trazos luminiscentes cian neón (`#38BDF8`) e índigo (`#818CF8`).
+   - **Geometría profunda:** En números complejos, el plano de Argand con ejes $\text{Re}$ e $\text{Im}$, vectores que giran con arcos continuos de $90^\circ$ ($\times i$), demostrando por qué dos giros invierten el signo hacia $-1$ ($i^2 = -1$).
+   - **Auto-explicatividad:** Toda rotación y equivalencia se rotula en el propio gráfico para consumo contemplativo nocturno.
+
+3. **Arquetipo EJERCICIO PAES M1 / M2 / DEMRE (`consola_pasos`, `pizarra_acrilica`, paso a paso):**
+   - **Misión visual:** Simular el plano técnico de taller/ingeniería (Blueprint industrial).
+   - **Tinta y acentos:** Fondo de hoja cuadriculada técnica o pizarra acrílica. Cotas de ingeniería completas con líneas de extensión y flechas de acotado exactas.
+   - **Foco por paso:** La incógnita que se despeja en el paso se ilumina en cian brillante (`col.acento`), mientras las dimensiones conocidas permanecen en color tenue (`col.tenue`), guiando el ojo del estudiante sin perder el contexto global.
+
+4. **Arquetipo RETO / DESAFÍO INTERACTIVO (`consola_reto`, `reto`):**
+   - **Misión visual:** Dejar el problema en suspenso visual activo para forzar la interacción en comentarios.
+   - **Tinta y acentos:** Contorno en verde esmeralda o cian, incógnita final remarcada con un signo de interrogación brillante gigante (\(?\)) y flecha direccional.
+   - **Auto-explicatividad:** Todos los datos iniciales quedan nítidamente acotados en la figura para que el alumno no necesite pausar ni rebobinar para resolver el acertijo.
+
+5. **Arquetipo POV INDUSTRIAL / CASO REAL (`pov`, taller, física):**
+   - **Misión visual:** El alumno debe sentirse en la planta o taller frente al fenómeno físico real.
+   - **Tinta y acentos:** Cuerpos con espesor y volumen real (planchas de 20 cm, tanques con fluidos graduados, vigas con apoyos y reacciones, circuitos con flujo de corriente).
+   - **Auto-explicatividad:** Los esfuerzos, tensiones y vectores de fuerza se dibujan aplicados exactamente en sus puntos de contacto reales.
