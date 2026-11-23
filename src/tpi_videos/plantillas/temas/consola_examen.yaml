@@ -9,15 +9,15 @@ colores:
   fondo: '#F8FAFC'
   panel: '#FFFFFF'
   borde: '#CBD5E1'
-  titulos: '#0F172A'
+  titulos: '#172228'
   texto: '#1E293B'
-  formulas: '#0F172A'
+  formulas: '#172228'
   tenue: '#64748B'
-  acento: '#2563EB'
+  acento: '#087675'
   exito: '#16A34A'
-  cuadricula: '#0284C7'
+  cuadricula: '#087675'
   error: '#DC2626'
-materias: {matematica: '#2563EB', fisica: '#2563EB', ingenieria: '#2563EB'}
+materias: {matematica: '#087675', fisica: '#087675', ingenieria: '#087675'}
 tipografia:
   titulos: {familia: Montserrat, grosor: HEAVY, mayusculas: true}
   texto: {familia: Montserrat, grosor: SEMIBOLD}

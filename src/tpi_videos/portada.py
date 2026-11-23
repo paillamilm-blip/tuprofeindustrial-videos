@@ -158,6 +158,23 @@ PALETAS: dict[str, dict[str, Any]] = {
         "detalle_fill": (250, 204, 21),
         "flecha_color": (245, 158, 11, 255),
     },
+    "consola_examen": {
+        "fondo": "plano_noche.png",
+        "vineta": "vineta_cine.png",
+        "blend": 0.50,
+        "glow": (8, 118, 117, 85),
+        "badge_fill": (8, 118, 117, 245),
+        "badge_emoji": "escuadra.png",
+        "titular_l2_fill": (45, 212, 191),
+        "box_fill": (15, 25, 30, 245),
+        "box_border": (8, 118, 117, 220),
+        "alerta_fill": (255, 255, 255, 255),
+        "alerta_border": (8, 118, 117, 255),
+        "alerta_text": (8, 118, 117),
+        "alerta_emoji": "objetivo.png",
+        "detalle_fill": (45, 212, 191),
+        "flecha_color": (8, 118, 117, 255),
+    },
 }
 
 # Alias de temas para herencia visual automática y coherente:
@@ -165,8 +182,7 @@ PALETAS["consola_error"] = PALETAS["rojo"]
 PALETAS["consola_mito"] = PALETAS["morado"]
 PALETAS["consola_reto"] = PALETAS["verde"]
 PALETAS["consola_pasos"] = PALETAS["cian"]
-PALETAS["pizarra_acrilica"] = PALETAS["ambar"]
-PALETAS["consola_examen"] = PALETAS["ambar"]
+PALETAS["pizarra_acrilica"] = PALETAS["consola_examen"]
 PALETAS["cuaderno_del_profe"] = PALETAS["naranja"]
 
 
@@ -185,7 +201,7 @@ def inferir_paleta(guion: Guion) -> str:
         if any(k in t for k in ["noche", "nocturno", "blackprint"]):
             return "noche"
         if any(k in t for k in ["examen", "acrilica", "pizarra"]):
-            return "ambar"
+            return "consola_examen"
         if any(k in t for k in ["cuaderno"]):
             return "naranja"
         if t in PALETAS:
