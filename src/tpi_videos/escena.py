@@ -1325,7 +1325,6 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             color_destacado=self.col.acento,
         )
         contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde)
         # Ancla visual de la intro: el objeto del ejercicio (sólido 3D, circuito, gráfico…) aparece
         # junto al enunciado, antes de la matemática. Si no hay dibujo, el texto usa toda la zona.
         ancla = ancla_del_enunciado(self.guion.pasos, self.guion.gancho)
@@ -1335,8 +1334,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 y_superior=c.Y_ZONA_SUPERIOR, y_inferior=c.Y_ZONA_INFERIOR,
                 con_ancla=True, aire=c.AIRE_DIBUJO,
             )
-            if tarjeta.height > alto_t:
-                tarjeta.scale_to_fit_height(alto_t)
+            margen_v = 0.35
+            if contenido.height > alto_t - 2 * margen_v:
+                contenido.scale_to_fit_height(alto_t - 2 * margen_v)
+            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.4, alto_fijo=alto_t)
             tarjeta.move_to([0, centro_t, 0])
             hoja = self.tema.marco == "hoja"
             papel = self.tema.hoja.color if hoja else self.col.panel
@@ -1354,6 +1355,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 )
                 ancla_mobs.add_to_back(caja)
         else:
+            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde)
             if tarjeta.height > c.ALTO_ZONA - 0.4:
                 tarjeta.scale_to_fit_height(c.ALTO_ZONA - 0.4)
             tarjeta.move_to([0, c.CENTRO_ZONA + 0.5, 0])
@@ -2321,14 +2323,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if self.ultima is not None and self.ultima not in salen:
             salen.append(self.ultima)
         with self.hablar(r.voz, "resultado") as tr:
-            aparecer = [Write(eq)]
+            if salen:
+                self._con_pendientes(*[FadeOut(m) for m in salen], *self._tomar_aire(), run_time=0.35)
+            aparecer = [FadeIn(caja), Write(eq)]
             if barra is not None:
                 self.add(barra)
                 aparecer.append(barra.animate.move_to(caja))
             if self._titulo_oculto:  # las mitades lo apagaron: el resultado se lee con su título
                 aparecer.append(FadeIn(self.titulo))
                 self._titulo_oculto = False
-            self._con_pendientes(*[FadeOut(m) for m in salen], *self._tomar_aire(), *aparecer, run_time=0.9)
+            self.play(*aparecer, run_time=0.6)
             # La cámara entra al resultado, pero nunca tanto como para cortar el recuadro ni su sticker.
             visible = Group(caja, *([emoji] if emoji is not None else []))
             entero = (2 * max(abs(visible.get_left()[0]), abs(visible.get_right()[0])) + 2 * HOLGURA_ANCHO)
@@ -2340,11 +2344,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 pico=max(entero, pico_del_golpe(self.paisaje, self.ancho_cuadro, self.modo_camara)),
             )
             self.play(
-                FadeIn(caja),
                 Create(cabeza[0]),
                 FadeIn(cabeza[1], shift=UP * 0.1),
                 *golpe,
-                run_time=0.5,
+                run_time=0.45,
             )
             if barra is not None:
                 self.hasta(tr, momento_del_destape(tr.duration))

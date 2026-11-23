@@ -32,17 +32,35 @@ pasos:
     destacar: ['2,5 \cdot 100']
     emoji: "❌"
     error: true
+    visual:
+      tipo: solido_3d
+      figura: cubo
+      lado: "1 m"
+      altura: "0.22 m"
+      vista: axonometrica
 
   - nota: "Deducción de Área"
     tex: '1\ \text{m} = 100\ \text{cm} \implies 1\ \text{m}^2 = (100\ \text{cm})^2'
     voz: "Pero un metro cuadrado es un cuadrado de cien por cien: el factor se eleva al cuadrado."
     destacar: ['(100\ \text{cm})^2']
     emoji: "💡"
+    visual:
+      tipo: solido_3d
+      figura: cubo
+      lado: "1 m"
+      altura: "0.22 m"
+      vista: axonometrica
 
   - nota: "Factor Real"
     tex: '1\ \text{m}^2 = 10.000\ \text{cm}^2'
     voz: "Cien por cien son diez mil. Cada metro cuadrado tiene diez mil centímetros cuadrados."
     destacar: ['10.000\ \text{cm}^2']
+    visual:
+      tipo: solido_3d
+      figura: cubo
+      lado: "1 m"
+      altura: "0.22 m"
+      vista: axonometrica
 
   - nota: "Cálculo Final"
     tex: 'A = 2,5 \cdot 10.000\ \text{cm}^2'

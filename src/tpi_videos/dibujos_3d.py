@@ -173,6 +173,9 @@ def _medidas(visual: Any) -> tuple[float, float, float]:
     """
     cuerpo = visual.solido()
     if cuerpo.figura == "cubo":
+        if cuerpo.altura and cuerpo.lado:
+            rel = max(0.12, min(float(cuerpo.altura) / float(cuerpo.lado), 2.0))
+            return 1.0, rel, 2.6
         return 1.0, 1.0, 2.6
     if cuerpo.figura == "esfera":
         return 1.5, 0.0, 0.0
@@ -364,15 +367,16 @@ def _piezas_vivas(figura: str, corte: str, despiece: bool, r: float, h: float, a
     lados = 48
     if figura == "cubo":
         s = a / 2
+        hz = s * (h if h > 0 else 1.0)
         if corte == "mitad":
             # Las dos mitades: la de arriba se levanta y deja ver la cara nueva que destapó el corte.
             return [
-                _Pieza(_caja(-s, s, -s, s, -s, 0.0, corte="arriba"), np.zeros(3), True, False),
+                _Pieza(_caja(-s, s, -s, s, -hz, 0.0, corte="arriba"), np.zeros(3), True, False),
                 _Pieza(
-                    _caja(-s, s, -s, s, 0.0, s, corte="abajo"), np.array([0.0, 0.0, 0.85 * a]), True, False
+                    _caja(-s, s, -s, s, 0.0, hz, corte="abajo"), np.array([0.0, 0.0, 0.85 * a]), True, False
                 ),
             ]
-        caras = _caja(-s, s, -s, s, -s, s)
+        caras = _caja(-s, s, -s, s, -hz, hz)
         if not despiece:
             return [_Pieza(caras, np.zeros(3), True, False)]
         # Las seis caras se apartan cada una por su normal: el área son seis cuadrados, y se ven.
@@ -485,8 +489,9 @@ def dibujar_solido_3d(visual: Any, col: Any, ancho: float, alto: float, papel: s
 
     if cuerpo.figura == "cubo":
         s = a / 2
-        seg_a = ([-s, -s, -s], [s, -s, -s])
-        medidas = [(mide("a", cuerpo.lado or a), [0, -a / 2, -a / 2], 0, "abajo", destaca_a, seg_a)]
+        hz = s * (h if h > 0 else 1.0)
+        seg_a = ([-s, -s, -hz], [s, -s, -hz])
+        medidas = [(mide("a", cuerpo.lado or a), [0, -a / 2, -hz], 0, "abajo", destaca_a, seg_a)]
     elif cuerpo.figura == "cilindro":
         seg_r = ([0.0, 0.0, h / 2], [r, 0.0, h / 2])
         seg_h = ([-r, 0.0, -h / 2], [-r, 0.0, h / 2])
@@ -517,7 +522,8 @@ def dibujar_solido_3d(visual: Any, col: Any, ancho: float, alto: float, papel: s
     cotas = None
     if cuerpo.figura == "cubo":
         s = a / 2
-        cotas = [(medidas[0][0], [-s, -s, -s], [s, -s, -s], 0, "abajo")]
+        hz = s * (h if h > 0 else 1.0)
+        cotas = [(medidas[0][0], [-s, -s, -hz], [s, -s, -hz], 0, "abajo")]
     return _cuerpo_vivo(
         piezas, visual.vista, corte == "mitad" or despiece, col, ancho, alto, papel,
         medidas, notas, cotas=cotas,
@@ -602,9 +608,17 @@ def _cuerpo_vivo(
     k = min(0.80 * alto / max(alto_[1] - bajo[1], 1e-6), ancho_cuerpo * ancho / max(alto_[0] - bajo[0], 1e-6))
 
     tecnico = cotas is not None
-    oscuro = _tono(col.tenue, "#000000", 0.15 if tecnico else 0.22)
-    claro = _tono(col.tenue, "#FFFFFF", 0.55 if tecnico else 0.78)
-    canto = _tono(col.formulas, col.tenue, 0.35) if tecnico else ManimColor(col.formulas)
+    if figura == "cubo":
+        # Acabado metal industrial tecnológico (Apple Pro / 3Blue1Brown):
+        # Base de titanio/petróleo con reflejos cian sutiles y cantos nítidos
+        base_metal = ManimColor("#1E2D3D").interpolate(ManimColor(col.acento), 0.16)
+        oscuro = _tono(base_metal, "#080F18", 0.45)
+        claro = _tono(base_metal, ManimColor(col.acento), 0.32).interpolate(ManimColor("#E2E8F0"), 0.55)
+        canto = ManimColor(col.acento).interpolate(ManimColor("#FFFFFF"), 0.55)
+    else:
+        oscuro = _tono(col.tenue, "#000000", 0.15 if tecnico else 0.22)
+        claro = _tono(col.tenue, "#FFFFFF", 0.55 if tecnico else 0.78)
+        canto = _tono(col.formulas, col.tenue, 0.35) if tecnico else ManimColor(col.formulas)
     limites = [np.zeros(4)]
     poligonos = [[VMobject() for _ in pieza.caras] for pieza in piezas]
     siluetas = [VMobject().set_stroke(canto, 1.8 if tecnico else 3.5) if pieza.lisa else None for pieza in piezas]
@@ -647,7 +661,24 @@ def _cuerpo_vivo(
         if cara.clase == "corte":
             return _tono(col.acento, papel, 0.85) if tecnico else ManimColor(col.acento)
         if de_espalda:
-            return _tono(oscuro, "#000000", 0.25)  # el interior de una pieza abierta
+            return _tono(oscuro, "#000000", 0.35)  # el interior de una pieza abierta
+
+        if figura == "cubo":
+            if normal[2] > 0.6:  # Cara superior (+Z)
+                lambert = max(float(normal @ luz), 0.0)
+                brillo = max(float(normal @ _unitario(luz + hacia)), 0.0) ** 14
+                tono_top = claro.interpolate(ManimColor(col.acento), 0.18)
+                return tono_top.interpolate(ManimColor("#FFFFFF"), 0.28 * brillo)
+            if normal[2] < -0.6:  # Cara basal (-Z)
+                if destaca_base:
+                    return ManimColor(col.acento).interpolate(ManimColor("#FFFFFF"), 0.2)
+                return oscuro
+            # Caras laterales (frente y costados)
+            lambert = max(float(normal @ luz), 0.0)
+            brillo = max(float(normal @ _unitario(luz + hacia)), 0.0) ** 20
+            base = oscuro.interpolate(claro, 0.25 + 0.65 * lambert)
+            return base.interpolate(ManimColor("#FFFFFF"), 0.18 * brillo)
+
         lambert = max(float(normal @ luz), 0.0)
         brillo = max(float(normal @ _unitario(luz + hacia)), 0.0) ** (18 if tecnico else 28)
         base = oscuro.interpolate(claro, 0.2 + 0.8 * lambert)
@@ -695,7 +726,7 @@ def _cuerpo_vivo(
                     else:
                         mob.set_fill(tinte, 0.30).set_stroke(tinte, 1.0, 0.35)
                 else:
-                    mob.set_fill(tinte, 1.0).set_stroke(canto, 1.6 if tecnico else 3.0, 1.0)
+                    mob.set_fill(tinte, 1.0).set_stroke(canto, 2.0 if (tecnico or figura == "cubo") else 3.0, 1.0)
                 # El hueco de un tubo se ve solo por la boca: se pinta antes que la cáscara de afuera.
                 profundidad = float(pts.mean(axis=0) @ hacia) - (1e6 if cara.clase == "interior" else 0.0)
                 filas.append((profundidad, mob))

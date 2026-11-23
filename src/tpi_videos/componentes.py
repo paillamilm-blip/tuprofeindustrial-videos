@@ -770,13 +770,21 @@ def chip(contenido: str, color: str, tam: float = 19) -> VGroup:
     return VGroup(caja, etiqueta)
 
 
-def tarjeta(contenido: Mobject, ancho: float, relleno: str, borde: str, margen: float = 0.4) -> VGroup:
+def tarjeta(
+    contenido: Mobject,
+    ancho: float,
+    relleno: str,
+    borde: str,
+    margen: float = 0.4,
+    alto_fijo: float | None = None,
+) -> VGroup:
     """Panel redondeado con el contenido alineado a la izquierda y su sombra detrás (``tarjeta[0]``).
 
     La sombra se ve sobre papeles claros; en un panel oscuro queda transparente, pero el hijo existe
     igual para que todas las tarjetas tengan la misma forma y el contenido siga siendo el último.
     """
-    caja = RoundedRectangle(corner_radius=0.28, width=ancho, height=contenido.height + 2 * margen)
+    alto = alto_fijo if alto_fijo is not None else (contenido.height + 2 * margen)
+    caja = RoundedRectangle(corner_radius=0.28, width=ancho, height=alto)
     caja.set_fill(relleno, 0.94).set_stroke(borde, 2.5)
     sombra = RoundedRectangle(corner_radius=0.3, width=ancho, height=caja.height)
     sombra.set_fill("#000000", 0.16 if _luminancia(relleno) > 0.45 else 0.0).set_stroke(width=0)
