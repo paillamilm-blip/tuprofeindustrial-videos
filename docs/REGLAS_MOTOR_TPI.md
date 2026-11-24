@@ -38,6 +38,7 @@
      b) **Origen, Transformación y Destino:** No se muestran vectores sueltos. Debe marcarse el punto de partida (ej. $+1$), el arco de transformación con su operación (ej. flecha curva $\times i \ [90^\circ]$), y el punto de llegada (ej. $+i$ y $-1$).
      c) **Cotas Multidimensionales en Magnitudes Derivadas:** Para áreas (2D) o volúmenes (3D), deben mostrarse todas las cotas que intervienen en la operación (ancho $100\text{ cm}$ y profundidad $100\text{ cm}$), nunca una cota solitaria.
      d) **Deducción Visible en la Figura:** La clave del paso debe estar rotulada en el cuerpo o plano (ej. en la cara superior: $\text{Área} = 100 \times 100 = 10.000\text{ cm}^2$; o $90^\circ + 90^\circ = 180^\circ \iff i^2 = -1$).
+     e) **Validación Mandatoria por Hoja de Contactos (Contact Sheet):** Todo video generado debe producir una hoja de contactos (grilla de 9 cuadros clave: gancho, enunciado, pasos, resultado, verificación, reto y cierre) exportada tanto en chat como en el Escritorio. Esto permite al creador y al sistema auditar de un solo vistazo la Prueba del Mudo, la estabilidad de las cajas de ancho 7.6, el contraste y la ausencia total de solapamientos antes de publicar.
 2. **Cero Fórmulas Desnudas:**
    - Todo ejercicio geométrico, físico o algebraico debe contar con soporte visual interactivo.
    - El dibujo debe demostrar la idea antes o durante la fórmula, nunca después de que el estudiante se perdió en el álgebra.
