@@ -24,13 +24,35 @@ ALTO = 1350  # 4:5 Instagram Feed
 # Paleta de Marca Oficial @tuprofeindustrial
 COLOR_TEAL = (8, 118, 117, 255)         # #087675 (Teal Petróleo Oficial)
 COLOR_TEAL_LIGHT = (10, 150, 149, 255)   # #0A9695 (Teal brillante para acentos)
-COLOR_TEAL_TINT = (8, 118, 117, 20)      # Tinte sutil (8% opacidad)
+COLOR_TEAL_TINT = (232, 244, 244, 255)   # Tinte pastel suave y luminoso
 COLOR_DARK = (23, 34, 40, 255)          # #172228 (Carbón Petróleo Profundo de contornos)
 COLOR_MUTED = (100, 116, 139, 255)      # #64748B (Gris Slate Técnico)
 COLOR_MUTED_LIGHT = (148, 163, 184, 255)# #94A3B8 (Ejes y cotas)
 COLOR_LINE = (230, 235, 238, 255)       # #E6EBEE (Separador arquitectónico)
 COLOR_BG = (252, 253, 254, 255)         # #FCFDFE (Blanco técnico satinado)
 COLOR_ERROR = (220, 38, 38, 255)        # #DC2626 (Rojo advertencia cazabobos)
+COLOR_ERROR_TINT = (254, 242, 242, 255)  # Fondo suave error
+
+
+def _limpiar_tex(tex: str) -> str:
+    """Convierte notación LaTeX a texto limpio y legible para tipografía estándar."""
+    if not tex:
+        return ""
+    t = tex
+    t = t.replace(r"\quad", " ").replace(r"\text{y}", " y ").replace(r"\text{ y }", " y ")
+    t = t.replace(r"\implies", " ➔ ").replace(r"\to", " ➔ ")
+    t = t.replace(r"\sqrt", "√")
+    t = t.replace(r"\pm", "±")
+    t = t.replace(r"\pi", "π")
+    t = t.replace(r"\infty", "∞")
+    t = t.replace(r"\cdot", "·")
+    t = t.replace(r"\approx", "≈")
+    t = t.replace(r"\frac", "")
+    t = t.replace("{", "").replace("}", "")
+    t = t.replace(r"\_", "_").replace(r"\ ", " ")
+    t = t.replace(r"\text", "")
+    t = t.replace("\\", "")
+    return " ".join(t.split())
 
 
 def _fuentes() -> dict[str, str]:
@@ -138,14 +160,25 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Título y Sección
     d1.text((75, 185), "01 // HOJA DE DESARROLLO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     tit_clean = guion.titulo.replace("\n", " ").strip().upper()
-    d1.text((75, 245), tit_clean[:28], font=f_black(50), fill=COLOR_DARK, anchor="lm")
-    d1.text((75, 305), f"«{guion.gancho.texto[:50]}»", font=f_med(26), fill=COLOR_MUTED, anchor="lm")
+    if len(tit_clean) > 32:
+        palabras = tit_clean.split()
+        mitad = len(palabras) // 2
+        l1 = " ".join(palabras[:mitad])
+        l2 = " ".join(palabras[mitad:])
+        d1.text((75, 230), l1, font=f_black(38), fill=COLOR_DARK, anchor="lm")
+        d1.text((75, 275), l2, font=f_black(38), fill=COLOR_DARK, anchor="lm")
+    else:
+        d1.text((75, 245), tit_clean, font=f_black(44), fill=COLOR_DARK, anchor="lm")
+    d1.text((75, 325), f"«{guion.gancho.texto[:50]}»", font=f_med(24), fill=COLOR_MUTED, anchor="lm")
 
     # Fórmula Central Destacada (Con barra de acento Teal de 4px)
     eq_y = 410
     d1.rounded_rectangle([75, eq_y - 28, 80, eq_y + 28], radius=2, fill=COLOR_TEAL)
-    formula_clean = (guion.resultado.texto or guion.resultado.tex or "Ecuación Fundamental").replace("\\", "").replace("{", "").replace("}", "")
-    d1.text((100, eq_y), formula_clean[:38], font=f_black(44), fill=COLOR_DARK, anchor="lm")
+    formula_clean = _limpiar_tex(guion.resultado.tex or guion.resultado.texto or "Ecuación Fundamental")
+    if len(formula_clean) > 22:
+        d1.text((100, eq_y), formula_clean[:32], font=f_black(32), fill=COLOR_DARK, anchor="lm")
+    else:
+        d1.text((100, eq_y), formula_clean, font=f_black(38), fill=COLOR_DARK, anchor="lm")
     d1.text((ANCHO - 75, eq_y), "MÉTODO DIRECTO", font=f_extra(18), fill=COLOR_TEAL, anchor="rm")
 
     # Marco técnico de diagrama
@@ -278,7 +311,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
 
         titulo_paso = (p.nota or f"OPERACIÓN {i}").upper()[:40]
         d3.text((105, y_paso + 32), f"PASO {i} · {titulo_paso}", font=f_extra(16), fill=COLOR_TEAL, anchor="lm")
-        tex_clean = (p.tex or "").replace("\\", "").replace("{", "").replace("}", "")
+        tex_clean = _limpiar_tex(p.tex or "")
         d3.text((105, y_paso + 85), tex_clean[:38], font=f_extra(30), fill=COLOR_DARK, anchor="lm")
         voz_clean = p.voz[:65] if p.voz else "Aplica la propiedad con máxima prolijidad sin saltarte signos."
         d3.text((105, y_paso + 145), f"• {voz_clean}", font=f_med(18), fill=COLOR_MUTED, anchor="lm")
@@ -288,8 +321,8 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Conclusión
     d3.rounded_rectangle([75, 1025, ANCHO - 75, 1175], radius=14, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
     d3.text((105, 1060), "★  SOLUCIÓN VERIFICADA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
-    res_final = (guion.resultado.texto or guion.resultado.tex or "Resultado Oficial").replace("\\", "").replace("{", "").replace("}", "")
-    d3.text((105, 1110), f"Resultado: {res_final}", font=f_black(32), fill=COLOR_DARK, anchor="lm")
+    res_final = _limpiar_tex(guion.resultado.texto or guion.resultado.tex or "Resultado Oficial")
+    d3.text((105, 1110), f"Resultado: {res_final[:48]}", font=f_black(28), fill=COLOR_DARK, anchor="lm")
 
     _dibujar_pie(d3, f_extra, f_semi, 3, 6)
     p3 = salida_carrusel / "slide_03_desarrollo.png"
