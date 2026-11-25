@@ -184,3 +184,38 @@ Basado en la investigación empírica consolidada 2025–2026 (Meta System Card 
 * **Optimización SEO:** El 64% de la Generación Z usa TikTok como buscador; las historias deben llevar texto en pantalla de alto contraste y de 3 a 5 hashtags específicos.
 * **Cero Marcas de Agua:** Jamás republicar con marcas de agua de otras plataformas para evitar penalizaciones de distribución algorítmica.
 * **Llamado Nativo:** Dado que TikTok restringe los stickers de enlace a cuentas con más de 1.000 seguidores o verificadas, el llamado a la acción debe derivar a comentarios, DM o enlace en la biografía.
+
+---
+
+## 9. Fundamento Pedagógico y Cognitivo de Alta Transferencia (La Ciencia Detrás del Método TPI)
+
+Basado en la evidencia experimental acumulada de psicología cognitiva, investigación en educación en física (PER), educación matemática y educación en ingeniería (Sweller, Bjork, Dunlosky, Rohrer $d=0.83$, Hake $N=6.542$, Rittle-Johnson, Mazur y Okano):
+
+### 9.1 Arquitectura Cognitiva y Gestión de la Memoria de Trabajo
+* **Restricción de los 4 elementos activos (Sweller):** La memoria de trabajo procesa conscientemente alrededor de 4 unidades de información a la vez. En video y carruseles técnicos, cualquier distracción visual o diseño ambiguo es «carga extrínseca» que satura la mente y bloquea el razonamiento.
+* **Efecto de Atención Dividida (Larkin & Simon 1987):** Jamás separar la fórmula del diagrama geométrico. Los textos, variables, cotas y vectores deben ubicarse directamente sobre el gráfico (indexación locacional). Esto reduce el esfuerzo mental y permite inferencias perceptuales inmediatas.
+* **Ejemplos Resueltos y Desvanecidos (Faded Worked Examples):**
+  - Para principiantes, el aprendizaje por descubrimiento sin guía satura la memoria de trabajo con búsquedas improductivas.
+  - El video TPI presenta primero el *ejemplo resuelto completo orientado al proceso* (explicando el por qué de cada paso).
+  - La interacción comunitaria (reto del final o historia interactiva) aplica el *ejemplo desvanecido*: omite el paso final o pide identificar el error, obligando al estudiante a activar y consolidar el esquema mental.
+
+### 9.2 Práctica Intercalada vs Práctica en Bloque (Rohrer, d = 0,83)
+* **La trampa del estudio en bloque:** Resolver 50 ejercicios seguidos del mismo tema (ej. solo función cuadrática) genera una «ilusión de competencia» perceptual. El estudiante sabe de antemano qué algoritmo aplicar por inercia superficial.
+* **El poder del intercalado en la PAES ($d = 0,83$ a los 30 días, 61% vs 37% de retención):** La prueba oficial no clasifica las preguntas por capítulo. Los contenidos de TPI entrenan la *discriminación entre categorías*: identificar qué modelo físico o matemático corresponde antes de operar mecánicamente.
+* **Aplicación en Contenidos TPI:** Contrastar siempre al menos dos conceptos o curvas en la misma pieza (ej. Parábola vs Recta, raíces de Viète con parámetros trampa, escalas de área vs volumen).
+
+### 9.3 Sentido Simbólico y Razonamiento Combinado (Blended Reasoning)
+* **Superación del cálculo ciego (Kuo, Hull, Gupta, Elby 2013):** En física e ingeniería, los expertos no operan fórmulas algebraicas desconectadas del significado físico.
+* **Regla TPI:** Cada término algebraico debe tener un anclaje intuitivo o geométrico:
+  - Una resta representa una variación ($\Delta$) o una separación espacial.
+  - Un cociente representa una razón de cambio o pendiente ($m$).
+  - Las unidades deben validarse dimensionalmente en cada paso.
+  - Se debe evaluar el caso límite extremo ($x \to 0$, $x \to \infty$) o estimar el orden de magnitud antes de aceptar el resultado final.
+
+### 9.4 Mitigación de la Ansiedad Matemática (Beilock & Ramirez)
+* **La paradoja del bloqueo:** La presión evaluativa afecta con mayor severidad a los alumnos de alta capacidad ejecutiva porque la rumia mental consume el ancho de banda de la memoria de trabajo.
+* **Enfoque TPI:** Desmitificar el examen, transformar problemas intimidantes en atajos analíticos de 3 pasos y proveer matrices de descarte en 15 segundos para neutralizar el pánico en la prueba.
+
+### 9.5 Consolidación y Sueño (Okano 2019, 24,4% de la varianza académica)
+* **Evidencia Fisiológica:** La duración, calidad y consistencia del sueño explican casi una cuarta parte del rendimiento académico global en estudiantes de ciencias e ingeniería.
+* **Misión del Dato Nocturno (21:15 hrs):** Un formato diseñado específicamente para el cierre del día, no para agotar al alumno con cálculos pesados, sino para generar asombro intelectual (geometría, números complejos, paradojas) y preparar el cerebro para la consolidación sináptica durante el descanso.
