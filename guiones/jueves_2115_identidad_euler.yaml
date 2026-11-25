@@ -15,7 +15,7 @@ gancho:
 
 enunciado:
   texto: "En 1748, Leonhard Euler descubrió que una potencia imaginaria representa un giro en el plano."
-  voz: "En mil setecientos cuarenta y ocho, Leonhard Euler descubrió que elevar e a una potencia imaginaria es girar."
+  voz: "En mil setecientos cuarenta y ocho, Leonhard Euler descubrió que elevar e a un imaginario es girar."
   destacar:
     - "1748"
 
@@ -38,9 +38,9 @@ pasos:
         - "coseno"
         - "seno"
 
-  - nota: "Media vuelta: theta igual a pi"
+  - nota: "Media vuelta: ángulo pi"
     tex: 'e^{i\pi} = \cos \pi + i\operatorname{sen} \pi = -1'
-    voz: "Si das media vuelta exacta, el ángulo es pi: el coseno vale menos uno y el seno vale cero."
+    voz: "Si das media vuelta, el ángulo es pi: el coseno vale menos uno y el seno cero."
     destacar:
       - "-1"
     visual:
@@ -50,7 +50,7 @@ pasos:
         - "coseno"
         - "seno"
 
-  - nota: "Le sumamos uno"
+  - nota: "Le sumamos uno a ambos lados"
     tex: 'e^{i\pi} + 1 = -1 + 1 = 0'
     voz: "A ese menos uno le sumas uno, y la ecuación cierra exactamente en cero."
     destacar:
@@ -61,31 +61,25 @@ pasos:
       anotar:
         - "coseno"
 
-  - nota: "La base de ondas y electricidad"
-    tex: 'V(t) = V_0 \, e^{i\omega t}'
-    voz: "Por esto la ingeniería eléctrica y la física cuántica usan esta ecuación para modelar ondas."
-    destacar:
-      - 'e^{i\omega t}'
-    visual:
-      tipo: circulo_trig
-      angulo: 90
-      anotar:
-        - "seno"
-
 resultado:
   texto: "Cinco constantes fundamentales (e, i, π, 1, 0) unidas en una sola ecuación."
   tex: 'e^{i\pi} + 1 = 0'
-  voz: "Cinco números fundamentales de la matemática unidos en una sola y elegante línea."
+  voz: "Cinco números fundamentales de la ciencia unidos en una sola y elegante línea."
   emoji: "✅"
 
 verificacion:
   texto: "El coseno de 180° es -1 y el seno es 0: por eso -1 + 1 = 0 con exactitud matemática."
-  voz: "El coseno de ciento ochenta grados es menos uno y el seno es cero: la cuenta es perfecta."
+  voz: "El coseno de ciento ochenta es menos uno y el seno es cero: la cuenta es perfecta."
 
 reto:
-  texto: "¿Y si giras sólo un cuarto de vuelta (90°)? ¿Cuánto vale e^{i(π/2)}?"
-  voz: "Tu turno nocturno: si giras un cuarto de vuelta, ¿qué número obtienes? Déjamelo en comentarios."
+  texto: "¿Y si giras 90° (un cuarto de vuelta)? ¿Cuánto vale e^(i π/2)?"
+  voz: "Tu turno nocturno: si giras sólo noventa grados, ¿qué número obtienes? Déjamelo en comentarios."
   emoji: "✍️"
+
+cierre:
+  texto: "Guarda este dato para tu noche de estudio"
+  voz: "Guarda este video para tu repaso nocturno y compártelo con tu compa de ingeniería."
+  emoji: logo
 
 portada:
   estilo: noche
@@ -99,6 +93,18 @@ portada:
   emoji_alerta: "estrella.png"
   detalle: "Une 5 constantes clave: e, i, π, 1 y 0"
   pie: "Blackprint Nocturno · Trigonometría y cálculo unificados"
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO #06"
+    titulo: |-
+      LA IDENTIDAD
+      DE EULER
+    pregunta: |-
+      e^(iπ) + 1 = 0:
+      ¿Por qué da cero?
+    opcion_a: "Giro de 180° = -1"
+    opcion_b: "Porque i = 0"
 
 metadatos:
   titulo: "¿Por qué la identidad de Euler da cero? 🌙"

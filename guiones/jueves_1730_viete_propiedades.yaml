@@ -22,14 +22,14 @@ enunciado:
 
 datos:
   - tex: 'a = 1, \quad b = -5, \quad c = k'
-    voz: "Identificamos los tres coeficientes de la ecuación cuadrática."
+    voz: "Identificamos los coeficientes de la ecuación."
   - tex: 'x_1 = 2'
     voz: "Sabemos que la primera raíz vale dos."
 
 pasos:
   - nota: "La suma de las raíces es -b/a"
-    tex: 'x_1 + x_2 = -\frac{b}{a} = -\frac{-5}{1} = 5'
-    voz: "Por las propiedades de Viète, la suma de las raíces es menos b partido por a, que da cinco."
+    tex: 'x_1 + x_2 = -\frac{b}{a} = 5'
+    voz: "Por Viète, la suma de raíces es menos b partido por a, que da cinco."
     destacar:
       - "5"
     visual:
@@ -40,7 +40,7 @@ pasos:
       rango: [0.0, 5.0]
       marcar: [2.0, 3.0]
 
-  - nota: "Despejamos la segunda raíz"
+  - nota: "Hallamos la segunda raíz"
     tex: '2 + x_2 = 5 \implies x_2 = 3'
     voz: "Como la primera raíz es dos, la segunda raíz tiene que ser tres para sumar cinco."
     destacar:
@@ -53,24 +53,11 @@ pasos:
       rango: [0.0, 5.0]
       marcar: [2.0, 3.0]
 
-  - nota: "El producto de las raíces es c/a"
-    tex: 'x_1 \cdot x_2 = \frac{c}{a} = \frac{k}{1} = k'
-    voz: "Ahora usamos el producto de raíces: ce partido por a es k partido en uno, es decir, k."
+  - nota: "El producto de raíces es c/a"
+    tex: 'k = x_1 \cdot x_2 = 2 \cdot 3'
+    voz: "Ahora usamos el producto: ce partido por a es k, que es dos por tres."
     destacar:
-      - "k"
-    visual:
-      tipo: grafico_funcion
-      funcion: "x**2 - 5*x + 6"
-      eje_x: "x"
-      eje_y: "y"
-      rango: [0.0, 5.0]
-      marcar: [2.0, 3.0]
-
-  - nota: "Multiplicamos para hallar k"
-    tex: 'k = x_1 \cdot x_2 = 2 \cdot 3 = 6'
-    voz: "Multiplicamos dos por tres y obtenemos que k vale seis, sin hacer ninguna raíz cuadrada."
-    destacar:
-      - "6"
+      - '2 \cdot 3'
     visual:
       tipo: grafico_funcion
       funcion: "x**2 - 5*x + 6"
@@ -82,7 +69,7 @@ pasos:
 resultado:
   texto: "El parámetro k es igual a 6."
   tex: 'k = 6'
-  voz: "El parámetro k vale exactamente seis."
+  voz: "Multiplicamos y obtenemos que k vale seis, sin usar la fórmula cuadrática."
   emoji: "🏆"
 
 verificacion:
@@ -91,8 +78,13 @@ verificacion:
 
 reto:
   texto: "¿Y si la ecuación fuera x² - 7x + k = 0 con x₁ = 3? ¿Cuánto vale k?"
-  voz: "Tu turno: la ecuación es equis cuadrado menos siete equis más k igual a cero. Si una raíz es tres, ¿cuánto vale k?"
+  voz: "Tu turno: si la ecuación es equis cuadrado menos siete equis más k con raíz tres, ¿cuánto vale k?"
   emoji: "✍️"
+
+cierre:
+  texto: "Guarda este truco para tu ensayo PAES"
+  voz: "Guarda este truco para tu ensayo PAES y compártelo con quien prepare la admisión."
+  emoji: logo
 
 portada:
   estilo: naranja
@@ -106,6 +98,18 @@ portada:
   emoji_alerta: "cerebro.png"
   detalle: "x₁ = 2  y  x₂ = 3  ⟹  k = 2 × 3 = 6"
   pie: "Las relaciones de Viète ahorran minutos valiosos"
+
+historias:
+  encuesta:
+    badge: "RETO ADMISIÓN 2027"
+    titulo: |-
+      TRUCO DE VIÈTE
+      EN ÁLGEBRA
+    pregunta: |-
+      x² - 5x + k = 0 con raíz 2:
+      ¿Cuánto vale k?
+    opcion_a: "k = 6"
+    opcion_b: "k = 10"
 
 metadatos:
   titulo: "¿Cómo hallar k con las propiedades de Viète? ⚡"

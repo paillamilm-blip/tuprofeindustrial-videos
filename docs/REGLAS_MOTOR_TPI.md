@@ -121,3 +121,66 @@ El motor `tpi_videos` produce exactamente 7 tipos de productos estandarizados:
    - **Slide 4:** Descarte visual de alternativas trampa.
    - **Slide 5:** Formulario Oficial de la Marca (Dossier coleccionable).
    - **Slide 6:** Llamado a la acción nativo a mensaje interno (DM) para clases particulares.
+
+---
+
+## 7. Estándar Algorítmico 2026 para Carruseles de Alto Rendimiento
+
+Basado en la investigación empírica consolidada 2025–2026 (Socialinsider, Metricool 24M posts, Buffer 52M posts y directrices de Adam Mosseri), el motor `tpi_videos` implementa la **Arquitectura Modular de 8 Láminas (4:5 HD, 1080×1350 px)**:
+
+### 7.1 Métricas y Señales Clave del Algoritmo
+1. **Guardados (9x superior a imágenes estáticas):** El carrusel se diseña como material de referencia coleccionable que el usuario guarda para consultar antes de sus ensayos PAES.
+2. **Envíos por DM (Sends per Reach):** Señal #1 para que el algoritmo recomiende la publicación a no seguidores. Cada carrusel incluye llamados explícitos a compartir con compañeros de estudio.
+3. **Profundidad de Deslizamiento (Dwell Time):** Al pasar de 6 a 8 láminas con lectura ágil (10–40 palabras por pantalla), se maximiza el tiempo de permanencia en la publicación.
+
+### 7.2 La Regla de la «Segunda Portada» (Mecánica Re-serve)
+* Si un usuario pasa de largo la portada en su feed, el algoritmo le vuelve a mostrar la publicación comenzando en la **Lámina 2**.
+* **Regla estricta:** La Lámina 2 jamás debe ser una introducción pasiva. Debe funcionar como un **segundo gancho autónomo** centrado en *El Cazabobos / La Trampa del DEMRE donde cae el 85%*.
+
+### 7.3 Zona Segura para la Cuadrícula 3:4 de Perfil
+* El perfil de Instagram recorta la portada (Lámina 1) a proporción vertical 3:4 (1080×1440 px), perdiendo ~34 px laterales en un lienzo 4:5.
+* **Regla estricta:** Todos los titulares, badges, fórmulas y logotipos deben concentrarse en el **70% central** con márgenes laterales mínimos de 95 px.
+
+### 7.4 Estructura Oficial de las 8 Láminas:
+1. **Slide 1:** Portada viral gancho con badge de materia, fórmula destacada y cota visual central ($\le 10$ palabras en titular).
+2. **Slide 2 (Segundo Gancho - Re-serve):** El Cazabobos clásico / La trampa del 85% / Por qué la fórmula larga hace perder tiempo.
+3. **Slide 3:** Enunciado oficial del DEMRE con variables identificadas y meta de tiempo (< 45s).
+4. **Slide 4:** Paso 1 (El primer movimiento analítico con tipografía grande y limpia).
+5. **Slide 5:** Paso 2 y 3 (Desarrollo final y solución oficial verificada).
+6. **Slide 6:** Estrategia de Descarte Rápido en 15s (Alternativas trampa vs correcta).
+7. **Slide 7:** Formulario de Bolsillo / "Chuleta" para GUARDAR (Matriz 4 fórmulas de la unidad).
+8. **Slide 8:** Reto interactivo (+36% comentarios) + Llamado a la acción por DM con palabra clave «FORMULARIO» (+202% comentarios) y oferta de clases particulares 1 a 1.
+
+---
+
+## 8. Estándar Algorítmico 2026 para Historias (Instagram & TikTok)
+
+Basado en la investigación empírica consolidada 2025–2026 (Meta System Card oficial para Stories actualizada a septiembre 2025, Socialinsider sobre 161.180 Historias de marcas, Metricool 2026, Rival IQ y hábitos de búsqueda de la Generación Z):
+
+### 8.1 Rol Estratégico en el Embudo de Contenidos
+* **Diferenciación Feed vs Historias:** Mientras los Reels de Instagram y los vídeos de TikTok FYP impulsan el descubrimiento ante desconocidos (50–55% de vistas provienen de no seguidores), las Historias tienen una distribución casi nula hacia cuentas no seguidas. Su función es 100% de **retención, cercanía interpersonal, prueba de conceptos y conversión privada por DM**.
+* **Señales de Clasificación de la Bandeja Superior (Adam Mosseri / Meta System Card):** El orden de aparición responde a la predicción de cercanía interpersonal (probabilidad de ser amigos/contactos cercanos), historial de visualización e historial de interacción directa (DMs enviados, likes a historias, respuestas a stickers interactivos).
+* **Ciclo de Conversión DM (< 24 hrs):** Cada interacción en una encuesta (+88% respuestas según Metricool) no es una estadística pasiva, sino un detonante de diálogo comercial para cerrar alumnos de clases particulares vía mensaje privado antes de 24 horas.
+
+### 8.2 Curva de Abandono y Secuencia Óptima
+* **Caída Frontal Demostrada (Socialinsider):**
+  - Marco 1: 23,8% de salida.
+  - Marco 2: 20,5% de salida.
+  - Marco 3: 18,5% de salida.
+  - Casi 1 de cada 4 usuarios abandona antes del 3er deslizamiento.
+* **Estructura Secuencial de Máxima Conversión (2 a 4 marcos):**
+  - **Marco 1 (Gancho Inmediato + Reto):** Conflicto directo sin saludos lentos («¿Sabrías resolver este problema?», «Más del 80% responde mal») con indicador visual («1 de 2»).
+  - **Marco 2 (Conversión y CTA Privado):** Beneficios concretos para PAES/Cálculo con disparador de DM («Responde PAES a esta historia»).
+* **Frecuencia y Bloques:** 1 a 2 historias por publicación (2 a 3 bloques al día: mediodía, tarde, noche) logran el mayor engagement porcentual (2,47%) frente a saturar con 5 a 10 (1,71%), y reactivan la cuenta en la delantera de la bandeja superior.
+
+### 8.3 Zonas Seguras Críticas 2026 (1080×1920 px, 9:16)
+* **Regla Estricta del 35% Inferior:** La documentación oficial vigente de Meta exige resguardar el **35% inferior (~670 px)** para evitar que la barra de respuesta de DM, el botón de compartir y el teclado nativo tapen los stickers o textos.
+* **Margen Superior (14% / ~270 px):** Libre de textos y logos clave (reservado para avatar, barra de tiempo y botón de cierre).
+* **Márgenes Laterales (6% / ~65 px):** Margen de seguridad lateral para no rozar los bordes de la pantalla.
+* **Ventana Activa de Contenido y Stickers:** Todo el contenido clave, tarjetas, preguntas y cajas de votación deben concentrarse en la franja vertical entre **Y = 280 px y Y = 1250 px**.
+* **Ergonomía del Pulgar:** El espacio para el sticker de encuesta o el botón DM debe ubicarse entre **Y = 960 px y Y = 1220 px**, zona de máximo confort para interacción táctil con una sola mano.
+
+### 8.4 Reglas para TikTok Stories
+* **Optimización SEO:** El 64% de la Generación Z usa TikTok como buscador; las historias deben llevar texto en pantalla de alto contraste y de 3 a 5 hashtags específicos.
+* **Cero Marcas de Agua:** Jamás republicar con marcas de agua de otras plataformas para evitar penalizaciones de distribución algorítmica.
+* **Llamado Nativo:** Dado que TikTok restringe los stickers de enlace a cuentas con más de 1.000 seguidores o verificadas, el llamado a la acción debe derivar a comentarios, DM o enlace en la biografía.

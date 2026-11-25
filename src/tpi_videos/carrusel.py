@@ -6,13 +6,21 @@ Diseñado para Instagram (formato 4:5 deslizable) y TikTok (Modo Foto):
    - Teal Petróleo Industrial: #087675 (rgb: 8, 118, 117)
    - Carbón Petróleo Profundo: #172228 (rgb: 23, 34, 40)
    - Blanco Técnico Satinado: #FCFDFE (rgb: 252, 253, 254)
-3. Espacios generosos, diagramas vectoriales limpios y cero saturación tipo Canva.
+3. Arquitectura Modular de 8 Láminas (Calibración Algorítmica 2026):
+   - Slide 1: Portada / Hook visual con zona segura 3:4.
+   - Slide 2: El Segundo Gancho autónomo (Mecánica Re-serve del Feed).
+   - Slide 3: Pregunta Oficial del DEMRE y datos clave.
+   - Slide 4: Paso 1 (El primer movimiento analítico).
+   - Slide 5: Pasos 2 y 3 (Desenlace formal y solución verificada).
+   - Slide 6: Estrategia de Descarte en 15s (Alternativas trampa DEMRE).
+   - Slide 7: Formulario de Bolsillo / Chuleta (Imán de Guardados).
+   - Slide 8: Reto comunitario (+36% comentarios) y CTA por DM (+202% comentarios).
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from PIL import Image, ImageDraw, ImageFont
 
 from .entorno import raiz_proyecto
@@ -40,44 +48,58 @@ def _limpiar_tex(tex: str) -> str:
         return ""
     t = tex
     t = t.replace(r"\quad", " ").replace(r"\text{y}", " y ").replace(r"\text{ y }", " y ")
-    t = t.replace(r"\implies", " ➔ ").replace(r"\to", " ➔ ")
+    t = t.replace(r"\implies", " => ").replace(r"\to", " -> ")
     t = t.replace(r"\sqrt", "√")
     t = t.replace(r"\pm", "±")
     t = t.replace(r"\pi", "π")
     t = t.replace(r"\infty", "∞")
     t = t.replace(r"\cdot", "·")
-    t = t.replace(r"\approx", "≈")
+    t = t.replace(r"\Delta", "Δ")
+    t = t.replace(r"\neq", "≠")
+    t = t.replace(r"\theta", "θ")
+    t = t.replace(r"\omega", "ω")
+    t = t.replace(r"\operatorname{sen}", "sen")
     t = t.replace(r"\frac", "")
-    t = t.replace("{", "").replace("}", "")
-    t = t.replace(r"\_", "_").replace(r"\ ", " ")
-    t = t.replace(r"\text", "")
-    t = t.replace("\\", "")
-    return " ".join(t.split())
+    t = t.replace(r"\stackrel{?}{=}", "?=")
+    t = t.replace("{", "").replace("}", "").replace("\\", "")
+    return t.strip()
 
 
 def _fuentes() -> dict[str, str]:
-    carpeta = raiz_proyecto() / "src" / "tpi_videos" / "assets" / "fuentes"
+    """Rutas a las tipografías del sistema."""
+    base = raiz_proyecto() / "src/tpi_videos/assets/fuentes"
+    if not base.exists():
+        base = Path("/Users/documentos/Downloads/tuprofeindustrial-videos/src/tpi_videos/assets/fuentes")
     return {
-        "black": str(carpeta / "Montserrat-Black.ttf"),
-        "extra": str(carpeta / "Montserrat-ExtraBold.ttf"),
-        "semi": str(carpeta / "Montserrat-SemiBold.ttf"),
-        "med": str(carpeta / "Montserrat-Medium.ttf"),
-        "caveat": str(carpeta / "Caveat-Bold.ttf"),
+        "black": str(base / "Montserrat-Black.ttf"),
+        "extra": str(base / "Montserrat-ExtraBold.ttf"),
+        "semi": str(base / "Montserrat-SemiBold.ttf"),
+        "med": str(base / "Montserrat-Medium.ttf"),
+        "caveat": str(base / "Caveat-Bold.ttf"),
     }
 
 
 def _logo_oficial(tamano: int = 56) -> Image.Image:
-    ruta = raiz_proyecto() / "mis_ajustes" / "stickers" / "logo.png"
-    if not ruta.exists():
-        ruta = Path("/Users/documentos/Desktop/logo.svg")
-    if ruta.exists() and ruta.suffix.lower() == ".png":
-        im = Image.open(ruta).convert("RGBA")
-        return im.resize((tamano, tamano), Image.Resampling.LANCZOS)
-    return Image.new("RGBA", (tamano, tamano), (0, 0, 0, 0))
+    """Carga y redimensiona el logo oficial de la marca."""
+    candidatos = [
+        raiz_proyecto() / "mis_ajustes/stickers/logo.png",
+        Path("/Users/documentos/Downloads/tuprofeindustrial-videos/mis_ajustes/stickers/logo.png"),
+        raiz_proyecto() / "src/tpi_videos/assets/logo.png",
+    ]
+    for ruta in candidatos:
+        if ruta.exists():
+            im = Image.open(ruta).convert("RGBA")
+            return im.resize((tamano, tamano), Image.Resampling.LANCZOS)
+    
+    # Fallback si no se encuentra imagen
+    fallback = Image.new("RGBA", (tamano, tamano), (8, 118, 117, 255))
+    d_f = ImageDraw.Draw(fallback)
+    d_f.ellipse([0, 0, tamano, tamano], fill=(8, 118, 117, 255))
+    return fallback
 
 
 def _crear_lienzo_base() -> tuple[Image.Image, ImageDraw.ImageDraw]:
-    """Crea el fondo minimalista limpio, sin cuadrícula para evitar sobrecarga visual."""
+    """Lienzo blanco técnico con sutil textura de fondo."""
     im = Image.new("RGBA", (ANCHO, ALTO), COLOR_BG)
     d = ImageDraw.Draw(im)
     return im, d
@@ -86,58 +108,67 @@ def _crear_lienzo_base() -> tuple[Image.Image, ImageDraw.ImageDraw]:
 def _dibujar_cabecera(
     im: Image.Image,
     d: ImageDraw.ImageDraw,
-    f_extra: Any,
-    f_semi: Any,
-    subtitulo_cabecera: str,
-    etiqueta_pill: str,
+    f_extra: Callable,
+    f_semi: Callable,
+    seccion: str = "INGENIERÍA APLICADA · PAES Y CÁLCULO",
+    badge: str = "PAES M1 · DEMRE",
 ) -> None:
-    """Dibuja el encabezado sobrio de ingeniería con el logo oficial de la marca."""
-    logo = _logo_oficial(56)
-    im.paste(logo, (75, 52), logo)
+    """Cabecera unificada institucional con logo de marca."""
+    # Logo
+    logo = _logo_oficial(54)
+    im.paste(logo, (95, 60), logo)
 
-    d.text((145, 68), "TU PROFE INDUSTRIAL", font=f_extra(20), fill=COLOR_DARK, anchor="lm")
-    d.text((145, 92), subtitulo_cabecera, font=f_semi(13), fill=COLOR_MUTED, anchor="lm")
+    # Textos de marca
+    d.text((165, 75), "TU PROFE INDUSTRIAL", font=f_extra(20), fill=COLOR_DARK, anchor="lm")
+    d.text((165, 100), seccion, font=f_semi(13), fill=COLOR_MUTED, anchor="lm")
 
-    # Pill badge en esquina superior derecha
-    pill_w = 230
-    px0, py0 = ANCHO - 75 - pill_w, 62
-    d.rounded_rectangle(
-        [px0, py0, px0 + pill_w, py0 + 36],
-        radius=18,
-        fill=COLOR_TEAL_TINT,
-        outline=(8, 118, 117, 80),
-        width=1,
-    )
-    d.text((px0 + pill_w // 2, py0 + 18), etiqueta_pill, font=f_extra(13), fill=COLOR_TEAL, anchor="mm")
+    # Pill badge en esquina derecha (Dentro de zona segura)
+    d.rounded_rectangle([ANCHO - 315, 68, ANCHO - 95, 108], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
+    d.text((ANCHO - 205, 88), badge, font=f_extra(13), fill=COLOR_TEAL, anchor="mm")
 
-    # Separador fino con micro-puntos en extremos
-    d.line([(75, 125), (ANCHO - 75, 125)], fill=COLOR_LINE, width=1)
-    d.ellipse([73, 123, 77, 127], fill=COLOR_TEAL)
-    d.ellipse([ANCHO - 77, 123, ANCHO - 73, 127], fill=COLOR_TEAL)
+    # Línea divisoria técnica
+    d.line([(95, 135), (ANCHO - 95, 135)], fill=COLOR_LINE, width=1)
 
 
 def _dibujar_pie(
     d: ImageDraw.ImageDraw,
-    f_extra: Any,
-    f_semi: Any,
-    indice_slide: int,
-    total_slides: int = 6,
+    f_extra: Callable,
+    f_semi: Callable,
+    actual: int,
+    total: int = 8,
 ) -> None:
-    """Dibuja la barra de pie con navegación y llamado a deslizar."""
-    d.line([(75, 1225), (ANCHO - 75, 1225)], fill=COLOR_LINE, width=1)
-    d.text((75, 1270), "@tuprofeindustrial", font=f_semi(19), fill=COLOR_MUTED, anchor="lm")
-    d.text((ANCHO // 2, 1270), f"LÁMINA {indice_slide} DE {total_slides}", font=f_semi(15), fill=COLOR_MUTED_LIGHT, anchor="mm")
+    """Pie de página técnico con indicador de avance y llamado al swipe."""
+    # Línea técnica inferior
+    d.line([(95, ALTO - 100), (ANCHO - 95, ALTO - 100)], fill=COLOR_LINE, width=1)
 
-    if indice_slide < total_slides:
-        d.rounded_rectangle([ANCHO - 235, 1248, ANCHO - 75, 1292], radius=22, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 90), width=1)
-        d.text((ANCHO - 155, 1270), "DESLIZA  ➔", font=f_extra(16), fill=COLOR_TEAL, anchor="mm")
+    # Marca
+    d.text((95, ALTO - 60), "@tuprofeindustrial", font=f_semi(18), fill=COLOR_MUTED, anchor="lm")
+
+    # Paginador central técnico
+    d.text((ANCHO // 2, ALTO - 60), f"LÁMINA {actual} DE {total}", font=f_extra(14), fill=COLOR_MUTED, anchor="mm")
+
+    # Botón Desliza o Comenta (dentro de zona segura)
+    if actual < total:
+        d.rounded_rectangle([ANCHO - 245, ALTO - 80, ANCHO - 95, ALTO - 40], radius=20, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
+        d.text((ANCHO - 170, ALTO - 60), "DESLIZA >>", font=f_extra(15), fill=COLOR_TEAL, anchor="mm")
     else:
-        d.rounded_rectangle([ANCHO - 235, 1248, ANCHO - 75, 1292], radius=22, fill=COLOR_TEAL, outline=COLOR_TEAL, width=1)
-        d.text((ANCHO - 155, 1270), "COMENTA  ★", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
+        d.rounded_rectangle([ANCHO - 245, ALTO - 80, ANCHO - 95, ALTO - 40], radius=20, fill=COLOR_TEAL)
+        d.text((ANCHO - 170, ALTO - 60), "COMENTA 💬", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
 
 
 def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
-    """Genera las 6 láminas 4:5 del carrusel educativo para Instagram y TikTok."""
+    """Genera las 8 láminas 4:5 del carrusel educativo para Instagram y TikTok.
+    
+    Arquitectura Calibrada 2026:
+    1. Portada con zona segura 3:4 (márgenes laterales de 95px).
+    2. Segundo Gancho autónomo (Mecánica Re-serve del feed).
+    3. Pregunta oficial del DEMRE y variables analizadas.
+    4. Paso 1 formal detallado.
+    5. Pasos 2 y 3 con solución final verificada.
+    6. Estrategia de descarte rápido en 15 segundos.
+    7. Formulario de bolsillo / Chuleta resumen (Save Magnet).
+    8. Reto comunitario (+36% comentarios) y CTA por DM (+202% comentarios).
+    """
     f = _fuentes()
     f_black = lambda sz: ImageFont.truetype(f["black"], sz)
     f_extra = lambda sz: ImageFont.truetype(f["extra"], sz)
@@ -146,55 +177,61 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     f_caveat = lambda sz: ImageFont.truetype(f["caveat"], sz)
 
     salida_carrusel = carpeta / "carrusel"
+    if salida_carrusel.exists():
+        for old_f in salida_carrusel.glob("*.png"):
+            try:
+                old_f.unlink()
+            except OSError:
+                pass
     salida_carrusel.mkdir(parents=True, exist_ok=True)
     rutas: list[Path] = []
 
     materia_tag = "PAES M1 · DEMRE" if "paes" in guion.titulo.lower() else f"CERTAMEN · {guion.materia.upper()}"
+    TOTAL_SLIDES = 8
 
     # ──────────────────────────────────────────────────────────────────────────
-    # LÁMINA 1: PORTADA // HOJA DE DESARROLLO
+    # LÁMINA 1: PORTADA // HOJA DE DESARROLLO (ZONA SEGURA 3:4)
     # ──────────────────────────────────────────────────────────────────────────
     im1, d1 = _crear_lienzo_base()
     _dibujar_cabecera(im1, d1, f_extra, f_semi, "INGENIERÍA APLICADA · PAES Y CÁLCULO", materia_tag)
 
-    # Título y Sección
-    d1.text((75, 185), "01 // HOJA DE DESARROLLO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    # Título y Sección (Márgenes a 95px para no cortar en grid 3:4)
+    d1.text((95, 185), "01 // HOJA DE DESARROLLO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     tit_clean = guion.titulo.replace("\n", " ").strip().upper()
-    if len(tit_clean) > 32:
+    if len(tit_clean) > 30:
         palabras = tit_clean.split()
         mitad = len(palabras) // 2
         l1 = " ".join(palabras[:mitad])
         l2 = " ".join(palabras[mitad:])
-        d1.text((75, 230), l1, font=f_black(38), fill=COLOR_DARK, anchor="lm")
-        d1.text((75, 275), l2, font=f_black(38), fill=COLOR_DARK, anchor="lm")
+        d1.text((95, 230), l1, font=f_black(38), fill=COLOR_DARK, anchor="lm")
+        d1.text((95, 275), l2, font=f_black(38), fill=COLOR_DARK, anchor="lm")
     else:
-        d1.text((75, 245), tit_clean, font=f_black(44), fill=COLOR_DARK, anchor="lm")
-    d1.text((75, 325), f"«{guion.gancho.texto[:50]}»", font=f_med(24), fill=COLOR_MUTED, anchor="lm")
+        d1.text((95, 245), tit_clean, font=f_black(44), fill=COLOR_DARK, anchor="lm")
+    d1.text((95, 325), f"«{guion.gancho.texto[:48]}»", font=f_med(23), fill=COLOR_MUTED, anchor="lm")
 
-    # Fórmula Central Destacada (Con barra de acento Teal de 4px)
+    # Fórmula Central Destacada (Con barra de acento Teal)
     eq_y = 410
-    d1.rounded_rectangle([75, eq_y - 28, 80, eq_y + 28], radius=2, fill=COLOR_TEAL)
+    d1.rounded_rectangle([95, eq_y - 28, 101, eq_y + 28], radius=3, fill=COLOR_TEAL)
     formula_clean = _limpiar_tex(guion.resultado.tex or guion.resultado.texto or "Ecuación Fundamental")
     if len(formula_clean) > 22:
-        d1.text((100, eq_y), formula_clean[:32], font=f_black(32), fill=COLOR_DARK, anchor="lm")
+        d1.text((120, eq_y), formula_clean[:30], font=f_black(32), fill=COLOR_DARK, anchor="lm")
     else:
-        d1.text((100, eq_y), formula_clean, font=f_black(38), fill=COLOR_DARK, anchor="lm")
-    d1.text((ANCHO - 75, eq_y), "MÉTODO DIRECTO", font=f_extra(18), fill=COLOR_TEAL, anchor="rm")
+        d1.text((120, eq_y), formula_clean, font=f_black(38), fill=COLOR_DARK, anchor="lm")
+    d1.text((ANCHO - 95, eq_y), "MÉTODO DIRECTO", font=f_extra(18), fill=COLOR_TEAL, anchor="rm")
 
     # Marco técnico de diagrama
-    d1.rounded_rectangle([75, 485, ANCHO - 75, 915], radius=16, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+    d1.rounded_rectangle([95, 485, ANCHO - 95, 915], radius=16, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
     
     # Ejes coordenados técnicos
-    d1.line([(180, 840), (900, 840)], fill=COLOR_MUTED_LIGHT, width=2)
-    d1.text((920, 840), "X", font=f_semi(18), fill=COLOR_MUTED, anchor="lm")
-    d1.line([(320, 880), (320, 530)], fill=COLOR_MUTED_LIGHT, width=2)
-    d1.text((320, 510), "Y", font=f_semi(18), fill=COLOR_MUTED, anchor="mm")
+    d1.line([(190, 840), (890, 840)], fill=COLOR_MUTED_LIGHT, width=2)
+    d1.text((910, 840), "X", font=f_semi(18), fill=COLOR_MUTED, anchor="lm")
+    d1.line([(330, 880), (330, 530)], fill=COLOR_MUTED_LIGHT, width=2)
+    d1.text((330, 510), "Y", font=f_semi(18), fill=COLOR_MUTED, anchor="mm")
 
     # Curva matemática de precisión
     pts = []
     for i in range(50):
-        xv = 200 + i * 14
-        # Curva suave de parábola
+        xv = 210 + i * 13
         t = (xv - 540) / 180.0
         yv = int(600 + t * t * 140)
         if 530 <= yv <= 850:
@@ -214,129 +251,220 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     d1.text((vx + 20, vy + 15), "VÉRTICE / SOLUCIÓN", font=f_semi(14), fill=COLOR_TEAL, anchor="lm")
 
     # Criterio Rápido
-    d1.line([(75, 960), (ANCHO - 75, 960)], fill=COLOR_LINE, width=1)
-    d1.text((75, 995), "EL CRITERIO DE RESOLUCIÓN INMEDIATA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d1.line([(95, 960), (ANCHO - 95, 960)], fill=COLOR_LINE, width=1)
+    d1.text((95, 995), "EL CRITERIO DE RESOLUCIÓN INMEDIATA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
 
-    d1.rounded_rectangle([75, 1035, 115, 1065], radius=6, fill=COLOR_TEAL_TINT)
-    d1.text((95, 1050), "01", font=f_extra(14), fill=COLOR_TEAL, anchor="mm")
-    d1.text((130, 1050), "Pauta Oficial:", font=f_extra(20), fill=COLOR_DARK, anchor="lm")
-    d1.text((290, 1050), "Identifica variables clave y descarta opciones trampa.", font=f_med(20), fill=COLOR_DARK, anchor="lm")
+    d1.rounded_rectangle([95, 1035, 135, 1065], radius=6, fill=COLOR_TEAL_TINT)
+    d1.text((115, 1050), "01", font=f_extra(14), fill=COLOR_TEAL, anchor="mm")
+    d1.text((150, 1050), "Pauta Oficial:", font=f_extra(20), fill=COLOR_DARK, anchor="lm")
+    d1.text((310, 1050), "Identifica variables clave y descarta opciones trampa.", font=f_med(19), fill=COLOR_DARK, anchor="lm")
 
-    d1.rounded_rectangle([75, 1090, 115, 1120], radius=6, fill=COLOR_TEAL_TINT)
-    d1.text((95, 1105), "02", font=f_extra(14), fill=COLOR_TEAL, anchor="mm")
-    d1.text((130, 1105), "Algoritmo:", font=f_extra(20), fill=COLOR_DARK, anchor="lm")
-    d1.text((290, 1105), "Aplica la propiedad directa en 3 pasos ordenados.", font=f_med(20), fill=COLOR_DARK, anchor="lm")
+    d1.rounded_rectangle([95, 1090, 135, 1120], radius=6, fill=COLOR_TEAL_TINT)
+    d1.text((115, 1105), "02", font=f_extra(14), fill=COLOR_TEAL, anchor="mm")
+    d1.text((150, 1105), "Algoritmo:", font=f_extra(20), fill=COLOR_DARK, anchor="lm")
+    d1.text((310, 1105), "Aplica la propiedad directa en 3 pasos ordenados.", font=f_med(19), fill=COLOR_DARK, anchor="lm")
 
-    d1.rounded_rectangle([75, 1145, 115, 1175], radius=6, fill=COLOR_TEAL_TINT)
-    d1.text((95, 1160), "03", font=f_extra(14), fill=COLOR_TEAL, anchor="mm")
-    d1.text((130, 1160), "Garantía:", font=f_extra(20), fill=COLOR_DARK, anchor="lm")
-    d1.text((290, 1160), "Comprueba el resultado sin perder tiempo en la prueba.", font=f_med(20), fill=COLOR_DARK, anchor="lm")
+    d1.rounded_rectangle([95, 1145, 135, 1175], radius=6, fill=COLOR_TEAL_TINT)
+    d1.text((115, 1160), "03", font=f_extra(14), fill=COLOR_TEAL, anchor="mm")
+    d1.text((150, 1160), "Garantía:", font=f_extra(20), fill=COLOR_DARK, anchor="lm")
+    d1.text((310, 1160), "Comprueba el resultado sin perder tiempo en la prueba.", font=f_med(19), fill=COLOR_DARK, anchor="lm")
 
-    _dibujar_pie(d1, f_extra, f_semi, 1, 6)
+    _dibujar_pie(d1, f_extra, f_semi, 1, TOTAL_SLIDES)
     p1 = salida_carrusel / "slide_01_portada.png"
     im1.convert("RGB").save(p1, quality=95)
     rutas.append(p1)
 
     # ──────────────────────────────────────────────────────────────────────────
-    # LÁMINA 2: EL ENUNCIADO OFICIAL (CONSOLA EXAMEN)
+    # LÁMINA 2: EL SEGUNDO GANCHO // MECÁNICA RE-SERVE DEL ALGORITMO
     # ──────────────────────────────────────────────────────────────────────────
     im2, d2 = _crear_lienzo_base()
-    _dibujar_cabecera(im2, d2, f_extra, f_semi, "SIMULADOR DE EXAMEN · DEMRE M1/M2", "ENUNCIADO REAL")
+    _dibujar_cabecera(im2, d2, f_extra, f_semi, "SEGUNDA OPORTUNIDAD · ALERTA DEMRE", "CAZABOBOS")
 
-    d2.text((75, 185), "02 // EL ENUNCIADO DE PRUEBA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
-    d2.text((75, 240), "PREGUNTA OFICIAL", font=f_black(48), fill=COLOR_DARK, anchor="lm")
+    d2.text((95, 185), "02 // EL SEGUNDO GANCHO DE RETENCIÓN", font=f_extra(18), fill=COLOR_ERROR, anchor="lm")
+    d2.text((95, 240), "¿DÓNDE CAE EL 85%?", font=f_black(48), fill=COLOR_DARK, anchor="lm")
+
+    # Banner Rojo Cazabobos
+    d2.rounded_rectangle([95, 305, ANCHO - 95, 590], radius=18, fill=COLOR_ERROR_TINT, outline=(252, 165, 165, 220), width=2)
+    d2.rounded_rectangle([95, 305, 103, 590], radius=4, fill=COLOR_ERROR)
+    d2.text((130, 345), "⚠️  LA TRAMPA CLÁSICA DE ESTE CONTENIDO", font=f_extra(18), fill=COLOR_ERROR, anchor="lm")
+    
+    error_txt1 = "El error más costoso en el ensayo es resolver por tanteo o aplicar fórmulas largas."
+    error_txt2 = "Los estudiantes olvidan las propiedades simétricas o tropiezan con los signos negativos."
+    error_txt3 = "Resultado: 3 minutos perdidos y una alternativa distractora marcada."
+    d2.text((130, 400), error_txt1, font=f_semi(22), fill=COLOR_DARK, anchor="lm")
+    d2.text((130, 445), error_txt2, font=f_med(20), fill=COLOR_DARK, anchor="lm")
+    d2.text((130, 510), error_txt3, font=f_extra(20), fill=COLOR_ERROR, anchor="lm")
+
+    # Tarjeta de Principio de Ingeniería
+    d2.rounded_rectangle([95, 630, ANCHO - 95, 915], radius=18, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+    d2.rounded_rectangle([95, 630, 103, 915], radius=4, fill=COLOR_TEAL)
+    d2.text((130, 670), "💡  EL PRINCIPIO DE INGENIERÍA QUE TE SALVA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    
+    ing_txt1 = "Todo ejercicio del DEMRE tiene un atajo analítico exacto."
+    ing_txt2 = "Si conoces la definición formal, no necesitas hacer 10 líneas de álgebra pesada."
+    ing_txt3 = "Regla de Oro: Analiza la estructura antes de operar mecánicamente."
+    d2.text((130, 725), ing_txt1, font=f_semi(22), fill=COLOR_DARK, anchor="lm")
+    d2.text((130, 770), ing_txt2, font=f_med(20), fill=COLOR_DARK, anchor="lm")
+    d2.text((130, 835), ing_txt3, font=f_extra(20), fill=COLOR_TEAL, anchor="lm")
+
+    # Barra de Tiempo
+    d2.rounded_rectangle([95, 955, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
+    d2.text((125, 995), "⏱  COMPARATIVA DE TIEMPO OFICIAL", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d2.text((125, 1045), "Tiempo promedio asignado por el DEMRE: 2 minutos con 15 segundos.", font=f_semi(21), fill=COLOR_DARK, anchor="lm")
+    d2.text((125, 1090), "Con el método @tuprofeindustrial: Resuélvelo en MENOS DE 30 SEGUNDOS.", font=f_extra(21), fill=COLOR_DARK, anchor="lm")
+
+    _dibujar_pie(d2, f_extra, f_semi, 2, TOTAL_SLIDES)
+    p2 = salida_carrusel / "slide_02_segundo_gancho.png"
+    im2.convert("RGB").save(p2, quality=95)
+    rutas.append(p2)
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # LÁMINA 3: ENUNCIADO OFICIAL // SIMULADOR DE EXAMEN
+    # ──────────────────────────────────────────────────────────────────────────
+    im3, d3 = _crear_lienzo_base()
+    _dibujar_cabecera(im3, d3, f_extra, f_semi, "SIMULADOR DE EXAMEN · DEMRE M1/M2", "ENUNCIADO REAL")
+
+    d3.text((95, 185), "03 // EL ENUNCIADO DE PRUEBA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d3.text((95, 240), "PREGUNTA OFICIAL", font=f_black(48), fill=COLOR_DARK, anchor="lm")
 
     # Tarjeta de enunciado
-    d2.rounded_rectangle([75, 300, ANCHO - 75, 620], radius=16, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
-    d2.rounded_rectangle([75, 300, 82, 620], radius=4, fill=COLOR_TEAL)
+    d3.rounded_rectangle([95, 305, ANCHO - 95, 680], radius=18, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+    d3.rounded_rectangle([95, 305, 103, 680], radius=4, fill=COLOR_TEAL)
+    d3.text((130, 345), "TEXTO DEL PROBLEMA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
 
-    d2.text((105, 335), "TEXTO DEL PROBLEMA", font=f_extra(16), fill=COLOR_TEAL, anchor="lm")
-    
-    # Texto de enunciado con saltos de línea suaves
     palabras = guion.enunciado.texto.split(" ")
     lineas = []
     curr = []
     for w in palabras:
         curr.append(w)
-        if len(" ".join(curr)) > 36:
+        if len(" ".join(curr)) > 35:
             lineas.append(" ".join(curr))
             curr = []
     if curr:
         lineas.append(" ".join(curr))
 
-    y_t = 385
+    y_t = 400
     for l in lineas[:4]:
-        d2.text((105, y_t), l, font=f_semi(24), fill=COLOR_DARK, anchor="lm")
-        y_t += 40
+        d3.text((130, y_t), l, font=f_semi(24), fill=COLOR_DARK, anchor="lm")
+        y_t += 44
 
     if hasattr(guion.enunciado, "tex") and guion.enunciado.tex:
-        tex_c = guion.enunciado.tex.replace("\\", "").replace("{", "").replace("}", "")
-        d2.text((105, y_t + 20), tex_c, font=f_black(30), fill=COLOR_TEAL, anchor="lm")
+        tex_c = _limpiar_tex(guion.enunciado.tex)
+        d3.text((130, y_t + 20), tex_c, font=f_black(30), fill=COLOR_TEAL, anchor="lm")
 
-    # Cazabobos / Trampa advertencia
-    d2.rounded_rectangle([75, 660, ANCHO - 75, 880], radius=16, fill=(254, 242, 242, 255), outline=(252, 165, 165, 200), width=1)
-    d2.rounded_rectangle([75, 660, 82, 880], radius=4, fill=COLOR_ERROR)
-    d2.text((105, 700), "⚠️  EL CAZABOBOS TÍPICO (DÓNDE CAE EL 85%)", font=f_extra(17), fill=COLOR_ERROR, anchor="lm")
-    d2.text((105, 750), "Muchos estudiantes intentan resolver esto aplicando fórmulas largas,", font=f_med(22), fill=COLOR_DARK, anchor="lm")
-    d2.text((105, 790), "olvidando las propiedades simétricas o cometiendo errores con el signo menos.", font=f_med(22), fill=COLOR_DARK, anchor="lm")
-    d2.text((105, 835), "Regla de Oro: Siempre verifica la concavidad y el signo del término principal.", font=f_semi(20), fill=COLOR_ERROR, anchor="lm")
+    # Variables y datos clave identificados
+    d3.rounded_rectangle([95, 720, ANCHO - 95, 960], radius=18, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+    d3.rounded_rectangle([95, 720, 103, 960], radius=4, fill=COLOR_TEAL)
+    d3.text((130, 760), "📋  VARIABLES Y DATOS EXTRAÍDOS", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
 
-    # Descarte rápido de tiempo
-    d2.rounded_rectangle([75, 920, ANCHO - 75, 1140], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
-    d2.text((105, 960), "★  OBJETIVO DE TIEMPO EN LA PAES", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
-    d2.text((105, 1010), "Tiempo promedio asignado por el DEMRE: 2 minutos con 15 segundos.", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
-    d2.text((105, 1055), "Con la pauta de @tuprofeindustrial: Resuélvelo en MENOS DE 45 SEGUNDOS.", font=f_extra(22), fill=COLOR_DARK, anchor="lm")
-    d2.text((105, 1095), "Desliza para ver el desarrollo paso a paso sin rodeos ➔", font=f_med(20), fill=COLOR_TEAL, anchor="lm")
+    if guion.datos:
+        y_dat = 810
+        for dat in guion.datos[:2]:
+            d3.text((130, y_dat), f"• {_limpiar_tex(dat.tex)}", font=f_extra(22), fill=COLOR_DARK, anchor="lm")
+            if dat.voz:
+                d3.text((130, y_dat + 32), dat.voz[:65], font=f_med(18), fill=COLOR_MUTED, anchor="lm")
+            y_dat += 70
+    else:
+        d3.text((130, 820), "• Identificación de coeficientes y magnitudes relevantes.", font=f_semi(21), fill=COLOR_DARK, anchor="lm")
+        d3.text((130, 870), "• Criterio analítico: No graficar a ciegas en la prueba.", font=f_semi(21), fill=COLOR_TEAL, anchor="lm")
 
-    _dibujar_pie(d2, f_extra, f_semi, 2, 6)
-    p2 = salida_carrusel / "slide_02_enunciado.png"
-    im2.convert("RGB").save(p2, quality=95)
-    rutas.append(p2)
+    # Caja de pauta
+    d3.rounded_rectangle([95, 1000, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
+    d3.text((125, 1040), "🎯  PAUTA DE ACCIÓN INMEDIATA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d3.text((125, 1090), "Desliza para ver el primer movimiento de resolución paso a paso >>", font=f_semi(21), fill=COLOR_DARK, anchor="lm")
 
-    # ──────────────────────────────────────────────────────────────────────────
-    # LÁMINA 3: DESARROLLO FORMAL PASO A PASO
-    # ──────────────────────────────────────────────────────────────────────────
-    im3, d3 = _crear_lienzo_base()
-    _dibujar_cabecera(im3, d3, f_extra, f_semi, "DESARROLLO FORMAL · PASO A PASO", "PAUTA COMPLETA")
-
-    d3.text((75, 185), "03 // PROCEDIMIENTO RIGUROSO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
-    d3.text((75, 240), "RESOLUCIÓN EN 3 PASOS", font=f_black(48), fill=COLOR_DARK, anchor="lm")
-
-    # Bloques de pasos limpios
-    pasos_datos = guion.pasos[:3] if guion.pasos else []
-    y_paso = 305
-    for i, p in enumerate(pasos_datos, 1):
-        d3.rounded_rectangle([75, y_paso, ANCHO - 75, y_paso + 210], radius=14, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
-        d3.rounded_rectangle([75, y_paso, 82, y_paso + 210], radius=4, fill=COLOR_TEAL)
-
-        titulo_paso = (p.nota or f"OPERACIÓN {i}").upper()[:40]
-        d3.text((105, y_paso + 32), f"PASO {i} · {titulo_paso}", font=f_extra(16), fill=COLOR_TEAL, anchor="lm")
-        tex_clean = _limpiar_tex(p.tex or "")
-        d3.text((105, y_paso + 85), tex_clean[:38], font=f_extra(30), fill=COLOR_DARK, anchor="lm")
-        voz_clean = p.voz[:65] if p.voz else "Aplica la propiedad con máxima prolijidad sin saltarte signos."
-        d3.text((105, y_paso + 145), f"• {voz_clean}", font=f_med(18), fill=COLOR_MUTED, anchor="lm")
-
-        y_paso += 235
-
-    # Conclusión
-    d3.rounded_rectangle([75, 1025, ANCHO - 75, 1175], radius=14, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
-    d3.text((105, 1060), "★  SOLUCIÓN VERIFICADA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
-    res_final = _limpiar_tex(guion.resultado.texto or guion.resultado.tex or "Resultado Oficial")
-    d3.text((105, 1110), f"Resultado: {res_final[:48]}", font=f_black(28), fill=COLOR_DARK, anchor="lm")
-
-    _dibujar_pie(d3, f_extra, f_semi, 3, 6)
-    p3 = salida_carrusel / "slide_03_desarrollo.png"
+    _dibujar_pie(d3, f_extra, f_semi, 3, TOTAL_SLIDES)
+    p3 = salida_carrusel / "slide_03_enunciado.png"
     im3.convert("RGB").save(p3, quality=95)
     rutas.append(p3)
 
     # ──────────────────────────────────────────────────────────────────────────
-    # LÁMINA 4: MÉTODO DE DESCARTE DE ALTERNATIVAS (DEMRE)
+    # LÁMINA 4: PROCEDIMIENTO FORMAL // PASO 1 DETALLADO
     # ──────────────────────────────────────────────────────────────────────────
     im4, d4 = _crear_lienzo_base()
-    _dibujar_cabecera(im4, d4, f_extra, f_semi, "TÉCNICAS DE MARCADO RÁPIDO · DEMRE", "DESCARTE")
+    _dibujar_cabecera(im4, d4, f_extra, f_semi, "DESARROLLO FORMAL · PASO 1", "PRIMER MOVIMIENTO")
 
-    d4.text((75, 185), "04 // ANÁLISIS DE OPCIONES", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
-    d4.text((75, 240), "CÓMO DESCARTAR EN 15s", font=f_black(48), fill=COLOR_DARK, anchor="lm")
+    p1_data = guion.pasos[0] if guion.pasos else None
+    tit_p1 = (p1_data.nota if p1_data else "PRIMER MOVIMIENTO").upper()
+    d4.text((95, 185), "04 // PROCEDIMIENTO FORMAL · PASO 1", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d4.text((95, 240), tit_p1[:36], font=f_black(44), fill=COLOR_DARK, anchor="lm")
+
+    # Gran tarjeta central con la fórmula de Paso 1
+    d4.rounded_rectangle([95, 305, ANCHO - 95, 620], radius=18, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+    d4.rounded_rectangle([95, 305, 103, 620], radius=4, fill=COLOR_TEAL)
+    d4.text((130, 350), "OPERACIÓN MATEMÁTICA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    
+    tex_p1 = _limpiar_tex(p1_data.tex if p1_data else "Operación fundamental")
+    d4.text((ANCHO // 2, 450), tex_p1, font=f_black(38), fill=COLOR_DARK, anchor="mm")
+    d4.rounded_rectangle([ANCHO // 2 - 180, 520, ANCHO // 2 + 180, 570], radius=12, fill=COLOR_TEAL_TINT)
+    d4.text((ANCHO // 2, 545), "PLANTEAMIENTO RIGUROSO", font=f_extra(16), fill=COLOR_TEAL, anchor="mm")
+
+    # Explicación táctica
+    d4.rounded_rectangle([95, 660, ANCHO - 95, 930], radius=18, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+    d4.rounded_rectangle([95, 660, 103, 930], radius=4, fill=COLOR_TEAL)
+    d4.text((130, 700), "🔍  POR QUÉ ESTE PASO ES CLAVE", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    
+    voz_p1 = p1_data.voz if p1_data else "Aplica el orden algebraico sin omitir variables ni signos."
+    d4.text((130, 760), f"• {voz_p1[:75]}", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
+    d4.text((130, 810), "• Nunca te saltes el orden de operaciones ni los paréntesis.", font=f_med(20), fill=COLOR_MUTED, anchor="lm")
+    d4.text((130, 860), "• En la PAES, un signo mal copiado arruina todo el puntaje.", font=f_semi(20), fill=COLOR_ERROR, anchor="lm")
+
+    # Caja de transición
+    d4.rounded_rectangle([95, 970, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
+    d4.text((125, 1010), "⚡  SIGUIENTE ETAPA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d4.text((125, 1060), "Desliza para ver el desenlace formal y la solución verificada >>", font=f_semi(21), fill=COLOR_DARK, anchor="lm")
+
+    _dibujar_pie(d4, f_extra, f_semi, 4, TOTAL_SLIDES)
+    p4 = salida_carrusel / "slide_04_paso_1.png"
+    im4.convert("RGB").save(p4, quality=95)
+    rutas.append(p4)
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # LÁMINA 5: RESOLUCIÓN FORMAL // PASO 2, 3 Y RESULTADO
+    # ──────────────────────────────────────────────────────────────────────────
+    im5, d5 = _crear_lienzo_base()
+    _dibujar_cabecera(im5, d5, f_extra, f_semi, "DESARROLLO FORMAL · RESOLUCIÓN", "DESENLACE")
+
+    d5.text((95, 185), "05 // PROCEDIMIENTO FORMAL · FINAL", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d5.text((95, 240), "RESOLUCIÓN Y RESULTADO", font=f_black(44), fill=COLOR_DARK, anchor="lm")
+
+    # Paso 2 y 3 en dos tarjetas compactas
+    pasos_restantes = guion.pasos[1:3] if len(guion.pasos) > 1 else guion.pasos[:1]
+    y_p = 305
+    for idx_p, p_dat in enumerate(pasos_restantes, 2):
+        d5.rounded_rectangle([95, y_p, ANCHO - 95, y_p + 195], radius=16, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+        d5.rounded_rectangle([95, y_p, 103, y_p + 195], radius=4, fill=COLOR_TEAL)
+        
+        t_paso = (p_dat.nota or f"PASO {idx_p}").upper()
+        d5.text((130, y_p + 32), f"PASO {idx_p} · {t_paso[:38]}", font=f_extra(16), fill=COLOR_TEAL, anchor="lm")
+        d5.text((130, y_p + 85), _limpiar_tex(p_dat.tex)[:40], font=f_black(28), fill=COLOR_DARK, anchor="lm")
+        d5.text((130, y_p + 140), f"• {p_dat.voz[:70]}", font=f_med(18), fill=COLOR_MUTED, anchor="lm")
+        y_p += 225
+
+    # Tarjeta de Solución Oficial Verificada
+    d5.rounded_rectangle([95, y_p + 15, ANCHO - 95, 1160], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 120), width=2)
+    d5.rounded_rectangle([95, y_p + 15, 103, 1160], radius=4, fill=COLOR_TEAL)
+    d5.text((130, y_p + 55), "🏆  RESULTADO OFICIAL COMPROBADO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    
+    res_clean = _limpiar_tex(guion.resultado.texto or guion.resultado.tex or "Solución Final")
+    d5.text((130, y_p + 115), res_clean[:45], font=f_black(30), fill=COLOR_DARK, anchor="lm")
+    
+    verif_clean = guion.verificacion.texto if hasattr(guion, "verificacion") and guion.verificacion else "Comprobación analítica exacta."
+    d5.text((130, y_p + 175), f"Comprobación: {verif_clean[:72]}", font=f_semi(19), fill=COLOR_MUTED, anchor="lm")
+
+    _dibujar_pie(d5, f_extra, f_semi, 5, TOTAL_SLIDES)
+    p5 = salida_carrusel / "slide_05_desarrollo_final.png"
+    im5.convert("RGB").save(p5, quality=95)
+    rutas.append(p5)
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # LÁMINA 6: TÉCNICA DE DESCARTE RÁPIDO (15 SEGUNDOS)
+    # ──────────────────────────────────────────────────────────────────────────
+    im6, d6 = _crear_lienzo_base()
+    _dibujar_cabecera(im6, d6, f_extra, f_semi, "TÉCNICAS DE MARCADO RÁPIDO · DEMRE", "DESCARTE")
+
+    d6.text((95, 185), "06 // ESTRATEGIA DE PRUEBA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d6.text((95, 240), "CÓMO DESCARTAR EN 15s", font=f_black(48), fill=COLOR_DARK, anchor="lm")
 
     opciones = [
         ("A", "Opción Trampa 1", "Error común al sumar en vez de restar.", False),
@@ -348,120 +476,151 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     y_op = 310
     for letra, titulo_op, desc_op, es_correcta in opciones:
         if es_correcta:
-            d4.rounded_rectangle([75, y_op, ANCHO - 75, y_op + 140], radius=14, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 120), width=2)
-            d4.rounded_rectangle([75, y_op, 82, y_op + 140], radius=4, fill=COLOR_TEAL)
-            d4.rounded_rectangle([105, y_op + 30, 155, y_op + 80], radius=8, fill=COLOR_TEAL)
-            d4.text((130, y_op + 55), letra, font=f_black(26), fill=(255, 255, 255), anchor="mm")
-            d4.text((175, y_op + 45), f"{titulo_op}  (CORRECTA)", font=f_black(22), fill=COLOR_TEAL, anchor="lm")
-            d4.text((175, y_op + 85), desc_op, font=f_semi(20), fill=COLOR_DARK, anchor="lm")
+            d6.rounded_rectangle([95, y_op, ANCHO - 95, y_op + 140], radius=14, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 120), width=2)
+            d6.rounded_rectangle([95, y_op, 103, y_op + 140], radius=4, fill=COLOR_TEAL)
+            d6.rounded_rectangle([125, y_op + 30, 175, y_op + 80], radius=8, fill=COLOR_TEAL)
+            d6.text((150, y_op + 55), letra, font=f_black(26), fill=(255, 255, 255), anchor="mm")
+            d6.text((195, y_op + 45), f"{titulo_op}  (CORRECTA)", font=f_black(22), fill=COLOR_TEAL, anchor="lm")
+            d6.text((195, y_op + 85), desc_op, font=f_semi(20), fill=COLOR_DARK, anchor="lm")
         else:
-            d4.rounded_rectangle([75, y_op, ANCHO - 75, y_op + 120], radius=14, fill=(255, 255, 255, 200), outline=COLOR_LINE, width=1)
-            d4.rounded_rectangle([105, y_op + 25, 155, y_op + 75], radius=8, fill=(241, 245, 249))
-            d4.text((130, y_op + 50), letra, font=f_black(24), fill=COLOR_MUTED, anchor="mm")
-            d4.text((175, y_op + 40), f"{titulo_op}  [DESCARTADA]", font=f_extra(20), fill=(220, 38, 38), anchor="lm")
-            d4.text((175, y_op + 75), desc_op, font=f_med(18), fill=COLOR_MUTED, anchor="lm")
+            d6.rounded_rectangle([95, y_op, ANCHO - 95, y_op + 120], radius=14, fill=(255, 255, 255, 200), outline=COLOR_LINE, width=1)
+            d6.rounded_rectangle([125, y_op + 25, 175, y_op + 75], radius=8, fill=(241, 245, 249))
+            d6.text((150, y_op + 50), letra, font=f_black(24), fill=COLOR_MUTED, anchor="mm")
+            d6.text((195, y_op + 40), f"{titulo_op}  [DESCARTADA]", font=f_extra(20), fill=(220, 38, 38), anchor="lm")
+            d6.text((195, y_op + 75), desc_op, font=f_med(18), fill=COLOR_MUTED, anchor="lm")
             y_op -= 15
 
         y_op += 150
 
     # Tip de descarte
-    d4.rounded_rectangle([75, 960, ANCHO - 75, 1150], radius=16, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
-    d4.text((105, 1000), "💡  REGLA DE ESTRATEGIA DE PRUEBA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
-    d4.text((105, 1045), "Si tienes dudas entre dos opciones, evalúa con un caso particular (x = 0 o x = 1).", font=f_med(20), fill=COLOR_DARK, anchor="lm")
-    d4.text((105, 1085), "Esto descarta las alternativas falsas en segundos sin rehacer el cálculo.", font=f_semi(20), fill=COLOR_DARK, anchor="lm")
+    d6.rounded_rectangle([95, 960, ANCHO - 95, 1160], radius=16, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+    d6.text((125, 1000), "💡  REGLA DE ESTRATEGIA DE PRUEBA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d6.text((125, 1045), "Si tienes dudas entre dos opciones, evalúa con un caso particular (x = 0 o x = 1).", font=f_med(20), fill=COLOR_DARK, anchor="lm")
+    d6.text((125, 1085), "Esto descarta las alternativas falsas en segundos sin rehacer el cálculo.", font=f_semi(20), fill=COLOR_DARK, anchor="lm")
 
-    _dibujar_pie(d4, f_extra, f_semi, 4, 6)
-    p4 = salida_carrusel / "slide_04_descarte.png"
-    im4.convert("RGB").save(p4, quality=95)
-    rutas.append(p4)
+    _dibujar_pie(d6, f_extra, f_semi, 6, TOTAL_SLIDES)
+    p6 = salida_carrusel / "slide_06_descarte.png"
+    im6.convert("RGB").save(p6, quality=95)
+    rutas.append(p6)
 
     # ──────────────────────────────────────────────────────────────────────────
-    # LÁMINA 5: EL FORMULARIO RESUMEN DE LA UNIDAD
+    # LÁMINA 7: EL FORMULARIO RESUMEN DE LA UNIDAD (SAVE MAGNET)
     # ──────────────────────────────────────────────────────────────────────────
-    im5, d5 = _crear_lienzo_base()
-    _dibujar_cabecera(im5, d5, f_extra, f_semi, "FORMULARIO OFICIAL · DE UN VISTAZO", "FÓRMULAS CLAVE")
+    im7, d7 = _crear_lienzo_base()
+    _dibujar_cabecera(im7, d7, f_extra, f_semi, "FORMULARIO OFICIAL · DE UN VISTAZO", "FÓRMULAS CLAVE")
 
-    d5.text((75, 185), "05 // RESUMEN DE BOLSILLO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
-    d5.text((75, 240), "TEOREMAS Y FÓRMULAS", font=f_black(48), fill=COLOR_DARK, anchor="lm")
+    d7.text((95, 185), "07 // RESUMEN DE BOLSILLO · PARA GUARDAR", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d7.text((95, 240), "TEOREMAS Y FÓRMULAS", font=f_black(48), fill=COLOR_DARK, anchor="lm")
 
     formulas_grid = [
         ("Vértice de la Parábola", "V = ( -b / 2a , f(-b / 2a) )", "Eje de simetría en x = -b/2a"),
-        ("Discriminante Cuadrático", "Δ = b² - 4ac", "Δ > 0: 2 cortes | Δ = 0: 1 corte | Δ < 0: 0 cortes"),
-        ("Propiedades de Viète", "x₁ + x₂ = -b/a   ·   x₁ · x₂ = c/a", "Ahorra 3 minutos en despejes de parámetros"),
+        ("Discriminante Cuadrático", "Δ = b² - 4ac", "Δ > 0: 2 cortes | Δ = 0: 1 corte | Δ < 0: 0"),
+        ("Propiedades de Viète", "x₁ + x₂ = -b/a   ·   x₁ · x₂ = c/a", "Ahorra 3 minutos en despejes de k"),
         ("Escalamiento de Medidas", "Lados × k  |  Área × k²  |  Vol × k³", "En 3D el volumen siempre escala al cubo"),
     ]
 
     coords = [
-        (75, 305, 520, 570),
-        (560, 305, ANCHO - 75, 570),
-        (75, 605, 520, 870),
-        (560, 605, ANCHO - 75, 870),
+        (95, 305, 525, 570),
+        (555, 305, ANCHO - 95, 570),
+        (95, 605, 525, 870),
+        (555, 605, ANCHO - 95, 870),
     ]
 
     for (titulo_f, cuerpo_f, nota_f), (bx0, by0, bx1, by1) in zip(formulas_grid, coords):
-        d5.rounded_rectangle([bx0, by0, bx1, by1], radius=14, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
-        d5.rounded_rectangle([bx0, by0, bx0 + 6, by1], radius=2, fill=COLOR_TEAL)
-        d5.text((bx0 + 20, by0 + 35), titulo_f, font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+        d7.rounded_rectangle([bx0, by0, bx1, by1], radius=14, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
+        d7.rounded_rectangle([bx0, by0, bx0 + 6, by1], radius=2, fill=COLOR_TEAL)
+        d7.text((bx0 + 20, by0 + 35), titulo_f, font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
         
         # Fórmula
-        d5.text((bx0 + 20, by0 + 100), cuerpo_f[:26], font=f_black(22), fill=COLOR_DARK, anchor="lm")
+        d7.text((bx0 + 20, by0 + 100), cuerpo_f[:26], font=f_black(22), fill=COLOR_DARK, anchor="lm")
         if len(cuerpo_f) > 26:
-            d5.text((bx0 + 20, by0 + 135), cuerpo_f[26:52], font=f_black(20), fill=COLOR_DARK, anchor="lm")
+            d7.text((bx0 + 20, by0 + 135), cuerpo_f[26:52], font=f_black(20), fill=COLOR_DARK, anchor="lm")
             
-        d5.line([(bx0 + 20, by1 - 50), (bx1 - 20, by1 - 50)], fill=COLOR_LINE, width=1)
-        d5.text((bx0 + 20, by1 - 25), f"• {nota_f[:32]}", font=f_semi(14), fill=COLOR_MUTED, anchor="lm")
+        d7.line([(bx0 + 20, by1 - 50), (bx1 - 20, by1 - 50)], fill=COLOR_LINE, width=1)
+        d7.text((bx0 + 20, by1 - 25), f"• {nota_f[:30]}", font=f_semi(14), fill=COLOR_MUTED, anchor="lm")
 
-    # Banner inferior
-    d5.rounded_rectangle([75, 930, ANCHO - 75, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 90), width=1)
-    d5.text((105, 970), "📥  PDF IMPRIMIBLE EN ALTA RESOLUCIÓN", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
-    d5.text((105, 1020), "Este formulario completo está formateado en hoja A4 listo para imprimir.", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
-    d5.text((105, 1065), "Desliza a la última lámina para recibirlo en tus mensajes de Instagram.", font=f_med(20), fill=COLOR_DARK, anchor="lm")
+    # Banner inferior de guardado
+    d7.rounded_rectangle([95, 930, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 90), width=1)
+    d7.text((125, 970), "📌  GUARDA ESTE CARRUSEL PARA TU REPASO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d7.text((125, 1020), "Pulsa el ícono de guardar para tener esta chuleta siempre a mano.", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
+    d7.text((125, 1065), "Desliza a la última lámina para recibir el formulario completo en PDF >>", font=f_med(20), fill=COLOR_DARK, anchor="lm")
 
-    _dibujar_pie(d5, f_extra, f_semi, 5, 6)
-    p5 = salida_carrusel / "slide_05_formulario.png"
-    im5.convert("RGB").save(p5, quality=95)
-    rutas.append(p5)
+    _dibujar_pie(d7, f_extra, f_semi, 7, TOTAL_SLIDES)
+    p7 = salida_carrusel / "slide_07_formulario.png"
+    im7.convert("RGB").save(p7, quality=95)
+    rutas.append(p7)
 
     # ──────────────────────────────────────────────────────────────────────────
-    # LÁMINA 6: LLAMADO A LA ACCIÓN / LEAD MAGNET POR DM (CONVERSIÓN DIRECTA)
+    # LÁMINA 8: RETO COMUNITARIO // LLAMADO A LA ACCIÓN POR DM
     # ──────────────────────────────────────────────────────────────────────────
-    im6, d6 = _crear_lienzo_base()
-    _dibujar_cabecera(im6, d6, f_extra, f_semi, "TU PROFE PARTICULAR DE INGENIERÍA", "DESCARGA GRATIS")
+    im8, d8 = _crear_lienzo_base()
+    _dibujar_cabecera(im8, d8, f_extra, f_semi, "TU PROFE PARTICULAR DE INGENIERÍA", "DESCARGA GRATIS")
 
-    d6.text((75, 185), "06 // LLAMADO A LA ACCIÓN", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
-    d6.text((75, 240), "¿QUIERES EL PDF IMPRIMIBLE?", font=f_black(46), fill=COLOR_DARK, anchor="lm")
+    d8.text((95, 185), "08 // RETO Y COMUNIDAD · DM", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d8.text((95, 240), "¿PUDISTE CON EL RETO?", font=f_black(46), fill=COLOR_DARK, anchor="lm")
 
-    # Gran tarjeta blanca minimalista con acentos Teal
-    d6.rounded_rectangle([75, 305, ANCHO - 75, 780], radius=20, fill=(255, 255, 255, 250), outline=COLOR_LINE, width=1)
-    d6.rounded_rectangle([75, 305, 84, 780], radius=4, fill=COLOR_TEAL)
+    # Tarjeta de reto interactivo (Aumenta comentarios en +36%)
+    reto_texto = guion.reto.texto if hasattr(guion, "reto") and guion.reto else "¿Cuál es tu resultado? Déjalo en comentarios."
+    d8.rounded_rectangle([95, 305, ANCHO - 95, 520], radius=18, fill=(255, 255, 255, 250), outline=COLOR_LINE, width=1)
+    d8.rounded_rectangle([95, 305, 103, 520], radius=4, fill=COLOR_TEAL)
+    d8.text((130, 345), "✍️  TU TURNO DE RESOLVER (+36% INTERACCIÓN)", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d8.text((130, 400), reto_texto[:68], font=f_semi(22), fill=COLOR_DARK, anchor="lm")
+    d8.text((130, 445), reto_texto[68:136] if len(reto_texto) > 68 else "", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
+    d8.text((130, 490), "👉 Comenta abajo tu respuesta antes de ver los comentarios.", font=f_extra(18), fill=COLOR_ERROR, anchor="lm")
 
-    d6.text((ANCHO // 2, 360), "PASO ÚNICO PARA RECIBIRLO EN TU MENSAJERÍA:", font=f_extra(20), fill=COLOR_MUTED, anchor="mm")
-
-    # Caja interactiva para DM
-    d6.rounded_rectangle([200, 410, ANCHO - 200, 520], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 140), width=2)
-    d6.text((ANCHO // 2, 450), "Escribe por mensaje interno la palabra clave:", font=f_semi(20), fill=COLOR_DARK, anchor="mm")
-    d6.text((ANCHO // 2, 485), "«FORMULARIO»", font=f_black(38), fill=COLOR_TEAL, anchor="mm")
-
-    d6.text((ANCHO // 2, 570), "📥 Te lo envío automáticamente a tus mensajes privados de Instagram.", font=f_semi(22), fill=COLOR_DARK, anchor="mm")
-    d6.text((ANCHO // 2, 615), "🎯 Incluye los 15 ejercicios más repetidos del DEMRE explicados paso a paso.", font=f_med(20), fill=COLOR_MUTED, anchor="mm")
-    d6.text((ANCHO // 2, 660), "📄 Formato vectorizado de alta resolución optimizado para hoja A4.", font=f_med(20), fill=COLOR_MUTED, anchor="mm")
+    # Caja interactiva para DM (+202% comentarios con keyword)
+    d8.rounded_rectangle([95, 550, ANCHO - 95, 800], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 140), width=2)
+    d8.rounded_rectangle([95, 550, 103, 800], radius=4, fill=COLOR_TEAL)
+    d8.text((ANCHO // 2, 595), "PASO ÚNICO PARA RECIBIR EL PDF IMPRIMIBLE:", font=f_extra(18), fill=COLOR_MUTED, anchor="mm")
+    
+    # Botón Keyword
+    d8.rounded_rectangle([220, 630, ANCHO - 220, 700], radius=16, fill=(255, 255, 255, 255), outline=COLOR_TEAL, width=2)
+    d8.text((ANCHO // 2, 665), "«FORMULARIO»", font=f_black(34), fill=COLOR_TEAL, anchor="mm")
+    d8.text((ANCHO // 2, 735), "Escribe «FORMULARIO» en los comentarios o por DM.", font=f_semi(20), fill=COLOR_DARK, anchor="mm")
+    d8.text((ANCHO // 2, 765), "Te lo envío de forma automática e inmediata.", font=f_med(18), fill=COLOR_MUTED, anchor="mm")
 
     # Tarjeta de Clases Particulares 1 a 1 ($18.000 / hr)
-    d6.rounded_rectangle([75, 820, ANCHO - 75, 1150], radius=20, fill=(23, 34, 40, 255))
-    d6.rounded_rectangle([110, 855, 410, 895], radius=12, fill=COLOR_TEAL)
-    d6.text((260, 875), "CLASES 1 A 1 · PAES 2026", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
+    d8.rounded_rectangle([95, 835, ANCHO - 95, 1160], radius=20, fill=(23, 34, 40, 255))
+    d8.rounded_rectangle([130, 870, 430, 910], radius=12, fill=COLOR_TEAL)
+    d8.text((280, 890), "CLASES 1 A 1 · PAES 2026", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
 
-    d6.text((110, 935), "PREPARA TU PAES M1/M2 CON MATÍAS", font=f_black(28), fill=(255, 255, 255), anchor="lm")
-    d6.text((110, 980), "Clases personalizadas online para todo Chile y presencial en RM.", font=f_semi(21), fill=(203, 213, 225), anchor="lm")
-    d6.text((110, 1025), "Valor: $18.000 / hora · Método de ingeniería para asegurar sobre 850 puntos.", font=f_extra(21), fill=(45, 212, 191), anchor="lm")
-    d6.text((110, 1080), "Escribe «CLASES» por mensaje interno para evaluar tu nivel y coordinar horario.", font=f_med(19), fill=(148, 163, 184), anchor="lm")
+    d8.text((130, 950), "PREPARA TU PAES M1/M2 CON MATÍAS", font=f_black(28), fill=(255, 255, 255), anchor="lm")
+    d8.text((130, 995), "Clases personalizadas online para todo Chile y presencial en RM.", font=f_semi(21), fill=(203, 213, 225), anchor="lm")
+    d8.text((130, 1040), "Valor: $18.000 / hora · Método de ingeniería para asegurar sobre 850 puntos.", font=f_extra(21), fill=(45, 212, 191), anchor="lm")
+    d8.text((130, 1095), "Escribe «CLASES» por mensaje interno para evaluar tu nivel y coordinar horario.", font=f_med(19), fill=(148, 163, 184), anchor="lm")
 
-    _dibujar_pie(d6, f_extra, f_semi, 6, 6)
-    p6 = salida_carrusel / "slide_06_cta_dm.png"
-    im6.convert("RGB").save(p6, quality=95)
-    rutas.append(p6)
+    _dibujar_pie(d8, f_extra, f_semi, 8, TOTAL_SLIDES)
+    p8 = salida_carrusel / "slide_08_cta_dm.png"
+    im8.convert("RGB").save(p8, quality=95)
+    rutas.append(p8)
 
     return rutas
+
+
+def crear_hoja_completa(carpeta_carrusel: Path, salida_jpg: Path) -> Path | None:
+    """Genera una hoja de contacto / mosaico de todas las láminas del carrusel en alta definición."""
+    slides = sorted(list(carpeta_carrusel.glob("*.png")))
+    if not slides:
+        return None
+    n = len(slides)
+    if n == 8:
+        cols, rows = 4, 2
+    else:
+        cols = 3
+        rows = (n + cols - 1) // cols
+
+    w, h = 1080, 1350
+    mosaico = Image.new("RGB", (w * cols, h * rows), (15, 23, 42))
+    for idx, s_path in enumerate(slides[:cols * rows]):
+        img = Image.open(s_path)
+        c = idx % cols
+        r = idx // cols
+        mosaico.paste(img, (c * w, r * h))
+
+    target_w = 1440 if cols == 4 else 1080
+    target_h = int(target_w * (h * rows) / (w * cols))
+    mosaico.resize((target_w, target_h), Image.Resampling.LANCZOS).save(salida_jpg, quality=88)
+    return salida_jpg
 
 
 def crear_formulario_pdf(carpeta: Path, guion: Guion) -> Path:
@@ -546,37 +705,24 @@ def crear_formulario_pdf(carpeta: Path, guion: Guion) -> Path:
     y_top = 280
     for titulo, items, nota_pie in bloques:
         d.rounded_rectangle([65, y_top, W_A4 - 65, y_top + 265], radius=14, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
-        # Barra lateral izquierda Teal
         d.rounded_rectangle([65, y_top, 72, y_top + 265], radius=3, fill=COLOR_TEAL)
-        
-        # Título de sección
-        d.text((95, y_top + 32), titulo, font=f_extra(20), fill=COLOR_TEAL, anchor="lm")
-        d.line([(95, y_top + 55), (W_A4 - 95, y_top + 55)], fill=COLOR_LINE, width=1)
+        d.text((95, y_top + 35), titulo, font=f_extra(20), fill=COLOR_TEAL, anchor="lm")
 
-        y_it = y_top + 80
+        y_item = y_top + 75
         for etiqueta, formula in items:
-            d.text((95, y_it), etiqueta, font=f_med(18), fill=COLOR_MUTED, anchor="lm")
-            d.text((450, y_it), formula, font=f_black(20), fill=COLOR_DARK, anchor="lm")
-            y_it += 35
+            d.text((95, y_item), etiqueta, font=f_semi(18), fill=COLOR_DARK, anchor="lm")
+            d.text((450, y_item), formula, font=f_black(19), fill=COLOR_TEAL, anchor="lm")
+            y_item += 38
 
-        # Nota al pie
         d.line([(95, y_top + 225), (W_A4 - 95, y_top + 225)], fill=COLOR_LINE, width=1)
-        d.text((95, y_top + 245), f"✍️ {nota_pie}", font=f_semi(16), fill=COLOR_TEAL, anchor="lm")
-
+        d.text((95, y_top + 245), f"💡 {nota_pie}", font=f_caveat(20), fill=COLOR_MUTED, anchor="lm")
         y_top += 295
 
-    # Footer Box (Clases y Conversión)
-    f_box_y = y_top + 10
-    d.rounded_rectangle([65, f_box_y, W_A4 - 65, H_A4 - 65], radius=16, fill=COLOR_DARK)
-    d.text((W_A4 // 2, f_box_y + 40), "🎓 PREPARA TU PAES M1/M2 CON TU PROFE PARTICULAR", font=f_black(22), fill=(255, 255, 255), anchor="mm")
-    d.text((W_A4 // 2, f_box_y + 80), "Clases personalizadas 1 a 1 online para todo Chile y presencial en RM · $18.000 / hora", font=f_semi(19), fill=(45, 212, 191), anchor="mm")
-    d.text((W_A4 // 2, f_box_y + 120), "Contacto directo: Escríbeme «CLASES» por Instagram @tuprofeindustrial", font=f_extra(18), fill=(203, 213, 225), anchor="mm")
+    # Pie institucional
+    d.line([(65, H_A4 - 85), (W_A4 - 65, H_A4 - 85)], fill=COLOR_LINE, width=1)
+    d.text((65, H_A4 - 50), "@tuprofeindustrial · Santiago de Chile", font=f_semi(16), fill=COLOR_MUTED, anchor="lm")
+    d.text((W_A4 - 65, H_A4 - 50), "Descarga más material gratuito en tuprofeindustrial.cl", font=f_med(15), fill=COLOR_MUTED, anchor="rm")
 
-    pdf_destino = carpeta / "formulario_oficial_paes_m1.pdf"
-    png_destino = carpeta / "formulario_oficial_paes_m1.png"
-
-    rgb_im = im.convert("RGB")
-    rgb_im.save(pdf_destino, "PDF", resolution=150.0)
-    rgb_im.save(png_destino, quality=95)
-
-    return pdf_destino
+    salida_pdf = carpeta / "formulario_maestro_ingenieria.pdf"
+    im.convert("RGB").save(salida_pdf, "PDF", resolution=150.0)
+    return salida_pdf

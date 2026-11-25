@@ -47,8 +47,8 @@ pasos:
       variable: "x"
       eje_x: "x"
       eje_y: "y"
-      rango: [0.2, 5.0]
-      marcar: [1.0, 2.0]
+      rango: [-5.0, -0.2]
+      marcar: [-2.0, -1.0]
 
   - nota: "El colapso del álgebra"
     tex: '0 \cdot a = 0 \cdot b \implies a = b \quad \text{(Falso)}'
@@ -117,8 +117,4 @@ metadatos:
     - '#datosnocturnos'
     - '#calculo'
     - '#algebra'
-    - '#matematica'
-    - '#ingenieria'
-    - '#ciencia'
-    - '#aprendeentiktok'
-    - '#chile'
+    - '#cienciachile'

@@ -15,7 +15,7 @@ gancho:
 
 enunciado:
   texto: "¿La parábola y = x² y la recta y = 2x - 1 se cortan, son tangentes o no se tocan?"
-  voz: "¿La parábola y igual a x cuadrado y la recta y igual a dos x menos uno se tocan en la PAES?"
+  voz: "¿La parábola y igual a x cuadrado y la recta dos x menos uno se tocan en la PAES?"
   destacar:
     - "y = x²"
     - "y = 2x - 1"
@@ -29,7 +29,7 @@ datos:
 pasos:
   - nota: "Igualamos las dos ecuaciones"
     tex: 'x^2 = 2x - 1'
-    voz: "Para encontrar los puntos de corte, igualamos las dos expresiones de y."
+    voz: "Para hallar los puntos de corte, igualamos las dos ecuaciones."
     destacar:
       - "x^2"
     visual:
@@ -40,9 +40,9 @@ pasos:
       rango: [-1.0, 3.0]
       marcar: [1.0]
 
-  - nota: "Pasamos todo a un lado"
+  - nota: "Formamos la ecuación cuadrática"
     tex: 'x^2 - 2x + 1 = 0'
-    voz: "Pasamos todo a la izquierda para formar la ecuación cuadrática igual a cero."
+    voz: "Pasamos todo a la izquierda para formar la cuadrática igual a cero."
     destacar:
       - "x^2 - 2x + 1"
     visual:
@@ -55,7 +55,7 @@ pasos:
 
   - nota: "Calculamos el discriminante"
     tex: '\Delta = (-2)^2 - 4(1)(1) = 0'
-    voz: "Evaluamos el discriminante con b cuadrado menos cuatro a c, y nos da cero."
+    voz: "Calculamos el discriminante con b cuadrado menos cuatro a c, y nos da cero."
     destacar:
       - "0"
     visual:
@@ -66,23 +66,10 @@ pasos:
       rango: [-1.0, 3.0]
       marcar: [1.0]
 
-  - nota: "Discriminante cero: tangentes"
-    tex: '\Delta = 0 \implies \text{Tangentes}'
-    voz: "Como el discriminante es cero, la recta es tangente y se tocan en un solo punto."
-    destacar:
-      - '\text{Tangentes}'
-    visual:
-      tipo: grafico_funcion
-      funcion: "x**2"
-      eje_x: "x"
-      eje_y: "y"
-      rango: [-1.0, 3.0]
-      marcar: [1.0]
-
 resultado:
   texto: "Son tangentes: se tocan en un único punto (1, 1)."
-  tex: '(x - 1)^2 = 0 \implies x = 1, \quad y = 1'
-  voz: "La recta y la parábola son tangentes y se tocan únicamente en el punto uno coma uno."
+  tex: '\Delta = 0 \implies (1, 1)'
+  voz: "Como el discriminante es cero, la recta es tangente y se tocan únicamente en el punto uno coma uno."
   emoji: "✅"
 
 verificacion:
@@ -91,8 +78,13 @@ verificacion:
 
 reto:
   texto: "¿Y si la recta fuera y = 2x - 5? ¿Cuántos cortes tendrían?"
-  voz: "Tu turno: si la recta fuera y igual a dos x menos cinco, ¿se tocarían? Déjamelo en los comentarios."
+  voz: "Tu turno: si la recta fuera dos x menos cinco, ¿se tocarían? Déjamelo en comentarios."
   emoji: "✍️"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso PAES y compártelo con tu compa de estudio."
+  emoji: logo
 
 portada:
   estilo: cian
@@ -106,6 +98,18 @@ portada:
   emoji_alerta: "correcto.png"
   detalle: "x² = 2x - 1  ⟹  (x - 1)² = 0  (Δ = 0)"
   pie: "Iguala las dos ecuaciones para hallar las intersecciones"
+
+historias:
+  encuesta:
+    badge: "RETO ADMISIÓN 2027"
+    titulo: |-
+      ¿PARÁBOLA Y RECTA
+      SE CORTAN?
+    pregunta: |-
+      y = x² con y = 2x - 1:
+      ¿Cuántos cortes tienen?
+    opcion_a: "1 punto (Tangente)"
+    opcion_b: "2 puntos (Secante)"
 
 metadatos:
   titulo: "¿Parábola y recta se cortan en la PAES? 📐"
