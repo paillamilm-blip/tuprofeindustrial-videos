@@ -1,0 +1,42 @@
+# Guion TPI Motor V2 - Viernes 12:30
+# Nivel: PAES M1 / Álgebra
+tema: Inecuaciones Lineales con Trampa del Signo Negativo
+nivel: paes_m1
+estilo: hoja_de_desarrollo
+voz: es_cl_profesor
+musica: matematicas_fondo
+
+gancho:
+  texto: "El 85% se equivoca en la PAES al dividir por un número negativo en una inecuación."
+  duracion: 3.5
+
+pasos:
+  - id: paso_1_enunciado
+    tipo: enunciado
+    titulo: "Enunciado PAES M1"
+    lineas:
+      - "Resuelve la inecuación: -3x + 6 >= 15"
+      - "¿Cuál es el conjunto solución para x?"
+    duracion: 4.5
+
+  - id: paso_2_despeje
+    tipo: desarrollo
+    titulo: "Paso 1: Aislar el término con x"
+    lineas:
+      - "-3x >= 15 - 6"
+      - "-3x >= 9"
+    duracion: 5.0
+
+  - id: paso_3_trampa
+    tipo: cazabobos
+    titulo: "¡La Trampa DEMRE!"
+    lineas:
+      - "Al dividir ambos lados por -3:"
+      - "¡EL SIGNO DE LA DESIGUALDAD SE INVIERTE!"
+      - "x <= 9 / (-3)"
+      - "x <= -3"
+    duracion: 7.0
+
+cierre:
+  cta: "Comenta «DESIGUALDAD» y te envío la guía de inecuaciones y valor absoluto al DM."
+  tutorias: "Últimos cupos tutorías intensivas PAES M1: $20.000/h · Pack PAES 6h $100.000."

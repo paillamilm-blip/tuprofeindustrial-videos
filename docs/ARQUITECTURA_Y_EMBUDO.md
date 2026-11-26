@@ -25,20 +25,24 @@ flowchart TD
         VOZ --> PAUSAS["🤫 pausas.py (Silencio real en fórmulas)"]
     end
 
-    subgraph POST["3. Postproducción y Kit"]
+    subgraph POST["3. Postproducción y Productos Oficiales"]
         MANIM --> SUBTITULOS["💬 subtitulos.py (Whisper / CapCut Style Bangers)"]
         PAUSAS --> FFMPEG["🎬 postproduccion.py (FFmpeg: H.264, -14 LUFS, Faststart)"]
         SUBTITULOS --> FFMPEG
-        FFMPEG --> SALIDA["📦 salida/<video>/video.mp4"]
+        FFMPEG --> SALIDA["📦 salida/<video>/video.mp4 (Frame 0 horneado)"]
         SALIDA --> PORTADA["🖼️ portada.py (portada.jpg automática)"]
-        SALIDA --> HISTORIAS["📱 historias.py (historia_01_quiz.png + clases.png)"]
+        SALIDA --> CARRUSEL["🎠 carrusel.py (8 Láminas 4:5 + Zona Segura 3:4)"]
+        SALIDA --> HISTORIAS["📱 historias.py (2 Marcos 9:16 + Zona Segura Meta 35%)"]
         SALIDA --> KIT["📝 publicar.py (Kit Multiplataforma + Comentario Fijado)"]
     end
 
-    subgraph REDES["4. Distribución y Embudo"]
-        KIT --> TIKTOK["🎵 TikTok"]
-        KIT --> REELS["📸 Instagram Reels"]
-        KIT --> SHORTS["▶️ YouTube Shorts"]
+    subgraph ENTREGA["4. Automatización de Publicación (scan.cjs)"]
+        SALIDA --> DESTINO["📂 Documents/tuprofeindustrial/Publicar/"]
+        PORTADA --> DESTINO
+        CARRUSEL --> DESTINO
+        HISTORIAS --> DESTINO
+        KIT --> DESTINO
+        DESTINO --> BOTS["🤖 Bots Semanales de TikTok e Instagram"]
     end
 ```
 

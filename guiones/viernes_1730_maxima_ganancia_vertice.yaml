@@ -1,0 +1,40 @@
+# Guion TPI Motor V2 - Viernes 17:30
+# Nivel: PAES M1 / Funciones Cuadráticas y Optimización
+tema: Máxima Ganancia y Vértice de la Parábola
+nivel: paes_m1
+estilo: hoja_de_desarrollo
+voz: es_cl_profesor
+musica: matematicas_fondo
+
+gancho:
+  texto: "¿Cómo hallar el precio exacto para obtener la ganancia máxima sin derivar?"
+  duracion: 3.8
+
+pasos:
+  - id: paso_1_enunciado
+    tipo: enunciado
+    titulo: "Problema de Optimización PAES"
+    lineas:
+      - "G(x) = -2x² + 40x - 50 modela la ganancia en miles de pesos."
+      - "¿Qué precio x maximiza el beneficio?"
+    duracion: 5.0
+
+  - id: paso_2_vertice
+    tipo: desarrollo
+    titulo: "La fórmula infalible del Vértice"
+    lineas:
+      - "Como a = -2 < 0, la parábola abre hacia abajo (tiene un MÁXIMO)."
+      - "Coordenada x del vértice: xv = -b / (2a)"
+      - "xv = -40 / (2 · (-2)) = -40 / -4 = 10"
+    duracion: 7.0
+
+  - id: paso_3_conclusion
+    tipo: conclusion
+    lineas:
+      - "El precio óptimo es x = $10 (miles de pesos)."
+      - "Ganancia máxima: G(10) = -2(100) + 400 - 50 = 150."
+    duracion: 5.5
+
+cierre:
+  cta: "Descarga el Formulario Maestro en el link de la bio con todos los modelos de funciones."
+  tutorias: "Tutorías individuales online todo Chile y presencial RM: Pack PAES $100.000."

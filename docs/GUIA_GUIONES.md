@@ -24,7 +24,7 @@ Plantilla comentada: `./tpi nuevo mi_ejercicio` · Ejemplos completos: `guiones/
 | 5 | `resultado` / comprobación | 4–6 s | La respuesta destacada, con unidades y validación |
 | 6 | `reto` (Ahora tú) | 7–9 s | Punch zoom cinematográfico, tiempo para que el estudiante pause el video, comente y vaya al WhatsApp del perfil |
 
-**Pacing Asimétrico Calibrado: 60–75 segundos** (~130–165 palabras de voz). Mantiene la viralidad y retención con ganchos y errores fulminantes, pero le da a las figuras y al cálculo el tiempo justo para lucirse y entenderse sin atropellar al estudiante. `./tpi revisar` estima la duración.
+**Pacing Asimétrico Calibrado: 45–55 segundos** (~110–135 palabras de voz). Mantiene la máxima retención en TikTok y Reels con ganchos fulminantes (< 3s), desarrollo analítico en 3 pasos con Manim y cierre con reto interactivo sin venta intrusiva en audio. `./tpi revisar` estima la duración.
 
 ## 2. Los campos
 
@@ -36,9 +36,11 @@ nivel: "2° medio"                                # opcional: "1° medio"… "4�
 carrera: electrica                               # opcional (universidad): industrial | electrica | obras_civiles
 molde: reto                                      # opcional: la estructura del video (sección 8)
 tema: consola_dato                               # opcional: si falta, el molde elige la variante (se cambia en QC)
-camara: suave                                    # opcional: quieta | suave (por defecto) | fuerte
-voz: "es-CL-CatalinaNeural"                      # opcional: otra voz solo para este video
-velocidad: "+10%"                                # opcional
+camara: quieta                                   # opcional: quieta (recomendado para álgebra/fórmulas) | suave | fuerte
+voz:
+  proveedor: gemini                              # gemini (oficial con fallback multi-modelo)
+  nombre: "Charon"                               # voz cálida institucional de profesor chileno
+velocidad: "normal"                              # opcional
 
 gancho:
   texto: "¿Cuánto tarda una piedra en caer 20 metros?"   # en pantalla (los números se destacan solos)

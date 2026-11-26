@@ -1,0 +1,32 @@
+# Guion TPI Motor V2 - Viernes 21:15 (Nocturno Universitario / Ciencia)
+tema: El Copo de Nieve de Koch y el Infinito en Perímetro
+nivel: ciencia_universitario
+estilo: pizarra_nocturna
+voz: es_cl_profesor
+musica: nocturna_profunda
+
+gancho:
+  texto: "¿Una figura geométrica puede tener área finita pero perímetro infinito?"
+  duracion: 4.0
+
+pasos:
+  - id: paso_1_fractal
+    tipo: concepto
+    titulo: "El Fractal de Koch (1904)"
+    lineas:
+      - "Partimos de un triángulo equilátero de lado 1."
+      - "En cada iteración reemplazamos el tercio medio por dos segmentos iguales."
+    duracion: 6.0
+
+  - id: paso_2_paradoja
+    tipo: desarrollo
+    titulo: "La paradoja matemática"
+    lineas:
+      - "En cada paso, el perímetro se multiplica por 4/3."
+      - "Como (4/3)ⁿ tiende a infinito, ¡su perímetro no tiene fin!"
+      - "Sin embargo, cabe dentro de un círculo cerrado (área finita)."
+    duracion: 7.5
+
+cierre:
+  cta: "Si cursas Cálculo, Álgebra Lineal o Ingeniería, revisa el plan universitario en la bio."
+  tutorias: "Intensivo Ingeniería 36h/mes: $600.000 CLP acompañamiento integral continuo."

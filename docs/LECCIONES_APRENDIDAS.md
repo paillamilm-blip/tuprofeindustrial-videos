@@ -348,6 +348,46 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   2. **Reel → Enlace en Bio → Contacto Directo:** Enlace limpio hacia WhatsApp de clases (+56 9 5793 6649).
   3. **Canal de Difusión de Instagram:** Espacio sin algoritmo para primicias, ejercicios diarios y alertas de cupos disponibles.
 
+---
+
+## 24. 🛑 Diagnóstico y Prevención de Congelamiento en Video (Manim & TTS Cache)
+* **Causa Raíz Descubierta:** Cuando se re-renderiza un video tras editar un guion, Manim puede reutilizar segmentos de audio huérfanos o desalineados en `salida/**/manim/voiceovers`. Esto provocaba que el video se quedara congelado en un frame estático durante 10 a 16 segundos mientras el audio seguía corriendo o se desfasaba.
+* **Protocolo Obligatorio:**
+  1. Ante cualquier cambio de texto o pasos en un guion, vaciar la caché de audios de ese video (`rm -rf salida/<slug>/manim/voiceovers/*`).
+  2. Verificar siempre con `ffprobe` que la diferencia entre la duración total del stream de video y el stream de audio sea inferior a 0.5 segundos.
+  3. Comprobar que no existan pausas artificiales mayores a 1.2 segundos sin animación.
+
+---
+
+## 25. 🖼️ Horneado de Portada en Cuadro 0 (Anti-Pantallazo Negro)
+* **Causa Raíz Evitada:** Las plataformas (WhatsApp al enviar enlaces, previsualizaciones de Instagram y TikTok al cargar) toman con frecuencia el cuadro `00:00:00` del video. Si el video arranca con un fundido en negro o un lienzo vacío, la miniatura luce descuidada y pierde clics.
+* **Regla Estricta:** El cuadro 0 debe llevar la portada de alto impacto ya compuesta y horneada (renderizada en el primer frame) antes de la primera transición, asegurando presencia de marca instantánea.
+
+---
+
+## 26. 🎠 Calibración Algorítmica de Carruseles (8 Láminas y Zona Segura 3:4)
+* **Investigación Empírica 2026 (Socialinsider 35M posts, Metricool 24M posts, Buffer 52M posts):**
+  1. **Arquitectura Modular de 8 Láminas:** Maximiza el *dwell time* (tiempo de permanencia). Los carruseles obtienen un 6.90% de interacción sobre alcance (vs 3.31% en Reels) y **9x más guardados** que las imágenes estáticas.
+  2. **La Mecánica Re-serve en Lámina 2:** Si el usuario pasa de largo la portada en el feed, Instagram le re-muestra la publicación comenzando en la **Lámina 2**. Esta lámina debe ser un *segundo gancho autónomo* atacando el cazabobos clásico del DEMRE (*«¿Dónde cae el 85%?»*).
+  3. **Zona Segura para la Cuadrícula 3:4 de Perfil:** En el perfil, Instagram recorta la portada (4:5) a 3:4 (1080×1440 px), eliminando ~34 px laterales. Márgenes mínimos obligatorios: **95 px a cada lado**.
+  4. **Tipografía y Glifos:** Reemplazar cualquier flecha Unicode (`➔`) por caracteres ASCII compatibles (`>>`, `=>`, `->`) para evitar cajas de texto rotas (*tofu boxes* `[]`).
+
+---
+
+## 27. 📱 Zonas Seguras en Historias Verticales (Meta System Card 2026)
+* **Regla del 35% Inferior:** La documentación oficial vigente de Meta exige dejar libre el **35% inferior (~670 px)** en Historias para que la barra nativa de «Enviar mensaje», el botón de compartir y las reacciones flotantes no tapen botones ni textos.
+* **Regla del 14% Superior:** Dejar libre el **14% superior (~270 px)** para el avatar, nombre de perfil y barra de progreso.
+* **Ergonomía del Pulgar:** Toda caja de votación interactiva y el botón de acción para clases por DM deben concentrarse en la franja activa **$Y = 825\text{ px}$ a $1.090\text{ px}$**.
+* **Indicador de Secuencia:** Incorporar etiquetas `1 / 2` y `2 / 2` para mitigar la tasa de abandono frontal (23.8% en marco 1 según Socialinsider).
+
+---
+
+## 28. 📂 Directorio Oficial de Entrega: `Publicar/` y Política de Escritorio Limpio
+* **Destino Único:** El destino final de producción para los bots de publicación (`scan.cjs`) es exclusivamente:
+  `/Users/documentos/Documents/tuprofeindustrial/Publicar/`
+* **Prohibición:** Ningún render, video, carrusel, historia o copy debe depositarse en el Escritorio (`Desktop`). El Escritorio del usuario debe mantenerse limpio y libre de archivos temporales.
+* **Verificación:** Ejecutar `node herramientas/scan.cjs listar` tras cada lote para asegurar que los videos figuren en estado `LISTO` (con su `.txt` homónimo).
+
 
 
 
