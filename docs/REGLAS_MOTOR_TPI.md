@@ -219,3 +219,36 @@ Basado en la evidencia experimental acumulada de psicología cognitiva, investig
 ### 9.5 Consolidación y Sueño (Okano 2019, 24,4% de la varianza académica)
 * **Evidencia Fisiológica:** La duración, calidad y consistencia del sueño explican casi una cuarta parte del rendimiento académico global en estudiantes de ciencias e ingeniería.
 * **Misión del Dato Nocturno (21:15 hrs):** Un formato diseñado específicamente para el cierre del día, no para agotar al alumno con cálculos pesados, sino para generar asombro intelectual (geometría, números complejos, paradojas) y preparar el cerebro para la consolidación sináptica durante el descanso.
+
+---
+
+## 10. Directorio Oficial de Entrega de Productos: `Publicar/` (Cero Archivos en el Escritorio)
+
+Para coordinar con el sistema automatizado de bots de publicación (`scan.cjs`, vigía y programador dominical), todos los productos generados por el motor `tpi_videos` deben entregarse estrictamente en la carpeta `Publicar/` de Tu Profe Industrial y **NUNCA en el Escritorio (`Desktop`)**.
+
+### 10.1 Ruta Base Oficial
+* **Directorio Raíz:** `/Users/documentos/Documents/tuprofeindustrial/Publicar/`
+* **Directorio de Guías Generales:** `/Users/documentos/Documents/tuprofeindustrial/`
+
+### 10.2 Estructura Obligatoria de Archivos
+1. **Videos y Portadas:**
+   - `Publicar/<slug-video>.mp4`
+   - `Publicar/<slug-video>-portada.jpg`
+2. **Descripciones para los Bots (Condición `LISTO` en `scan.cjs`):**
+   - `Publicar/<slug-video>.txt` (debe tener exactamente el mismo nombre base que el video).
+   - Contiene: Título gancho, copy conciso de 3 líneas (o copy extendido), reto, palabra clave para DM y exactamente 5 hashtags.
+3. **Carruseles de Alto Rendimiento:**
+   - `Publicar/carruseles/<slug-carrusel>/` (carpeta con las 8 láminas `.png`).
+   - Mosaico de supervisión 4×2: `Publicar/carruseles/<slug-carrusel>-hoja-completa.jpg`.
+4. **Historias Verticales:**
+   - `Publicar/historias/<slug-historia>.png`
+   - Mosaico de supervisión: `Publicar/historias/<prefijo>-historias-hoja-completa.jpg`.
+5. **Formularios Imprimibles y Recursos por DM:**
+   - `Publicar/formulario_maestro_ingenieria.pdf`
+6. **Guías de Difusión y Programación:**
+   - `Documents/tuprofeindustrial/<DIA>_PROGRAMACION.txt`
+   - `Documents/tuprofeindustrial/<DIA>_DIFUSION_WHATSAPP_Y_FACEBOOK.txt`
+
+### 10.3 Política de Escritorio Limpio
+* El Escritorio (`Desktop`) del usuario debe mantenerse libre de archivos de producción, renders temporales y hojas de contacto.
+* Todo script o comando de exportación debe apuntar directamente a `Publicar/`.
