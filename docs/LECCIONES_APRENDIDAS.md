@@ -391,20 +391,38 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
 
 ---
 
-## 29. 📐 Anatomía Completa de la Recta de Inecuaciones y Giro 3D de Signos (Superación de la Prueba del Mudo)
-* **La Prueba del Mudo como Estándar de Oro:** Toda animación debe ser autosuficiente: si el estudiante mira el video en silencio absoluto, debe entender visualmente el 100% de la explicación, la trampa matemática y el conjunto solución paso a paso.
-* **Los 6 Componentes Obligatorios de la Recta Numérica:**
-  1. **Eje continuo con extremos infinitos:** Puntas de flecha en ambos extremos acompañadas de glifos matemáticos limpios `−∞` y `+∞` (Unicode / MathTex, nunca texto LaTeX crudo como `\infty`).
-  2. **Graduación completa:** Marcas y números enteros sobre el eje para dar escala real.
-  3. **Zona de solución (Área del intervalo):** Franja semitransparente con **rayado diagonal (*hatching*)** en color de acento (`col.acento`) sobre todo el intervalo o rayo.
-  4. **Flecha direccional del rayo:** Flecha gruesa sobre el eje señalando explícitamente hacia el infinito correspondiente (ej: hacia `−∞`).
-  5. **Punto crítico diferenciado:**
-     - *Cerrado (`[` o `]`):* Punto sólido (`Dot`) + halo concéntrico exterior (`Circle`) + etiqueta `cerrado [`.
-     - *Abierto (`]` o `[`):* Aro hueco con fondo de papel + etiqueta `] abierto`.
-  6. **Rótulo flotante de la solución:** Cartela matemática destacada sobre la franja con la expresión formal limpia (ej: `x ≤ -3`).
-* **Giro Físico 3D en Inversión de Signos:**
-  - Cuando una regla altere el sentido de una desigualdad (ej: dividir por negativo invierte $\ge$ a $\le$), el signo ejecuta un **movimiento de giro físico 3D de $360^\circ$ sobre el eje vertical (`Rotate(mob, angle=2*PI, axis=UP)`)**, escala al **$140\%$ en color cian** y culmina con un **destello radial brillante (`Flash`)**.
-* **Sincronización Dinámica Voz-Visual:** Toda pieza clave se registra en `dib.registrar_parte(...)` para que `_indicar_partes_del_dibujo` resalte la pieza activa en el milisegundo exacto en que la voz pronuncia *"menos tres"*, *"cerrado"*, *"invierte"*, *"solución"*, etc.
+## 29. 🧠 Doctrina Universal de Animación Autosuficiente: Toda Animación Debe Explicar Visualmente Paso a Paso con sus Componentes Completos (La Prueba del Mudo en Todo Contenido)
+
+* **El Principio Universal: La Animación es el Profesor Visual (Superar la «Prueba del Mudo»):**
+  * La animación **NO es una ilustración pasiva ni un decorado de fondo**. Es el medio didáctico protagónico del video.
+  * **Regla Inquebrantable:** Si un estudiante reproduce el video en **silencio absoluto**, debe ser capaz de entender el 100% de la explicación: qué problema se plantea, qué regla o trampa se aplica, cómo se transforma cada paso y cuál es el conjunto solución o resultado final.
+  * Si una animación requiere que el espectador escuche el audio para entender qué está pasando, la animación está incompleta y se considera defectuosa.
+
+* **La Anatomía Obligatoria de los 6 Componentes Explicativos (Aplica a TODA materia y figura):**
+  Sin importar si la animación es de álgebra, geometría, cálculo, física, ingeniería o estadística, debe integrar obligatoriamente sus 6 componentes explicativos:
+  1. **Marco de Referencia y Escala Real:** Todo fenómeno debe situarse en su espacio de coordenadas: ejes graduados con nombres de variables y unidades ($X-Y$, tiempo, altura), referencias de límites (`−∞` y `+∞`), planos inclinados o sistemas de referencia claros.
+  2. **Diferenciación Dato vs Incógnita:** Lo conocido se muestra en color neutro/fórmula; lo que se busca (la incógnita) se resalta en color de alerta o con etiqueta explícita (`¿?`); el resultado obtenido se confirma en color de éxito (`col.exito`).
+  3. **Zona o Estado Activo Delimitado:** La región matemática de interés debe estar físicamente sombreada o rayada:
+     - En intervalos: franja semitransparente con **rayado diagonal (*hatching*)** en color de acento.
+     - En áreas de funciones: sombreado progresivo bajo la curva.
+     - En geometría y sólidos: caras activas, cortes o secciones transversales resaltadas.
+  4. **Guías Direccionales y de Sentido:** Todo flujo, rayo o movimiento debe tener indicadores vectoriales explícitos (flechas gruesas sobre el eje, vectores de velocidad/fuerza rotulados, flechas de recorrido) que guíen intuitivamente la mirada del estudiante.
+  5. **Puntos Críticos y Nodos con Tratamiento Especial:** Todo punto de interés pedagógico (raíces, vértices, máximos/mínimos, puntos cerrados `[` vs abiertos `]`, singularidades, apoyos) debe estar sobrediseñado con **aros o halos concéntricos y etiquetas semánticas claras** (ej: `cerrado [`, `vértice (h, k)`, `raíz x = 0`).
+  6. **Rótulo Dinámico Flotante (Ecuación Viva):** Toda figura debe portar una cartela matemática limpia con el valor o expresión formal de lo que se está mostrando (ej: `x ≤ -3`, `V = 8 cm³`, `m = -2.5`). Este rótulo debe mutar visualmente conforme avanzan los pasos.
+
+* **Física del Movimiento en Toda Transformación (Giro 3D, Destello y Tacha):**
+  Los cambios de reglas, signos o estados nunca deben ocurrir como un corte seco de texto, sino mediante **movimientos cinemáticos explícitos**:
+  - **Inversiones de signo o polaridad (ej: dividir por negativo en inecuaciones):** El símbolo ejecuta una **rotación física 3D de $360^\circ$ sobre su eje vertical (`Rotate(mob, angle=2*PI, axis=UP)`)**, escala al **$140\%$ en color cian** y culmina con un **destello radial brillante (`Flash`)**.
+  - **Errores y cazabobos:** Cruz gigante roja + temblor sísmico coordinado (`Wiggle`) de la fórmula errónea.
+  - **Derivadas e integrales:** Recta tangente que se desliza físicamente sobre la curva marcando la pendiente en vivo; área que se llena paso a paso.
+  - **Cuerpos 3D e Ingeniería:** Rotación suave de cámara axonométrica, cotas de ingeniería y despiece rotativo (*exploded view*) de tapas, mantos y caras.
+  - **Física Mecánica:** Descomposición de vectores ($P \to P_x + P_y$) trazada en vivo como triángulos rectángulos proyectados sobre el plano.
+
+* **Sincronización Léxica Dinámica Universal (`registrar_parte`):**
+  - Toda función de dibujo debe asociar sus piezas a palabras clave del lenguaje mediante `dib.registrar_parte("palabra", mob)`.
+  - El motor (`_indicar_partes_del_dibujo`) sincroniza los *timestamps* de audio reales de la locución para iluminar (`Indicate` + encuadre de cámara) la pieza visual exacta en el milisegundo en que la voz la menciona.
+  - **Resultado:** La narración auditiva y la evolución visual forman una sola coreografía pedagógica perfecta.
+
 
 
 
