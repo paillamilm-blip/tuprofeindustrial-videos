@@ -582,7 +582,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Tarjeta de Clases Particulares 1 a 1 ($18.000 / hr)
     d8.rounded_rectangle([95, 835, ANCHO - 95, 1160], radius=20, fill=(23, 34, 40, 255))
     d8.rounded_rectangle([130, 870, 430, 910], radius=12, fill=COLOR_TEAL)
-    d8.text((280, 890), "CLASES 1 A 1 · PAES 2026", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
+    d8.text((280, 890), "CLASES 1 A 1 · PAES 2027", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
 
     d8.text((130, 950), "PREPARA TU PAES M1/M2 CON MATÍAS", font=f_black(28), fill=(255, 255, 255), anchor="lm")
     d8.text((130, 995), "Clases personalizadas online para todo Chile y presencial en RM.", font=f_semi(21), fill=(203, 213, 225), anchor="lm")

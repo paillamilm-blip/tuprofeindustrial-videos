@@ -235,7 +235,7 @@ def crear_historia_clases(guion: Guion, destino: Path) -> Path:
     d = ImageDraw.Draw(ov)
 
     # 2. Badge e indicador de secuencia (Y >= 280)
-    badge_txt = "ADMISIÓN PAES 2026"
+    badge_txt = "ADMISIÓN PAES 2027"
     f_b = f_extra(30)
     bbox = f_b.getbbox(badge_txt)
     tw = bbox[2] - bbox[0]

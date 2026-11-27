@@ -1554,35 +1554,162 @@ def venn(
 def recta(
     figura: Recta, marcas: list[str], col: Any, ancho: float, alto: float, papel: str = "#FFFFFF"
 ) -> Dibujo:
-    """La recta con sus rayitas y números, y el intervalo (o rayo) subrayado en amarillo."""
+    """La recta con flechas de infinito, graduación, intervalo con rayado, flecha direccional y rótulos."""
     x0, x1 = figura.x0, figura.x1
-    eje = Line([x0, 0, 0], [x1, 0, 0], buff=0).set_stroke(col.tenue, 4)
+    eje = Line([x0 - 0.25, 0, 0], [x1 + 0.25, 0, 0], buff=0).set_stroke(col.tenue, 3.5)
     rayas: list = [eje]
     parches, rótulos, puntos = VGroup(), VGroup(), []
 
+    # 1. Flechas en los extremos del eje hacia -infinito y +infinito
+    flecha_eje_izq = Arrow(
+        [x0 + 0.2, 0, 0], [x0 - 0.45, 0, 0],
+        buff=0, stroke_width=3.5, color=col.tenue, max_tip_length_to_length_ratio=0.35
+    )
+    flecha_eje_der = Arrow(
+        [x1 - 0.2, 0, 0], [x1 + 0.45, 0, 0],
+        buff=0, stroke_width=3.5, color=col.tenue, max_tip_length_to_length_ratio=0.35
+    )
+    rayas.extend([flecha_eje_izq, flecha_eje_der])
+
+    m_inf_izq = c.texto("−∞", 14, SEMIBOLD, col.tenue).move_to([x0 - 0.55, -0.32, 0])
+    f_izq, m_inf_izq = _parche(m_inf_izq, papel, 0.10)
+    parches.add(f_izq)
+    rótulos.add(m_inf_izq)
+
+    m_inf_der = c.texto("+∞", 14, SEMIBOLD, col.tenue).move_to([x1 + 0.55, -0.32, 0])
+    f_der, m_inf_der = _parche(m_inf_der, papel, 0.10)
+    parches.add(f_der)
+    rótulos.add(m_inf_der)
+
+    # 2. Graduación numérica y marcas del eje
     for t in _graduacion(x0, x1, maximo=7):
-        rayas.append(Line([t, -0.08, 0], [t, 0.08, 0], buff=0).set_stroke(col.tenue, 3))
-        m = c.texto(_numero_latex(t), 16, SEMIBOLD, col.tenue).move_to([t, -0.34, 0])
-        fondo, m = _parche(m, papel, 0.12)
+        rayas.append(Line([t, -0.08, 0], [t, 0.08, 0], buff=0).set_stroke(col.tenue, 2.5))
+        m = c.texto(_numero_latex(t), 15, SEMIBOLD, col.tenue).move_to([t, -0.34, 0])
+        fondo, m = _parche(m, papel, 0.10)
         parches.add(fondo)
         rótulos.add(m)
 
-    def extremo(x: float, cerrado: bool) -> Mobject:
-        if cerrado:
-            return Dot([x, 0, 0], radius=0.09, color=col.formulas)
-        return Circle(radius=0.09).move_to([x, 0, 0]).set_stroke(col.formulas, 4).set_fill("#FFFFFF", 1)
-
+    # 3. Determinación del intervalo / rayo
     if figura.es_rayo:
-        fin = x1 - 0.2 if figura.derecha else x0 + 0.2
-        rayas.append(Line([figura.a, 0, 0], [fin, 0, 0], buff=0).set_stroke(col.acento, 6))
-        puntos.append(extremo(figura.a, figura.incluye_a))
+        fin = x1 if figura.derecha else x0
+        inicio_sol = min(figura.a, fin)
+        fin_sol = max(figura.a, fin)
+        trazo_base = Line([figura.a, 0, 0], [fin, 0, 0], buff=0).set_stroke(col.acento, 6.5)
     else:
-        rayas.append(Line([figura.a, 0, 0], [figura.b, 0, 0], buff=0).set_stroke(col.acento, 6))
-        puntos.extend([extremo(figura.a, figura.incluye_a), extremo(figura.b, figura.incluye_b)])
+        inicio_sol = figura.a
+        fin_sol = figura.b if figura.b is not None else figura.a
+        trazo_base = Line([figura.a, 0, 0], [fin_sol, 0, 0], buff=0).set_stroke(col.acento, 6.5)
+    rayas.append(trazo_base)
+
+    # 4. Franja sombreada con rayado diagonal (hatching) para el conjunto solución
+    alto_franja = 0.40
+    ancho_franja = max(0.1, fin_sol - inicio_sol)
+    franja_sombra = (
+        Rectangle(width=ancho_franja, height=alto_franja)
+        .move_to([(inicio_sol + fin_sol) / 2, alto_franja / 2, 0])
+        .set_fill(col.acento, 0.22)
+        .set_stroke(width=0)
+    )
+    rayas.append(franja_sombra)
+
+    # Rayado diagonal dentro de la franja
+    rayado = VGroup()
+    paso_r = 0.28
+    for rx in np.arange(inicio_sol, fin_sol, paso_r):
+        p1 = np.array([rx, 0.02, 0])
+        p2 = np.array([min(rx + 0.22, fin_sol), alto_franja - 0.02, 0])
+        rayado.add(Line(p1, p2, buff=0).set_stroke(col.acento, 2.0, opacity=0.55))
+    rayas.append(rayado)
+
+    # 5. Flecha direccional del conjunto solución si es un rayo
+    flecha_dir = None
+    if figura.es_rayo:
+        cx = (inicio_sol + fin_sol) / 2
+        cy = alto_franja * 0.52
+        if figura.derecha:
+            flecha_dir = Arrow(
+                [cx - 0.4, cy, 0], [min(fin_sol - 0.1, cx + 0.5), cy, 0],
+                buff=0, stroke_width=4.5, color=col.acento, max_tip_length_to_length_ratio=0.35
+            )
+        else:
+            flecha_dir = Arrow(
+                [cx + 0.4, cy, 0], [max(inicio_sol + 0.1, cx - 0.5), cy, 0],
+                buff=0, stroke_width=4.5, color=col.acento, max_tip_length_to_length_ratio=0.35
+            )
+        rayas.append(flecha_dir)
+
+    # 6. Puntos críticos destacados (abierto vs cerrado)
+    def extremo(x: float, cerrado: bool) -> tuple[Mobject, Mobject]:
+        grp = VGroup()
+        if cerrado:
+            pt = Dot([x, 0, 0], radius=0.12, color=col.acento)
+            halo = Circle(radius=0.20).move_to([x, 0, 0]).set_stroke(col.acento, 3).set_fill(opacity=0)
+            grp.add(halo, pt)
+            tag = c.texto("cerrado [", 12, BOLD, col.acento).move_to([x, 0.65, 0])
+        else:
+            pt = Circle(radius=0.15).move_to([x, 0, 0]).set_stroke(col.acento, 3.5).set_fill(papel, 1)
+            grp.add(pt)
+            tag = c.texto("] abierto", 12, BOLD, col.tenue).move_to([x, 0.65, 0])
+        f_tag, tag = _parche(tag, papel, 0.08)
+        return grp, VGroup(f_tag, tag)
+
+    mob_a, tag_a = extremo(figura.a, figura.incluye_a)
+    punto_a_mob = VGroup(mob_a, tag_a)
+    puntos.append(mob_a)
+    parches.add(tag_a[0])
+    rótulos.add(tag_a[1])
+
+    if not figura.es_rayo and figura.b is not None:
+        mob_b, tag_b = extremo(figura.b, figura.incluye_b)
+        puntos.append(mob_b)
+        parches.add(tag_b[0])
+        rótulos.add(tag_b[1])
+
+    # 7. Rótulo flotante de la solución
+    if figura.es_rayo:
+        simbolo = "≤" if (not figura.derecha and figura.incluye_a) else (
+            "≥" if (figura.derecha and figura.incluye_a) else (
+                "<" if not figura.derecha else ">"
+            )
+        )
+        texto_sol = f"x {simbolo} {_numero_latex(figura.a)}"
+    else:
+        texto_sol = f"[{_numero_latex(figura.a)}, {_numero_latex(figura.b)}]"
+
+    rotulo_sol = c.texto(texto_sol, 14, BOLD, col.texto)
+    pos_sol_x = (inicio_sol + fin_sol) / 2
+    rotulo_sol.move_to([pos_sol_x, alto_franja + 0.35, 0])
+    f_sol, rotulo_sol = _parche(rotulo_sol, papel, 0.12)
+    parches.add(f_sol)
+    rótulos.add(rotulo_sol)
+    rotulo_sol_grupo = VGroup(f_sol, rotulo_sol)
 
     todo = VGroup(*rayas, *puntos, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos])
+
+    dib = Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos])
+
+    # 8. Registro de partes para sincronización en tiempo real con la voz
+    dib.registrar_parte("infinito", m_inf_izq)
+    dib.registrar_parte("menos infinito", m_inf_izq)
+    dib.registrar_parte("más infinito", m_inf_der)
+    dib.registrar_parte("mas infinito", m_inf_der)
+    dib.registrar_parte("menos tres", punto_a_mob)
+    dib.registrar_parte("tres", punto_a_mob)
+    dib.registrar_parte("cerrado", punto_a_mob)
+    dib.registrar_parte("abierto", punto_a_mob)
+    if flecha_dir is not None:
+        dib.registrar_parte("menor", flecha_dir)
+        dib.registrar_parte("mayor", flecha_dir)
+        dib.registrar_parte("invierte", flecha_dir)
+    dib.registrar_parte("solución", rotulo_sol_grupo)
+    dib.registrar_parte("solucion", rotulo_sol_grupo)
+    dib.registrar_parte("conjunto", rotulo_sol_grupo)
+    dib.registrar_parte("intervalo", franja_sombra)
+    dib.registrar_parte("desigualdad", franja_sombra)
+    dib.registrar_parte("recta", eje)
+
+    return dib
 
 
 def probabilidad(

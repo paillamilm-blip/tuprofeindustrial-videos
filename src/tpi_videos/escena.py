@@ -989,30 +989,58 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         tr: Any,
         texto_voz: str,
         ya_indicadas: set[str] | None = None,
+        eq: Mobject | None = None,
+        paso: Any = None,
     ) -> set[str]:
-        """Resalta sincronizadamente las partes del dibujo cuando la voz las menciona.
+        """Resalta sincronizadamente las partes del dibujo y el giro dinámico de desigualdades cuando la voz las menciona.
 
         Universal para cualquier dibujo con ``dibujo.partes`` (triángulos, polígonos,
         circuitos, gráficos, sólidos 3D...). Si la cámara no está quieta, acompaña con
-        un encuadre sutil hacia la pieza activa.
+        un encuadre sutil hacia la pieza activa. Además, ejecuta el movimiento de giro 3D
+        cuando un paso invierte el signo de una desigualdad.
         """
-        if dibujo is None or not getattr(dibujo, "partes", None):
+        tiene_dibujo = dibujo is not None and bool(getattr(dibujo, "partes", None))
+        tiene_eq_giro = eq is not None and paso is not None
+        if not tiene_dibujo and not tiene_eq_giro:
             return ya_indicadas or set()
 
         indicadas = set(ya_indicadas or ())
         candidatos: list[tuple[float, str, Mobject]] = []
         mobs_usados: set[int] = set()
 
-        claves = sorted(dibujo.partes.keys(), key=lambda k: (-len(k), k))
+        if tiene_dibujo:
+            claves = sorted(dibujo.partes.keys(), key=lambda k: (-len(k), k))
+            for clave in claves:
+                mob = dibujo.partes[clave]
+                if id(mob) in mobs_usados:
+                    continue
+                t = self.momento(tr, clave)
+                if t is not None and 0.0 <= t <= tr.duration:
+                    candidatos.append((t, clave, mob))
+                    mobs_usados.add(id(mob))
 
-        for clave in claves:
-            mob = dibujo.partes[clave]
-            if id(mob) in mobs_usados:
-                continue
-            t = self.momento(tr, clave)
-            if t is not None and 0.0 <= t <= tr.duration:
-                candidatos.append((t, clave, mob))
-                mobs_usados.add(id(mob))
+        if tiene_eq_giro:
+            texto_eval = (getattr(paso, "voz", "") + " " + getattr(paso, "nota", "")).lower()
+            es_giro = any(k in texto_eval for k in ("invierte", "voltea", "inversión", "inversion", "trampa", "signo"))
+            if es_giro:
+                signo_piezas = []
+                for sym in (r"\leq", r"\geq", r"\le", r"\ge", "<", ">"):
+                    found = c.partes_por_tex(eq, sym)
+                    if found:
+                        signo_piezas = found
+                        break
+                if signo_piezas:
+                    t_giro = (
+                        self.momento(tr, "invierte")
+                        or self.momento(tr, "voltea")
+                        or self.momento(tr, "signo")
+                        or self.momento(tr, "desigualdad")
+                        or self.momento(tr, "trampa")
+                    )
+                    if t_giro is None:
+                        t_giro = tr.duration * 0.45
+                    if 0.0 <= t_giro <= tr.duration:
+                        candidatos.append((t_giro, "__giro_signo__", VGroup(*signo_piezas)))
 
         if not candidatos:
             return indicadas
@@ -1022,7 +1050,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         eventos_filtrados: list[tuple[float, str, Mobject]] = []
         ultimo_t = -1.0
         for t, clave, mob in candidatos:
-            if t >= ultimo_t + 0.45:
+            if t >= ultimo_t + 0.40:
                 eventos_filtrados.append((t, clave, mob))
                 ultimo_t = t
 
@@ -1033,6 +1061,20 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
             self.hasta(tr, t)
             indicadas.add(clave)
+
+            if clave == "__giro_signo__":
+                duracion_giro = min(0.60, max(0.40, tr.duration - t))
+                self.play(
+                    Rotate(mob, angle=2 * PI, axis=UP),
+                    mob.animate.set_color(self.col.acento).scale(1.4),
+                    run_time=duracion_giro,
+                )
+                self.play(
+                    Flash(mob.get_center(), color=self.col.acento, line_length=0.25, num_lines=10, flash_radius=0.35),
+                    mob.animate.set_color(self.col.formulas).scale(1.0 / 1.4),
+                    run_time=0.35,
+                )
+                continue
 
             # Si mob tiene un parche/caja de fondo como primer elemento, resaltamos el rótulo/contenido
             # para no teñir de azul el parche de fondo.
@@ -1628,7 +1670,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             else None
         )
         if paso.visual is not None:
-            texto_contexto = f"{paso.nota or ''} {paso.voz or ''} {' '.join(paso.destacar or [])} {paso.tex or ''}".lower()
+            nota_txt = getattr(paso, 'nota', '') or ''
+            voz_txt = getattr(paso, 'voz', '') or ''
+            dest_txt = ' '.join(getattr(paso, 'destacar', []) or [])
+            tex_txt = getattr(paso, 'tex', '') or ''
+            texto_contexto = f"{nota_txt} {voz_txt} {dest_txt} {tex_txt}".lower()
             setattr(paso.visual, "_contexto_paso", texto_contexto)
             setattr(paso.visual, "_es_error", getattr(paso, "error", False))
             setattr(paso.visual, "_molde", getattr(self.guion, "molde", ""))
@@ -1903,8 +1949,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                         )
                     elif ultima is not None:
                         self.play(Indicate(ultima, color=self.col.acento, scale_factor=1.04), run_time=0.6)
-                    if dibujo_vivo is not None:
-                        self._indicar_partes_del_dibujo(dibujo_vivo, tr, paso.voz)
+                    if dibujo_vivo is not None or (eq is not None and paso is not None):
+                        self._indicar_partes_del_dibujo(dibujo_vivo, tr, paso.voz, eq=eq, paso=paso)
                     if c.gramatica_activa(self.tema):
                         self.hasta(tr, max(0.0, tr.duration - 0.6))
                         self._cerrar_paso_gramatica(i, paso)
@@ -2134,8 +2180,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     if emoji is not None:
                         self.play(self._rebote(emoji))
 
-                if dibujo_vivo is not None:
-                    self._indicar_partes_del_dibujo(dibujo_vivo, tr, paso.voz)
+                if dibujo_vivo is not None or (eq is not None and paso is not None):
+                    self._indicar_partes_del_dibujo(dibujo_vivo, tr, paso.voz, eq=eq, paso=paso)
 
                 error_sale = bool(paso.error and receta.error == "sale" and not mitades)
                 # El recuadro, la ✗ y el temblor se dibujan sobre la fórmula ya escrita: no reinician
