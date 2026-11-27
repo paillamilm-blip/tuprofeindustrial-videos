@@ -1,6 +1,49 @@
 # 🎓 Lecciones Aprendidas y Reglas de Oro — @tuprofeindustrial
 
-Este documento recopila las lecciones técnicas, visuales y de contenido derivadas de la producción, calibración y auditoría de los primeros lotes de videos PAES M1 (Videos 01 al 09). **Son de cumplimiento estricto para cualquier guion, render o agente futuro.**
+Este documento recopila las lecciones técnicas, visuales y de contenido derivadas de la producción, calibración y auditoría de los primeros lotes de videos PAES M1 (Videos 01 al 09) y el fin de semana intensivo. **Son de cumplimiento estricto para cualquier guion, render o agente futuro.**
+
+---
+
+## ⚡ CHECKLIST RÁPIDO DE PRE-VUELO ("CERO ERRORES EN 60 SEGUNDOS")
+
+Antes de dar por bueno un guion, renderizar o publicar, valida estos 10 puntos de control:
+
+1. **[ ] 🎙️ Voz Charon Oficial:** `voz.proveedor: gemini`, `voz.nombre: "Charon"`. Prohibido Edge TTS robótico en parrilla oficial.
+2. **[ ] 🔇 Prueba del Mudo Superada:** Si ves el video en silencio, ¿se entiende el 100% de la explicación? ¿Cada fórmula tiene su modelo visual completo?
+3. **[ ] 📐 Componentes Visuales Completos (Regla de los 6 Componentes):**
+   - Ejes con escala y límites (`−∞` / `+∞`).
+   - Dato vs Incógnita diferenciados en color.
+   - Zona activa con sombreado o rayado (*hatching*).
+   - Flechas vectoriales de sentido y flujo.
+   - Puntos críticos con halo concéntrico y etiqueta explícita (`cerrado [`, `vértice`).
+   - Rótulo formal flotante vivo (`x ≤ -3`, `V = 8 m³`).
+4. **[ ] 🔄 Giro Físico en Transformaciones:** Todo cambio de regla/signo (ej. dividir por negativo) tiene rotación 3D $360^\circ$ sobre `axis=UP`, escala $140\%$ en cian y destello `Flash`.
+5. **[ ] 🎯 Sincronización `registrar_parte`:** Cada término clave está en `dib.registrar_parte(...)` para iluminarse en el segundo exacto que se pronuncia.
+6. **[ ] 🛑 Glifos Tipográficos Limpios (Cero LaTeX crudo en texto):** Textos con `√`, `≤`, `≥`, `−∞`, `+∞` nativos; LaTeX solo en campos `tex:`.
+7. **[ ] 🚀 Admisión PAES 2027 Oficial:** Historias, carruseles y copys dicen estrictamente **`ADMISIÓN PAES 2027`** (nunca 2026).
+8. **[ ] 📱 Zonas Seguras Respetadas:**
+   - Historias: 35% inferior libre (~670 px), 14% superior libre (~270 px), interactivos entre $Y=825$ y $1090$ px.
+   - Carruseles 4:5: 8 láminas en $1080 \times 1350$, márgenes de 95 px laterales para recorte 3:4 de feed.
+9. **[ ] 💼 Embudo en 2 Capas (Cero Venta en Audio):** Audio 100% valor y retención; la venta de clases a $18.000/hr va en Comentario Fijado e Historias.
+10. **[ ] 📂 Entrega Oficial Limpia:** Todos los entregables depositados en `Publicar/<DIA>/<HORA_TEMA>/`. Escritorio (`Desktop`) 100% limpio. `scan.cjs listar` en `LISTO`.
+
+---
+
+## 🛠️ MATRIZ DE PREVENCIÓN DE ERRORES FRECUENTES (TROUBLESHOOTING)
+
+| Error Típico Detectado | Causa Raíz | Solución Inmediata Obligatoria | Lección Asociada |
+| :--- | :--- | :--- | :--- |
+| **Video congelado 10-15s con audio corriendo** | Manim reutilizó caché huérfana de audios anteriores en `voiceovers` | Borrar `salida/<slug>/manim/voiceovers/*` antes de renderizar | Lección 24 |
+| **Símbolo raw de LaTeX en pantalla (`\leq`, `\sqrt`, `\infty`)** | Usar LaTeX dentro de `c.texto` o `enunciado.texto` | Usar glifos Unicode nativos (`≤`, `√`, `−∞`, `+∞`) o `MathTex` | Lecciones 4 y 29 |
+| **Video estancado en ~240 vistas en TikTok/Reels** | Venta directa o precios en audio/subtítulos («clases a $18.000») | Embudo en 2 capas: audio 100% valor/reto; venta por DM e Historias | Lección 7 |
+| **Botones de Instagram Stories tapan el texto de la encuesta** | No respetar la zona de seguridad inferior de Meta | Dejar libre el 35% inferior (~670 px); stickers en $Y=825-1090$ px | Lección 27 |
+| **La ecuación larga se corta contra el borde en el video** | Uso de zoom dinámico en formato móvil 9:16 | Declarar siempre `camara: quieta` en guiones algebraicos | Lección 3 |
+| **Cuadro 0 en negro al compartir video en WhatsApp** | Ausencia de portada horneada en el primer frame | Hornear portada en cuadro `00:00:00` con `c.portada_frame_cero` | Lección 25 |
+| **Lámina 2 de Carrusel no engancha al re-mostrar en feed** | Portada repetida o inicio lento | Diseñar Lámina 2 como segundo gancho autónomo cazabobos | Lección 26 |
+| **Signo de desigualdad o polaridad cambia sin animación** | Transición estática entre fórmulas | Activar giro 3D $360^\circ$ en `axis=UP` + escala + `Flash` | Lección 29 |
+| **Año de admisión desfasado (`Admisión 2026`)** | Hardcode de año calendario | Usar siempre ciclo universitario formal: **Admisión PAES 2027** | Lección 30 |
+
+---
 
 ---
 
@@ -422,6 +465,17 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   - Toda función de dibujo debe asociar sus piezas a palabras clave del lenguaje mediante `dib.registrar_parte("palabra", mob)`.
   - El motor (`_indicar_partes_del_dibujo`) sincroniza los *timestamps* de audio reales de la locución para iluminar (`Indicate` + encuadre de cámara) la pieza visual exacta en el milisegundo en que la voz la menciona.
   - **Resultado:** La narración auditiva y la evolución visual forman una sola coreografía pedagógica perfecta.
+
+---
+
+## 30. 🎓 Vigencia del Ciclo Académico Universitario: Admisión PAES 2027
+* **Diferencia entre Año Calendario y Año de Admisión:**
+  * La prueba rendida a fines de 2026 rige formalmente para el **Proceso de Admisión Universitaria 2027** en Chile.
+  * Los postulantes, apoderados y el DEMRE buscan contenidos bajo la etiqueta oficial de su proceso de ingreso a la educación superior.
+* **Regla Estricta:**
+  * En todas las piezas gráficas (historias, carruseles, infografías), copys de redes sociales y guiones, debe utilizarse exclusivamente la nomenclatura: **`ADMISIÓN PAES 2027`** o **`PAES 2027`**.
+  * Queda prohibido titular piezas con «PAES 2026» para evitar desactualización prematura y alinearse con la búsqueda activa del estudiante chileno.
+
 
 
 
