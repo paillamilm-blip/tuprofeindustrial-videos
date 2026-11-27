@@ -59,12 +59,13 @@ Este documento recopila las lecciones técnicas, visuales y de contenido derivad
 
 ---
 
-## 6. 🎬 Animaciones Contextuales Obligatorias ("Cero Fórmulas Desnudas")
+## 6. 🎬 Animaciones Contextuales Obligatorias ("Cero Fórmulas Desnudas" y "Prueba del Mudo")
 * **Regla de Contexto:** La animación dinámica (`visual:`) **depende 100% de la materia y el contexto del problema**. Jamás usar gráficos estadísticos de barras para problemas de geometría donde se describe una figura real:
   * **Geometría plana y Pitágoras:** **OBLIGATORIO `tipo: triangulo_rectangulo`**. Dibuja la figura geométrica real con su ángulo recto ($\llcorner$), catetos ($a$ y $b$) e hipotenusa ($c$). La incógnita entra destacada (ej. `b = ¿?` en rojo) y al resolverse transiciona al valor exacto (`b = 8`).
   * **Álgebra y funciones cuadráticas:** **OBLIGATORIO `tipo: grafico_funcion`**. Traza la parábola viva con sus raíces marcadas en el eje ($x_1=0$, $x_2=5$), demostrando visualmente que cancelar una variable elimina un punto de corte real en el plano cartesiano.
+  * **Inecuaciones e intervalos:** **OBLIGATORIO `tipo: recta` completa**. Con flechas de infinito, graduación, zona sombreada con rayado diagonal, punto crítico con halo y rótulo formal (ver Lección 29).
   * **Aritmética y raíces numéricas:** `tipo: barras` para comparar magnitudes abstractas (ej. $\sqrt{9} + \sqrt{16} = 7$ vs la trampa errónea $5$).
-  * **Cero fórmulas desnudas:** Queda terminantemente prohibido dejar un paso algebraico sin su correspondiente representación gráfica en la parte inferior.
+  * **Cero fórmulas desnudas y Prueba del Mudo:** Queda terminantemente prohibido dejar un paso algebraico sin su correspondiente representación gráfica en la parte inferior. Si el estudiante mira el video en silencio, debe poder seguir y entender el paso a paso visualmente.
 * **Blindaje en Código (tpi revisar):** `src/tpi_videos/revision.py` emite automáticamente una advertencia (`Aviso("advertencia", "visual", ...)`) si un guion carece de bloque `visual:` en sus pasos. Está estrictamente prohibido aprobar o renderizar un guion con esta advertencia activa.
 
 ---
@@ -387,6 +388,24 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   `/Users/documentos/Documents/tuprofeindustrial/Publicar/`
 * **Prohibición:** Ningún render, video, carrusel, historia o copy debe depositarse en el Escritorio (`Desktop`). El Escritorio del usuario debe mantenerse limpio y libre de archivos temporales.
 * **Verificación:** Ejecutar `node herramientas/scan.cjs listar` tras cada lote para asegurar que los videos figuren en estado `LISTO` (con su `.txt` homónimo).
+
+---
+
+## 29. 📐 Anatomía Completa de la Recta de Inecuaciones y Giro 3D de Signos (Superación de la Prueba del Mudo)
+* **La Prueba del Mudo como Estándar de Oro:** Toda animación debe ser autosuficiente: si el estudiante mira el video en silencio absoluto, debe entender visualmente el 100% de la explicación, la trampa matemática y el conjunto solución paso a paso.
+* **Los 6 Componentes Obligatorios de la Recta Numérica:**
+  1. **Eje continuo con extremos infinitos:** Puntas de flecha en ambos extremos acompañadas de glifos matemáticos limpios `−∞` y `+∞` (Unicode / MathTex, nunca texto LaTeX crudo como `\infty`).
+  2. **Graduación completa:** Marcas y números enteros sobre el eje para dar escala real.
+  3. **Zona de solución (Área del intervalo):** Franja semitransparente con **rayado diagonal (*hatching*)** en color de acento (`col.acento`) sobre todo el intervalo o rayo.
+  4. **Flecha direccional del rayo:** Flecha gruesa sobre el eje señalando explícitamente hacia el infinito correspondiente (ej: hacia `−∞`).
+  5. **Punto crítico diferenciado:**
+     - *Cerrado (`[` o `]`):* Punto sólido (`Dot`) + halo concéntrico exterior (`Circle`) + etiqueta `cerrado [`.
+     - *Abierto (`]` o `[`):* Aro hueco con fondo de papel + etiqueta `] abierto`.
+  6. **Rótulo flotante de la solución:** Cartela matemática destacada sobre la franja con la expresión formal limpia (ej: `x ≤ -3`).
+* **Giro Físico 3D en Inversión de Signos:**
+  - Cuando una regla altere el sentido de una desigualdad (ej: dividir por negativo invierte $\ge$ a $\le$), el signo ejecuta un **movimiento de giro físico 3D de $360^\circ$ sobre el eje vertical (`Rotate(mob, angle=2*PI, axis=UP)`)**, escala al **$140\%$ en color cian** y culmina con un **destello radial brillante (`Flash`)**.
+* **Sincronización Dinámica Voz-Visual:** Toda pieza clave se registra en `dib.registrar_parte(...)` para que `_indicar_partes_del_dibujo` resalte la pieza activa en el milisegundo exacto en que la voz pronuncia *"menos tres"*, *"cerrado"*, *"invierte"*, *"solución"*, etc.
+
 
 
 
