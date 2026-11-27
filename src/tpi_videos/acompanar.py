@@ -26,6 +26,7 @@ CAMPOS_DE_LO_QUE_SE_MUESTRA = frozenset(
         "descomponer",
         "tamano",
         "agua",
+        "iteracion",
     }
 )
 

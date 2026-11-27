@@ -370,12 +370,13 @@ def grafico_funcion(
 
     # 1) Los rótulos de las marcas, y con ellos la fila que ocupan bajo el eje.
     marcas, fila = VGroup(), []
+    partes_puntos: list[dict[str, Any]] = []
     for x in f.puntos:
         y = f.y(x)
         if y is None:
             continue
-        # Una raíz se marca con su número en el eje; un vértice, con el par de coordenadas.
-        contenido = _numero_latex(x) if abs(y) < 0.05 else f"({_numero_latex(x)};\\,{_numero_latex(y)})"
+        # Una raíz se marca con su número en el eje; un vértice, con V(x; y).
+        contenido = _numero_latex(x) if abs(y) < 0.05 else f"V({_numero_latex(x)};\\,{_numero_latex(y)})"
         punto = p(x, y)
         rotulo = c.ecuacion(contenido, 22, col.formulas)
         hacia_arriba = abs(y) >= 0.05 and punto[1] + rotulo.height + 0.2 < arriba + 0.5
@@ -389,6 +390,9 @@ def grafico_funcion(
         )
         if not hacia_arriba:
             fila.append((rotulo.get_x(), rotulo.width))
+        guia_v = None
+        guia_h = None
+        halo_v = None
         if abs(y) >= 0.05:
             # Líneas guía de proyección desde los ejes hacia el punto en la curva
             guia_v = DashedLine(
@@ -403,11 +407,16 @@ def grafico_funcion(
                 dash_length=0.08,
                 buff=0,
             ).set_stroke(col.acento, 2.5, 0.75)
-            marcas.add(guia_v, guia_h)
-        marcas.add(
-            Dot(punto, radius=0.07).set_fill(col.acento, 1).set_stroke(col.formulas, 2),
-            _parche(rotulo, papel, 0.18),
-        )
+            halo_v = (
+                Circle(radius=0.18, color=col.acento)
+                .set_stroke(col.acento, 2.5, opacity=0.75)
+                .move_to(punto)
+            )
+            marcas.add(guia_v, guia_h, halo_v)
+        dot = Dot(punto, radius=0.07).set_fill(col.acento, 1).set_stroke(col.formulas, 2)
+        rotulo_p = _parche(rotulo, papel, 0.18)
+        marcas.add(dot, rotulo_p)
+        partes_puntos.append({"x": x, "y": y, "dot": dot, "rotulo": rotulo_p, "guia_v": guia_v, "guia_h": guia_h, "halo": halo_v})
 
     # 2) Los números de los ejes: los de abajo ceden ante un rótulo que pise su misma fila.
     numeros = VGroup()
@@ -443,7 +452,24 @@ def grafico_funcion(
     todo = VGroup(ejes, VGroup(*curva), numeros, nombres, marcas)
     if not movimiento:
         _encajar(todo, ancho, alto)
-        return Dibujo(mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas])
+        dib = Dibujo(mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas])
+        dib.registrar_parte("eje", ejes)
+        dib.registrar_parte("ejes", ejes)
+        dib.registrar_parte("curva", VGroup(*curva))
+        dib.registrar_parte("parabola", VGroup(*curva))
+        for pinfo in partes_puntos:
+            if abs(pinfo["y"]) >= 0.05:
+                dib.registrar_parte("vertice", pinfo["dot"])
+                dib.registrar_parte("maximo", pinfo["rotulo"])
+                dib.registrar_parte("optimo", pinfo["dot"])
+                if pinfo["halo"] is not None:
+                    dib.registrar_parte("halo", pinfo["halo"])
+                if pinfo["guia_v"] is not None:
+                    dib.registrar_parte("precio", pinfo["guia_v"])
+                    dib.registrar_parte("simetria", pinfo["guia_v"])
+                if pinfo["guia_h"] is not None:
+                    dib.registrar_parte("ganancia", pinfo["guia_h"])
+        return dib
     fijo, desplazamiento = _encaje(todo, ancho, alto)
     caja = (izquierda, derecha, abajo, arriba)
     a = x0 if desde is None else float(desde)
@@ -978,6 +1004,90 @@ def poligono_regular(
     todo = VGroup(contorno, *rayas[1:], parches, *puntos, rótulos)
     _encajar(todo, ancho, alto)
     return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos])
+
+
+def _puntos_copo_koch(radio: float = 1.6, iteraciones: int = 3) -> list[np.ndarray]:
+    iteraciones = max(0, min(3, iteraciones))
+    angulos = [np.pi / 2, np.pi / 2 - 2 * np.pi / 3, np.pi / 2 - 4 * np.pi / 3]
+    puntos = [np.array([radio * np.cos(a), radio * np.sin(a), 0.0]) for a in angulos]
+    cos60 = 0.5
+    sin60 = np.sqrt(3) / 2.0
+    for _ in range(iteraciones):
+        nuevos = []
+        n = len(puntos)
+        for i in range(n):
+            p0 = puntos[i]
+            p3 = puntos[(i + 1) % n]
+            v = p3 - p0
+            p1 = p0 + v / 3.0
+            p2 = p0 + 2.0 * v / 3.0
+            v_pico = np.array([
+                v[0] / 3.0 * cos60 - v[1] / 3.0 * sin60,
+                v[0] / 3.0 * sin60 + v[1] / 3.0 * cos60,
+                0.0,
+            ])
+            pico = p1 + v_pico
+            nuevos.extend([p0, p1, pico, p2])
+        puntos = nuevos
+    return puntos
+
+
+def copo_koch(
+    iteracion: int,
+    col: Any,
+    ancho: float,
+    alto: float,
+    anotar: list[str] | None = None,
+    papel: str = "#05070B",
+) -> Dibujo:
+    """Fractal del Copo de Nieve de Helge von Koch (1904).
+
+    Demuestra la paradoja geométrica: perímetro divergente P → ∞ dentro de un área finita acotada A < (8/5) A₀.
+    """
+    iteracion = max(0, min(3, int(iteracion if iteracion is not None else 3)))
+    radio_base = 1.55
+    pts = _puntos_copo_koch(radio=radio_base, iteraciones=iteracion)
+    copo = Polygon(*pts).set_stroke(col.acento, 3.0).set_fill(col.acento, 0.22)
+
+    # 1. Borde acotado envolvente: círculo circunscrito punteado
+    circulo_circ = Circle(radius=radio_base + 0.05, color=col.cuadricula)
+    circulo = DashedVMobject(circulo_circ, num_dashes=36).set_stroke(col.cuadricula, 1.8, opacity=0.45)
+    rotulo_circulo = c.texto("Área Acotada Finita", 14, MEDIUM, col.tenue).move_to([0, -radio_base - 0.35, 0])
+
+    # 2. Triángulo base original de referencia (si iteracion > 0)
+    tri_base = None
+    if iteracion > 0:
+        pts_base = _puntos_copo_koch(radio=radio_base, iteraciones=0)
+        tri_base = Polygon(*pts_base).set_stroke(col.tenue, 1.6, opacity=0.35)
+
+    # 3. Telemetría y badges técnicos (Consola Blackprint / Noche)
+    badge_iter = c.texto(f"ITERACIÓN n = {iteracion}", 18, c.ULTRABOLD, col.acento).move_to([0, radio_base + 0.45, 0])
+    lados_n = 3 * (4**iteracion)
+    badge_lados = c.texto(f"N = {lados_n} lados", 15, SEMIBOLD, col.titulos).move_to([-1.85, radio_base + 0.1, 0])
+    badge_perim = c.texto("P → ∞", 16, c.ULTRABOLD, col.acento).move_to([1.85, radio_base + 0.1, 0])
+
+    piezas = [copo, circulo, rotulo_circulo, badge_iter, badge_lados, badge_perim]
+    if tri_base is not None:
+        piezas.insert(0, tri_base)
+
+    todo = VGroup(*piezas)
+    _encajar(todo, ancho, alto)
+
+    dib = Dibujo(
+        mobs=todo,
+        trazo=[copo],
+        aparece=[circulo, rotulo_circulo, badge_iter, badge_lados, badge_perim] + ([tri_base] if tri_base is not None else []),
+    )
+    dib.registrar_parte("copo", copo)
+    dib.registrar_parte("fractal", copo)
+    dib.registrar_parte("perimetro", badge_perim)
+    dib.registrar_parte("infinito", badge_perim)
+    dib.registrar_parte("area", copo)
+    dib.registrar_parte("lados", badge_lados)
+    dib.registrar_parte("frontera", copo)
+    if tri_base is not None:
+        dib.registrar_parte("triangulo", tri_base)
+    return dib
 
 
 def triangulo_rectangulo(
@@ -3728,6 +3838,8 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         return resorte(visual.resorte(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "escala":
         return escala(visual.escala(), visual.anotar, col, ancho, alto, papel)
+    if visual.tipo == "copo_koch":
+        return copo_koch(getattr(visual, "iteracion", 3), col, ancho, alto, visual.anotar, papel)
     if visual.tipo == "polea":
         return polea(visual.polea(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "tanque":

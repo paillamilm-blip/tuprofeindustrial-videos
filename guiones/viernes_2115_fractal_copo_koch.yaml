@@ -11,15 +11,10 @@ gancho:
   texto: "¿Área finita con perímetro infinito?"
   voz: "¿Puede una figura tener un área finita pero un perímetro infinito?"
   tex: 'P_n \to \infty, \quad A_n < \infty'
-  emoji: ❄️
+  emoji: "🧠"
   visual:
-    tipo: escala
-    lado: "3 cm"
-    factor: 3
-    dimension: 2
-    anotar:
-      - "contador"
-      - "razon"
+    tipo: copo_koch
+    iteracion: 3
 
 enunciado:
   texto: "En 1904, Helge von Koch descubrió la paradoja matemática que desafió a la geometría euclidiana."
@@ -39,13 +34,8 @@ pasos:
     destacar:
       - '\infty'
     visual:
-      tipo: escala
-      lado: "3 cm"
-      factor: 3
-      dimension: 2
-      anotar:
-        - "contador"
-        - "razon"
+      tipo: copo_koch
+      iteracion: 1
 
   - nota: "Convergencia del área"
     tex: 'A_{\text{final}} = \frac{8}{5} A_0 < \infty'
@@ -53,13 +43,8 @@ pasos:
     destacar:
       - '\frac{8}{5} A_0'
     visual:
-      tipo: escala
-      lado: "3 cm"
-      factor: 3
-      dimension: 2
-      anotar:
-        - "contador"
-        - "razon"
+      tipo: copo_koch
+      iteracion: 2
 
   - nota: "La paradoja geométrica"
     tex: '\text{Dimensión Fractal} \approx 1.2619'
@@ -67,16 +52,11 @@ pasos:
     destacar:
       - '1.2619'
     visual:
-      tipo: escala
-      lado: "3 cm"
-      factor: 3
-      dimension: 2
-      anotar:
-        - "contador"
-        - "razon"
+      tipo: copo_koch
+      iteracion: 3
 
 resultado:
-  tex: '\text{Frontera infinita en espacio finito}'
+  tex: 'P_n \to \infty \quad \text{con} \quad A_n = \frac{8}{5}A_0'
   voz: "La belleza de los fractales: el infinito encerrado en un espacio finito."
 
 reto:
@@ -85,7 +65,7 @@ reto:
 
 historias:
   encuesta:
-    badge: "DATO NOCTURNO #07"
+    badge: "DATO NOCTURNO #07 · PAES 2027"
     titulo: |-
       ¿EL PERÍMETRO PUEDE
       SER INFINITO?

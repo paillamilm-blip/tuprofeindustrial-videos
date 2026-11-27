@@ -241,6 +241,7 @@ class Visual(_Base):
         "eje_3d",
         "gradiente_termico",
         "perfil_flujo",
+        "copo_koch",
     ]
 
     # Todos los tipos: cuánto de su tarjeta ocupa el dibujo. «auto» = lo que decide el motor (solo achica
@@ -318,6 +319,9 @@ class Visual(_Base):
     # escala (además de lado / anotar): caben factor² cuadrados o factor³ cubos del original
     factor: int | None = None  # cuántas veces crece el lado: 2 o 3
     dimension: int | None = None  # 2 = área (cuadrados), 3 = volumen (cubos)
+
+    # copo_koch (fractal de Helge von Koch)
+    iteracion: int = 3  # nivel del fractal: 0 = triángulo, 1 = estrella 12, 2 = 48, 3 = copo 192
 
     # torta / barras: categorías con su valor al final, ej. ['Fútbol 12', 'Básquetbol 8']
     categorias: list[str] = []
@@ -734,6 +738,9 @@ class Visual(_Base):
                     f"«{desconocidas[0]}» no es una marca del resorte; "
                     f"el motor sabe anotar {', '.join(MARCAS_RESORTE)}"
                 )
+        elif self.tipo == "copo_koch":
+            if self.iteracion is not None and not (0 <= int(self.iteracion) <= 4):
+                raise ValueError("la iteración del copo de Koch debe estar entre 0 y 4")
         elif self.tipo == "escala":
             if not (self.lado or "").strip():
                 raise ValueError("la escala necesita el lado original con su unidad, ej. lado: '4 cm'")
@@ -1740,6 +1747,10 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
     elif tipo == "resorte":
         campos.append(("constante", _simples(v.get("constante") or "")))
         campos.append(("extension", _simples(v.get("extension") or "")))
+        if v.get("anotar"):
+            campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
+    elif tipo == "copo_koch":
+        campos.append(("iteracion", str(int(v.get("iteracion") if v.get("iteracion") is not None else 3))))
         if v.get("anotar"):
             campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
     elif tipo == "escala":

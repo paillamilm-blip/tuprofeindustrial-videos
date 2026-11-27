@@ -50,6 +50,7 @@ SEGUNDOS_VISUAL = {
     "eje_3d": 3.2,
     "gradiente_termico": 3.4,  # el calor entra y se asienta: hay que verlo llegar
     "perfil_flujo": 3.2,
+    "copo_koch": 3.0,
 }
 
 # Lo que se mueve sobre un gráfico de función, y lo que se puede leer en vivo mientras se mueve.

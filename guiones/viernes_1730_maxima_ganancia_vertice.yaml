@@ -18,6 +18,8 @@ gancho:
     variable: "x"
     rango: [0.0, 20.0]
     marcar: [10.0]
+    eje_x: "Precio x"
+    eje_y: "Ganancia G(x)"
 
 enunciado:
   texto: "La función G(x) = -2x² + 40x - 50 modela la ganancia en miles. ¿Qué precio x da la máxima ganancia?"
@@ -42,6 +44,8 @@ pasos:
       variable: "x"
       rango: [0.0, 20.0]
       marcar: [10.0]
+      eje_x: "Precio x"
+      eje_y: "Ganancia G(x)"
 
   - nota: "Reemplazamos los coeficientes"
     tex: 'x_v = -\frac{40}{2(-2)} = \frac{-40}{-4} = 10'
@@ -54,6 +58,8 @@ pasos:
       variable: "x"
       rango: [0.0, 20.0]
       marcar: [10.0]
+      eje_x: "Precio x"
+      eje_y: "Ganancia G(x)"
 
   - nota: "Calculamos la ganancia máxima"
     tex: 'G(10) = -2(10)^2 + 40(10) - 50 = 150'
@@ -66,6 +72,8 @@ pasos:
       variable: "x"
       rango: [0.0, 20.0]
       marcar: [10.0]
+      eje_x: "Precio x"
+      eje_y: "Ganancia G(x)"
 
 resultado:
   tex: 'x = 10 \implies G_{\max} = 150'
@@ -77,7 +85,7 @@ reto:
 
 historias:
   encuesta:
-    badge: "OPTIMIZACIÓN PAES"
+    badge: "OPTIMIZACIÓN PAES 2027"
     titulo: |-
       ¿QUÉ PRECIO DA LA
       MÁXIMA GANANCIA?
