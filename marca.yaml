@@ -72,8 +72,8 @@ cama:
   estilo: "motivado"             # Modo Bestia: sintetizador enérgico y continuo por defecto
 
 cierre:
-  texto: "Clases particulares PAES M1 · Escríbeme un mensaje por interno"
-  voz: "Si quieres preparar la PAES M1 y asegurar tu puntaje, escríbeme un mensaje por interno y coordinamos tus clases."
+  texto: "Tutorías personalizadas PAES M1 e Ingeniería · Escríbeme por interno"
+  voz: "Si quieres preparar la PAES M1 y asegurar tu puntaje, escríbeme por interno y coordinamos tu tutoría personalizada."
   emoji: ""
 
 subtitulos:         # estilo CapCut

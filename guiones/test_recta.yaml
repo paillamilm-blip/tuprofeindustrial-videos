@@ -1,0 +1,60 @@
+camara: quieta
+datos:
+- tex: -3x + 6 \geq 15
+  voz: La desigualdad incluye el mayor o igual.
+enunciado:
+  destacar:
+  - -3x + 6 >= 15
+  - "conjunto soluci\xF3n"
+  texto: "Resuelve la inecuaci\xF3n: -3x + 6 >= 15 y determina el conjunto soluci\xF3\
+    n para x."
+  voz: "Encuentra el conjunto soluci\xF3n para menos tres x m\xE1s seis mayor o igual\
+    \ a quince."
+gancho:
+  emoji: "\U0001F6A8"
+  tex: -3x + 6 \geq 15
+  texto: "\xBFDividir por negativo en una inecuaci\xF3n?"
+  voz: "\xBFSab\xEDas que el ochenta por ciento cae al dividir por un negativo en\
+    \ la PAES?"
+historias:
+  encuesta:
+    badge: RETO PAES M1
+    opcion_a: "x >= -3 (\xABTrampa cl\xE1sica\xBB)"
+    opcion_b: "x <= -3 (\xABInvierte signo\xBB)"
+    pregunta: "-3x + 6 >= 15\n\xBFCu\xE1l es el valor de x?"
+    titulo: "\xBFSABES RESOLVER\nESTA INECUACI\xD3N?"
+materia: matematica
+molde: tres_errores
+nivel: PAES M1
+pasos:
+- destacar:
+  - -3x \geq 9
+  nota: Restamos 6 a ambos lados
+  tex: -3x \geq 15 - 6 \implies -3x \geq 9
+  voz: Restamos seis a ambos lados y nos queda menos tres x mayor o igual a nueve.
+- destacar:
+  - x \leq
+  nota: 'La trampa DEMRE: dividimos por -3'
+  tex: x \leq \frac{9}{-3}
+  voz: Al dividir por menos tres, el signo de la desigualdad se invierte obligatoriamente.
+- destacar:
+  - '-3'
+  nota: Calculamos el resultado
+  tex: x \leq -3
+  visual:
+    derecha: false
+    extremo_a: -3.0
+    incluye_a: true
+    tipo: recta
+  voz: Nueve dividido en menos tres nos da equis menor o igual a menos tres.
+resultado:
+  tex: x \in ]-\infty, -3]
+  voz: "El conjunto soluci\xF3n va desde menos infinito hasta menos tres cerrado."
+reto:
+  texto: "\xBFY si la inecuaci\xF3n fuera -2x - 4 > 6?"
+  voz: "\xBFY si la inecuaci\xF3n fuera menos dos equis menos cuatro mayor a seis?\
+    \ D\xE9jame tu intervalo en comentarios."
+tema: consola_error
+titulo: 'PAES M1:
+
+  Inecuaciones y la trampa del signo'

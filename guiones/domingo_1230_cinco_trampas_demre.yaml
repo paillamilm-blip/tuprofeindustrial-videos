@@ -1,0 +1,96 @@
+titulo: |-
+  PAES M1:
+  5 trampas DEMRE frecuentes
+materia: matematica
+nivel: PAES M1
+camara: suave
+molde: tres_errores
+tema: consola_error
+
+gancho:
+  texto: "¿Caerías en estas trampas mañana?"
+  voz: "Las cinco trampas del DEMRE donde caen miles de estudiantes en la PAES."
+  tex: '\sqrt{a^2 + b^2} \neq a + b'
+  emoji: 🎯
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: "3 cm"
+    cateto_b: "4 cm"
+    hipotenusa: "5 cm"
+    anotar:
+      - "catetos"
+      - "hipotenusa"
+      - "pitagoras"
+
+enunciado:
+  texto: "Repaso de última hora con los 3 cazabobos algebraicos más castigados en los ensayos oficiales."
+  voz: "Revisemos los tres cazabobos que más puntaje restan en la prueba de matemática."
+  destacar:
+    - "cazabobos algebraicos"
+    - "repaso de última hora"
+
+datos:
+  - tex: 'a, b \in \mathbb{R}'
+    voz: "Propiedades que jamás debes violar en el ensayo."
+
+pasos:
+  - nota: "Trampa 1: Raíz de una suma"
+    tex: '\sqrt{9 + 16} = \sqrt{25} = 5 \neq 3 + 4'
+    voz: "La raíz de una suma jamás se separa: raíz de nueve más dieciséis es cinco, no siete."
+    destacar:
+      - '\neq 3 + 4'
+    visual:
+      tipo: triangulo_rectangulo
+      cateto_a: "3 cm"
+      cateto_b: "4 cm"
+      hipotenusa: "5 cm"
+      anotar:
+        - "catetos"
+        - "hipotenusa"
+        - "pitagoras"
+
+  - nota: "Trampa 2: Menos fuera del paréntesis"
+    tex: '-3^2 = -9 \quad \text{pero} \quad (-3)^2 = 9'
+    voz: "Menos tres al cuadrado sin paréntesis es menos nueve; con paréntesis es nueve positivo."
+    destacar:
+      - '-3^2 = -9'
+    visual:
+      tipo: recta
+      extremo_a: -9.0
+      extremo_b: 9.0
+      incluye_a: true
+      incluye_b: true
+
+  - nota: "Trampa 3: Binomio al cuadrado"
+    tex: '(a + b)^2 = a^2 + 2ab + b^2 \neq a^2 + b^2'
+    voz: "En el binomio al cuadrado nunca olvides el doble producto del primero por el segundo."
+    destacar:
+      - '2ab'
+    visual:
+      tipo: escala
+      lado: "3 cm"
+      factor: 2
+      dimension: 2
+      anotar:
+        - "contador"
+        - "razon"
+
+resultado:
+  tex: '\text{Precisión analítica asegurada}'
+  voz: "Aplica estas tres reglas y salvas de inmediato tres preguntas en la prueba."
+
+reto:
+  texto: "¿Cuánto es -4² + (-4)²?"
+  voz: "¿Cuánto es menos cuatro al cuadrado sin paréntesis más menos cuatro al cuadrado con paréntesis? Respóndelo abajo."
+
+historias:
+  encuesta:
+    badge: "VÍSPERA PAES"
+    titulo: |-
+      ¿CUÁNTO RESULTA
+      ESTA OPERACIÓN?
+    pregunta: |-
+      -3² + (-3)² = ?
+      ¿Cuál es el valor final?
+    opcion_a: "18 («Olvidó el signo menos»)"
+    opcion_b: "0 («-9 + 9 = 0»)"

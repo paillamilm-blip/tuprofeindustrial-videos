@@ -1,0 +1,88 @@
+titulo: |-
+  PAES M1:
+  La regla de los 45 segundos
+materia: matematica
+nivel: PAES M1
+camara: suave
+molde: nadie_te_enseno
+tema: consola_pasos
+
+gancho:
+  texto: "¿Cómo administrar tus 140 minutos?"
+  voz: "La regla de ingeniería de los cuarenta y cinco segundos para no quedarte sin tiempo en la PAES."
+  tex: '\text{Tiempo} = \frac{140\text{ min}}{65\text{ preguntas}} \approx 2\text{m } 09\text{s}'
+  emoji: ⏱️
+  visual:
+    tipo: barras
+    categorias:
+      - "Pasada 1: 60"
+      - "Pasada 2: 50"
+      - "Revision: 30"
+
+enunciado:
+  texto: "Estrategia de dos pasadas: 65 preguntas en 140 minutos. ¿Cómo asegurar sobre 800 puntos?"
+  voz: "Tienes sesenta y cinco preguntas y dos horas veinte. Aquí está la estrategia de dos pasadas."
+  destacar:
+    - "65 preguntas"
+    - "140 minutos"
+
+datos:
+  - tex: '45\text{ segundos de diagnóstico}'
+    voz: "Si en cuarenta y cinco segundos no ves el camino claro, pasa a la siguiente."
+
+pasos:
+  - nota: "Primera Pasada: Las preguntas directas"
+    tex: '\text{Pasada 1: 40 preguntas fáciles en 60 min}'
+    voz: "En la primera pasada resuelves solo las preguntas directas asegurando cuarenta aciertos."
+    destacar:
+      - '40 preguntas'
+    visual:
+      tipo: barras
+      categorias:
+        - "Pasada 1: 60"
+        - "Pasada 2: 50"
+        - "Revision: 30"
+
+  - nota: "Segunda Pasada: Desarrollo medio"
+    tex: '\text{Pasada 2: 20 preguntas medias en 50 min}'
+    voz: "En la segunda pasada atacas con calma los ejercicios de mayor desarrollo algebraico."
+    destacar:
+      - '20 preguntas'
+    visual:
+      tipo: barras
+      categorias:
+        - "Pasada 1: 60"
+        - "Pasada 2: 50"
+        - "Revision: 30"
+
+  - nota: "Tercera Pasada: El descarte final"
+    tex: '\text{Últimos 30 min: Revisión y Descarte}'
+    voz: "Los últimos treinta minutos son para descartar alternativas en las preguntas difíciles sin dejar nada en blanco."
+    destacar:
+      - '30 min'
+    visual:
+      tipo: barras
+      categorias:
+        - "Pasada 1: 60"
+        - "Pasada 2: 50"
+        - "Revision: 30"
+
+resultado:
+  tex: '\text{Control total del examen}'
+  voz: "Con este método jamás te faltará tiempo y maximizas tu puntaje."
+
+reto:
+  texto: "¿Cuál es tu meta de puntaje para mañana?"
+  voz: "¿Cuál es tu meta de puntaje para la PAES? Escríbela en comentarios para decretarlo."
+
+historias:
+  encuesta:
+    badge: "ESTRATEGIA PAES"
+    titulo: |-
+      ¿QUÉ HACES SI TE
+      TRABAS EN UNA PREGUNTA?
+    pregunta: |-
+      Si llevas 1 minuto sin avanzar:
+      ¿Cuál es la decisión correcta?
+    opcion_a: "Seguir intentando («Pierdes tiempo»)"
+    opcion_b: "Marcar y saltar («Regla de oro»)"

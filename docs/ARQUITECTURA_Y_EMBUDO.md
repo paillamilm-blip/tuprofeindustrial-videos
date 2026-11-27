@@ -92,14 +92,14 @@ flowchart TD
 
     subgraph CAPA2["CAPA 2: FUERA DEL VIDEO (Conversión Comercial a Clases $18.000/h)"]
         VIRAL --> ACCION_USUARIO["El estudiante abre la sección de comentarios para responder"]
-        ACCION_USUARIO --> PIN["📌 COMENTARIO FIJADO (Lead Magnet Directo):<br/>'¿Quieres asegurar 800+ puntos en la PAES M1?<br/>Clases intensivas personalizadas última semana.<br/>Escríbeme por interno (DM) o al enlace de mi perfil 📩'"]
+        ACCION_USUARIO --> PIN["📌 COMENTARIO FIJADO (Lead Magnet Directo):<br/>'¿Quieres asegurar 800+ puntos en la PAES M1?<br/>Tutorías personalizadas intensivas de última semana.<br/>Escríbeme por interno (DM) o al enlace de mi perfil 📩'"]
         
         VIRAL --> STORIES["📱 HISTORIAS INTERACTIVAS (13:35 / 20:35 / 21:15):<br/>Story Quiz con encuesta A/B de la trampa demostrada"]
         STORIES --> DM_CALIENTE["DM Inmediato a quienes votan la trampa:<br/>'¡Hola! Vi que votaste la trampa del DEMRE.<br/>Tengo 2 cupos para repasar este tema...'"]
         
         PIN --> WHATSAPP["📲 WhatsApp Directo Oficial (+56 9 5793 6649):<br/>wa.me/56957936649 con mensaje pre-armado"]
         DM_CALIENTE --> WHATSAPP
-        WHATSAPP --> CIERRE_VENTA["💰 ALUMNO CERRADO: Pack de Clases Particulares ($18.000/h)"]
+        WHATSAPP --> CIERRE_VENTA["💰 ALUMNO CERRADO: Programa de Clases Particulares ($18.000/h)"]
     end
 ```
 

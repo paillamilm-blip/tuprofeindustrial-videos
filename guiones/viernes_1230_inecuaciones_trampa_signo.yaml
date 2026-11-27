@@ -1,42 +1,84 @@
-# Guion TPI Motor V2 - Viernes 12:30
-# Nivel: PAES M1 / Álgebra
-tema: Inecuaciones Lineales con Trampa del Signo Negativo
-nivel: paes_m1
-estilo: hoja_de_desarrollo
-voz: es_cl_profesor
-musica: matematicas_fondo
+titulo: |-
+  PAES M1:
+  Inecuaciones y la trampa del signo
+materia: matematica
+nivel: "PAES M1"
+camara: suave
+molde: nadie_te_enseno
+tema: consola_error
 
 gancho:
-  texto: "El 85% se equivoca en la PAES al dividir por un número negativo en una inecuación."
-  duracion: 3.5
+  texto: "¿Dividir por negativo en una inecuación?"
+  voz: "¿Sabías que el ochenta por ciento cae al dividir por un negativo en la PAES?"
+  tex: '-3x + 6 \geq 15'
+  emoji: 🚨
+  visual:
+    tipo: recta
+    extremo_a: -3.0
+    incluye_a: true
+    derecha: false
+
+enunciado:
+  texto: "Resuelve la inecuación: -3x + 6 >= 15 y determina el conjunto solución para x."
+  voz: "Encuentra el conjunto solución para menos tres x más seis mayor o igual a quince."
+  destacar:
+    - "-3x + 6 >= 15"
+    - "conjunto solución"
+
+datos:
+  - tex: '-3x + 6 \geq 15'
+    voz: "La desigualdad incluye el mayor o igual."
 
 pasos:
-  - id: paso_1_enunciado
-    tipo: enunciado
-    titulo: "Enunciado PAES M1"
-    lineas:
-      - "Resuelve la inecuación: -3x + 6 >= 15"
-      - "¿Cuál es el conjunto solución para x?"
-    duracion: 4.5
+  - nota: "Restamos 6 a ambos lados"
+    tex: '-3x \geq 15 - 6 \implies -3x \geq 9'
+    voz: "Restamos seis a ambos lados y nos queda menos tres x mayor o igual a nueve."
+    destacar:
+      - '-3x \geq 9'
+    visual:
+      tipo: recta
+      extremo_a: -3.0
+      incluye_a: true
+      derecha: false
 
-  - id: paso_2_despeje
-    tipo: desarrollo
-    titulo: "Paso 1: Aislar el término con x"
-    lineas:
-      - "-3x >= 15 - 6"
-      - "-3x >= 9"
-    duracion: 5.0
+  - nota: "La trampa DEMRE: dividimos por -3"
+    tex: 'x \leq \frac{9}{-3}'
+    voz: "Al dividir por menos tres, el signo de la desigualdad se invierte obligatoriamente."
+    destacar:
+      - 'x \leq'
+    visual:
+      tipo: recta
+      extremo_a: -3.0
+      incluye_a: true
+      derecha: false
 
-  - id: paso_3_trampa
-    tipo: cazabobos
-    titulo: "¡La Trampa DEMRE!"
-    lineas:
-      - "Al dividir ambos lados por -3:"
-      - "¡EL SIGNO DE LA DESIGUALDAD SE INVIERTE!"
-      - "x <= 9 / (-3)"
-      - "x <= -3"
-    duracion: 7.0
+  - nota: "Calculamos el resultado"
+    tex: 'x \leq -3'
+    voz: "Nueve dividido en menos tres nos da equis menor o igual a menos tres."
+    destacar:
+      - '-3'
+    visual:
+      tipo: recta
+      extremo_a: -3.0
+      incluye_a: true
+      derecha: false
 
-cierre:
-  cta: "Comenta «DESIGUALDAD» y te envío la guía de inecuaciones y valor absoluto al DM."
-  tutorias: "Últimos cupos tutorías intensivas PAES M1: $20.000/h · Pack PAES 6h $100.000."
+resultado:
+  tex: 'x \in ]-\infty, -3]'
+  voz: "El conjunto solución va desde menos infinito hasta menos tres cerrado."
+
+reto:
+  texto: "¿Y si la inecuación fuera -2x - 4 > 6?"
+  voz: "¿Y si la inecuación fuera menos dos equis menos cuatro mayor a seis? Déjame tu intervalo en comentarios."
+
+historias:
+  encuesta:
+    badge: "RETO PAES M1"
+    titulo: |-
+      ¿SABES RESOLVER
+      ESTA INECUACIÓN?
+    pregunta: |-
+      -3x + 6 >= 15
+      ¿Cuál es el valor de x?
+    opcion_a: "x >= -3 («Trampa clásica»)"
+    opcion_b: "x <= -3 («Invierte signo»)"

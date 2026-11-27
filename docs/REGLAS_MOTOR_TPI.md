@@ -53,8 +53,8 @@
 1. **Cero Menciones a WhatsApp y "Link en Bio":**
    - Queda estrictamente prohibido incluir "WhatsApp", "link en bio" o "enlace en el perfil" en el audio sintético, en los subtítulos o en los textos de cierre. Esto gatilla penalización inmediata del algoritmo (Shadowban / suppressed reach).
 2. **Llamado a la Acción Nativo a DM:**
-   - El único llamado a la acción permitido para clases particulares es:
-     *"Clases particulares PAES M1 y Cálculo. Escríbeme un mensaje interno y coordinamos."*
+   - El único llamado a la acción permitido para tutorías es:
+     *"Tutorías personalizadas PAES M1 y Cálculo. Escríbeme por interno y coordinamos."*
 3. **Hashtags y Metadatos:**
    - Exactamente 3 a 5 hashtags específicos del nicho (`#tuprofeindustrial #paesm1 #geometria #demre`).
    - Cero hashtags spam prohibidos (`#fyp`, `#parati`, `#viral`).
@@ -120,7 +120,7 @@ El motor `tpi_videos` produce exactamente 7 tipos de productos estandarizados:
    - **Slide 3:** Desarrollo algebraico-geométrico paso a paso.
    - **Slide 4:** Descarte visual de alternativas trampa.
    - **Slide 5:** Formulario Oficial de la Marca (Dossier coleccionable).
-   - **Slide 6:** Llamado a la acción nativo a mensaje interno (DM) para clases particulares.
+   - **Slide 6:** Llamado a la acción nativo a mensaje interno (DM) para tutorías personalizadas.
 
 ---
 
@@ -149,7 +149,7 @@ Basado en la investigación empírica consolidada 2025–2026 (Socialinsider, Me
 5. **Slide 5:** Paso 2 y 3 (Desarrollo final y solución oficial verificada).
 6. **Slide 6:** Estrategia de Descarte Rápido en 15s (Alternativas trampa vs correcta).
 7. **Slide 7:** Formulario de Bolsillo / "Chuleta" para GUARDAR (Matriz 4 fórmulas de la unidad).
-8. **Slide 8:** Reto interactivo (+36% comentarios) + Llamado a la acción por DM con palabra clave «FORMULARIO» (+202% comentarios) y oferta de clases particulares 1 a 1.
+8. **Slide 8:** Reto interactivo (+36% comentarios) + Llamado a la acción por DM con palabra clave «FORMULARIO» (+202% comentarios) y oferta de tutorías personalizadas 1 a 1.
 
 ---
 
@@ -160,7 +160,7 @@ Basado en la investigación empírica consolidada 2025–2026 (Meta System Card 
 ### 8.1 Rol Estratégico en el Embudo de Contenidos
 * **Diferenciación Feed vs Historias:** Mientras los Reels de Instagram y los vídeos de TikTok FYP impulsan el descubrimiento ante desconocidos (50–55% de vistas provienen de no seguidores), las Historias tienen una distribución casi nula hacia cuentas no seguidas. Su función es 100% de **retención, cercanía interpersonal, prueba de conceptos y conversión privada por DM**.
 * **Señales de Clasificación de la Bandeja Superior (Adam Mosseri / Meta System Card):** El orden de aparición responde a la predicción de cercanía interpersonal (probabilidad de ser amigos/contactos cercanos), historial de visualización e historial de interacción directa (DMs enviados, likes a historias, respuestas a stickers interactivos).
-* **Ciclo de Conversión DM (< 24 hrs):** Cada interacción en una encuesta (+88% respuestas según Metricool) no es una estadística pasiva, sino un detonante de diálogo comercial para cerrar alumnos de clases particulares vía mensaje privado antes de 24 horas.
+* **Ciclo de Conversión DM (< 24 hrs):** Cada interacción en una encuesta (+88% respuestas según Metricool) no es una estadística pasiva, sino un detonante de diálogo comercial para cerrar alumnos de tutorías personalizadas vía mensaje privado antes de 24 horas.
 
 ### 8.2 Curva de Abandono y Secuencia Óptima
 * **Caída Frontal Demostrada (Socialinsider):**

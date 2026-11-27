@@ -8,7 +8,7 @@
 **@tuprofeindustrial** no es un canal de entretenimiento genérico; es una **academia digital de alto rendimiento** orientada a:
 1. **Democratizar el acceso** a explicaciones visuales de excelencia en Matemática y Física para estudiantes de enseñanza media (PAES M1/M2) y primeros años de ingeniería.
 2. **Generar autoridad docente indiscutible** mediante videos matemáticos con rigor conceptual y estética cinematográfica.
-3. **Monetizar con un servicio de alto valor:** Conversión predecible de seguidores en **alumnos de clases particulares personalizadas ($18.000/hora)** para preparación intensiva PAES y cálculo universitario.
+3. **Monetizar con un servicio de alto valor:** Conversión predecible de seguidores en **alumnos de tutorías personalizadas ($20.000/hora)** para preparación intensiva PAES y cálculo universitario.
 
 ---
 
@@ -51,7 +51,7 @@ Para escalar la cuenta sin caer en penalizaciones algorítmicas, separamos la **
                     [ 4. CIERRE EN PRIVADO ]
          Mensaje Directo (DM) ──► WhatsApp (+56 9 5793 6649)
                      Coordina horarios y abono:
-               Pack Clases Particulares: $18.000 / hora
+               Programa de Tutorías Personalizadas: $20.000 / hora
 ```
 
 ---
@@ -60,7 +60,7 @@ Para escalar la cuenta sin caer en penalizaciones algorítmicas, separamos la **
 
 | Turno | Formato y Emoción | Canal y Horario | Acción de Conversión |
 | :--- | :--- | :--- | :--- |
-| **Diurno 1 (12:30)** | **Cazador de Errores / Alerta**<br>(Consola Error / Consola Pasos) | Video TikTok / Reel (50s) | **Alerta PAES:** Story (12:45) con sticker «¿Habrías caído?». Fijado de clases PAES M1 a $18.000/h. |
+| **Diurno 1 (12:30)** | **Cazador de Errores / Alerta**<br>(Consola Error / Consola Pasos) | Video TikTok / Reel (50s) | **Alerta PAES:** Story (12:45) con sticker «¿Habrías caído?». Fijado de tutorías PAES M1 a $20.000/h. |
 | **Diurno 2 (17:30)** | **Reto Interactivo / Mito**<br>(Consola Reto / Consola Mito) | Video TikTok / Reel (55s) | **Debate Viral:** Debate activo en comentarios + Story (17:45) con quiz de 2 opciones. |
 | **Nocturno (21:15)** | **Dato Nocturno** 🌙<br>(Consola Noche: Índigo / Oro) | Video TikTok / Reel (55s) | **Fascinación & Nivelación:** Guardados masivos + Story (21:30) «¿Sabías esto?». Captación de Cálculo Universitario ($20.000–$25.000/h). |
 
@@ -75,5 +75,5 @@ Para escalar la cuenta sin caer en penalizaciones algorítmicas, separamos la **
 5. **Rotación Visual Anti-Clones (6 Formatos):** Prohibido repetir tema o paleta en videos consecutivos. Cada video rota entre Pasos (Cian), Error (Rojo), Mito (Morado), Reto (Verde), Pizarra (Cobalto) y Noche (Índigo Lunar). Portadas 100% alineadas al tema.
 6. **Cámara Vertical Estable:** `camara: quieta` en álgebra y aritmética para no recortar términos contra el borde de la pantalla 9:16.
 7. **Cero Venta Directa en Audio (Anti-Shadowban):** Prohibido decir precios, WhatsApp o links en la locución. El audio se dedica 100% a retener y activar gatillos virales (compartir, guardar, comentar).
-8. **Comentario Fijado Obligatorio (Conversión a $18.000/h y $25.000/h):** Todo video subido debe llevar inmediatamente el comentario fijado del Profe como lead magnet para cerrar clases particulares por mensaje privado / WhatsApp.
+8. **Comentario Fijado Obligatorio (Conversión a $18.000/h y $25.000/h):** Todo video subido debe llevar inmediatamente el comentario fijado del Profe como lead magnet para cerrar tutorías personalizadas por mensaje privado / WhatsApp.
 

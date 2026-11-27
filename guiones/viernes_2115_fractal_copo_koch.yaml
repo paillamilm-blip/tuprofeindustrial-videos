@@ -1,32 +1,96 @@
-# Guion TPI Motor V2 - Viernes 21:15 (Nocturno Universitario / Ciencia)
-tema: El Copo de Nieve de Koch y el Infinito en Perímetro
-nivel: ciencia_universitario
-estilo: pizarra_nocturna
-voz: es_cl_profesor
-musica: nocturna_profunda
+titulo: |-
+  Dato Nocturno #07:
+  El Copo de Nieve de Koch
+materia: matematica
+nivel: Universidad
+camara: suave
+molde: dato_nocturno
+tema: consola_noche
 
 gancho:
-  texto: "¿Una figura geométrica puede tener área finita pero perímetro infinito?"
-  duracion: 4.0
+  texto: "¿Área finita con perímetro infinito?"
+  voz: "¿Puede una figura tener un área finita pero un perímetro infinito?"
+  tex: 'P_n \to \infty, \quad A_n < \infty'
+  emoji: ❄️
+  visual:
+    tipo: escala
+    lado: "3 cm"
+    factor: 3
+    dimension: 2
+    anotar:
+      - "contador"
+      - "razon"
+
+enunciado:
+  texto: "En 1904, Helge von Koch descubrió la paradoja matemática que desafió a la geometría euclidiana."
+  voz: "En mil novecientos cuatro, Koch presentó una curva que rompió los esquemas de la geometría."
+  destacar:
+    - "Helge von Koch"
+    - "perímetro infinito"
+
+datos:
+  - tex: 'P_0 = 3L, \quad A_0 = \frac{\sqrt{3}}{4}L^2'
+    voz: "Partimos de un triángulo equilátero de lado ele."
 
 pasos:
-  - id: paso_1_fractal
-    tipo: concepto
-    titulo: "El Fractal de Koch (1904)"
-    lineas:
-      - "Partimos de un triángulo equilátero de lado 1."
-      - "En cada iteración reemplazamos el tercio medio por dos segmentos iguales."
-    duracion: 6.0
+  - nota: "Multiplicación de lados"
+    tex: 'P_n = 3 \cdot \left(\frac{4}{3}\right)^n \to \infty'
+    voz: "En cada iteración el perímetro crece por cuatro tercios, divergiendo hacia el infinito."
+    destacar:
+      - '\infty'
+    visual:
+      tipo: escala
+      lado: "3 cm"
+      factor: 3
+      dimension: 2
+      anotar:
+        - "contador"
+        - "razon"
 
-  - id: paso_2_paradoja
-    tipo: desarrollo
-    titulo: "La paradoja matemática"
-    lineas:
-      - "En cada paso, el perímetro se multiplica por 4/3."
-      - "Como (4/3)ⁿ tiende a infinito, ¡su perímetro no tiene fin!"
-      - "Sin embargo, cabe dentro de un círculo cerrado (área finita)."
-    duracion: 7.5
+  - nota: "Convergencia del área"
+    tex: 'A_{\text{final}} = \frac{8}{5} A_0 < \infty'
+    voz: "El área se suma como una serie geométrica convergente a ocho quintos del área inicial."
+    destacar:
+      - '\frac{8}{5} A_0'
+    visual:
+      tipo: escala
+      lado: "3 cm"
+      factor: 3
+      dimension: 2
+      anotar:
+        - "contador"
+        - "razon"
 
-cierre:
-  cta: "Si cursas Cálculo, Álgebra Lineal o Ingeniería, revisa el plan universitario en la bio."
-  tutorias: "Intensivo Ingeniería 36h/mes: $600.000 CLP acompañamiento integral continuo."
+  - nota: "La paradoja geométrica"
+    tex: '\text{Dimensión Fractal} \approx 1.2619'
+    voz: "Una curva que cabe en una hoja de papel, pero cuya frontera es infinitamente larga."
+    destacar:
+      - '1.2619'
+    visual:
+      tipo: escala
+      lado: "3 cm"
+      factor: 3
+      dimension: 2
+      anotar:
+        - "contador"
+        - "razon"
+
+resultado:
+  tex: '\text{Frontera infinita en espacio finito}'
+  voz: "La belleza de los fractales: el infinito encerrado en un espacio finito."
+
+reto:
+  texto: "¿Sabías que la costa de Chile tiene geometría fractal?"
+  voz: "¿Sabías que la costa de Chile también tiene dimensión fractal? Coméntame si quieres saber por qué."
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO #07"
+    titulo: |-
+      ¿EL PERÍMETRO PUEDE
+      SER INFINITO?
+    pregunta: |-
+      En el Copo de Koch:
+      ¿Qué ocurre con su perímetro?
+    opcion_a: "Es finito («Cierra la figura»)"
+    opcion_b: "Es infinito («Diverge 4/3»)"

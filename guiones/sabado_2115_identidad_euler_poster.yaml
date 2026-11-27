@@ -1,0 +1,92 @@
+titulo: |-
+  Dato Nocturno #08:
+  La Ecuación de Dios
+materia: matematica
+nivel: Universidad
+camara: suave
+molde: dato_nocturno
+tema: consola_noche
+
+gancho:
+  texto: "¿Por qué la llaman la fórmula de Dios?"
+  voz: "¿Por qué los físicos y matemáticos llaman a esta la fórmula más perfecta del universo?"
+  tex: 'e^{i\pi} + 1 = 0'
+  emoji: ✨
+  visual:
+    tipo: circulo_trig
+    angulo: 180.0
+    anotar:
+      - "coseno"
+      - "seno"
+      - "complejo"
+      - "giro"
+
+enunciado:
+  texto: "Euler unió los cinco números cardinales del análisis, el álgebra y la geometría en una sola igualdad."
+  voz: "Leonhard Euler unió los cinco pilares de la matemática en una sola igualdad trascendente."
+  destacar:
+    - "Euler"
+    - 'e^{i\pi} + 1 = 0'
+
+datos:
+  - tex: 'e, \quad i, \quad \pi, \quad 1, \quad 0'
+    voz: "La base exponencial, el imaginario, pi, la unidad y el origen."
+
+pasos:
+  - nota: "Fórmula general de rotación"
+    tex: 'e^{i\theta} = \cos(\theta) + i\operatorname{sen}(\theta)'
+    voz: "Multiplicar por e a la i teta equivale a una rotación pura en el plano de Argand."
+    destacar:
+      - '\cos(\theta) + i\operatorname{sen}(\theta)'
+    visual:
+      tipo: circulo_trig
+      angulo: 45.0
+      anotar:
+        - "coseno"
+        - "seno"
+        - "giro"
+
+  - nota: "Media vuelta exacta: theta = pi"
+    tex: 'e^{i\pi} = \cos(\pi) + i\operatorname{sen}(\pi) = -1 + 0 = -1'
+    voz: "A ciento ochenta grados, el coseno es menos uno y el seno se anula por completo."
+    destacar:
+      - '-1'
+    visual:
+      tipo: circulo_trig
+      angulo: 180.0
+      anotar:
+        - "coseno"
+        - "seno"
+        - "complejo"
+
+  - nota: "La identidad definitiva"
+    tex: 'e^{i\pi} + 1 = 0'
+    voz: "Al sumarle uno, el resultado es cero absoluto. Una joya indiscutible de la razón humana."
+    destacar:
+      - '0'
+    visual:
+      tipo: circulo_trig
+      angulo: 180.0
+      anotar:
+        - "complejo"
+        - "giro"
+
+resultado:
+  tex: 'e^{i\pi} + 1 = 0'
+  voz: "E elevado a i pi más uno igual a cero. Matemática pura."
+
+reto:
+  texto: "¿Cuánto es e^(i · pi / 2)?"
+  voz: "¿Cuánto vale e elevado a i pi medios? Si sabes la respuesta, coméntala."
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO #08"
+    titulo: |-
+      ¿QUÉ VALOR TIENE
+      ESTE NÚMERO?
+    pregunta: |-
+      e^(i · π) = ?
+      ¿A qué número equivale?
+    opcion_a: "1 («Confunde signo»)"
+    opcion_b: "-1 («Media vuelta correcta»)"

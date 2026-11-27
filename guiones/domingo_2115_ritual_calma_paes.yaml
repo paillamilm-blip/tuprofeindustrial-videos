@@ -1,0 +1,85 @@
+titulo: |-
+  Dato Nocturno #09:
+  Ritual de calma y éxito
+materia: matematica
+nivel: Universidad
+camara: suave
+molde: dato_nocturno
+tema: consola_noche
+
+gancho:
+  texto: "¿Listo para dar la PAES mañana?"
+  voz: "Mensaje de confianza y neurociencia del profesor para la noche antes de la PAES."
+  tex: '\text{Confianza} + \text{Sueño} = \text{Puntaje}'
+  emoji: 🌙
+  visual:
+    tipo: barras
+    categorias:
+      - "Descanso: 820"
+      - "Desvelo: 550"
+
+enunciado:
+  texto: "A las 21:00 se cierran los cuadernos. Tu cerebro necesita consolidar esquemas durante el sueño."
+  voz: "A las nueve de la noche se cierran los cuadernos. Tu cerebro ya hizo el trabajo pesado."
+  destacar:
+    - "cerrar los cuadernos"
+    - "consolidar esquemas"
+
+datos:
+  - tex: '\text{El sueño explica el 24.4\% del rendimiento}'
+    voz: "Dormir ocho horas consolida la memoria de trabajo para mañana."
+
+pasos:
+  - nota: "Checklist obligatorio en la mesa"
+    tex: '\text{Cédula, Tarjeta, Lápiz grafito N°2, Goma}'
+    voz: "Deja lista tu cédula vigente, la tarjeta de identificación impresa, dos lápices y tu goma."
+    destacar:
+      - 'Cédula, Tarjeta, Lápiz'
+    visual:
+      tipo: barras
+      categorias:
+        - "Descanso: 820"
+        - "Desvelo: 550"
+
+  - nota: "Descarga de ansiedad"
+    tex: '\text{Escribe tus preocupaciones 10 min antes}'
+    voz: "Si sientes nervios, escríbelos en un papel diez minutos antes de entrar a la sala."
+    destacar:
+      - 'Descarga de ansiedad'
+    visual:
+      tipo: barras
+      categorias:
+        - "Descanso: 820"
+        - "Desvelo: 550"
+
+  - nota: "Mentalidad de ingeniero"
+    tex: '\text{Una pregunta a la vez, con serenidad}'
+    voz: "Lee con calma, confía en tu preparación y enfrenta una pregunta a la vez."
+    destacar:
+      - 'Una pregunta a la vez'
+    visual:
+      tipo: barras
+      categorias:
+        - "Descanso: 820"
+        - "Desvelo: 550"
+
+resultado:
+  tex: '\text{Mucho éxito en tu PAES 2027}'
+  voz: "Todo el equipo de Tu Profe Industrial te desea el mayor de los éxitos mañana. ¡A romperla!"
+
+reto:
+  texto: "Deja un trebol en comentarios si vas por ese puntaje nacional"
+  voz: "Deja un trébol en los comentarios si vas con todo por tu carrera. ¡Buenas noches!"
+  emoji: 🎯
+
+historias:
+  encuesta:
+    badge: "ÚLTIMO REPASO"
+    titulo: |-
+      ¿TIENES TODO LISTO
+      PARA MAÑANA?
+    pregunta: |-
+      Checklist final:
+      ¿Cédula, tarjeta y lápices en la mesa?
+    opcion_a: "Casi listo («Buscando ahora»)"
+    opcion_b: "100% Listo («A descansar»)"
