@@ -476,6 +476,16 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * En todas las piezas gráficas (historias, carruseles, infografías), copys de redes sociales y guiones, debe utilizarse exclusivamente la nomenclatura: **`ADMISIÓN PAES 2027`** o **`PAES 2027`**.
   * Queda prohibido titular piezas con «PAES 2026» para evitar desactualización prematura y alinearse con la búsqueda activa del estudiante chileno.
 
+---
+
+## 31. ❄️ Fidelidad Geométrica Estricta y Geometría Fractal Viva
+* **Prohibición de Marcadores de Posición Genéricos:**
+  * Queda terminantemente prohibido utilizar animaciones sustitutas o genéricas (como `escala` con cuadrículas de cuadrados) para representar conceptos geométricos específicos como fractales o curvas analíticas complejas.
+  * Si el tema es el **Copo de Nieve de Koch**, el motor debe trazar rigurosamente la geometría fractal iterativa ($n=0$ triángulo equilátero, $n=1$ estrella de 12 lados, $n=2$ de 48 lados, $n=3$ copo completo de 192 lados) con el círculo envolvente acotado que prueba la paradoja ($P \to \infty$ dentro de $A < \frac{8}{5}A_0$).
+* **Gráficos de Optimización y Parábolas (`grafico_funcion`):**
+  * Todo gráfico de función cuadrática o de modelamiento económico en PAES M1 debe declarar explícitamente `eje_x` (ej. `Precio x`) y `eje_y` (ej. `Ganancia G(x)`), etiquetar el vértice con la coordenada formal $V(h;\,k)$, trazar líneas de simetría discontinuas e incluir halo de resplandor para superar la Prueba del Mudo.
+
+
 
 
 
