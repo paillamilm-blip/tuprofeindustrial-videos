@@ -7,11 +7,14 @@ camara: suave
 molde: dato_nocturno
 tema: consola_noche
 
+portada:
+  estilo: noche
+
 gancho:
   texto: "¿Por qué la llaman la fórmula de Dios?"
   voz: "¿Por qué los físicos y matemáticos llaman a esta la fórmula más perfecta del universo?"
   tex: 'e^{i\pi} + 1 = 0'
-  emoji: ✨
+  emoji: ⭐
   visual:
     tipo: circulo_trig
     angulo: 180.0

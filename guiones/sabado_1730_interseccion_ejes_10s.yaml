@@ -4,8 +4,11 @@ titulo: |-
 materia: matematica
 nivel: PAES M1
 camara: suave
-molde: nadie_te_enseno
+molde: pov
 tema: consola_pasos
+
+portada:
+  estilo: cian
 
 gancho:
   texto: "¿Cortes con los ejes en 10 segundos?"
@@ -57,7 +60,7 @@ pasos:
       funcion: "2*x - 6"
       variable: "x"
       rango: [-1.0, 5.0]
-      marcar: [3.0]
+      marcar: [0.0, 3.0]
       eje_x: "x"
       eje_y: "y"
 

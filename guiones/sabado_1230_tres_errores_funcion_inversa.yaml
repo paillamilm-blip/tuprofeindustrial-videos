@@ -7,6 +7,9 @@ camara: suave
 molde: nadie_te_enseno
 tema: consola_error
 
+portada:
+  estilo: rojo
+
 gancho:
   texto: "¿Cómo se calcula la función inversa?"
   voz: "Tres errores típicos al calcular la función inversa que te cuestan puntos en la PAES."
@@ -21,14 +24,14 @@ gancho:
 
 enunciado:
   texto: "Si f(x) = (3x - 5) / 2, calcula su función inversa f⁻¹(x) sin caer en trampas."
-  voz: "Si efe de equis es tres equis menos cinco partido en dos, calcula su función inversa."
+  voz: "Si efe de equis es tres equis menos cinco partido en dos, calcula su función inversa sin caer en trampas."
   destacar:
     - "f(x) = (3x - 5) / 2"
     - "f⁻¹(x)"
 
 datos:
 - tex: 'y = \frac{3x - 5}{2}'
-  voz: "Escribimos efe de equis como y griega y despejamos equis."
+  voz: "Escribimos efe de equis como y griega y despejamos equis paso a paso."
 
 pasos:
 - nota: "Paso 1: Multiplicamos por 2"
@@ -62,14 +65,18 @@ pasos:
     - 'f^{-1}(x) = \frac{2x + 5}{3}'
   visual:
     tipo: grafico_funcion
-    funcion: "(3*x - 5)/2"
+    funcion: "(2*x + 5)/3"
     variable: "x"
-    rango: [-2.0, 5.0]
-    marcar: [1.67]
+    rango: [-4.0, 5.0]
+    marcar: [-2.5, 1.67]
 
 resultado:
   tex: 'f^{-1}(x) = \frac{2x + 5}{3}'
   voz: "La función inversa correcta es dos equis más cinco dividido en tres."
+
+verificacion:
+  texto: "f(f⁻¹(x)) = (3·((2x+5)/3) - 5)/2 = x"
+  voz: "Para comprobar, evaluamos la función en su inversa y recuperamos equis intacta."
 
 reto:
   texto: "¿Cuál es la inversa de f(x) = 4x + 1?"
