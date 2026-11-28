@@ -576,3 +576,23 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * Integración con `inferir_paleta(guion)` y `PALETAS` de `portada.py`.
   * Función `_fondo_base(paleta)` para componer fondos texturizados (tiza verde, plano noche, cómic azul, neón uva) con viñeta cromática.
   * Extracción automática del eje temático y generación de copys pedagógicos segmentados para evitar cualquier duplicación de hash en la grilla semanal.
+
+---
+
+## 35. 📋 Protocolo Estándar de Ficha Técnica para Control de Calidad (QC) del Usuario
+
+* **El Principio Universal: Transparencia Total y Entrega Estructurada para Aprobación:**
+  * Cada vez que se termine de producir un video (o cuando el usuario solicite «muéstrame el video»), la presentación DEBE seguir obligatoriamente la siguiente estructura de Ficha Técnica de Control de Calidad:
+    1. **Nombre del Contenido:** Título oficial, materia, nivel PAES y horario de publicación.
+    2. **Tipo de Diseño:** Molde narrativo (`tres_errores`, `pov`, `reto`, `dato_nocturno`), tema Manim (`consola_error`, `consola_pasos`, `consola_noche`, etc.) y paleta cromática exacta.
+    3. **El Por Qué de la Elección:** Justificación pedagógica y de audiencia para ese horario (ej. 12:30 alerta de error para atención rápida en recreo/almuerzo; 17:30 método sistemático post-colegio; 21:15 asombro matemático y preparación M2 para descanso mental), estrategia de retención y gancho algorítmico.
+    4. **Hoja de Control:** Muestra visual directa (hoja de contactos de 9 fotogramas clave demostrando el nacimiento paso a paso de cada elemento, portada vertical e historias del embudo).
+    5. **Certificación de Reglas y Pruebas Superadas:**
+       - [x] Construcción Progresiva Sincronizada (Lección 32 - Sin volcado monolítico).
+       - [x] Voz Institucional Intocable (Lección 1 - Gemini TTS · Charon).
+       - [x] Correspondencia Cromática Estricta (Lección 33 - Portada e historias con color idéntico al contenido).
+       - [x] Historias Dinámicas Segmentadas (Lección 34 - Encuesta A/B interactiva y conversión por tema).
+       - [x] Zonas Seguras y Encuadre 9:16 (Lecciones 3 y 27).
+       - [x] Vigencia Académica Admisión PAES 2027 (Lección 30).
+       - [x] Directorio Limpio en `Publicar/` (Lección 28).
+    6. **Enlaces Directos del Producto y Subproductos:** Enlaces con esquema `file://` directos y clicables al video MP4, portada JPG, historias PNG, carrusel, copy TXT y la carpeta contenedora en el Mac.
