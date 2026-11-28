@@ -596,3 +596,26 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
        - [x] Vigencia Académica Admisión PAES 2027 (Lección 30).
        - [x] Directorio Limpio en `Publicar/` (Lección 28).
     6. **Enlaces Directos del Producto y Subproductos:** Enlaces con esquema `file://` directos y clicables al video MP4, portada JPG, historias PNG, carrusel, copy TXT y la carpeta contenedora en el Mac.
+
+---
+
+## 36. 🎥 Doctrina de Foco Numérico y Encuadre Panorámico (Prohibición Universal del Zoom de Ahogo)
+
+* **El Principio Universal: Prohibición Absoluta del Zoom de Ahogo en Móvil Vertical (9:16):**
+  * Queda terminantemente prohibido ejecutar zooms de acercamiento total agresivos (escalas inferiores a 0.85 o primeros planos de 0.40) que ahoguen la pantalla o recorten el contexto visual de la pizarra.
+  * En una pantalla móvil de 6 a 6.7 pulgadas, un zoom extremo agranda dos o tres símbolos al tamaño de toda la pantalla, desorienta al estudiante y destruye la relación espacial entre la fórmula y la geometría.
+
+* **Los 4 Pilares del Enfoque Numérico sin Zoom Invasivo:**
+  1. **Encuadre Panorámico Protegido por Tipo de Contenido:**
+     - **Videos con Dibujo o Gráfica (Geometría, Funciones, Física, 3D):** La cámara tiene una **escala mínima blindada de 0.95** (vista amplia y equilibrada). La fórmula ocupa el tercio superior y el dibujo los dos tercios inferiores, manteniéndose ambos permanentemente a la vista.
+     - **Videos de Álgebra Pura (sin figuras, solo ecuaciones):** La cámara puede acompañar suavemente el desarrollo vertical, con un **piso absoluto de escala en 0.86** (eliminando para siempre los acercamientos asfixiantes a 0.62).
+  2. **El Paneo Puente (Fórmula $\leftrightarrow$ Plano):**
+     - Al conectar un número de la ecuación con un punto de la gráfica (ej. (0) = -6 \implies (0, -6)$), la cámara no hace zoom hacia adelante; realiza un **paneo vertical suave de corto recorrido ($\le 10\%$)** guiando la mirada de arriba hacia abajo sin perder la vista de conjunto.
+     - Líneas de proyección punteadas conectan visualmente el cálculo con su anclaje en el eje cartesiano.
+  3. **Resalte Magnético de Números (Luz en vez de Zoom):**
+     - Para saber con exactitud de qué número se está hablando en cada milisegundo sin necesidad de acercar la cámara:
+       - El número activo recibe un recuadro de acento con **micro-pulso (+15\%) y destello (Flash)** sincronizado con la voz.
+       - La mirada del alumno es capturada de inmediato por el contraste y la luz, manteniendo el plano general estable.
+  4. **Sincronía Estricta de Rótulos y Prueba del Mudo:**
+     - Todo número pronunciado en la locución (*«menos seis»*, *«tres»*, *«nueve de área»*) debe estar explícitamente etiquetado e iluminado en su color temático (Cian en pasos, Rojo en errores, Noche en curiosidades M2).
+     - Quien mire el video sin sonido comprende exactamente qué número se calcula, de dónde proviene y a qué elemento geométrico corresponde.
