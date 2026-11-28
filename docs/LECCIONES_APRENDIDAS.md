@@ -485,6 +485,40 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
 * **Gráficos de Optimización y Parábolas (`grafico_funcion`):**
   * Todo gráfico de función cuadrática o de modelamiento económico en PAES M1 debe declarar explícitamente `eje_x` (ej. `Precio x`) y `eje_y` (ej. `Ganancia G(x)`), etiquetar el vértice con la coordenada formal $V(h;\,k)$, trazar líneas de simetría discontinuas e incluir halo de resplandor para superar la Prueba del Mudo.
 
+---
+
+## 32. ⏳ Regla Inquebrantable de Construcción Progresiva Sincronizada con la Voz (Prohibición Absoluta del Volcado Monolítico)
+
+* **El Principio Universal: Prohibición Absoluta del «Volcado Monolítico» (`Todo de Una`):**
+  * Ninguna figura geométrica, gráfica de función, diagrama analítico o fractal debe aparecer completamente armado al segundo 0 del paso.
+  * **Regla Inquebrantable:** Queda terminantemente prohibido volcar todos los componentes (contorno, cotas, alturas, ángulos rectos, vértices, líneas punteadas, etiquetas, halos) en un solo `LaggedStart` inicial antes de que la voz del profesor comience a explicarlos.
+  * Presentar la figura completa de golpe satura cognitivamente al estudiante, dispersa su atención y destruye el impacto pedagógico de la explicación.
+
+* **Doctrina del Nacimiento Progresivo al Ser Nombrado (*Progressive Disclosure*):**
+  * Cada parte del dibujo debe nacer (`Create`, `FadeIn`, `GrowFromPoint`) exactamente en el milisegundo en que la voz pronuncia el concepto clave:
+    1. **Geometría Plana (Ej. Triángulo Equilátero y Pitágoras):**
+       - Cuando la voz dice *"triángulo equilátero"*, se traza el contorno exterior de los tres lados (`Create(contorno)`).
+       - Cuando a los 3 segundos dice *"trazamos su altura"*, nace la línea vertical descendiendo desde el vértice superior (`Create(altura)`).
+       - Cuando dice *"formamos un ángulo recto"*, aparece el recuadro del ángulo de $90^\circ$ (`FadeIn(angulo_recto)`).
+       - Cuando dice *"la hipotenusa mide $a$"*, nace la cota y el rótulo de la hipotenusa.
+    2. **Geometría Fractal (Ej. Copo de Koch):**
+       - Al decir *"partimos de un triángulo equilátero"*, nace el triángulo base ($n=0$).
+       - Al decir *"en el tercio medio levantamos un pico"*, los tres triángulos equiláteros exteriores emergen formando la estrella de 12 puntas ($n=1$).
+       - Al mencionar la recursión o el crecimiento de lados, evolucionan los 48 y 192 lados de las siguientes iteraciones ($n=2, 3$).
+    3. **Álgebra y Gráficos de Funciones (Ej. Parábolas y Optimización):**
+       - Al decir *"veamos la parábola de ganancia"*, se despliegan los ejes cartesianos rotulados (`Precio x`, `Ganancia G(x)`) y la curva cóncava.
+       - Al decir *"el punto más alto es el vértice"*, aparece el punto del vértice con su halo pulsante y su coordenada $V(h;\,k)$.
+       - Al decir *"a un precio de 10 mil"*, descienden las líneas punteadas de proyección hacia el eje horizontal.
+
+* **Arquitectura de Implementación en el Motor:**
+  * **Separación Base vs Piezas Progresivas en `dibujos.py`:**
+    - `dibujo.trazo` y `dibujo.aparece` contienen exclusivamente el **armazón mínimo inicial** (ej. ejes limpios o contorno inicial básico).
+    - Todos los elementos secundarios (alturas, cotas, proyecciones, halos, etiquetas dinámicas, ángulos) se registran en `dibujo.partes` y se marcan como componentes progresivos diferidos.
+  * **Coreografía Dinámica en `escena.py`:**
+    - En `_indicar_partes_del_dibujo`, los elementos diferidos que aún no están en pantalla se introducen con animación de nacimiento (`Create` o `FadeIn`) al detectar el *timestamp* de su palabra clave vía `self.momento(tr, clave)`.
+    - Si un elemento ya fue introducido previamente, la mención posterior ejecuta un destello o resalte (`Indicate` con `col.acento`), garantizando que la voz y la vista marchen en perfecta sincronía cinematográfica.
+
+
 
 
 
