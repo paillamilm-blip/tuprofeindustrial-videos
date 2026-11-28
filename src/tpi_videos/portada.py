@@ -187,39 +187,41 @@ PALETAS["cuaderno_del_profe"] = PALETAS["naranja"]
 
 
 def inferir_paleta(guion: Guion) -> str:
-    """Deduce una paleta temática armónica según el tema del video y su contenido."""
-    if guion.tema:
-        t = guion.tema.lower()
-        if any(k in t for k in ["error"]):
-            return "rojo"
-        if any(k in t for k in ["mito"]):
-            return "morado"
-        if any(k in t for k in ["reto"]):
-            return "verde"
-        if any(k in t for k in ["pasos"]):
-            return "cian"
-        if any(k in t for k in ["noche", "nocturno", "blackprint"]):
-            return "noche"
-        if any(k in t for k in ["examen", "acrilica", "pizarra"]):
-            return "consola_examen"
-        if any(k in t for k in ["cuaderno"]):
-            return "naranja"
-        if t in PALETAS:
-            return t
+    """Deduce la paleta temática armónica según el tema del video y su diseño visual."""
+    from .temas import estilo_del_guion
+
+    try:
+        tema_clave = estilo_del_guion(guion).clave
+    except Exception:
+        tema_clave = (guion.tema or "").lower().strip()
+
+    t = (tema_clave or "").lower()
+    if any(k in t for k in ["reto"]):
+        return "verde"
+    if any(k in t for k in ["error"]):
+        return "rojo"
+    if any(k in t for k in ["mito"]):
+        return "morado"
+    if any(k in t for k in ["pasos", "pov"]):
+        return "cian"
+    if any(k in t for k in ["noche", "nocturno", "blackprint"]):
+        return "noche"
+    if any(k in t for k in ["examen", "acrilica", "pizarra"]):
+        return "consola_examen"
+    if any(k in t for k in ["cuaderno"]):
+        return "naranja"
+    if t in PALETAS:
+        return t
 
     texto_total = f"{guion.titulo} {guion.gancho.texto} {guion.enunciado.texto}".lower()
-    if any(k in texto_total for k in ["obrero", "trabajador", "días", "inversa", "proporcionalidad"]):
-        return "naranja"
-    if any(k in texto_total for k in ["fracción", "fracciones", "denominador", "tercio", "cuarto", "doceavos"]):
+    if any(k in texto_total for k in ["reto", "desafío", "desafio"]):
         return "verde"
-    if any(k in texto_total for k in ["signo", "paréntesis", "distributiva", "potencia", "álgebra"]):
-        return "morado"
-    if any(k in texto_total for k in ["ecuación", "revisar", "comprobar", "despejar"]):
-        return "cian"
-    if any(k in texto_total for k in ["precio original", "descuento inverso", "pagaste", "16.000"]):
+    if any(k in texto_total for k in ["error", "trampa", "cazabobos"]):
         return "rojo"
-    if any(k in texto_total for k in ["porcentaje", "20%", "50%", "base", "iva"]):
-        return "ambar"
+    if any(k in texto_total for k in ["mito", "mentira"]):
+        return "morado"
+    if any(k in texto_total for k in ["noche", "nocturno"]):
+        return "noche"
     return "cian"
 
 
@@ -327,9 +329,26 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     cfg = guion.portada
     es_paes = "paes" in guion.titulo.lower() or (guion.nivel and "paes" in guion.nivel.lower())
 
-    # 1. Determinar estilo y paleta temática
-    nombre_paleta = (cfg.estilo if cfg and cfg.estilo else inferir_paleta(guion)).lower()
-    paleta = PALETAS.get(nombre_paleta, PALETAS["cian"])
+    # 1. Determinar estilo y paleta temática vinculada al diseño del contenido
+    paleta_tema = inferir_paleta(guion)
+    nombre_paleta = paleta_tema
+    if cfg and cfg.estilo:
+        estilo_req = cfg.estilo.lower().strip()
+        t = (guion.tema or "").lower().strip()
+        # Regla Inquebrantable: El color de la portada debe ser del color del diseño del contenido
+        if "reto" in t and estilo_req != "verde":
+            nombre_paleta = "verde"
+        elif "error" in t and estilo_req != "rojo":
+            nombre_paleta = "rojo"
+        elif "noche" in t and estilo_req != "noche":
+            nombre_paleta = "noche"
+        elif "mito" in t and estilo_req != "morado":
+            nombre_paleta = "morado"
+        elif "pasos" in t and estilo_req not in ("cian", "consola_pasos"):
+            nombre_paleta = "cian"
+        elif estilo_req in PALETAS:
+            nombre_paleta = estilo_req
+    paleta = PALETAS.get(nombre_paleta, PALETAS.get(paleta_tema, PALETAS["cian"]))
 
     # 2. Fondo base dinámico y resplandor radial
     img = _fondo_base(paleta, cfg.fondo if cfg else None)

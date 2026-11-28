@@ -82,7 +82,7 @@ cierre:
   emoji: logo
 
 portada:
-  estilo: verde
+  estilo: cian
   badge: "PAES M1 · TRUCO ALGORÍTMICO"
   emoji_badge: rayo.png
   titular: |-

@@ -518,6 +518,25 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
     - En `_indicar_partes_del_dibujo`, los elementos diferidos que aún no están en pantalla se introducen con animación de nacimiento (`Create` o `FadeIn`) al detectar el *timestamp* de su palabra clave vía `self.momento(tr, clave)`.
     - Si un elemento ya fue introducido previamente, la mención posterior ejecuta un destello o resalte (`Indicate` con `col.acento`), garantizando que la voz y la vista marchen en perfecta sincronía cinematográfica.
 
+---
+
+## 33. 🎨 Correspondencia Cromática Estricta entre Portada y Diseño del Contenido
+
+* **El Principio Universal: La Portada es el Espejo Cromático del Video:**
+  * La portada vertical (9:16 y miniaturas del feed) no es un afiche con colores arbitrarios; es la **extensión visual directa e indivisible de la identidad del video**.
+  * **Regla Inquebrantable:** Si un video tiene un molde o tema con un diseño de color específico, la portada DEBE utilizar con rigurosidad absoluta esa misma paleta cromática:
+    1. **RETO (`consola_reto` / molde `reto`):** El diseño del video es **VERDE** (`#10B981`, verde esmeralda neón). La portada DEBE ser **VERDE** (`estilo: verde`), con badge verde, resplandor esmeralda y acentos en verde menta. Queda prohibido asociar portadas naranja o moradas a un reto.
+    2. **ERROR / TRAMPA (`consola_error` / molde `tres_errores`):** El diseño del video es **ROJO** (`#EF4444`, rojo alerta eléctrica). La portada DEBE ser **ROJO** (`estilo: rojo`), comunicando peligro y cazabobos DEMRE.
+    3. **PASO A PASO / MÉTODO (`consola_pasos` / molde `pov`):** El diseño del video es **CIAN** (`#06B6D4`, azul cian de precisión). La portada DEBE ser **CIAN** (`estilo: cian`).
+    4. **MITO VS REALIDAD (`consola_mito` / molde `mito_realidad`):** El diseño del video es **MORADO / PÚRPURA** (`#A855F7`, púrpura ciber). La portada DEBE ser **MORADO** (`estilo: morado`).
+    5. **DATO NOCTURNO (`consola_noche` / molde `dato_nocturno`):** El diseño del video es **NOCHE / BLACKPRINT** (fondo oscuro técnico, acento ámbar/dorado estelar `#F59E0B` y luz índigo lunar). La portada DEBE ser **NOCHE** (`estilo: noche`).
+    6. **PIZARRA ACRÍLICA / EXAMEN (`pizarra_acrilica` / `consola_examen`):** El diseño del video es **TURQUESA / PETRÓLEO OFICIAL** (`#087675`). La portada DEBE ser **consola_examen**.
+
+* **Blindaje en el Motor (`portada.py`):**
+  * `inferir_paleta(guion)` deduce la paleta a partir del tema resuelto (`estilo_del_guion(guion).clave`).
+  * Si un archivo YAML declara manualmente un `portada.estilo` discordante con la familia del tema (ej. `estilo: naranja` en un guion `consola_reto`), el motor rectifica automáticamente hacia el color del contenido (`verde`), garantizando 100% de coherencia visual en el feed y en la grilla.
+
+
 
 
 
