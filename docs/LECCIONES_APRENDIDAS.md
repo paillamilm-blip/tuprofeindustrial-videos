@@ -547,3 +547,32 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
 
 
 
+
+---
+
+## 34. 📱 Doctrina de Historias de Instagram Dinámicas, Sincronizadas y Contextualizadas por Eje Temático
+
+* **El Principio Universal: Prohibición de Historias Monolíticas o Estáticas Idénticas:**
+  * Las historias de Instagram (`historia_01_encuesta.png` e `historia_02_clases.png`) son la prolongación del embudo de conversión diario del canal y no afiches genéricos repetidos mecánicamente.
+  * **Regla Inquebrantable:** Queda terminantemente prohibido generar o publicar historias idénticas entre distintos días o slots de la semana. Cada historia debe ser única, vibrante y contextualmente alineada con el video emitido en ese horario.
+
+* **Arquitectura de las Dos Historias del Embudo:**
+  1. **Historia 1 — La Encuesta Interactiva (`historia_01_encuesta.png`):**
+     - **Paleta Dinámica:** Adopta estrictamente el color y estilo visual del video (Verde para Retos, Rojo para Errores/Trampas, Cian para Pasos/Métodos, Morado para Mitos, Noche/Dorado para Curiosidades Nocturnas M2).
+     - **Pregunta y Opciones Específicas:** Formula el dilema matemático del video con espacio delimitado para el sticker de encuesta nativo de Instagram (Opción A vs Opción B).
+     - **Diferenciación Visual:** En errores/trampas, la Opción A se perfila como advertencia y la Opción B como acierto; en retos, ambas opciones portan acento esmeralda de desafío.
+     - **Guía de Interacción:** Incluye indicador superior de pregunta rápida y recordatorio inferior de deslizar o ver el Reel para ver la resolución paso a paso.
+  2. **Historia 2 — Conversión y Mentoría Contextualizada (`historia_02_clases.png`):**
+     - **Contextualización por Eje Temático (`_contexto_clases`):** El titular y los 4 pilares de valor se adaptan en tiempo real al contenido del video emitido:
+       - *Álgebra y Funciones:* Titular enfocado en dominio/recorrido, cuadráticas, inecuaciones y modelamiento algebraico.
+       - *Geometría y Medición:* Titular enfocado en semejanza, Pitágoras 3D, volúmenes de cuerpos geométricos y vectores.
+       - *Números y Operatoria:* Titular enfocado en potencias, raíces, logaritmos y porcentajes sin calculadora.
+       - *Nocturno / M2 Avanzada:* Titular enfocado en números complejos, sumatorias, probabilidades compuestas y fractales para postulantes a Ingeniería.
+       - *Estrategia y Gestión de Tiempos:* Titular enfocado en técnica de descarte rápido, 120 segundos por pregunta y control del estrés DEMRE.
+     - **Paleta Cromática Armonizada:** El contenedor principal, los badges de cupos, los iconos de verificación y el botón CTA (`RESPONDE «PAES» A ESTA HISTORIA`) reflejan la misma paleta del video.
+     - **Admisión 2027 Oficial:** Mantiene la vigencia institucional permanente hacia Admisión PAES 2027.
+
+* **Blindaje en el Motor (`historias.py`):**
+  * Integración con `inferir_paleta(guion)` y `PALETAS` de `portada.py`.
+  * Función `_fondo_base(paleta)` para componer fondos texturizados (tiza verde, plano noche, cómic azul, neón uva) con viñeta cromática.
+  * Extracción automática del eje temático y generación de copys pedagógicos segmentados para evitar cualquier duplicación de hash en la grilla semanal.

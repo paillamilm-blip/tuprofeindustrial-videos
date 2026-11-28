@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 from .entorno import raiz_proyecto
 from .guion import Guion
+from .portada import inferir_paleta, PALETAS
 
 ANCHO = 1080
 ALTO = 1920
@@ -38,6 +40,8 @@ def _emojis_dir() -> Path:
 
 
 def _cargar_emoji(nombre: str, tamano: int) -> Image.Image:
+    if not nombre.endswith(".png"):
+        nombre += ".png"
     ruta = _emojis_dir() / nombre
     if ruta.exists():
         im = Image.open(ruta).convert("RGBA")
@@ -49,11 +53,20 @@ def _pegar_emoji(base_img: Image.Image, emoji_img: Image.Image, x: int | float, 
     base_img.paste(emoji_img, (int(x), int(y)), emoji_img)
 
 
-def _fondo_base() -> Image.Image:
+def _fondo_base(paleta: dict[str, Any]) -> Image.Image:
     fondos = raiz_proyecto() / "src" / "tpi_videos" / "assets" / "fondos"
-    bg = Image.open(fondos / "plano_noche.png").convert("RGBA")
-    vineta = Image.open(fondos / "vineta_cine.png").convert("RGBA")
-    return Image.blend(bg, vineta, 0.45)
+    nombre_bg = paleta.get("fondo", "plano_noche.png")
+    ruta_bg = fondos / (nombre_bg if nombre_bg.endswith(".png") else nombre_bg + ".png")
+    if not ruta_bg.exists():
+        ruta_bg = fondos / "plano_noche.png"
+    bg = Image.open(ruta_bg).convert("RGBA")
+
+    nombre_vin = paleta.get("vineta", "vineta_cine.png")
+    ruta_vin = fondos / (nombre_vin if nombre_vin.endswith(".png") else nombre_vin + ".png")
+    if ruta_vin.exists():
+        vineta = Image.open(ruta_vin).convert("RGBA")
+        return Image.blend(bg, vineta, paleta.get("blend", 0.45))
+    return bg
 
 
 def _rect_con_sombra(
@@ -72,17 +85,94 @@ def _rect_con_sombra(
     draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
 
 
+def _contexto_clases(guion: Guion) -> dict[str, Any]:
+    """Genera titular y argumentos de conversión adaptados a la materia y tema del video."""
+    texto_total = f"{guion.titulo} {guion.gancho.texto} {guion.enunciado.texto}".lower()
+    es_nocturno = "noche" in (guion.tema or "").lower() or "nocturno" in guion.titulo.lower() or "fractal" in texto_total
+
+    if "tiempo" in texto_total or "45" in texto_total or "estrategia" in texto_total or "trampas" in texto_total:
+        return {
+            "t1": "¿TE FALTA TIEMPO",
+            "t2": "EN LOS ENSAYOS?",
+            "items": [
+                ("objetivo.png", "Ingeniería de Tiempos PAES", "Regla de los 45s y técnica de descarte en 15 segundos."),
+                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
+                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
+                ("cien.png", "Control de ansiedad y estrategia", "Llega con seguridad total al día de la prueba."),
+            ]
+        }
+    if any(k in texto_total for k in ["geometría", "geometria", "volumen", "cono", "cilindro", "arista", "cubo", "triángulo", "pitágoras"]):
+        return {
+            "t1": "¿GEOMETRÍA Y VOLUMEN",
+            "t2": "TE QUITAN PUNTOS?",
+            "items": [
+                ("objetivo.png", "Geometría sin fórmulas de memoria", "Visualización espacial 3D y deducción lógica inmediata."),
+                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
+                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
+                ("cien.png", "Ensayos reales y resolución guiada", "Aprende los patrones que el DEMRE repite siempre."),
+            ]
+        }
+    if any(k in texto_total for k in ["función", "funcion", "parábola", "parabola", "vértice", "vertice", "álgebra", "algebra", "inecuación", "viète"]):
+        return {
+            "t1": "¿TE CUESTA ÁLGEBRA",
+            "t2": "Y FUNCIONES PAES?",
+            "items": [
+                ("objetivo.png", "Asegura Álgebra y Funciones M1", "Domina cuadráticas, inecuaciones y modelamiento."),
+                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
+                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
+                ("cien.png", "Ensayos reales y resolución guiada", "Descartes rápidos para no perder tiempo DEMRE."),
+            ]
+        }
+    if any(k in texto_total for k in ["porcentaje", "fracción", "fracciones", "potencia", "raíz", "raices"]):
+        return {
+            "t1": "¿CAES EN TRAMPAS",
+            "t2": "DE NÚMEROS Y BASES?",
+            "items": [
+                ("objetivo.png", "Bases sólidas para 800+ puntos", "Porcentajes inversos, potencias y raíces sin caer."),
+                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
+                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
+                ("cien.png", "Ensayos reales y resolución guiada", "Resolución paso a paso y diagnóstico continuo."),
+            ]
+        }
+    if es_nocturno:
+        return {
+            "t1": "¿PREPARAS PAES M2",
+            "t2": "PARA INGENIERÍA?",
+            "items": [
+                ("objetivo.png", "Especialización PAES M1 y M2", "Profundidad analítica y rigor matemático real."),
+                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
+                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
+                ("cien.png", "Tutoría de alto rendimiento", "Enfocado en carreras STEM e Ingeniería."),
+            ]
+        }
+    return {
+        "t1": "¿BUSCAS 800+ EN",
+        "t2": "MATEMÁTICA PAES?",
+        "items": [
+            ("objetivo.png", "Método enfocado en trampas PAES", "Aprende los atajos y patrones que el DEMRE repite."),
+            ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
+            ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
+            ("cien.png", "Ensayos reales y resolución guiada", "Resolución paso a paso y diagnóstico continuo."),
+        ]
+    }
+
+
 def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
-    """Genera la historia 1: Reto / Encuesta respetando la zona segura 2026 (Y: 280 a 1250 px)."""
+    """Genera la historia 1: Reto / Encuesta sincronizada con la paleta de color del video."""
     f = _fuentes()
     f_black = lambda sz: ImageFont.truetype(f["black"], sz)
     f_extra = lambda sz: ImageFont.truetype(f["extra"], sz)
     f_semi = lambda sz: ImageFont.truetype(f["semi"], sz)
 
-    # 1. Fondo base y resplandor
-    img = _fondo_base()
+    # 1. Determinar paleta del diseño del contenido
+    nombre_paleta = inferir_paleta(guion)
+    paleta = PALETAS.get(nombre_paleta, PALETAS["cian"])
+
+    # 2. Fondo base y resplandor
+    img = _fondo_base(paleta)
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([180, 480, 900, 1100], fill=(56, 189, 248, 30))
+    glow_color = paleta.get("glow", (56, 189, 248, 50))
+    ImageDraw.Draw(glow).ellipse([180, 480, 900, 1100], fill=glow_color)
     img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(80)))
 
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -91,7 +181,7 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
     cfg = guion.historias.encuesta if guion.historias and guion.historias.encuesta else None
     es_paes = "paes" in guion.titulo.lower() or (guion.nivel and "paes" in guion.nivel.lower())
 
-    # 2. Badge superior e indicador de secuencia (dentro de zona segura Y >= 280)
+    # 3. Badge superior e indicador de secuencia (dentro de zona segura Y >= 280)
     badge_txt = cfg.badge if cfg and cfg.badge else ("RETO PAES M1" if es_paes else f"RETO {guion.materia.upper()}")
     f_b = f_extra(30)
     bbox = f_b.getbbox(badge_txt)
@@ -104,15 +194,13 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
         d,
         [bx0 - 20, 285, bx1 + 20, 345],
         radius=25,
-        fill=(245, 158, 11, 245),
+        fill=paleta.get("badge_fill", (245, 158, 11, 245)),
         shadow_color=(0, 0, 0, 100),
     )
     d.text((bx0 + 36, 315), badge_txt, font=f_b, fill=(15, 23, 42), anchor="lm")
-
-    # Indicador de avance de historia (disminuye abandono en marco 1)
     d.text((980, 315), "1 / 2", font=f_extra(24), fill=(148, 163, 184), anchor="rm")
 
-    # 3. Titular Gancho
+    # 4. Titular Gancho
     if cfg and cfg.titulo:
         t_l1, t_l2 = (cfg.titulo.split("\n") + [""])[:2]
     elif "20%" in guion.gancho.texto or "porcentaje" in guion.titulo.lower():
@@ -122,17 +210,20 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
         t_l1 = "¿SABRÍAS RESOLVER"
         t_l2 = "ESTE PROBLEMA?"
 
+    tit_color_l2 = paleta.get("titular_l2_fill", (250, 204, 21))
     d.text((540, 400), t_l1, font=f_black(50), fill=(255, 255, 255), anchor="mm")
     if t_l2:
-        d.text((540, 465), t_l2, font=f_black(50), fill=(250, 204, 21), anchor="mm")
+        d.text((540, 465), t_l2, font=f_black(50), fill=tit_color_l2, anchor="mm")
 
-    # 4. Tarjeta del Problema (Y: 515 a 785)
+    # 5. Tarjeta del Problema (Y: 515 a 785)
+    box_border = paleta.get("box_border", (56, 189, 248, 180))
+    box_fill = paleta.get("box_fill", (15, 23, 42, 240))
     _rect_con_sombra(
         d,
         [80, 515, 1000, 785],
         radius=24,
-        fill=(15, 23, 42, 240),
-        outline=(56, 189, 248, 180),
+        fill=box_fill,
+        outline=box_border,
         width=2,
     )
     if cfg and cfg.pregunta:
@@ -146,7 +237,7 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
         d.text((540, 575), "Un producto cuesta $100:", font=f_extra(38), fill=(241, 245, 249), anchor="mm")
         d.text((370, 640), "1. Baja un 20%", font=f_semi(34), fill=(203, 213, 225), anchor="lm")
         d.text((370, 695), "2. Luego sube un 20%", font=f_semi(34), fill=(203, 213, 225), anchor="lm")
-        d.text((540, 750), "¿Cuál es su precio final?", font=f_extra(36), fill=(56, 189, 248), anchor="mm")
+        d.text((540, 750), "¿Cuál es su precio final?", font=f_extra(36), fill=tit_color_l2, anchor="mm")
         has_steps_icons = True
     else:
         enunc = guion.enunciado.texto
@@ -156,7 +247,7 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
         d.text((540, 675), enunc, font=f_semi(32), fill=(241, 245, 249), anchor="mm")
         has_steps_icons = False
 
-    # 5. Opciones A y B (Zona del Pulgar Y: 820 a 1040)
+    # 6. Opciones A y B armonizadas con el tema (Y: 820 a 1040)
     if cfg and cfg.opcion_a and cfg.opcion_b:
         op_a = cfg.opcion_a
         op_b = cfg.opcion_b
@@ -177,15 +268,22 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
         op_a = "Opción A (Resultado 1)"
         op_b = "Opción B (Resultado 2)"
 
+    # Bordes temáticos para las opciones:
+    es_error = nombre_paleta == "rojo" or "error" in (guion.tema or "").lower()
+    borde_a = (239, 68, 68, 220) if es_error else box_border
+    borde_b = (16, 185, 129, 220) if es_error else paleta.get("flecha_color", (56, 189, 248, 200))
+    color_letra_a = (239, 68, 68) if es_error else tit_color_l2
+    color_letra_b = (16, 185, 129) if es_error else (56, 189, 248)
+
     _rect_con_sombra(
         d,
         [80, 825, 1000, 925],
         radius=20,
         fill=(30, 41, 59, 235),
-        outline=(245, 158, 11, 200),
+        outline=borde_a,
         width=2,
     )
-    d.text((150, 875), "A)", font=f_black(40), fill=(245, 158, 11), anchor="mm")
+    d.text((150, 875), "A)", font=f_black(40), fill=color_letra_a, anchor="mm")
     d.text((540, 875), op_a, font=f_extra(34), fill=(255, 255, 255), anchor="mm")
 
     _rect_con_sombra(
@@ -193,22 +291,22 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
         [80, 945, 1000, 1045],
         radius=20,
         fill=(30, 41, 59, 235),
-        outline=(56, 189, 248, 200),
+        outline=borde_b,
         width=2,
     )
-    d.text((150, 995), "B)", font=f_black(40), fill=(56, 189, 248), anchor="mm")
+    d.text((150, 995), "B)", font=f_black(40), fill=color_letra_b, anchor="mm")
     d.text((540, 995), op_b, font=f_extra(34), fill=(255, 255, 255), anchor="mm")
 
-    # 6. Guía para el sticker interactivo (Y: 1085 a 1150)
-    d.text((540, 1090), ">> VOTA EN EL STICKER CON TU PULGAR <<", font=f_black(30), fill=(250, 204, 21), anchor="mm")
+    # 7. Guía para el sticker interactivo (Y: 1085 a 1150)
+    d.text((540, 1090), ">> VOTA EN EL STICKER CON TU PULGAR <<", font=f_black(30), fill=tit_color_l2, anchor="mm")
     d.text((540, 1135), "Más del 80% responde mal... ¿y tú?", font=f_semi(27), fill=(148, 163, 184), anchor="mm")
 
-    # 7. Footer dentro de zona segura (Y <= 1220)
+    # 8. Footer dentro de zona segura (Y <= 1220)
     d.text((540, 1205), "@tuprofeindustrial · Solución completa en el Reel de hoy", font=f_extra(24), fill=(100, 116, 139), anchor="mm")
 
-    # Margen inferior Y > 1250 se mantiene 100% libre para la barra de DM de Instagram
     img_comp = Image.alpha_composite(img, ov)
-    _pegar_emoji(img_comp, _cargar_emoji("cerebro.png", 38), bx0 - 5, 295)
+    emoji_badge_nombre = paleta.get("badge_emoji", "cerebro.png")
+    _pegar_emoji(img_comp, _cargar_emoji(emoji_badge_nombre, 38), bx0 - 5, 295)
     if has_steps_icons:
         _pegar_emoji(img_comp, _cargar_emoji("baja.png", 36), 310, 625)
         _pegar_emoji(img_comp, _cargar_emoji("sube.png", 36), 310, 680)
@@ -219,22 +317,28 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
 
 
 def crear_historia_clases(guion: Guion, destino: Path) -> Path:
-    """Genera la historia 2: Llamado a la acción para clases particulares PAES 2026."""
+    """Genera la historia 2: Tarjeta de llamado a clases contextualizada al tema del video y con paleta armónica."""
     f = _fuentes()
     f_black = lambda sz: ImageFont.truetype(f["black"], sz)
     f_extra = lambda sz: ImageFont.truetype(f["extra"], sz)
     f_semi = lambda sz: ImageFont.truetype(f["semi"], sz)
 
-    # 1. Fondo base y resplandor
-    img = _fondo_base()
+    # 1. Determinar paleta del diseño del contenido
+    nombre_paleta = inferir_paleta(guion)
+    paleta = PALETAS.get(nombre_paleta, PALETAS["cian"])
+    ctx = _contexto_clases(guion)
+
+    # 2. Fondo base y resplandor
+    img = _fondo_base(paleta)
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([180, 480, 900, 1100], fill=(245, 158, 11, 25))
+    glow_color = paleta.get("glow", (245, 158, 11, 40))
+    ImageDraw.Draw(glow).ellipse([180, 480, 900, 1100], fill=glow_color)
     img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(80)))
 
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
 
-    # 2. Badge e indicador de secuencia (Y >= 280)
+    # 3. Badge e indicador de secuencia (Y >= 280)
     badge_txt = "ADMISIÓN PAES 2027"
     f_b = f_extra(30)
     bbox = f_b.getbbox(badge_txt)
@@ -243,44 +347,41 @@ def crear_historia_clases(guion: Guion, destino: Path) -> Path:
     bx0 = 540 - total_w // 2
     bx1 = 540 + total_w // 2
 
+    badge_fill = paleta.get("badge_fill", (56, 189, 248, 245))
     _rect_con_sombra(
         d,
         [bx0 - 20, 285, bx1 + 20, 345],
         radius=25,
-        fill=(56, 189, 248, 245),
+        fill=badge_fill,
         shadow_color=(0, 0, 0, 100),
     )
     d.text((bx0 + 36, 315), badge_txt, font=f_b, fill=(15, 23, 42), anchor="lm")
     d.text((980, 315), "2 / 2", font=f_extra(24), fill=(148, 163, 184), anchor="rm")
 
-    # 3. Titular
-    d.text((540, 400), "¿BUSCAS 800+ EN", font=f_black(54), fill=(255, 255, 255), anchor="mm")
-    d.text((540, 465), "MATEMÁTICA PAES?", font=f_black(54), fill=(250, 204, 21), anchor="mm")
+    # 4. Titular Contextualizado
+    tit_color_l2 = paleta.get("titular_l2_fill", (250, 204, 21))
+    d.text((540, 400), ctx["t1"], font=f_black(52), fill=(255, 255, 255), anchor="mm")
+    d.text((540, 465), ctx["t2"], font=f_black(52), fill=tit_color_l2, anchor="mm")
 
-    # 4. Tarjeta de Beneficios compacta (Y: 515 a 890)
+    # 5. Tarjeta de Beneficios contextualizada (Y: 515 a 890)
+    box_border = paleta.get("box_border", (245, 158, 11, 180))
+    box_fill = paleta.get("box_fill", (15, 23, 42, 240))
     _rect_con_sombra(
         d,
         [80, 515, 1000, 890],
         radius=24,
-        fill=(15, 23, 42, 240),
-        outline=(245, 158, 11, 180),
+        fill=box_fill,
+        outline=box_border,
         width=2,
     )
 
-    items = [
-        ("objetivo.png", "Método enfocado en trampas PAES", "Aprende los atajos y patrones que el DEMRE repite."),
-        ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
-        ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
-        ("cien.png", "Ensayos reales y resolución guiada", "Resolución paso a paso y diagnóstico continuo."),
-    ]
-
     y_pos = 575
-    for _, tit, sub in items:
+    for _, tit, sub in ctx["items"]:
         d.text((200, y_pos - 12), tit, font=f_extra(29), fill=(241, 245, 249), anchor="lm")
         d.text((200, y_pos + 22), sub, font=f_semi(23), fill=(148, 163, 184), anchor="lm")
         y_pos += 85
 
-    # 5. Botón de Acción tipo Sticker DM en zona del pulgar (Y: 925 a 1085)
+    # 6. Botón de Acción tipo Sticker DM en zona del pulgar (Y: 925 a 1085)
     btn_txt = "RESPONDE «PAES» A ESTA HISTORIA"
     f_btn = f_black(32)
     bbox_btn = f_btn.getbbox(btn_txt)
@@ -288,26 +389,26 @@ def crear_historia_clases(guion: Guion, destino: Path) -> Path:
     total_btn = w_btn + 40 + 16
     btn_x0 = 540 - total_btn // 2
 
+    btn_color = paleta.get("badge_fill", (245, 158, 11, 255))
     _rect_con_sombra(
         d,
         [80, 930, 1000, 1090],
         radius=24,
-        fill=(245, 158, 11, 255),
+        fill=btn_color,
         shadow_color=(0, 0, 0, 140),
     )
     d.text((btn_x0 + 36, 985), btn_txt, font=f_btn, fill=(15, 23, 42), anchor="lm")
     d.text((540, 1045), "y coordinamos tu primera clase y diagnóstico", font=f_extra(27), fill=(15, 23, 42), anchor="mm")
 
-    # 6. Footer institucional dentro de zona segura (Y <= 1220)
+    # 7. Footer institucional dentro de zona segura (Y <= 1220)
     d.text((540, 1150), "@tuprofeindustrial · Cupos limitados para este mes", font=f_extra(25), fill=(100, 116, 139), anchor="mm")
     d.text((540, 1195), "Clases personalizadas 1 a 1 · $18.000 / hora", font=f_semi(23), fill=(148, 163, 184), anchor="mm")
 
-    # Margen inferior Y > 1250 libre para barra de DM
     img_comp = Image.alpha_composite(img, ov)
     _pegar_emoji(img_comp, _cargar_emoji("cohete.png", 38), bx0 - 5, 295)
 
     y_ico = 555
-    for ico_name, _, _ in items:
+    for ico_name, _, _ in ctx["items"]:
         _pegar_emoji(img_comp, _cargar_emoji(ico_name, 40), 130, y_ico)
         y_ico += 85
 
@@ -328,6 +429,46 @@ def crear_historias(carpeta: Path, guion: Guion) -> dict[str, Path]:
 
 
 def crear_hoja_completa_historias(carpeta_historias: Path, salida_jpg: Path) -> Path | None:
+    """Genera una hoja de contactos con todas las historias (9:16) en un mosaico horizontal."""
+    archivos = sorted(list(carpeta_historias.glob("*.png")))
+    if not archivos:
+        return None
+
+    cant = len(archivos)
+    cols = cant
+    filas = 1
+
+    scale = 0.25  # 270 x 480 px por historia
+    w_thumb = int(ANCHO * scale)
+    h_thumb = int(ALTO * scale)
+    gap = 24
+    margen = 40
+
+    total_w = cols * w_thumb + (cols - 1) * gap + 2 * margen
+    total_h = h_thumb + 2 * margen + 70
+
+    canvas = Image.new("RGB", (total_w, total_h), (15, 23, 42))
+    draw = ImageDraw.Draw(canvas)
+    f = _fuentes()
+    f_tit = ImageFont.truetype(f["extra"], 28)
+    f_sub = ImageFont.truetype(f["semi"], 20)
+
+    for i, path_img in enumerate(archivos):
+        im = Image.open(path_img).convert("RGB")
+        im_thumb = im.resize((w_thumb, h_thumb), Image.Resampling.LANCZOS)
+        x = margen + i * (w_thumb + gap)
+        y = margen + 60
+        canvas.paste(im_thumb, (x, y))
+
+        draw.rounded_rectangle([x, y, x + w_thumb, y + h_thumb], radius=8, outline=(71, 85, 105), width=2)
+        nombre_limpio = path_img.stem.replace("jueves-", "").replace("historia-", "")
+        draw.text((x + w_thumb // 2, y + h_thumb + 25), nombre_limpio, font=f_sub, fill=(203, 213, 225), anchor="mm")
+
+    draw.text((total_w // 2, 35), "HISTORIAS INTERACTIVAS PAES 2027 · SECUENCIA DE CONVERSIÓN", font=f_tit, fill=(255, 255, 255), anchor="mm")
+    salida_jpg.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(salida_jpg, quality=92)
+    return salida_jpg
+
     """Genera una hoja de contactos con todas las historias (9:16) en un mosaico horizontal."""
     archivos = sorted(list(carpeta_historias.glob("*.png")))
     if not archivos:
