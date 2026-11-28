@@ -43,6 +43,7 @@ pasos:
     tex: 'f(0) = -6 \implies (0, -6)'
     voz: "El corte con el eje y griega siempre es el término independiente: cero coma menos seis."
     destacar:
+      - '-6'
       - '(0, -6)'
     visual:
       tipo: grafico_funcion
@@ -58,6 +59,7 @@ pasos:
     voz: "Para el eje equis igualamos a cero, sumamos seis y dividimos por dos, dando tres coma cero."
     destacar:
       - 'x = 3'
+      - '3'
     visual:
       tipo: grafico_funcion
       funcion: "2*x - 6"
@@ -71,6 +73,7 @@ pasos:
     tex: '\text{Área} = \frac{3 \cdot 6}{2} = 9'
     voz: "Si te piden el área del triángulo formado con los ejes, es base por altura dividido en dos: nueve."
     destacar:
+      - '3 \cdot 6'
       - '9'
     visual:
       tipo: triangulo_rectangulo

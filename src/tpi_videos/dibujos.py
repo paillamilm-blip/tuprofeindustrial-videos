@@ -458,17 +458,58 @@ def grafico_funcion(
         dib.registrar_parte("curva", VGroup(*curva))
         dib.registrar_parte("parabola", VGroup(*curva))
         for pinfo in partes_puntos:
-            if abs(pinfo["y"]) >= 0.05:
-                dib.registrar_parte("vertice", pinfo["dot"])
-                dib.registrar_parte("maximo", pinfo["rotulo"])
-                dib.registrar_parte("optimo", pinfo["dot"])
-                if pinfo["halo"] is not None:
-                    dib.registrar_parte("halo", pinfo["halo"])
-                if pinfo["guia_v"] is not None:
-                    dib.registrar_parte("precio", pinfo["guia_v"])
-                    dib.registrar_parte("simetria", pinfo["guia_v"])
-                if pinfo["guia_h"] is not None:
-                    dib.registrar_parte("ganancia", pinfo["guia_h"])
+            x_val, y_val = pinfo["x"], pinfo["y"]
+            punto_mob = pinfo["dot"]
+            rotulo_mob = pinfo["rotulo"]
+            guia_v = pinfo["guia_v"]
+            guia_h = pinfo["guia_h"]
+            halo_v = pinfo["halo"]
+            
+            # Raíz / Corte con eje X (y ≈ 0)
+            if abs(y_val) < 0.05:
+                grupo_corte_x = VGroup(*[m for m in (punto_mob, rotulo_mob) if m is not None])
+                dib.registrar_parte("corte x", grupo_corte_x)
+                dib.registrar_parte("corte_x", grupo_corte_x)
+                dib.registrar_parte("eje x", grupo_corte_x)
+                dib.registrar_parte("eje equis", grupo_corte_x)
+                dib.registrar_parte("raiz", grupo_corte_x)
+                dib.registrar_parte("cero", grupo_corte_x)
+                x_str = _numero_latex(x_val).strip()
+                dib.registrar_parte(x_str, grupo_corte_x)
+                if abs(x_val - 3.0) < 0.1:
+                    dib.registrar_parte("tres", grupo_corte_x)
+                    dib.registrar_parte("3", grupo_corte_x)
+            
+            # Corte con eje Y (x ≈ 0)
+            if abs(x_val) < 0.05:
+                grupo_corte_y = VGroup(*[m for m in (punto_mob, rotulo_mob, guia_h, halo_v) if m is not None])
+                dib.registrar_parte("corte y", grupo_corte_y)
+                dib.registrar_parte("corte_y", grupo_corte_y)
+                dib.registrar_parte("eje y", grupo_corte_y)
+                dib.registrar_parte("eje y griega", grupo_corte_y)
+                dib.registrar_parte("termino independiente", grupo_corte_y)
+                y_str = _numero_latex(y_val).strip()
+                dib.registrar_parte(y_str, grupo_corte_y)
+                if abs(y_val - (-6.0)) < 0.1:
+                    dib.registrar_parte("menos seis", grupo_corte_y)
+                    dib.registrar_parte("-6", grupo_corte_y)
+                    dib.registrar_parte("seis", grupo_corte_y)
+
+            # Rótulos de puntos generales y vértices
+            dib.registrar_parte("corte", punto_mob)
+            dib.registrar_parte("cortes", punto_mob)
+            dib.registrar_parte("punto", punto_mob)
+            if abs(y_val) >= 0.05:
+                dib.registrar_parte("vertice", punto_mob)
+                dib.registrar_parte("maximo", rotulo_mob)
+                dib.registrar_parte("optimo", punto_mob)
+                if halo_v is not None:
+                    dib.registrar_parte("halo", halo_v)
+                if guia_v is not None:
+                    dib.registrar_parte("precio", guia_v)
+                    dib.registrar_parte("simetria", guia_v)
+                if guia_h is not None:
+                    dib.registrar_parte("ganancia", guia_h)
         return dib
     fijo, desplazamiento = _encaje(todo, ancho, alto)
     caja = (izquierda, derecha, abajo, arriba)
@@ -1153,11 +1194,14 @@ def triangulo_rectangulo(
         partes_tri["cateto_a"] = rot_a
         partes_tri["base"] = rot_a
         partes_tri["a"] = rot_a
+        if "3" in figura.rotulo_a:
+            partes_tri["tres"] = rot_a
+            partes_tri["3"] = rot_a
         if "6" in figura.rotulo_a:
             partes_tri["seis"] = rot_a
             partes_tri["6"] = rot_a
-        for w_a in figura.rotulo_a.lower().replace("=", " ").split():
-            if len(w_a) >= 2 or w_a in ("a", "6"):
+        for w_a in figura.rotulo_a.lower().replace("=", " ").replace("cm", "").split():
+            if len(w_a) >= 1:
                 partes_tri[w_a] = rot_a
 
     # 3. Cateto b (vertical, izquierda)
@@ -1174,11 +1218,14 @@ def triangulo_rectangulo(
             partes_tri["falta"] = rot_b
             partes_tri["hallar"] = rot_b
             partes_tri["otro cateto"] = rot_b
+        if "6" in figura.rotulo_b:
+            partes_tri["seis"] = rot_b
+            partes_tri["6"] = rot_b
         if "8" in figura.rotulo_b:
             partes_tri["ocho"] = rot_b
             partes_tri["8"] = rot_b
-        for w_b in figura.rotulo_b.lower().replace("=", " ").replace("¿", "").replace("?", "").split():
-            if len(w_b) >= 2 or w_b in ("b", "8"):
+        for w_b in figura.rotulo_b.lower().replace("=", " ").replace("cm", "").replace("¿", "").replace("?", "").split():
+            if len(w_b) >= 1:
                 partes_tri[w_b] = rot_b
 
     # 4. Hipotenusa c (diagonal, normal hacia afuera)
@@ -1191,12 +1238,16 @@ def triangulo_rectangulo(
         if "10" in figura.rotulo_c:
             partes_tri["diez"] = rot_c
             partes_tri["10"] = rot_c
-        for w_c in figura.rotulo_c.lower().replace("=", " ").split():
-            if len(w_c) >= 2 or w_c in ("c", "10"):
+        for w_c in figura.rotulo_c.lower().replace("=", " ").replace("cm", "").split():
+            if len(w_c) >= 1:
                 partes_tri[w_c] = rot_c
 
     todo = VGroup(contorno, *rayas[1:], parches, *puntos, rótulos)
     partes_tri["triangulo"] = todo
+    partes_tri["area"] = todo
+    partes_tri["área"] = todo
+    partes_tri["nueve"] = todo
+    partes_tri["9"] = todo
     _encajar(todo, ancho, alto)
     return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos], partes=partes_tri)
 

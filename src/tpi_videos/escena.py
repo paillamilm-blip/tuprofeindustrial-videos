@@ -913,6 +913,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         return animaciones
 
     def _acercar_al_paso(self, eq: Mobject) -> list[Animation]:
+        if self.modo_camara == "quieta":
+            return []
+        con_dibujo = any(p.visual is not None for p in self.guion.pasos)
+        if con_dibujo:
+            # Con dibujo, la cámara no debe hacer zoom de acercamiento total para no cortar la figura ni los números
+            escala = max(0.96, self._camara_escala * 0.99)
+            centro_y = float(np.clip(eq.get_center()[1] * 0.25, -0.2, 0.8))
+            return self._animaciones_camara(centro_y, escala, run_time=0.45)
         escala = escala_del_paso(self._camara_escala, self.modo_camara)
         pico = pico_del_golpe(self.paisaje, self.ancho_cuadro, self.modo_camara)
         return self._animaciones_camara(eq.get_center()[1] + 0.3, escala, run_time=0.45, pico=pico)
@@ -1089,11 +1097,18 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             ]
 
             if self.modo_camara != "quieta":
+                con_dibujo = any(p.visual is not None for p in self.guion.pasos)
+                # El juego de cámara guía el ojo hacia los números activos sin zoom de acercamiento total
+                escala_dest = (
+                    max(0.95, self._camara_escala * 0.99)
+                    if con_dibujo
+                    else max(escala_base(self.modo_camara), self._camara_escala * 0.94)
+                )
                 cam = self._animaciones_camara(
-                    float(target.get_center()[1]),
-                    max(escala_base(self.modo_camara), self._camara_escala * 0.94),
+                    float(target.get_center()[1]) * (0.40 if con_dibujo else 1.0),
+                    escala_dest,
                     run_time=duracion_resalte,
-                    objetivo_x=float(target.get_center()[0]) * 0.35,
+                    objetivo_x=float(target.get_center()[0]) * 0.25,
                 )
                 animaciones.extend(cam)
 
