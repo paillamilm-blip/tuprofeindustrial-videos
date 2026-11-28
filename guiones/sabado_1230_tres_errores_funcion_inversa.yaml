@@ -9,6 +9,9 @@ tema: consola_error
 
 portada:
   estilo: rojo
+  titular: |-
+    ¿CÓMO SE CALCULA LA
+    FUNCIÓN INVERSA?
 
 gancho:
   texto: "¿Cómo se calcula la función inversa?"

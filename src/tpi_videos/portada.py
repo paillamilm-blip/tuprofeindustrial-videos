@@ -392,11 +392,16 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         partes = guion.gancho.texto.split(":")
         l1 = partes[0].strip().upper()
         l2 = partes[1].strip().upper()
-        if len(l1) > 22:
-            l1 = l1[:22]
     else:
-        l1 = guion.gancho.texto[:22].upper()
-        l2 = guion.gancho.texto[22:45].upper()
+        # División inteligente por palabras para evitar cortes arbitrarios
+        palabras = guion.gancho.texto.strip().split()
+        if len(palabras) <= 3:
+            l1 = guion.gancho.texto.strip().upper()
+            l2 = ""
+        else:
+            mitad = (len(palabras) + 1) // 2
+            l1 = " ".join(palabras[:mitad]).upper()
+            l2 = " ".join(palabras[mitad:]).upper()
 
     f_hook_l1 = _fuente_adaptada(l1, f_black, tam_inicial=80, max_ancho=940, min_tam=36)
     f_hook_l2 = _fuente_adaptada(l2, f_black, tam_inicial=80, max_ancho=940, min_tam=36)

@@ -9,6 +9,9 @@ tema: consola_noche
 
 portada:
   estilo: noche
+  titular: |-
+    LA ECUACIÓN DE DIOS
+    IDENTIDAD DE EULER
 
 gancho:
   texto: "¿Por qué la llaman la fórmula de Dios?"
