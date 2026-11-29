@@ -489,8 +489,8 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     else:
         res_tex = guion.resultado.texto or guion.resultado.tex or ""
         limpio = re.sub(r"\\[a-zA-Z]+", "", res_tex).replace("{", "").replace("}", "").strip()
-        f_det = _fuente_adaptada(limpio[:30], f_black, tam_inicial=46, max_ancho=800, min_tam=22)
-        d.text((540, 1115), limpio[:30], font=f_det, fill=paleta["detalle_fill"], anchor="mm")
+        f_det = _fuente_adaptada(limpio[:48], f_black, tam_inicial=46, max_ancho=800, min_tam=20)
+        d.text((540, 1115), limpio[:48], font=f_det, fill=paleta["detalle_fill"], anchor="mm")
 
     # 8. Subtexto / Invitación al video
     pie_txt = (

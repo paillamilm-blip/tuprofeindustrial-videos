@@ -579,15 +579,15 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     d8.text((ANCHO // 2, 735), "Escribe «FORMULARIO» en los comentarios o por DM.", font=f_semi(20), fill=COLOR_DARK, anchor="mm")
     d8.text((ANCHO // 2, 765), "Te lo envío de forma automática e inmediata.", font=f_med(18), fill=COLOR_MUTED, anchor="mm")
 
-    # Tarjeta de Clases Particulares 1 a 1 ($18.000 / hr)
+    # Tarjeta de Tutorías Personalizadas 1 a 1 ($20.000 / hr)
     d8.rounded_rectangle([95, 835, ANCHO - 95, 1160], radius=20, fill=(23, 34, 40, 255))
-    d8.rounded_rectangle([130, 870, 430, 910], radius=12, fill=COLOR_TEAL)
-    d8.text((280, 890), "CLASES 1 A 1 · PAES 2027", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
+    d8.rounded_rectangle([130, 870, 450, 910], radius=12, fill=COLOR_TEAL)
+    d8.text((290, 890), "TUTORÍAS 1 A 1 · PAES 2027", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
 
     d8.text((130, 950), "PREPARA TU PAES M1/M2 CON MATÍAS", font=f_black(28), fill=(255, 255, 255), anchor="lm")
-    d8.text((130, 995), "Clases personalizadas online para todo Chile y presencial en RM.", font=f_semi(21), fill=(203, 213, 225), anchor="lm")
-    d8.text((130, 1040), "Valor: $18.000 / hora · Método de ingeniería para asegurar sobre 850 puntos.", font=f_extra(21), fill=(45, 212, 191), anchor="lm")
-    d8.text((130, 1095), "Escribe «CLASES» por mensaje interno para evaluar tu nivel y coordinar horario.", font=f_med(19), fill=(148, 163, 184), anchor="lm")
+    d8.text((130, 995), "Tutorías personalizadas online para todo Chile y presencial en RM.", font=f_semi(21), fill=(203, 213, 225), anchor="lm")
+    d8.text((130, 1040), "Valor: $20.000 / hora · Método de ingeniería para asegurar sobre 850 puntos.", font=f_extra(21), fill=(45, 212, 191), anchor="lm")
+    d8.text((130, 1095), "Escribe «TUTORÍA» por mensaje interno para evaluar tu nivel y coordinar horario.", font=f_med(19), fill=(148, 163, 184), anchor="lm")
 
     _dibujar_pie(d8, f_extra, f_semi, 8, TOTAL_SLIDES)
     p8 = salida_carrusel / "slide_08_cta_dm.png"

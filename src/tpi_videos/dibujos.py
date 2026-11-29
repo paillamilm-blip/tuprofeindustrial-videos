@@ -501,8 +501,21 @@ def grafico_funcion(
             dib.registrar_parte("punto", punto_mob)
             if abs(y_val) >= 0.05:
                 dib.registrar_parte("vertice", punto_mob)
+                dib.registrar_parte("vértice", punto_mob)
                 dib.registrar_parte("maximo", rotulo_mob)
+                dib.registrar_parte("máximo", rotulo_mob)
                 dib.registrar_parte("optimo", punto_mob)
+                dib.registrar_parte("óptimo", punto_mob)
+                dib.registrar_parte(_numero_latex(x_val).strip(), punto_mob)
+                dib.registrar_parte(_numero_latex(y_val).strip(), rotulo_mob)
+                if abs(y_val - 850.0) < 1.0:
+                    dib.registrar_parte("ochocientos cincuenta", rotulo_mob)
+                    dib.registrar_parte("calma activa", punto_mob)
+                if abs(y_val - 96.0) < 1.0:
+                    dib.registrar_parte("noventa y seis", rotulo_mob)
+                if abs(x_val - 8.0) < 0.2 and guia_v is not None:
+                    dib.registrar_parte("ocho horas", guia_v)
+                    dib.registrar_parte("ocho", punto_mob)
                 if halo_v is not None:
                     dib.registrar_parte("halo", halo_v)
                 if guia_v is not None:
@@ -510,6 +523,8 @@ def grafico_funcion(
                     dib.registrar_parte("simetria", guia_v)
                 if guia_h is not None:
                     dib.registrar_parte("ganancia", guia_h)
+                    dib.registrar_parte("retencion", guia_h)
+                    dib.registrar_parte("retención", guia_h)
         return dib
     fijo, desplazamiento = _encaje(todo, ancho, alto)
     caja = (izquierda, derecha, abajo, arriba)
@@ -1717,58 +1732,68 @@ def recta(
 ) -> Dibujo:
     """La recta con flechas de infinito, graduación, intervalo con rayado, flecha direccional y rótulos."""
     x0, x1 = figura.x0, figura.x1
-    eje = Line([x0 - 0.25, 0, 0], [x1 + 0.25, 0, 0], buff=0).set_stroke(col.tenue, 3.5)
+    span = max(x1 - x0, 1e-6)
+    w_eje = min(ancho * 0.36, 2.35)
+
+    def px(val: float) -> float:
+        return -w_eje + ((val - x0) / span) * (2.0 * w_eje)
+
+    sx0, sx1 = -w_eje, w_eje
+    eje = Line([sx0 - 0.22, 0, 0], [sx1 + 0.22, 0, 0], buff=0).set_stroke(col.tenue, 3.5)
     rayas: list = [eje]
     parches, rótulos, puntos = VGroup(), VGroup(), []
 
     # 1. Flechas en los extremos del eje hacia -infinito y +infinito
     flecha_eje_izq = Arrow(
-        [x0 + 0.2, 0, 0], [x0 - 0.45, 0, 0],
+        [sx0 + 0.18, 0, 0], [sx0 - 0.42, 0, 0],
         buff=0, stroke_width=3.5, color=col.tenue, max_tip_length_to_length_ratio=0.35
     )
     flecha_eje_der = Arrow(
-        [x1 - 0.2, 0, 0], [x1 + 0.45, 0, 0],
+        [sx1 - 0.18, 0, 0], [sx1 + 0.42, 0, 0],
         buff=0, stroke_width=3.5, color=col.tenue, max_tip_length_to_length_ratio=0.35
     )
     rayas.extend([flecha_eje_izq, flecha_eje_der])
 
-    m_inf_izq = c.texto("−∞", 14, SEMIBOLD, col.tenue).move_to([x0 - 0.55, -0.32, 0])
+    m_inf_izq = c.texto("−∞", 15, SEMIBOLD, col.tenue).move_to([sx0 - 0.52, -0.34, 0])
     f_izq, m_inf_izq = _parche(m_inf_izq, papel, 0.10)
     parches.add(f_izq)
     rótulos.add(m_inf_izq)
 
-    m_inf_der = c.texto("+∞", 14, SEMIBOLD, col.tenue).move_to([x1 + 0.55, -0.32, 0])
+    m_inf_der = c.texto("+∞", 15, SEMIBOLD, col.tenue).move_to([sx1 + 0.52, -0.34, 0])
     f_der, m_inf_der = _parche(m_inf_der, papel, 0.10)
     parches.add(f_der)
     rótulos.add(m_inf_der)
 
     # 2. Graduación numérica y marcas del eje
-    for t in _graduacion(x0, x1, maximo=7):
-        rayas.append(Line([t, -0.08, 0], [t, 0.08, 0], buff=0).set_stroke(col.tenue, 2.5))
-        m = c.texto(_numero_latex(t), 15, SEMIBOLD, col.tenue).move_to([t, -0.34, 0])
+    for t in _graduacion(x0, x1, maximo=6):
+        xt = px(t)
+        rayas.append(Line([xt, -0.09, 0], [xt, 0.09, 0], buff=0).set_stroke(col.tenue, 2.5))
+        m = c.texto(_numero_latex(t), 16, SEMIBOLD, col.tenue).move_to([xt, -0.36, 0])
         fondo, m = _parche(m, papel, 0.10)
         parches.add(fondo)
         rótulos.add(m)
 
-    # 3. Determinación del intervalo / rayo
+    # 3. Determinación del intervalo / rayo en coordenadas normalizadas de pantalla
+    sa = px(figura.a)
     if figura.es_rayo:
-        fin = x1 if figura.derecha else x0
-        inicio_sol = min(figura.a, fin)
-        fin_sol = max(figura.a, fin)
-        trazo_base = Line([figura.a, 0, 0], [fin, 0, 0], buff=0).set_stroke(col.acento, 6.5)
+        fin = sx1 if figura.derecha else sx0
+        inicio_sol = min(sa, fin)
+        fin_sol = max(sa, fin)
+        trazo_base = Line([sa, 0, 0], [fin, 0, 0], buff=0).set_stroke(col.acento, 6.5)
     else:
-        inicio_sol = figura.a
-        fin_sol = figura.b if figura.b is not None else figura.a
-        trazo_base = Line([figura.a, 0, 0], [fin_sol, 0, 0], buff=0).set_stroke(col.acento, 6.5)
+        sb = px(figura.b) if figura.b is not None else sa
+        inicio_sol = min(sa, sb)
+        fin_sol = max(sa, sb)
+        trazo_base = Line([inicio_sol, 0, 0], [fin_sol, 0, 0], buff=0).set_stroke(col.acento, 6.5)
     rayas.append(trazo_base)
 
     # 4. Franja sombreada con rayado diagonal (hatching) para el conjunto solución
-    alto_franja = 0.40
-    ancho_franja = max(0.1, fin_sol - inicio_sol)
+    alto_franja = 0.44
+    ancho_franja = max(0.12, fin_sol - inicio_sol)
     franja_sombra = (
         Rectangle(width=ancho_franja, height=alto_franja)
         .move_to([(inicio_sol + fin_sol) / 2, alto_franja / 2, 0])
-        .set_fill(col.acento, 0.22)
+        .set_fill(col.acento, 0.24)
         .set_stroke(width=0)
     )
     rayas.append(franja_sombra)
@@ -1779,7 +1804,7 @@ def recta(
     for rx in np.arange(inicio_sol, fin_sol, paso_r):
         p1 = np.array([rx, 0.02, 0])
         p2 = np.array([min(rx + 0.22, fin_sol), alto_franja - 0.02, 0])
-        rayado.add(Line(p1, p2, buff=0).set_stroke(col.acento, 2.0, opacity=0.55))
+        rayado.add(Line(p1, p2, buff=0).set_stroke(col.acento, 2.2, opacity=0.60))
     rayas.append(rayado)
 
     # 5. Flecha direccional del conjunto solución si es un rayo
@@ -1800,28 +1825,32 @@ def recta(
         rayas.append(flecha_dir)
 
     # 6. Puntos críticos destacados (abierto vs cerrado)
-    def extremo(x: float, cerrado: bool) -> tuple[Mobject, Mobject]:
+    def extremo(sx: float, cerrado: bool, desplazar_y: float = 0.68) -> tuple[Mobject, Mobject]:
         grp = VGroup()
         if cerrado:
-            pt = Dot([x, 0, 0], radius=0.12, color=col.acento)
-            halo = Circle(radius=0.20).move_to([x, 0, 0]).set_stroke(col.acento, 3).set_fill(opacity=0)
+            pt = Dot([sx, 0, 0], radius=0.12, color=col.acento)
+            halo = Circle(radius=0.21).move_to([sx, 0, 0]).set_stroke(col.acento, 3).set_fill(opacity=0)
             grp.add(halo, pt)
-            tag = c.texto("cerrado [", 12, BOLD, col.acento).move_to([x, 0.65, 0])
+            tag = c.texto("cerrado [", 13, BOLD, col.acento).move_to([sx, desplazar_y, 0])
         else:
-            pt = Circle(radius=0.15).move_to([x, 0, 0]).set_stroke(col.acento, 3.5).set_fill(papel, 1)
+            pt = Circle(radius=0.15).move_to([sx, 0, 0]).set_stroke(col.acento, 3.5).set_fill(papel, 1)
             grp.add(pt)
-            tag = c.texto("] abierto", 12, BOLD, col.tenue).move_to([x, 0.65, 0])
+            tag = c.texto("] abierto", 13, BOLD, col.tenue).move_to([sx, desplazar_y, 0])
         f_tag, tag = _parche(tag, papel, 0.08)
         return grp, VGroup(f_tag, tag)
 
-    mob_a, tag_a = extremo(figura.a, figura.incluye_a)
+    mob_a, tag_a = extremo(sa, figura.incluye_a, 0.68)
     punto_a_mob = VGroup(mob_a, tag_a)
     puntos.append(mob_a)
     parches.add(tag_a[0])
     rótulos.add(tag_a[1])
 
+    punto_b_mob = None
     if not figura.es_rayo and figura.b is not None:
-        mob_b, tag_b = extremo(figura.b, figura.incluye_b)
+        sb = px(figura.b)
+        y_b = 0.68 if abs(sb - sa) > 1.15 else 1.05
+        mob_b, tag_b = extremo(sb, figura.incluye_b, y_b)
+        punto_b_mob = VGroup(mob_b, tag_b)
         puntos.append(mob_b)
         parches.add(tag_b[0])
         rótulos.add(tag_b[1])
@@ -1837,9 +1866,9 @@ def recta(
     else:
         texto_sol = f"[{_numero_latex(figura.a)}, {_numero_latex(figura.b)}]"
 
-    rotulo_sol = c.texto(texto_sol, 14, BOLD, col.texto)
+    rotulo_sol = c.texto(texto_sol, 16, BOLD, col.texto)
     pos_sol_x = (inicio_sol + fin_sol) / 2
-    rotulo_sol.move_to([pos_sol_x, alto_franja + 0.35, 0])
+    rotulo_sol.move_to([pos_sol_x, alto_franja + 0.32, 0])
     f_sol, rotulo_sol = _parche(rotulo_sol, papel, 0.12)
     parches.add(f_sol)
     rótulos.add(rotulo_sol)
@@ -1857,6 +1886,13 @@ def recta(
     dib.registrar_parte("mas infinito", m_inf_der)
     dib.registrar_parte("menos tres", punto_a_mob)
     dib.registrar_parte("tres", punto_a_mob)
+    dib.registrar_parte("cero", punto_a_mob)
+    dib.registrar_parte(_numero_latex(figura.a).strip(), punto_a_mob)
+    if punto_b_mob is not None and figura.b is not None:
+        dib.registrar_parte(_numero_latex(figura.b).strip(), punto_b_mob)
+        if abs(figura.b - 45.0) < 0.1:
+            dib.registrar_parte("cuarenta y cinco", punto_b_mob)
+            dib.registrar_parte("segundos", rotulo_sol_grupo)
     dib.registrar_parte("cerrado", punto_a_mob)
     dib.registrar_parte("abierto", punto_a_mob)
     if flecha_dir is not None:
@@ -1867,6 +1903,7 @@ def recta(
     dib.registrar_parte("solucion", rotulo_sol_grupo)
     dib.registrar_parte("conjunto", rotulo_sol_grupo)
     dib.registrar_parte("intervalo", franja_sombra)
+    dib.registrar_parte("primera pasada", franja_sombra)
     dib.registrar_parte("desigualdad", franja_sombra)
     dib.registrar_parte("recta", eje)
 
@@ -1876,32 +1913,61 @@ def recta(
 def probabilidad(
     figura: Probabilidad, marcas: list[str], col: Any, ancho: float, alto: float, papel: str = "#FFFFFF"
 ) -> Dibujo:
-    """La urna dibujada: los casos favorables en rojo, el resto en gris, y el cociente escrito."""
-    paso = 0.42
+    """La urna dibujada: casos favorables con halo de acento, el resto tenue, marco y cociente vivo."""
+    paso = 1.15 if figura.totales <= 4 else 0.48
     columnas = min(10, figura.totales)
-    filas = -(-figura.totales // columnas)  # techo sin importar math
+    filas = -(-figura.totales // columnas)
     puntos = []
+    favorables_grp = VGroup()
+    descartados_grp = VGroup()
+    radio_pt = 0.28 if figura.totales <= 4 else 0.14
     for i in range(figura.totales):
         x = (i % columnas - (columnas - 1) / 2) * paso
-        y = ((filas - 1) / 2 - i // columnas) * paso
-        color = col.error if i < figura.favorables else col.tenue
-        puntos.append(Dot([x, y, 0], radius=0.13, color=color))
-    parches, rótulos = VGroup(), VGroup()
-    if "probabilidad" in marcas:
-        m = c.texto(
-            f"P = {_numero_latex(figura.favorables)}/{_numero_latex(figura.totales)} "
-            f"≈ {_numero_latex(figura.p)}",
-            24,
-            SEMIBOLD,
-            col.texto,
-        ).move_to([0.0, -((filas - 1) / 2) * paso - 0.5, 0.0])
-        fondo, m = _parche(m, papel, 0.16)
-        parches.add(fondo)
-        rótulos.add(m)
+        y = ((filas - 1) / 2 - i // columnas) * paso + 0.20
+        es_fav = i < figura.favorables
+        color = col.exito if es_fav else col.tenue
+        pt = Dot([x, y, 0], radius=radio_pt, color=color)
+        if es_fav:
+            halo = Circle(radius=radio_pt + 0.11).move_to([x, y, 0]).set_stroke(col.acento, 3.5)
+            grp_item = VGroup(halo, pt)
+            puntos.extend([halo, pt])
+            favorables_grp.add(grp_item)
+        else:
+            puntos.append(pt)
+            descartados_grp.add(pt)
 
-    todo = VGroup(*puntos, parches, rótulos)
+    marco = Rectangle(
+        width=columnas * paso + 0.95,
+        height=filas * paso + 0.85,
+    ).move_to([0.0, 0.20, 0.0]).set_stroke(col.acento, 2.5, 0.65)
+
+    parches, rótulos = VGroup(), VGroup()
+    pct_str = _porcentaje(figura.p)
+    m = c.texto(
+        f"P = {_numero_latex(figura.favorables)}/{_numero_latex(figura.totales)} = {pct_str}",
+        23,
+        BOLD,
+        col.acento,
+    ).move_to([0.0, -((filas - 1) / 2) * paso - 0.62, 0.0])
+    fondo, m = _parche(m, papel, 0.14)
+    parches.add(fondo)
+    rótulos.add(m)
+    rotulo_p_grp = VGroup(fondo, m)
+
+    todo = VGroup(marco, *puntos, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=puntos, aparece=[*rótulos])
+    dib = Dibujo(mobs=todo, trazo=[marco, *puntos], aparece=[*rótulos])
+    dib.registrar_parte("probabilidad", rotulo_p_grp)
+    dib.registrar_parte("cincuenta por ciento", rotulo_p_grp)
+    dib.registrar_parte("cincuenta", rotulo_p_grp)
+    dib.registrar_parte("50%", rotulo_p_grp)
+    if len(favorables_grp) > 0:
+        dib.registrar_parte("acierto", favorables_grp)
+        dib.registrar_parte("favorable", favorables_grp)
+    if len(descartados_grp) > 0:
+        dib.registrar_parte("distractores", descartados_grp)
+        dib.registrar_parte("eliminas", descartados_grp)
+    return dib
 
 
 # ------------------------------------------------------------------------------------------
@@ -2050,13 +2116,11 @@ def escala(
 
 
 def _paleta(col: Any) -> list[str]:
-    """Colores del tema, en un orden que se distingue bien uno del otro en la hoja."""
+    """Colores vibrantes de alto contraste sobre pizarra oscura o clara."""
     from .temas import colores_distintos
 
-    # Sin repetir: en la familia Consola el acento puede ser el mismo verde del éxito (Reto) o el rojo
-    # del error (Error), y dos porciones del mismo color se leen como una sola.
     return colores_distintos(
-        [col.acento, col.cuadricula, col.exito, col.error, col.tenue, col.formulas],
+        [col.acento, col.exito, "#38BDF8", "#F59E0B", col.error, col.formulas],
         getattr(col, "panel", None),
     )
 
@@ -2065,66 +2129,152 @@ def _porcentaje(fraccion: float) -> str:
     return f"{_numero_latex(fraccion * 100)}%"
 
 
+def _palabras_numero_es(valor: float) -> list[str]:
+    """Palabras habladas en español para sincronizar números frecuentes con la locución."""
+    mapa = {
+        5: ["cinco", "5"],
+        8: ["ocho", "8"],
+        20: ["veinte", "20"],
+        30: ["treinta", "30"],
+        40: ["cuarenta", "40"],
+        45: ["cuarenta y cinco", "45"],
+        50: ["cincuenta", "50"],
+        60: ["sesenta", "60"],
+        65: ["sesenta y cinco", "65"],
+        140: ["ciento cuarenta", "140"],
+        550: ["quinientos cincuenta", "550"],
+        690: ["seiscientos noventa", "690"],
+        820: ["ochocientos veinte", "820"],
+        850: ["ochocientos cincuenta", "850"],
+    }
+    redondeado = int(round(valor))
+    if abs(valor - redondeado) < 0.05 and redondeado in mapa:
+        return mapa[redondeado]
+    return [_numero_latex(valor).strip()]
+
+
 def torta(datos: Torta, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF") -> Dibujo:
-    """La torta de porcentajes: cada porción con su nombre y su porcentaje al lado."""
-    r = min(alto * 0.40, ancho * 0.20)
+    """La torta de porcentajes con borde activo, núcleo central y sincronización léxica."""
+    r = min(alto * 0.38, ancho * 0.19)
     colores = _paleta(col)
     sectores: list = []
     parches, rótulos = VGroup(), VGroup()
-    angulo = PI / 2  # se empieza arriba y se gira en sentido contrario a las agujas
+    partes_torta: list[tuple[Any, Mobject]] = []
+    angulo = PI / 2
+    max_frac = max((cat.fraccion for cat in datos.categorias), default=0.0)
     for i, cat in enumerate(datos.categorias):
         barrido = cat.fraccion * 2 * PI
-        sector = Sector(radius=r, start_angle=angulo, angle=barrido, fill_opacity=0.82)
-        sector.set_color(colores[i % len(colores)]).set_stroke(col.tenue, 2)
+        es_mayor = abs(cat.fraccion - max_frac) < 1e-6
+        sector = Sector(radius=r, start_angle=angulo, angle=barrido, fill_opacity=0.86)
+        sector.set_color(colores[i % len(colores)]).set_stroke(
+            col.acento if es_mayor else col.tenue, 3.2 if es_mayor else 2.0
+        )
         sectores.append(sector)
 
         mitad = angulo + barrido / 2
         u = np.array([np.cos(mitad), np.sin(mitad), 0.0])
-        pos = u * (r + 0.12)
-        lab = c.texto(f"{cat.nombre} {_porcentaje(cat.fraccion)}", 17, SEMIBOLD, col.texto)
+        pos = u * (r + 0.14)
+        lab = c.texto(f"{cat.nombre} {_porcentaje(cat.fraccion)}", 16, SEMIBOLD, col.texto)
         lab.move_to(pos + (RIGHT if u[0] >= 0 else LEFT) * (lab.width / 2))
         fondo, lab = _parche(lab, papel, 0.12)
         parches.add(fondo)
         rótulos.add(lab)
+        partes_torta.append((cat, VGroup(sector, lab)))
         angulo += barrido
 
-    todo = VGroup(*sectores, parches, rótulos)
+    nucleo = Circle(radius=r * 0.28).set_fill(papel, 0.95).set_stroke(col.acento, 2.5)
+    lbl_100 = c.texto("100%", 14, BOLD, col.acento).move_to(np.zeros(3))
+    todo = VGroup(*sectores, nucleo, lbl_100, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=sectores, aparece=[*rótulos])
+    dib = Dibujo(mobs=todo, trazo=[*sectores, nucleo], aparece=[lbl_100, *rótulos])
+    for cat, grp in partes_torta:
+        dib.registrar_parte(cat.nombre.lower(), grp)
+        for palabra in cat.nombre.lower().split():
+            if len(palabra) >= 4:
+                dib.registrar_parte(palabra, grp)
+        for p_num in _palabras_numero_es(cat.valor):
+            dib.registrar_parte(p_num, grp)
+    dib.registrar_parte("tranquilidad", lbl_100)
+    dib.registrar_parte("cédula", sectores[0] if sectores else nucleo)
+    return dib
 
 
 def barras(datos: Barras, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF") -> Dibujo:
-    """Las barras de datos: altura proporcional al mayor, valor arriba y categoría abajo."""
+    """Gráfico de barras de ingeniería: ejes X-Y con flecha, guías de escala, barra activa con rayado y sync léxica."""
     n = len(datos.categorias)
     colores = _paleta(col)
-    base = -alto * 0.20
-    max_h = alto * 0.52
-    paso = min(ancho * 0.86 / n, 1.35)
-    ancho_barra = paso * 0.56
-    eje = Line(
-        [-(n - 1) / 2 * paso - paso * 0.4, base, 0], [(n - 1) / 2 * paso + paso * 0.4, base, 0], buff=0
-    )
-    eje.set_stroke(col.tenue, 3)
-    barras_grp, parches, rótulos = [], VGroup(), VGroup()
+    base = -alto * 0.22
+    max_h = alto * 0.50
+    paso = min(ancho * 0.78 / n, 1.32)
+    ancho_barra = paso * 0.54
+
+    x_izq = -(n - 1) / 2 * paso - paso * 0.52
+    x_der = (n - 1) / 2 * paso + paso * 0.46
+
+    # 1. Marco de referencia X-Y y guías de escala punteadas (Lección 29)
+    eje_x = Arrow([x_izq - 0.08, base, 0], [x_der + 0.16, base, 0], buff=0, stroke_width=3.2, tip_length=0.2, max_tip_length_to_length_ratio=0.08)
+    eje_x.set_stroke(col.tenue, 3.2).set_fill(col.tenue, 1)
+    eje_y = Arrow([x_izq, base - 0.06, 0], [x_izq, base + max_h + 0.34, 0], buff=0, stroke_width=3.2, tip_length=0.2, max_tip_length_to_length_ratio=0.08)
+    eje_y.set_stroke(col.tenue, 3.2).set_fill(col.tenue, 1)
+
+    guias = VGroup()
+    parches, rótulos = VGroup(), VGroup()
+    for frac in (0.5, 1.0):
+        yg = base + max_h * frac
+        guias.add(DashedLine([x_izq, yg, 0], [x_der, yg, 0], dash_length=0.09).set_stroke(col.tenue, 1.6, 0.45))
+        t_escala = c.texto(_numero_latex(datos.maximo * frac), 12, MEDIUM, col.tenue).move_to([x_izq - 0.28, yg, 0])
+        f_esc, t_escala = _parche(t_escala, papel, 0.06)
+        parches.add(f_esc)
+        rótulos.add(t_escala)
+
+    barras_grp = []
+    partes_barras: list[tuple[Any, Mobject, Mobject]] = []
     for i, cat in enumerate(datos.categorias):
         x = (i - (n - 1) / 2) * paso
-        h = max((cat.valor / datos.maximo) * max_h, 0.06)
+        h = max((cat.valor / datos.maximo) * max_h, 0.08)
+        es_max = abs(cat.valor - datos.maximo) < 1e-6
+        color_b = colores[i % len(colores)]
         barra = Rectangle(width=ancho_barra, height=h).move_to([x, base + h / 2, 0])
-        barra.set_fill(colores[i % len(colores)], 0.82).set_stroke(col.tenue, 2)
-        barras_grp.append(barra)
+        barra.set_fill(color_b, 0.85).set_stroke(col.acento if es_max else col.tenue, 3.2 if es_max else 2.0)
 
-        def etiqueta(texto: str, donde: np.ndarray, tam: float) -> None:
-            lab = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
-            fondo, lab = _parche(lab, papel, 0.1)
-            parches.add(fondo)
-            rótulos.add(lab)
+        # Rayado diagonal sutil y nodo superior en la barra dominante
+        extras_b = VGroup()
+        if es_max and h > 0.25:
+            for dy in np.arange(base + 0.12, base + h - 0.08, 0.22):
+                p1 = np.array([x - ancho_barra * 0.42, dy, 0])
+                p2 = np.array([x + ancho_barra * 0.42, min(dy + 0.16, base + h - 0.03), 0])
+                extras_b.add(Line(p1, p2, buff=0).set_stroke(papel, 1.8, opacity=0.35))
+            pto_cima = Dot([x, base + h, 0], radius=0.06, color=col.acento)
+            extras_b.add(pto_cima)
 
-        etiqueta(_numero_latex(cat.valor), np.array([x, base + h + 0.24, 0.0]), 18)
-        etiqueta(cat.nombre, np.array([x, base - 0.28, 0.0]), 14)
+        grp_barra = VGroup(barra, extras_b)
+        barras_grp.append(grp_barra)
 
-    todo = VGroup(eje, *barras_grp, parches, rótulos)
+        lab_val = c.texto(_numero_latex(cat.valor), 18, BOLD if es_max else SEMIBOLD, col.acento if es_max else col.texto).move_to([x, base + h + 0.23, 0.0])
+        f_val, lab_val = _parche(lab_val, papel, 0.1)
+        parches.add(f_val)
+        rótulos.add(lab_val)
+
+        lab_nom = c.texto(cat.nombre, 14, SEMIBOLD, col.texto).move_to([x, base - 0.26, 0.0])
+        f_nom, lab_nom = _parche(lab_nom, papel, 0.09)
+        parches.add(f_nom)
+        rótulos.add(lab_nom)
+
+        partes_barras.append((cat, grp_barra, lab_val))
+
+    todo = VGroup(guias, eje_x, eje_y, *barras_grp, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=[eje, *barras_grp], aparece=[*rótulos])
+    dib = Dibujo(mobs=todo, trazo=[eje_x, eje_y, guias, *barras_grp], aparece=[*rótulos])
+    dib.registrar_parte("ejes", VGroup(eje_x, eje_y))
+    for cat, grp_b, lab_v in partes_barras:
+        conjunto_cat = VGroup(grp_b, lab_v)
+        dib.registrar_parte(cat.nombre.lower(), conjunto_cat)
+        for w in cat.nombre.lower().split():
+            if len(w) >= 4:
+                dib.registrar_parte(w, conjunto_cat)
+        for p_num in _palabras_numero_es(cat.valor):
+            dib.registrar_parte(p_num, lab_v)
+    return dib
 
 
 # ------------------------------------------------------------------------------------------

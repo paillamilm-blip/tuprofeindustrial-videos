@@ -398,11 +398,11 @@ def crear_historia_clases(guion: Guion, destino: Path) -> Path:
         shadow_color=(0, 0, 0, 140),
     )
     d.text((btn_x0 + 36, 985), btn_txt, font=f_btn, fill=(15, 23, 42), anchor="lm")
-    d.text((540, 1045), "y coordinamos tu primera clase y diagnóstico", font=f_extra(27), fill=(15, 23, 42), anchor="mm")
+    d.text((540, 1045), "y coordinamos tu primera tutoría y diagnóstico", font=f_extra(27), fill=(15, 23, 42), anchor="mm")
 
     # 7. Footer institucional dentro de zona segura (Y <= 1220)
     d.text((540, 1150), "@tuprofeindustrial · Cupos limitados para este mes", font=f_extra(25), fill=(100, 116, 139), anchor="mm")
-    d.text((540, 1195), "Clases personalizadas 1 a 1 · $18.000 / hora", font=f_semi(23), fill=(148, 163, 184), anchor="mm")
+    d.text((540, 1195), "Tutorías personalizadas 1 a 1 · $20.000 / hora", font=f_semi(23), fill=(148, 163, 184), anchor="mm")
 
     img_comp = Image.alpha_composite(img, ov)
     _pegar_emoji(img_comp, _cargar_emoji("cohete.png", 38), bx0 - 5, 295)
