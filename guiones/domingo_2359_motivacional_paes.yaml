@@ -1,0 +1,98 @@
+titulo: |-
+  Mensaje 23:59:
+  El día llegó. Confía.
+materia: matematica
+nivel: Universidad
+camara: suave
+molde: dato_nocturno
+tema: consola_noche
+
+portada:
+  estilo: noche
+  titular: |-
+    EL DÍA LLEGÓ
+    CONFÍA EN TI
+
+gancho:
+  texto: "¿Sigues despierto pensando en la PAES?"
+  voz: "¿Sigues despierto a esta hora pensando en la PAES de mañana?"
+  tex: '\text{Esfuerzo} \times \text{Calma} = \text{Tu Mejor Versión}'
+  emoji: 🔥
+  visual:
+    tipo: barras
+    categorias:
+      - "Preparación 100"
+      - "Método 95"
+      - "Confianza 100"
+
+enunciado:
+  texto: "Mañana no vas a improvisar. Vas a demostrar todo el trabajo silencioso que ya hiciste."
+  voz: "Escúchame bien: mañana no vas a improvisar. Vas a demostrar todo tu trabajo silencioso."
+  destacar:
+    - "no vas a improvisar"
+    - "trabajo silencioso"
+
+datos:
+  - tex: '\text{Un puntaje no define tu valor}'
+    voz: "Recuerda que un puntaje no define tu inteligencia ni tu valor."
+
+pasos:
+  - nota: "1. Ya hiciste lo difícil"
+    tex: '\text{Progreso}(n) = 500 + 35n \implies V(10;\,850)'
+    voz: "Primero: cada ensayo, cada ejercicio difícil y cada hora de estudio ya sumó a tu favor."
+    destacar:
+      - 'V(10;\,850)'
+      - '850'
+    visual:
+      tipo: grafico_funcion
+      funcion: "500 + 35*x"
+      variable: "x"
+      rango: [0.0, 10.0]
+      marcar: [10.0]
+      eje_x: "Ensayos"
+      eje_y: "Dominio"
+
+  - nota: "2. Si te bloqueas, respira"
+    tex: '\text{Salta, recupera ritmo y vuelve}'
+    voz: "Segundo: si una pregunta te traba, respira, avanza y vuelve después."
+    destacar:
+      - 'recupera ritmo'
+    visual:
+      tipo: barras
+      categorias:
+        - "Calma 100"
+        - "Ritmo 85"
+        - "Pánico 10"
+
+  - nota: "3. Un paso a la vez"
+    tex: '\text{Confía en tu método y lee con calma}'
+    voz: "Y tercero: confía en tu método. Lee con calma y resuelve una pregunta a la vez."
+    destacar:
+      - 'Confía en tu método'
+    visual:
+      tipo: torta
+      categorias:
+        - "Método 40"
+        - "Calma 40"
+        - "Confianza 20"
+
+resultado:
+  tex: '\text{¡Vamos con todo en tu PAES 2027!}'
+  voz: "Estoy orgulloso de ti. Mañana sal a romperla. ¡Mucho éxito!"
+
+reto:
+  texto: "Comenta «VOY CON TODO» para decretar ese resultado"
+  voz: "Comenta voy con todo aquí abajo para decretar ese resultado, y a descansar."
+  emoji: 🚀
+
+historias:
+  encuesta:
+    badge: "23:59 · ADMISIÓN PAES 2027"
+    titulo: |-
+      ¡MAÑANA ES
+      TU GRAN DÍA!
+    pregunta: |-
+      Último chequeo antes de dormir:
+      ¿Cómo llegas a esta hora?
+    opcion_a: "Con nervios pero con fe"
+    opcion_b: "Listo para romperla"

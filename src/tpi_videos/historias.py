@@ -275,6 +275,9 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
     color_letra_a = (239, 68, 68) if es_error else tit_color_l2
     color_letra_b = (16, 185, 129) if es_error else (56, 189, 248)
 
+    op_a = re.sub(r"[\U00010000-\U0010ffff]", "", op_a).strip()
+    op_b = re.sub(r"[\U00010000-\U0010ffff]", "", op_b).strip()
+
     _rect_con_sombra(
         d,
         [80, 825, 1000, 925],
@@ -298,11 +301,22 @@ def crear_historia_encuesta(guion: Guion, destino: Path) -> Path:
     d.text((540, 995), op_b, font=f_extra(34), fill=(255, 255, 255), anchor="mm")
 
     # 7. Guía para el sticker interactivo (Y: 1085 a 1150)
+    es_motivacional = any(k in guion.titulo.lower() for k in ("mensaje", "ritual", "calma", "confía", "confia"))
+    sub_poll = (
+        "Tu esfuerzo de todo el año ya está hecho"
+        if es_motivacional
+        else "Más del 80% responde mal... ¿y tú?"
+    )
+    pie_poll = (
+        "@tuprofeindustrial · Mensaje completo en el Reel de hoy"
+        if es_motivacional
+        else "@tuprofeindustrial · Solución completa en el Reel de hoy"
+    )
     d.text((540, 1090), ">> VOTA EN EL STICKER CON TU PULGAR <<", font=f_black(30), fill=tit_color_l2, anchor="mm")
-    d.text((540, 1135), "Más del 80% responde mal... ¿y tú?", font=f_semi(27), fill=(148, 163, 184), anchor="mm")
+    d.text((540, 1135), sub_poll, font=f_semi(27), fill=(148, 163, 184), anchor="mm")
 
     # 8. Footer dentro de zona segura (Y <= 1220)
-    d.text((540, 1205), "@tuprofeindustrial · Solución completa en el Reel de hoy", font=f_extra(24), fill=(100, 116, 139), anchor="mm")
+    d.text((540, 1205), pie_poll, font=f_extra(24), fill=(100, 116, 139), anchor="mm")
 
     img_comp = Image.alpha_composite(img, ov)
     emoji_badge_nombre = paleta.get("badge_emoji", "cerebro.png")

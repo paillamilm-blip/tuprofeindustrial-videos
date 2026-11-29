@@ -63,6 +63,18 @@ TARGETS = [
         "web_carrusel_dir": None,
         "web_carrusel_sheet": None,
     },
+    {
+        "id": "Domingo 23:59",
+        "yaml": RAIZ / "guiones/domingo_2359_motivacional_paes.yaml",
+        "slug": "domingo-2359-motivacional-paes",
+        "alias": "DOMINGO-2359-motivacional-paes",
+        "web_cover_name": "DOMINGO-2359-portada-motivacional-paes.jpg",
+        "slot_dirs": [DIR_PUBLICAR_DOMINGO / "2359_motivacional_paes"],
+        "carrusel": False,
+        "carrusel_folder": None,
+        "web_carrusel_dir": None,
+        "web_carrusel_sheet": None,
+    },
 ]
 
 
