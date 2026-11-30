@@ -45,5 +45,24 @@ Los cambios de regla, signo o estado nunca deben ocurrir como un corte estático
 
 ---
 
-## 6. Proceso de Admisión Vigente
-- Todas las menciones, historias, carruseles y copys deben señalar formalmente: **`ADMISIÓN PAES 2027`**.
+## 6. Posicionamiento Oficial de Marca y Servicio
+- El término comercial único, obligatorio e invariable en cierres, historias, carruseles, web y copys es **«Tutorías personalizadas»** (`$20.000 / hora` y **«Programa Intensivo de Ingeniería»**).
+- Queda estrictamente prohibido utilizar expresiones genéricas como «clases particulares», «clases 1 a 1» o «tutorías 1 a 1».
+- Foco académico activo post-PAES: **Matemática, Física e Ingeniería** (exámenes universitarios, nivelación «Cálculo Cero» y refuerzo de media).
+
+---
+
+---
+
+## 7. Estrategia Dual de Canales (TikTok Blanco Limpio vs Instagram Consola)
+El motor separa el **molde narrativo** del **tema visual** para maximizar el algoritmo de cada red social:
+
+### A. TikTok (Top of Funnel — Alcance Masivo y Curiosidad en 20–30 s)
+- **Temas obligatorios:** `pizarra_acrilica` (datos, física/ingeniería real, molde `nadie_te_enseno`) o `cuaderno_del_profe` (hoja cuadriculada tipo apuntes, para moldes `mito_realidad`, `tres_errores` y `reto`).
+- **Regla de los primeros 0.5 s:** Portada ultra limpia en fondo blanco con **un solo foco visual gigante** (una ecuación o un dibujo claro + 2–3 palabras de alerta). Cero cajas recargadas ni flyers oscuros.
+- **Línea editorial:** Errores algebraicos universales (estilo 13k vistas) y cápsulas rápidas de *«¿Sabías que...?»* aplicadas a la vida real (matemática, física e ingeniería cotidiana).
+- **Bio/Copy TikTok:** Prohibido poner números de WhatsApp o `@` de otras redes en la bio mientras la cuenta esté bajo 1.000 seguidores.
+
+### B. Instagram Reels (Autoridad, Guardados y Conversión a Tutorías)
+- **Temas obligatorios:** Familia `consola_*` (`consola_pasos`, `consola_error`, `consola_mito`, `consola_reto`, `consola_noche` Blackprint).
+- **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 8 láminas con Slide 7 Formulario de Bolsillo y CTAs de palabra clave por DM hacia **Tutorías Personalizadas** y **Programas ($100k / $600k)**.

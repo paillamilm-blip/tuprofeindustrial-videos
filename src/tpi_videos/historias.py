@@ -86,73 +86,62 @@ def _rect_con_sombra(
 
 
 def _contexto_clases(guion: Guion) -> dict[str, Any]:
-    """Genera titular y argumentos de conversión adaptados a la materia y tema del video."""
-    texto_total = f"{guion.titulo} {guion.gancho.texto} {guion.enunciado.texto}".lower()
-    es_nocturno = "noche" in (guion.tema or "").lower() or "nocturno" in guion.titulo.lower() or "fractal" in texto_total
+    """Genera titular y argumentos de conversión adaptados a la materia y etapa post-PAES."""
+    texto_total = f"{guion.titulo} {guion.nivel} {guion.gancho.texto} {guion.enunciado.texto}".lower()
+    es_nocturno = "noche" in (guion.tema or "").lower() or "nocturno" in guion.titulo.lower()
 
-    if "tiempo" in texto_total or "45" in texto_total or "estrategia" in texto_total or "trampas" in texto_total:
+    if any(k in texto_total for k in ["derivad", "límite", "limite", "integral", "cadena", "sándwich", "sandwich", "cálculo", "calculo", "matriz", "matrices"]):
         return {
-            "t1": "¿TE FALTA TIEMPO",
-            "t2": "EN LOS ENSAYOS?",
+            "t1": "¿SALVANDO EXÁMENES",
+            "t2": "DE CÁLCULO Y ÁLGEBRA?",
             "items": [
-                ("objetivo.png", "Ingeniería de Tiempos PAES", "Regla de los 45s y técnica de descarte en 15 segundos."),
-                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
-                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
-                ("cien.png", "Control de ansiedad y estrategia", "Llega con seguridad total al día de la prueba."),
+                ("objetivo.png", "Exámenes Finales y Repetición", "Resolución guiada de certámenes reales de tu universidad."),
+                ("idea.png", "Tutorías personalizadas Online (Chile)", "Pizarra digital interactiva y apuntes PDF al instante."),
+                ("alerta.png", "Presencial a domicilio en Santiago", "Horarios intensivos adaptados a tu fecha de examen."),
+                ("cien.png", "Método analítico de Ingeniería", "Entiende el porqué sin memorizar recetas a ciegas."),
             ]
         }
-    if any(k in texto_total for k in ["geometría", "geometria", "volumen", "cono", "cilindro", "arista", "cubo", "triángulo", "pitágoras"]):
+    if any(k in texto_total for k in ["física", "fisica", "fuerza", "torque", "engranaje", "polea", "resorte", "péndulo", "pendulo", "mohr", "viga", "tanque", "tolva", "cañería"]):
         return {
-            "t1": "¿GEOMETRÍA Y VOLUMEN",
-            "t2": "TE QUITAN PUNTOS?",
+            "t1": "¿FÍSICA O RAMOS DE",
+            "t2": "INGENIERÍA DIFÍCILES?",
             "items": [
-                ("objetivo.png", "Geometría sin fórmulas de memoria", "Visualización espacial 3D y deducción lógica inmediata."),
-                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
-                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
-                ("cien.png", "Ensayos reales y resolución guiada", "Aprende los patrones que el DEMRE repite siempre."),
+                ("objetivo.png", "Mecánica, Fluidos y Ciencias Base", "Explicado paso a paso por Ingeniero Industrial."),
+                ("idea.png", "Tutorías personalizadas Online (Chile)", "Pizarra digital interactiva y apuntes PDF al instante."),
+                ("alerta.png", "Presencial a domicilio en Santiago", "Acompañamiento real para certámenes y controles."),
+                ("cien.png", "Nivelación de Verano (Mechones)", "Llega blindado a tu primer semestre universitario."),
             ]
         }
-    if any(k in texto_total for k in ["función", "funcion", "parábola", "parabola", "vértice", "vertice", "álgebra", "algebra", "inecuación", "viète"]):
+    if any(k in texto_total for k in ["geometría", "geometria", "volumen", "cono", "cilindro", "silo", "arista", "cubo", "triángulo", "pitágoras", "vector"]):
         return {
-            "t1": "¿TE CUESTA ÁLGEBRA",
-            "t2": "Y FUNCIONES PAES?",
+            "t1": "¿GEOMETRÍA 3D, ÁLGEBRA",
+            "t2": "O VECTORES COMPLEJOS?",
             "items": [
-                ("objetivo.png", "Asegura Álgebra y Funciones M1", "Domina cuadráticas, inecuaciones y modelamiento."),
-                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
-                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
-                ("cien.png", "Ensayos reales y resolución guiada", "Descartes rápidos para no perder tiempo DEMRE."),
-            ]
-        }
-    if any(k in texto_total for k in ["porcentaje", "fracción", "fracciones", "potencia", "raíz", "raices"]):
-        return {
-            "t1": "¿CAES EN TRAMPAS",
-            "t2": "DE NÚMEROS Y BASES?",
-            "items": [
-                ("objetivo.png", "Bases sólidas para 800+ puntos", "Porcentajes inversos, potencias y raíces sin caer."),
-                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
-                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
-                ("cien.png", "Ensayos reales y resolución guiada", "Resolución paso a paso y diagnóstico continuo."),
+                ("objetivo.png", "Visualización espacial sin memoria", "Deducción lógica inmediata para colegio y universidad."),
+                ("idea.png", "Tutorías personalizadas Online (Chile)", "Pizarra digital interactiva y apuntes PDF al instante."),
+                ("alerta.png", "Presencial a domicilio en Santiago", "Refuerzo escolar, globales y nivelación universitaria."),
+                ("cien.png", "Diagnóstico y plan a tu medida", "Avanzamos directo en las bases que necesitas dominar."),
             ]
         }
     if es_nocturno:
         return {
-            "t1": "¿PREPARAS PAES M2",
-            "t2": "PARA INGENIERÍA?",
+            "t1": "¿ENTRAS A INGENIERÍA",
+            "t2": "O SALVAS EL SEMESTRE?",
             "items": [
-                ("objetivo.png", "Especialización PAES M1 y M2", "Profundidad analítica y rigor matemático real."),
-                ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
-                ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
-                ("cien.png", "Tutoría de alto rendimiento", "Enfocado en carreras STEM e Ingeniería."),
+                ("objetivo.png", "Nivelación Cálculo Cero y Exámenes", "Matemática, Física e Ingeniería con rigor real."),
+                ("idea.png", "Tutorías personalizadas Online (Chile)", "Pizarra digital interactiva y apuntes PDF al instante."),
+                ("alerta.png", "Presencial a domicilio en Santiago", "A domicilio o lugar a convenir a tu propio ritmo."),
+                ("cien.png", "Tutorías personalizadas de alto nivel", "Programa individual o Intensivo de Ingeniería."),
             ]
         }
     return {
-        "t1": "¿BUSCAS 800+ EN",
-        "t2": "MATEMÁTICA PAES?",
+        "t1": "¿NECESITAS APOYO EN",
+        "t2": "MATE, FÍSICA O CÁLCULO?",
         "items": [
-            ("objetivo.png", "Método enfocado en trampas PAES", "Aprende los atajos y patrones que el DEMRE repite."),
-            ("idea.png", "Modalidad Online en vivo (Todo Chile)", "Pizarra digital interactiva y clases grabadas."),
-            ("alerta.png", "Presencial en toda la RM", "A domicilio o lugar a convenir con horarios a tu ritmo."),
-            ("cien.png", "Ensayos reales y resolución guiada", "Resolución paso a paso y diagnóstico continuo."),
+            ("objetivo.png", "Universidad, Nivelación y Media", "Cálculo, Álgebra, Física y refuerzo de fin de año."),
+            ("idea.png", "Tutorías personalizadas Online (Chile)", "Pizarra digital interactiva y apuntes PDF al instante."),
+            ("alerta.png", "Presencial a domicilio en Santiago", "Plan de estudio adaptado a tu ritmo y objetivos."),
+            ("cien.png", "Método del Ingeniero sin rodeos", "Claridad total desde la primera sesión."),
         ]
     }
 
@@ -353,7 +342,7 @@ def crear_historia_clases(guion: Guion, destino: Path) -> Path:
     d = ImageDraw.Draw(ov)
 
     # 3. Badge e indicador de secuencia (Y >= 280)
-    badge_txt = "ADMISIÓN PAES 2027"
+    badge_txt = "TUTORÍAS PERSONALIZADAS"
     f_b = f_extra(30)
     bbox = f_b.getbbox(badge_txt)
     tw = bbox[2] - bbox[0]
@@ -396,8 +385,8 @@ def crear_historia_clases(guion: Guion, destino: Path) -> Path:
         y_pos += 85
 
     # 6. Botón de Acción tipo Sticker DM en zona del pulgar (Y: 925 a 1085)
-    btn_txt = "RESPONDE «PAES» A ESTA HISTORIA"
-    f_btn = f_black(32)
+    btn_txt = "RESPONDE «TUTORÍA» A ESTA HISTORIA"
+    f_btn = f_black(31)
     bbox_btn = f_btn.getbbox(btn_txt)
     w_btn = bbox_btn[2] - bbox_btn[0]
     total_btn = w_btn + 40 + 16
@@ -412,11 +401,11 @@ def crear_historia_clases(guion: Guion, destino: Path) -> Path:
         shadow_color=(0, 0, 0, 140),
     )
     d.text((btn_x0 + 36, 985), btn_txt, font=f_btn, fill=(15, 23, 42), anchor="lm")
-    d.text((540, 1045), "y coordinamos tu primera tutoría y diagnóstico", font=f_extra(27), fill=(15, 23, 42), anchor="mm")
+    d.text((540, 1045), "y coordinamos tu primera tutoría personalizada", font=f_extra(27), fill=(15, 23, 42), anchor="mm")
 
     # 7. Footer institucional dentro de zona segura (Y <= 1220)
     d.text((540, 1150), "@tuprofeindustrial · Cupos limitados para este mes", font=f_extra(25), fill=(100, 116, 139), anchor="mm")
-    d.text((540, 1195), "Tutorías personalizadas 1 a 1 · $20.000 / hora", font=f_semi(23), fill=(148, 163, 184), anchor="mm")
+    d.text((540, 1195), "Tutorías personalizadas · $20.000 / hora", font=f_semi(23), fill=(148, 163, 184), anchor="mm")
 
     img_comp = Image.alpha_composite(img, ov)
     _pegar_emoji(img_comp, _cargar_emoji("cohete.png", 38), bx0 - 5, 295)

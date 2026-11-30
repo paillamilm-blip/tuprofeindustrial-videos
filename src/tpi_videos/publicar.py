@@ -321,11 +321,11 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
             "- Acción: Comparte el Reel recién publicado a tus historias con el texto:",
             '  "El 60% se equivoca con esto... Mira la explicación paso a paso en el reel de hoy 👇"',
             "",
-            "### 3. Historia Clases Particulares PAES",
+            "### 3. Historia Tutorías Personalizadas",
             "- Imagen: `historia_02_clases.png`",
-            "- Beneficios: Online para todo Chile · Presencial en toda la Región Metropolitana.",
+            "- Beneficios: Online para todo Chile · Presencial en Santiago.",
             "- Acción: Sube la imagen y agrega el sticker de respuesta / DM:",
-            '  "Responde «PAES» a esta historia y te envío horarios y cupos disponibles 📩"',
+            '  "Responde «TUTORÍA» a esta historia y te envío horarios y cupos disponibles 📩"',
             "",
         ]
     )
