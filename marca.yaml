@@ -72,8 +72,8 @@ cama:
   estilo: "motivado"             # Modo Bestia: sintetizador enérgico y continuo por defecto
 
 cierre:
-  texto: "Tutorías personalizadas · Mate, Física e Ingeniería · Escríbeme por interno"
-  voz: "Si necesitas tutorías personalizadas de Matemática, Física o Ingeniería, escríbeme por interno o entra al enlace de mi perfil."
+  texto: "Guárdalo para tu examen · Compártelo con quien esté en este ramo"
+  voz: "Guarda este video para tu examen y compártelo con quien esté dando este ramo."
   emoji: ""
 
 subtitulos:         # estilo CapCut

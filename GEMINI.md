@@ -45,9 +45,11 @@ Los cambios de regla, signo o estado nunca deben ocurrir como un corte estático
 
 ---
 
-## 6. Posicionamiento Oficial de Marca y Servicio
-- El término comercial único, obligatorio e invariable en cierres, historias, carruseles, web y copys es **«Tutorías personalizadas»** (`$20.000 / hora` y **«Programa Intensivo de Ingeniería»**).
+## 6. Posicionamiento Oficial de Marca y Regla de Precios (Embudo en 2 Capas)
+- El término comercial único, obligatorio e invariable en historias, carruseles, web y copys es **«Tutorías personalizadas»** y **«Programa Intensivo de Ingeniería»**.
 - Queda estrictamente prohibido utilizar expresiones genéricas como «clases particulares», «clases 1 a 1» o «tutorías 1 a 1».
+- **Cero Precios Públicos en Redes (Lección 41 / Lección 7):** Queda terminantemente prohibido mostrar precios (`$20.000`, `$100.000`, `$600.000`, signo `$` + monto o `Valor:`) en videos, audio, subtítulos, portadas, láminas de carrusel, historias o comentarios fijados de TikTok e Instagram (evita penalización OCR/NLP por contenido comercial y protege la conversión por DM). Los valores se entregan exclusivamente en **Capa 2 privada** (mensajes DM/WhatsApp y sitio web oficial).
+- **Cierre Hablado 100% Orgánico:** El cierre de `marca.yaml` y de los videos jamás vende ni menciona links/redes externas; usa gatillos algorítmicos puros (*Guardar para el examen + Compartir*).
 - Foco académico activo post-PAES: **Matemática, Física e Ingeniería** (exámenes universitarios, nivelación «Cálculo Cero» y refuerzo de media).
 
 ---
@@ -66,3 +68,9 @@ El motor separa el **molde narrativo** del **tema visual** para maximizar el alg
 ### B. Instagram Reels (Autoridad, Guardados y Conversión a Tutorías)
 - **Temas obligatorios:** Familia `consola_*` (`consola_pasos`, `consola_error`, `consola_mito`, `consola_reto`, `consola_noche` Blackprint).
 - **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 8 láminas con Slide 7 Formulario de Bolsillo y CTAs de palabra clave por DM hacia **Tutorías Personalizadas** y **Programas ($100k / $600k)**.
+
+---
+
+## 8. Estándar Canónico de Animación y Paso a Paso (Lecciones 38 y 39)
+- **Marco TPI Intacto (Lección 38):** Mantener siempre tarjetas, bordes y marca (`ANCHO_UTIL = 7.6`); animar internamente con código de color sincronizado (ecuación ↔ dibujo), piezas físicas móviles y prueba-error visual.
+- **Paso a Paso Canónico (Lección 39):** En ejercicios de desarrollo (`consola_pasos` / `pizarra_acrilica`), mostrar fórmulas en **cascada vertical** (fórmula → reemplazo en color → resultado en caja verde), mantener el **diagrama superior fijo estampando resultados parciales**, usar etiqueta compacta de etapa y cerrar con **tarjeta de RESUMEN** para maximizar guardados.
