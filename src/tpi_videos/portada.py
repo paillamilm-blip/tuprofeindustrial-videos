@@ -500,8 +500,15 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     paleta = PALETAS.get(nombre_paleta, PALETAS.get(paleta_tema, PALETAS["cian"]))
 
     # En TikTok Blanco Limpio (pizarra_acrilica / cuaderno_del_profe) rige la Regla 0,5 s minimalista sin cajas
-    if nombre_paleta in ("pizarra_acrilica", "cuaderno_del_profe") or paleta.get("modo_claro"):
-        return _crear_portada_tiktok_limpia(carpeta, guion, paleta, f_black, f_extra, f_semi)
+    # (el color de acento lo toma de cfg.estilo dentro de _crear_portada_tiktok_limpia)
+    tema_limpio = (guion.tema or "").lower().strip()
+    if (
+        tema_limpio in ("pizarra_acrilica", "cuaderno_del_profe")
+        or nombre_paleta in ("pizarra_acrilica", "cuaderno_del_profe")
+        or paleta.get("modo_claro")
+    ):
+        paleta_clara = PALETAS.get(tema_limpio, PALETAS["pizarra_acrilica"]) if not paleta.get("modo_claro") else paleta
+        return _crear_portada_tiktok_limpia(carpeta, guion, paleta_clara, f_black, f_extra, f_semi)
 
     # 2. Fondo base dinámico y resplandor radial
     img = _fondo_base(paleta, cfg.fondo if cfg else None)

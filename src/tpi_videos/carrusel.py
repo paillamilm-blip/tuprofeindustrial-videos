@@ -231,7 +231,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     rutas: list[Path] = []
 
     materia_tag = "PAES M1 · DEMRE" if "paes" in guion.titulo.lower() else f"CERTAMEN · {guion.materia.upper()}"
-    TOTAL_SLIDES = 8
+    TOTAL_SLIDES = 9
 
     # ──────────────────────────────────────────────────────────────────────────
     # LÁMINA 1: PORTADA // HOJA DE DESARROLLO (ZONA SEGURA 3:4)
@@ -602,20 +602,72 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # ──────────────────────────────────────────────────────────────────────────
     # LÁMINA 8: RETO COMUNITARIO // LLAMADO A LA ACCIÓN POR DM
     # ──────────────────────────────────────────────────────────────────────────
+    # ──────────────────────────────────────────────────────────────────────────
+    # LÁMINA 8: ACERTIJO DEL DÍA (IMÁN DE COMENTARIOS)
+    # ──────────────────────────────────────────────────────────────────────────
+    im_ac, d_ac = _crear_lienzo_base()
+    _dibujar_cabecera(im_ac, d_ac, f_extra, f_semi, "DESAFÍO RÁPIDO · PIENSA ANTES DE VER", "ACERTIJO")
+
+    d_ac.text((95, 185), "08 // ACERTIJO DEL DÍA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d_ac.text((95, 240), "¿PUEDES RESOLVERLO?", font=f_black(48), fill=COLOR_DARK, anchor="lm")
+
+    reto_texto = (
+        guion.reto.texto
+        if hasattr(guion, "reto") and guion.reto and guion.reto.texto
+        else "¿Cuál es el resultado exacto? Déjalo en comentarios."
+    )
+    d_ac.rounded_rectangle([95, 315, ANCHO - 95, 760], radius=22, fill=(255, 255, 255, 252), outline=COLOR_TEAL, width=3)
+    d_ac.rounded_rectangle([95, 315, 107, 760], radius=4, fill=COLOR_TEAL)
+    d_ac.text((135, 365), "RETO EN 15 SEGUNDOS", font=f_extra(20), fill=COLOR_TEAL, anchor="lm")
+
+    import textwrap
+    lineas_reto = textwrap.wrap(reto_texto, width=34)[:5]
+    d_ac.multiline_text(
+        (135, 435),
+        "\n".join(lineas_reto),
+        font=f_black(34),
+        fill=COLOR_DARK,
+        spacing=14,
+    )
+
+    pista_txt = (
+        (guion.resultado.texto or "").strip()
+        or "Aplica la regla del Formulario de la lámina anterior."
+    )
+    d_ac.rounded_rectangle([95, 800, ANCHO - 95, 1020], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 130), width=2)
+    d_ac.text((135, 845), "PISTA CLAVE DEL PROFE", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    lineas_pista = textwrap.wrap(pista_txt, width=48)[:3]
+    d_ac.multiline_text((135, 885), "\n".join(lineas_pista), font=f_semi(24), fill=COLOR_DARK, spacing=10)
+
+    d_ac.rounded_rectangle([95, 1055, ANCHO - 95, 1150], radius=16, fill=(23, 34, 40, 255))
+    d_ac.text(
+        (ANCHO // 2, 1102),
+        "Escribe tu respuesta abajo (sin mirar los comentarios)",
+        font=f_extra(21),
+        fill=(45, 212, 191),
+        anchor="mm",
+    )
+
+    _dibujar_pie(d_ac, f_extra, f_semi, 8, TOTAL_SLIDES)
+    p_ac = salida_carrusel / "slide_08_acertijo.png"
+    im_ac.convert("RGB").save(p_ac, quality=95)
+    rutas.append(p_ac)
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # LÁMINA 9: CTA COMUNIDAD Y DM
+    # ──────────────────────────────────────────────────────────────────────────
     im8, d8 = _crear_lienzo_base()
-    _dibujar_cabecera(im8, d8, f_extra, f_semi, "TU PROFE PARTICULAR DE INGENIERÍA", "DESCARGA GRATIS")
+    _dibujar_cabecera(im8, d8, f_extra, f_semi, "TU PROFE DE INGENIERÍA", "DESCARGA GRATIS")
 
-    d8.text((95, 185), "08 // RETO Y COMUNIDAD · DM", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
-    d8.text((95, 240), "¿PUDISTE CON EL RETO?", font=f_black(46), fill=COLOR_DARK, anchor="lm")
+    d8.text((95, 185), "09 // COMUNIDAD Y DM", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d8.text((95, 240), "¿PUDISTE CON EL ACERTIJO?", font=f_black(44), fill=COLOR_DARK, anchor="lm")
 
-    # Tarjeta de reto interactivo (Aumenta comentarios en +36%)
-    reto_texto = guion.reto.texto if hasattr(guion, "reto") and guion.reto else "¿Cuál es tu resultado? Déjalo en comentarios."
+    # Tarjeta de interacción
     d8.rounded_rectangle([95, 305, ANCHO - 95, 520], radius=18, fill=(255, 255, 255, 250), outline=COLOR_LINE, width=1)
     d8.rounded_rectangle([95, 305, 103, 520], radius=4, fill=COLOR_TEAL)
-    d8.text((130, 345), "✍️  TU TURNO DE RESOLVER (+36% INTERACCIÓN)", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
-    d8.text((130, 400), reto_texto[:68], font=f_semi(22), fill=COLOR_DARK, anchor="lm")
-    d8.text((130, 445), reto_texto[68:136] if len(reto_texto) > 68 else "", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
-    d8.text((130, 490), "👉 Comenta abajo tu respuesta antes de ver los comentarios.", font=f_extra(18), fill=COLOR_ERROR, anchor="lm")
+    d8.text((130, 345), "✍️  GUARDA Y COMPARTE ESTE MÉTODO", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d8.text((130, 405), "Envíale este carrusel a tu compañero de ramo.", font=f_semi(23), fill=COLOR_DARK, anchor="lm")
+    d8.text((130, 465), "👉 Cuéntanos en comentarios cómo te fue con el acertijo.", font=f_extra(19), fill=COLOR_ERROR, anchor="lm")
 
     # Caja interactiva para DM (+202% comentarios con keyword)
     d8.rounded_rectangle([95, 550, ANCHO - 95, 800], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 140), width=2)
@@ -638,8 +690,8 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     d8.text((130, 1040), "Exámenes universitarios, nivelación de contenidos y enseñanza media.", font=f_extra(21), fill=(45, 212, 191), anchor="lm")
     d8.text((130, 1095), "Escribe «TUTORÍA» por mensaje interno para evaluar tu nivel y coordinar.", font=f_med(19), fill=(148, 163, 184), anchor="lm")
 
-    _dibujar_pie(d8, f_extra, f_semi, 8, TOTAL_SLIDES)
-    p8 = salida_carrusel / "slide_08_cta_dm.png"
+    _dibujar_pie(d8, f_extra, f_semi, 9, TOTAL_SLIDES)
+    p8 = salida_carrusel / "slide_09_cta_dm.png"
     im8.convert("RGB").save(p8, quality=95)
     rutas.append(p8)
 

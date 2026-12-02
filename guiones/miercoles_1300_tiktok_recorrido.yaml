@@ -1,0 +1,64 @@
+titulo: |-
+  ¿Sabías que...?
+  El Mito del Recorrido
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: pizarra_acrilica
+rotulo: DATO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+portada:
+  estilo: morado
+  alerta: "¿SABÍAS QUE...?"
+  pregunta: "f(x) = x² + 3"
+  pie: "NO TIENE NEGATIVOS"
+
+gancho:
+  texto: "¿Sabías que x² + 3 prohíbe infinitos números?"
+  voz: "¿Sabías que una función sin raíz ni fracción igual puede tener prohibidos infinitos resultados?"
+  tex: 'f(x) = x^2 + 3'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2 + 3"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.0, 3.0]
+    marcar: [0.0]
+
+enunciado:
+  texto: "El porqué visual de su recorrido real:"
+  voz: "En segundos ves por qué esta parábola nunca baja del tres."
+  destacar:
+    - "nunca baja del tres"
+
+pasos:
+  - nota: "1. En los reales, x² siempre es ≥ 0"
+    tex: 'x^2 \geq 0 \implies x^2 + 3 \geq 3'
+    voz: "Todo número al cuadrado es cero o positivo; al sumar tres, la altura mínima es tres."
+    destacar:
+      - 'x^2 + 3 \geq 3'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 + 3"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+      marcar: [0.0]
+      movimiento: area
+      desde: -2.5
+      hasta: 2.5
+
+resultado:
+  tex: '\operatorname{Rec}(f) = [3, +\infty['
+  voz: "Por eso su recorrido parte en tres cerrado hasta el infinito."
+  destello: true
+
+reto:
+  texto: "¿Cuál es el recorrido de g(x) = −x² + 4?"
+  voz: "Haz la prueba: ¿cuál es el recorrido de menos equis al cuadrado más cuatro? Te leo."
