@@ -411,12 +411,29 @@ def _crear_portada_tiktok_limpia(
         mitad = len(palabras) // 2
         return " ".join(palabras[:mitad]) + "\n" + " ".join(palabras[mitad:])
 
-    # 1. Gancho superior en rojo de alto impacto (estilo «¿SABÍAS QUE...?», legible en miniatura 3x3)
+    # Color de acento adaptado a los 6 estilos oficiales (alto contraste sobre fondo blanco)
+    acento_por_estilo = {
+        "rojo": (185, 28, 28),      # consola_error
+        "error": (185, 28, 28),
+        "azul": (2, 132, 199),      # consola_pasos
+        "pasos": (2, 132, 199),
+        "morado": (126, 34, 206),   # consola_mito
+        "mito": (126, 34, 206),
+        "verde": (21, 128, 61),     # consola_reto
+        "reto": (21, 128, 61),
+        "ambar": (180, 83, 9),      # consola_noche
+        "noche": (180, 83, 9),
+        "pizarra_acrilica": (185, 28, 28),
+    }
+    estilo_cfg = (cfg.estilo if cfg and cfg.estilo else "pizarra_acrilica").strip().lower()
+    acento_color = acento_por_estilo.get(estilo_cfg, (185, 28, 28))
+
+    # 1. Gancho superior de alto impacto con el color del estilo (legible en miniatura 3x3)
     alerta_raw = (cfg.alerta if cfg and cfg.alerta else "¿SABÍAS QUE...?").strip().upper()
     alerta_multi = _dos_lineas(alerta_raw)
     linea_larga_al = max(alerta_multi.splitlines(), key=len)
     f_al = _fuente_adaptada(linea_larga_al, f_black, tam_inicial=86, max_ancho=940, min_tam=44)
-    d.multiline_text((540, 580), alerta_multi, font=f_al, fill=(185, 28, 28), anchor="mm", align="center", spacing=14)
+    d.multiline_text((540, 580), alerta_multi, font=f_al, fill=acento_color, anchor="mm", align="center", spacing=14)
 
     # 2. Foco visual único gigante al centro (expresión matemática enorme, sin cortar)
     foco_txt = (
@@ -428,14 +445,13 @@ def _crear_portada_tiktok_limpia(
     d.text((540, 865), foco_txt, font=f_foco, fill=(15, 23, 42), anchor="mm")
 
     # 3. Barra de acento + remate grande debajo (2 líneas máx., legible desde el feed)
-    acento_rgb = paleta.get("titular_l2_fill", (37, 99, 235))
-    d.rounded_rectangle([390, 1005, 690, 1017], radius=6, fill=(*acento_rgb[:3], 255))
+    d.rounded_rectangle([390, 1005, 690, 1017], radius=6, fill=(*acento_color, 255))
 
     sub_txt = (cfg.pie if cfg and cfg.pie else "¿Cuál es el resultado exacto?").strip().upper()
     sub_multi = _dos_lineas(sub_txt)
     linea_larga_sub = max(sub_multi.splitlines(), key=len)
     f_sub = _fuente_adaptada(linea_larga_sub, f_black, tam_inicial=62, max_ancho=920, min_tam=32)
-    d.multiline_text((540, 1145), sub_multi, font=f_sub, fill=(185, 28, 28), anchor="mm", align="center", spacing=12)
+    d.multiline_text((540, 1145), sub_multi, font=f_sub, fill=acento_color, anchor="mm", align="center", spacing=12)
 
     # 4. Firma discreta en zona segura
     f_brand = f_semi(30)
