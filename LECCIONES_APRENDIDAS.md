@@ -69,7 +69,7 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
 4. **Auditoría automática en `./tpi doctor` y `pruebas/test_blindaje_grilla.py`:** El motor falla en preflight si reaparece un precio con `$` en `carrusel.py`, `historias.py`, `marca.yaml` o en los comentarios/copies públicos de IG y TikTok en `grilla-data.ts`.
 
 
-## Lección 40 — Doctrina de Escena Fija, Micro-Movimiento Sutil en Componentes y Portada TikTok 0,5 s
+## Lección 42 — Doctrina de Escena Fija, Micro-Movimiento Sutil en Componentes y Portada TikTok 0,5 s
 
 **Fecha:** 2026-11-30  
 **Disparada por:** Revisión directa de Matías sobre `lunes-1300-ig-dominio-real.mp4` (mareo por saltos verticales de cámara en `mito_realidad` + `suave`) y `lunes-1300-tiktok-dominio-real` (exceso de texto cortado en portada/gancho).
@@ -83,7 +83,7 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
 3. **Portada y Gancho de TikTok (`pizarra_acrilica`):** Cumplen estrictamente la Regla de los primeros 0,5 s: fondo blanco limpio sin cajas recargadas, **2 a 3 palabras de alerta en 1 línea** y **1 único foco visual gigante** (la expresión matemática íntegra sin partir líneas).
 
 
-## Lección 42 — Música Propia (Flow Music), Outro de 2 s y Respaldo Automático de Gemini TTS
+## Lección 43 — Música Propia (Flow Music), Outro de 2 s y Respaldo Automático de Gemini TTS
 
 **Fecha:** 2026-12-01  
 **Disparada por:** Producción en serie para institución (6 estilos con pistas de Google Flow Music) y agotamiento de cuota diaria en `gemini-3.8-flash-tts` / `3.1-flash-tts-preview`.

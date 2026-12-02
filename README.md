@@ -447,9 +447,8 @@ tpi                   lanzador de comandos
 - **El panel** solo escucha en tu propio Mac (`127.0.0.1`) y solo muestra lo que está en `salida/` y tus
   stickers y fondos; nunca tu clave. Hace un video a la vez: mientras trabaja, el resto del panel sigue
   respondiendo y puedes cancelar.
-- **Voz:** por defecto usa las voces neurales de Microsoft vía `edge-tts` (gratis, requiere internet). Es un
-  servicio no oficial: si el canal crece o se monetiza, conviene pasar a Azure Speech, que tiene las mismas
-  voces chilenas con licencia comercial (ver [docs/PLAN.md](docs/PLAN.md)).
+- **Voz:** por defecto usa **Gemini TTS (`Charon`)** con entonación de profesor chileno cercano y respaldo automático entre modelos (`3.8-flash-tts` → `2.5-flash-preview-tts`); si no hay cuota, puedes usar `--voz edge` como respaldo temporal.
+- **Familia oficial de 6 estilos:** `consola_pasos`, `consola_error`, `pizarra_acrilica`, `consola_mito`, `consola_reto` y `consola_noche` (los temas antiguos están archivados en `src/tpi_videos/plantillas/temas/archivo/`). Los carruseles de IG generan **8 láminas** (incluyendo el Formulario de Bolsillo).
 - **Whisper** se usa cuando la voz no trae marcas de tiempo (`--voz gtts`, `tpi subtitular`). La primera vez
   descarga su modelo (~140 MB).
 - **IA (Gemini):** con la cuenta gratuita, Google puede usar lo que envías para mejorar sus productos. Para
