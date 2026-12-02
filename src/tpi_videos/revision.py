@@ -244,7 +244,10 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
         avisos.append(Aviso("sugerencia", "duración", f"~{segundos:.0f} s es muy corto; ¿falta algún paso?"))
 
     # El dibujo acompaña la explicación: en un ejercicio, el mismo dibujo en cada paso que se puede ver.
-    tiene_visual = any(p.visual is not None for p in guion.pasos) or (guion.gancho.visual is not None)
+    tiene_visual = (
+        any(p.visual is not None or p.halo or p.resaltar_cambio for p in guion.pasos)
+        or (guion.gancho.visual is not None)
+    )
     if not tiene_visual:
         avisos.append(
             Aviso(

@@ -1,0 +1,95 @@
+titulo: |-
+  Dominio paso a paso:
+  raíz y denominador
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: consola_pasos
+rotulo: FUNCIONES
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Academic Focus.mp3"
+
+portada:
+  estilo: azul
+  badge: "FUNCIONES · DOMINIO"
+  titular: |-
+    DOMINIO
+    PASO A PASO
+  pregunta: "f(x) = √(6 − x) / (x² − 4)"
+  alerta: "3 PASOS, CERO ERRORES"
+  detalle: "Dom(f) = ]−∞, 6] − {−2, 2}"
+  pie: "Análisis preliminar de una función"
+
+gancho:
+  texto: "El dominio en 3 pasos"
+  voz: "¿Raíz y fracción en la misma función? Calculamos su dominio en tres pasos."
+  tex: 'f(x) = \frac{\sqrt{6 - x}}{x^2 - 4}'
+
+enunciado:
+  texto: "Determina el dominio real de f(x) = √(6 − x) / (x² − 4)."
+  voz: "Determina el dominio real de raíz de seis menos equis, partido en equis al cuadrado menos cuatro."
+  destacar:
+    - "dominio real"
+    - "√(6 − x) / (x² − 4)"
+
+pasos:
+  - nota: "1. Raíz de índice par ≥ 0"
+    tex: '6 - x \geq 0 \implies x \leq 6'
+    voz: "Paso uno: lo que está dentro de la raíz debe ser cero o positivo. Seis menos equis mayor o igual a cero, entonces equis es menor o igual a seis."
+    destacar:
+      - 'x \leq 6'
+    visual:
+      tipo: recta
+      extremo_a: 6.0
+      incluye_a: true
+      derecha: false
+
+  - nota: "2. Denominador ≠ 0"
+    tex: 'x^2 - 4 \neq 0 \implies x \neq \pm 2'
+    voz: "Paso dos: el denominador no puede ser cero. Equis al cuadrado menos cuatro distinto de cero, así que equis no puede ser dos ni menos dos."
+    destacar:
+      - 'x \neq \pm 2'
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(6 - x)/(x**2 - 4)"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.5, 6.0]
+      marcar: [6.0]
+
+  - nota: "3. Juntamos ambas condiciones"
+    tex: 'x \leq 6 \;\text{ y }\; x \neq -2,\, 2'
+    voz: "Paso tres: juntamos las dos condiciones. Todo número hasta el seis, quitando el menos dos y el dos."
+    destacar:
+      - 'x \neq -2,\, 2'
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(6 - x)/(x**2 - 4)"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.5, 6.0]
+      marcar: [6.0]
+
+resultado:
+  tex: '\operatorname{Dom}(f) = \left]-\infty, 6\right] - \{-2, 2\}'
+  voz: "El dominio va desde menos infinito hasta seis cerrado, sin el menos dos ni el dos."
+  destello: true
+
+resumen:
+  titulo: "DOMINIO EN 3 PASOS"
+  voz: "Raíz par mayor o igual a cero, denominador distinto de cero, y luego juntas."
+  duracion: 3.5
+  tarjetas:
+    - titulo: "1. RAÍZ DE ÍNDICE PAR"
+      tex: '\sqrt{g(x)} \implies g(x) \geq 0'
+    - titulo: "2. DENOMINADOR"
+      tex: '\frac{1}{h(x)} \implies h(x) \neq 0'
+    - titulo: "3. INTERSECCIÓN"
+      tex: '\text{Dom} = C_1 \cap C_2'
+
+reto:
+  texto: "¿Cuál es el dominio de g(x) = √(x + 1) / (x² − 9)?"
+  voz: "Ahora tú: ¿cuál es el dominio de raíz de equis más uno, partido en equis al cuadrado menos nueve?"

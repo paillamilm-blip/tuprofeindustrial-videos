@@ -58,7 +58,7 @@ class CatalogoTest(unittest.TestCase):
         recetas = cargar_recetas()
         self.assertEqual(
             {k for k, r in recetas.items() if r.tapar_resultado == "tapada"},
-            {"mito_realidad", "reto", "nadie_te_enseno"},
+            {"mito_realidad", "reto", "nadie_te_enseno", "dato_nocturno"},
         )
 
     def test_clave_desconocida_dice_cuales_son(self):

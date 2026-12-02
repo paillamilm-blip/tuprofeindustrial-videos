@@ -184,7 +184,7 @@ class EstiloTecnicoTest(unittest.TestCase):
     def test_cantos_del_cubo_no_tapan_las_caras(self):
         dib = self._dibujo()
         self.assertTrue(_caras_visibles(dib))
-        self.assertLessEqual(max(float(m.get_stroke_width()) for m in _caras_visibles(dib)), 1.8)
+        self.assertLessEqual(max(float(m.get_stroke_width()) for m in _caras_visibles(dib)), 2.0)
 
     def test_luz_del_cubo_no_quema_las_caras(self):
         dib = self._dibujo()

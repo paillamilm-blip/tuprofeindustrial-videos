@@ -22,11 +22,16 @@ from tpi_videos.guion import Guion, cargar_guion
 from tpi_videos.moldes import MOLDES
 from tpi_videos.niveles import NIVELES
 from tpi_videos.panel import estudio
-from tpi_videos.publicar import LLAMADOS_DE_SIEMPRE, aplicar_llamado, textos_de_plantilla
+from tpi_videos.publicar import (
+    LARGO_TIKTOK_SIN_AVISO,
+    LLAMADOS_DE_SIEMPRE,
+    aplicar_llamado,
+    textos_de_plantilla,
+)
 from tpi_videos.redactor import DIBUJOS, GanchoAltIA, GuionIA, _aplicar_eleccion, dibujo_de_tipo
 
 RAIZ = Path(__file__).resolve().parents[1]
-GUION = RAIZ / "guiones" / "caben_ocho_cubos.yaml"
+GUION = RAIZ / "guiones" / "archivados" / "paes_2026-11-29" / "caben_ocho_cubos.yaml"
 
 
 class _ConRaiz(unittest.TestCase):
@@ -314,15 +319,15 @@ class LlamadoEnLaPublicacionTest(_ConRaiz):
             self.assertEqual(texto.count(llamado), 1)
             for viejo in LLAMADOS_DE_SIEMPRE:
                 self.assertNotIn(viejo, texto)
-        self.assertLessEqual(len(t.texto_tiktok), 150)
+        self.assertLessEqual(len(t.texto_tiktok), LARGO_TIKTOK_SIN_AVISO)
         self.assertTrue(t.descripcion_youtube.rstrip().endswith("Suscríbete para más ejercicios resueltos."))
 
     def test_tiktok_largo_acorta_el_resto_y_no_el_llamado(self) -> None:
         g = cargar_guion(self.ruta)
-        textos = textos_de_plantilla(g).model_copy(update={"texto_tiktok": "palabra " * 30})
+        textos = textos_de_plantilla(g).model_copy(update={"texto_tiktok": "palabra " * 350})
         llamado = "Guárdalo para tu próxima prueba 📌"
         t = aplicar_llamado(textos, llamado)
-        self.assertLessEqual(len(t.texto_tiktok), 150)
+        self.assertLessEqual(len(t.texto_tiktok), LARGO_TIKTOK_SIN_AVISO)
         self.assertTrue(t.texto_tiktok.endswith(llamado))
 
     def test_si_la_ia_ya_lo_puso_no_se_repite(self) -> None:

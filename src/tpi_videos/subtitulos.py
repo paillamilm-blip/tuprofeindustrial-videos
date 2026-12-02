@@ -344,3 +344,20 @@ def escribir_srt(palabras: list[Palabra], ruta: Path, max_linea: int = 42) -> Pa
         salida.append(f"{i}\n{_tiempo_srt(ini)} --> {_tiempo_srt(fin)}\n{texto}\n")
     ruta.write_text("\n".join(salida), encoding="utf-8")
     return ruta
+
+
+def desplazar_srt(ruta: Path, segundos: float) -> Path:
+    """Corre todos los tiempos del .srt (cuando el video gana el cuadro de portada al inicio)."""
+    if not segundos:
+        return ruta
+    patron = re.compile(r"(\d{2}):(\d{2}):(\d{2}),(\d{3})")
+
+    def correr(m: re.Match[str]) -> str:
+        h, mi, s, ms = (int(g) for g in m.groups())
+        total = h * 3600 + mi * 60 + s + ms / 1000 + segundos
+        h, resto = divmod(max(total, 0.0), 3600)
+        mi, resto = divmod(resto, 60)
+        return f"{int(h):02d}:{int(mi):02d}:{int(resto):02d},{int((resto % 1) * 1000):03d}"
+
+    ruta.write_text(patron.sub(correr, ruta.read_text(encoding="utf-8")), encoding="utf-8")
+    return ruta

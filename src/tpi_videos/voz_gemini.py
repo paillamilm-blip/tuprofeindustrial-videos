@@ -89,7 +89,20 @@ def _audio_de(respuesta: Any) -> bytes:
             ayuda="Repite el comando; si sigue pasando, usa por ahora --voz edge.",
             transitorio=True,
         )
-    return base64.b64decode(datos) if isinstance(datos, str) else bytes(datos)
+    audio = base64.b64decode(datos) if isinstance(datos, str) else bytes(datos)
+    if not audio.startswith(b"RIFF"):
+        # 2.5-flash-preview-tts a veces entrega PCM crudo (24 kHz, 16-bit mono) sin cabecera RIFF
+        import io
+        import wave
+
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(24_000)
+            w.writeframes(audio)
+        return buf.getvalue()
+    return audio
 
 
 def cliente_tts() -> Any:
@@ -125,27 +138,27 @@ def sintetizar(
     ultimo_error = None
 
     for m in modelos:
-        def pedir() -> Any:
+        def pedir(con_estilo: bool = True) -> Any:
+            bloque: dict[str, Any] = {"type": "text", "text": texto}
+            if con_estilo and estilo:
+                bloque["annotations"] = [{"type": "speech_metadata", "style": estilo}]
             return cliente.interactions.create(
                 model=m,
-                input=[
-                    {
-                        "type": "user_input",
-                        "content": [
-                            {
-                                "type": "text",
-                                "text": texto,
-                                "annotations": [{"type": "speech_metadata", "style": estilo}],
-                            }
-                        ],
-                    }
-                ],
+                input=[{"type": "user_input", "content": [bloque]}],
                 response_format={"type": "audio"},
                 generation_config={"speech_config": [{"voice": voz}]},
             )
 
         try:
-            respuesta = _con_limite(pedir, LIMITE_POR_FRASE if limite is None else limite)
+            try:
+                respuesta = _con_limite(pedir, LIMITE_POR_FRASE if limite is None else limite)
+            except Exception as e:
+                # 2.5-flash-preview-tts no admite annotations de speech_metadata: reintenta sin ellas
+                msg = str(e).lower()
+                if "speech metadata" in msg or "speech annotations" in msg:
+                    respuesta = _con_limite(lambda: pedir(False), LIMITE_POR_FRASE if limite is None else limite)
+                else:
+                    raise
             return _audio_de(respuesta)
         except ErrorMotor:
             raise

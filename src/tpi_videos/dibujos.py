@@ -131,6 +131,29 @@ class Dibujo:
         return self
 
 
+_PALABRAS_ENTERO = {
+    0: "cero", 1: "uno", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco",
+    6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez",
+    11: "once", 12: "doce", 13: "trece", 14: "catorce", 15: "quince",
+    16: "dieciseis", 17: "diecisiete", 18: "dieciocho", 19: "diecinueve", 20: "veinte",
+}
+
+
+def _registrar_numero(dib: Dibujo, valor: float, mob: Mobject | None) -> None:
+    """Registra el número en dígito y en palabras para sincronía automática con la voz (Lección 36)."""
+    if mob is None:
+        return
+    txt = _numero_latex(valor).strip()
+    dib.registrar_parte(txt, mob)
+    entero = int(round(valor))
+    if abs(valor - entero) < 0.05:
+        base = _PALABRAS_ENTERO.get(abs(entero))
+        if base:
+            if entero < 0:
+                dib.registrar_parte(f"menos {base}", mob)
+            dib.registrar_parte(base, mob)
+
+
 def _numero_latex(valor: float) -> str:
     """4 → «4»; 2.5 → «2,5». En Chile el decimal lleva coma (``ecuacion()`` la escribe en LaTeX)."""
     n = round(float(valor), 2)
@@ -376,7 +399,12 @@ def grafico_funcion(
         if y is None:
             continue
         # Una raíz se marca con su número en el eje; un vértice, con V(x; y).
-        contenido = _numero_latex(x) if abs(y) < 0.05 else f"V({_numero_latex(x)};\\,{_numero_latex(y)})"
+        if abs(y) < 0.05:
+            contenido = _numero_latex(x)
+        elif f.vertice is not None and abs(f.vertice[0] - x) < 1e-6 and abs(f.vertice[1] - y) < 1e-6:
+            contenido = f"V({_numero_latex(x)};\\,{_numero_latex(y)})"
+        else:  # un punto marcado no es un vértice: se lee su coordenada, no una V falsa
+            contenido = f"({_numero_latex(x)};\\,{_numero_latex(y)})"
         punto = p(x, y)
         rotulo = c.ecuacion(contenido, 22, col.formulas)
         hacia_arriba = abs(y) >= 0.05 and punto[1] + rotulo.height + 0.2 < arriba + 0.5
@@ -474,12 +502,8 @@ def grafico_funcion(
                 dib.registrar_parte("eje equis", grupo_corte_x)
                 dib.registrar_parte("raiz", grupo_corte_x)
                 dib.registrar_parte("cero", grupo_corte_x)
-                x_str = _numero_latex(x_val).strip()
-                dib.registrar_parte(x_str, grupo_corte_x)
-                if abs(x_val - 3.0) < 0.1:
-                    dib.registrar_parte("tres", grupo_corte_x)
-                    dib.registrar_parte("3", grupo_corte_x)
-            
+                _registrar_numero(dib, x_val, grupo_corte_x)
+
             # Corte con eje Y (x ≈ 0)
             if abs(x_val) < 0.05:
                 grupo_corte_y = VGroup(*[m for m in (punto_mob, rotulo_mob, guia_h, halo_v) if m is not None])
@@ -488,12 +512,7 @@ def grafico_funcion(
                 dib.registrar_parte("eje y", grupo_corte_y)
                 dib.registrar_parte("eje y griega", grupo_corte_y)
                 dib.registrar_parte("termino independiente", grupo_corte_y)
-                y_str = _numero_latex(y_val).strip()
-                dib.registrar_parte(y_str, grupo_corte_y)
-                if abs(y_val - (-6.0)) < 0.1:
-                    dib.registrar_parte("menos seis", grupo_corte_y)
-                    dib.registrar_parte("-6", grupo_corte_y)
-                    dib.registrar_parte("seis", grupo_corte_y)
+                _registrar_numero(dib, y_val, grupo_corte_y)
 
             # Rótulos de puntos generales y vértices
             dib.registrar_parte("corte", punto_mob)
@@ -506,8 +525,8 @@ def grafico_funcion(
                 dib.registrar_parte("máximo", rotulo_mob)
                 dib.registrar_parte("optimo", punto_mob)
                 dib.registrar_parte("óptimo", punto_mob)
-                dib.registrar_parte(_numero_latex(x_val).strip(), punto_mob)
-                dib.registrar_parte(_numero_latex(y_val).strip(), rotulo_mob)
+                _registrar_numero(dib, x_val, punto_mob)
+                _registrar_numero(dib, y_val, rotulo_mob)
                 if abs(y_val - 850.0) < 1.0:
                     dib.registrar_parte("ochocientos cincuenta", rotulo_mob)
                     dib.registrar_parte("calma activa", punto_mob)
@@ -719,6 +738,7 @@ def _curva_viva(
         positivo.set_points_as_corners(relleno(x, 1.0))
         negativo.set_points_as_corners(relleno(x, -1.0))
         y = f.y(x) or 0.0
+        barrido.set_stroke(col.error if y < -1e-6 else col.acento, 4)
         barrido.put_start_and_end_on(
             fijo(np.array([p(x, 0.0)[0], base, 0.0])), fijo(en_caja(x, y)) + np.array([0.0, 1e-4, 0.0])
         )
@@ -1942,9 +1962,10 @@ def probabilidad(
     ).move_to([0.0, 0.20, 0.0]).set_stroke(col.acento, 2.5, 0.65)
 
     parches, rótulos = VGroup(), VGroup()
+    dec_str = _numero_latex(round(figura.p, 2))
     pct_str = _porcentaje(figura.p)
     m = c.texto(
-        f"P = {_numero_latex(figura.favorables)}/{_numero_latex(figura.totales)} = {pct_str}",
+        f"P = {_numero_latex(figura.favorables)}/{_numero_latex(figura.totales)} = {dec_str} ({pct_str})",
         23,
         BOLD,
         col.acento,

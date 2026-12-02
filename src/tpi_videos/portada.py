@@ -25,13 +25,14 @@ PALETAS: dict[str, dict[str, Any]] = {
     "morado": {
         "fondo": "neon_uva.png",
         "vineta": "vineta_cine.png",
-        "blend": 0.45,
-        "glow": (168, 85, 247, 65),
+        "blend": 0.22,
+        "tint": (55, 16, 95, 70),
+        "glow": (168, 85, 247, 115),
         "badge_fill": (147, 51, 234, 245),
         "badge_emoji": "rayo.png",
-        "titular_l2_fill": (192, 132, 252),
+        "titular_l2_fill": (216, 180, 254),
         "box_fill": (24, 14, 38, 235),
-        "box_border": (192, 132, 252, 210),
+        "box_border": (192, 132, 252, 220),
         "alerta_fill": (255, 255, 255, 255),
         "alerta_border": (147, 51, 234, 255),
         "alerta_text": (126, 34, 206),
@@ -42,13 +43,13 @@ PALETAS: dict[str, dict[str, Any]] = {
     "ambar": {
         "fondo": "plano_azul.png",
         "vineta": "vineta_dorada.png",
-        "blend": 0.50,
-        "glow": (245, 158, 11, 65),
+        "blend": 0.30,
+        "glow": (245, 158, 11, 100),
         "badge_fill": (217, 119, 6, 245),
         "badge_emoji": "fuego.png",
         "titular_l2_fill": (250, 204, 21),
         "box_fill": (26, 22, 14, 235),
-        "box_border": (251, 191, 36, 210),
+        "box_border": (251, 191, 36, 220),
         "alerta_fill": (255, 255, 255, 255),
         "alerta_border": (217, 119, 6, 255),
         "alerta_text": (180, 83, 9),
@@ -59,13 +60,14 @@ PALETAS: dict[str, dict[str, Any]] = {
     "verde": {
         "fondo": "tiza_verde.png",
         "vineta": "vineta_cine.png",
-        "blend": 0.40,
-        "glow": (16, 185, 129, 65),
+        "blend": 0.22,
+        "tint": (6, 60, 42, 65),
+        "glow": (16, 185, 129, 115),
         "badge_fill": (5, 150, 105, 245),
         "badge_emoji": "divide.png",
         "titular_l2_fill": (110, 231, 183),
         "box_fill": (10, 28, 20, 235),
-        "box_border": (52, 211, 153, 210),
+        "box_border": (52, 211, 153, 220),
         "alerta_fill": (255, 255, 255, 255),
         "alerta_border": (5, 150, 105, 255),
         "alerta_text": (4, 120, 87),
@@ -74,32 +76,34 @@ PALETAS: dict[str, dict[str, Any]] = {
         "flecha_color": (52, 211, 153, 255),
     },
     "cian": {
-        "fondo": "comic_azul.png",
+        "fondo": "neon_cian.png",
         "vineta": "vineta_cine.png",
-        "blend": 0.45,
-        "glow": (6, 182, 212, 70),
+        "blend": 0.22,
+        "tint": (8, 45, 80, 65),
+        "glow": (6, 182, 212, 115),
         "badge_fill": (2, 132, 199, 245),
         "badge_emoji": "cronometro.png",
         "titular_l2_fill": (56, 189, 248),
         "box_fill": (12, 24, 42, 235),
-        "box_border": (56, 189, 248, 210),
+        "box_border": (56, 189, 248, 220),
         "alerta_fill": (255, 255, 255, 255),
         "alerta_border": (2, 132, 199, 255),
         "alerta_text": (2, 132, 199),
         "alerta_emoji": "objetivo.png",
-        "detalle_fill": (56, 189, 248),
+        "detalle_fill": (125, 211, 252),
         "flecha_color": (56, 189, 248, 255),
     },
     "naranja": {
-        "fondo": "plano_noche.png",
+        "fondo": "papel_kraft.png",
         "vineta": "vineta_dorada.png",
-        "blend": 0.45,
-        "glow": (249, 115, 22, 65),
+        "blend": 0.25,
+        "tint": (75, 30, 8, 90),
+        "glow": (249, 115, 22, 110),
         "badge_fill": (234, 88, 12, 245),
         "badge_emoji": "construccion.png",
         "titular_l2_fill": (251, 146, 60),
         "box_fill": (28, 18, 14, 235),
-        "box_border": (251, 146, 60, 210),
+        "box_border": (251, 146, 60, 220),
         "alerta_fill": (255, 255, 255, 255),
         "alerta_border": (234, 88, 12, 255),
         "alerta_text": (194, 65, 12),
@@ -108,15 +112,16 @@ PALETAS: dict[str, dict[str, Any]] = {
         "flecha_color": (251, 146, 60, 255),
     },
     "rojo": {
-        "fondo": "plano_noche.png",
+        "fondo": "neon_reja.png",
         "vineta": "vineta_cine.png",
-        "blend": 0.45,
-        "glow": (244, 63, 94, 65),
+        "blend": 0.25,
+        "tint": (110, 12, 28, 110),
+        "glow": (244, 63, 94, 125),
         "badge_fill": (225, 29, 72, 245),
         "badge_emoji": "alerta.png",
-        "titular_l2_fill": (250, 204, 21),
-        "box_fill": (24, 14, 18, 235),
-        "box_border": (251, 113, 133, 210),
+        "titular_l2_fill": (253, 164, 175),
+        "box_fill": (34, 12, 18, 235),
+        "box_border": (251, 113, 133, 225),
         "alerta_fill": (255, 255, 255, 255),
         "alerta_border": (225, 29, 72, 255),
         "alerta_text": (225, 29, 72),
@@ -126,9 +131,9 @@ PALETAS: dict[str, dict[str, Any]] = {
     },
     "noche": {
         "fondo": "plano_noche.png",
-        "vineta": "vineta_cine.png",
-        "blend": 0.55,
-        "glow": (245, 158, 11, 75),
+        "vineta": "vineta_dorada.png",
+        "blend": 0.28,
+        "glow": (245, 158, 11, 95),
         "badge_fill": (217, 119, 6, 245),
         "badge_emoji": "escuadra.png",
         "titular_l2_fill": (250, 204, 21),
@@ -143,9 +148,9 @@ PALETAS: dict[str, dict[str, Any]] = {
     },
     "consola_noche": {
         "fondo": "plano_noche.png",
-        "vineta": "vineta_cine.png",
-        "blend": 0.55,
-        "glow": (245, 158, 11, 75),
+        "vineta": "vineta_dorada.png",
+        "blend": 0.28,
+        "glow": (245, 158, 11, 95),
         "badge_fill": (217, 119, 6, 245),
         "badge_emoji": "escuadra.png",
         "titular_l2_fill": (250, 204, 21),
@@ -159,21 +164,63 @@ PALETAS: dict[str, dict[str, Any]] = {
         "flecha_color": (245, 158, 11, 255),
     },
     "consola_examen": {
-        "fondo": "plano_noche.png",
+        "fondo": "plano_azul.png",
         "vineta": "vineta_cine.png",
-        "blend": 0.50,
-        "glow": (8, 118, 117, 85),
+        "blend": 0.25,
+        "tint": (6, 65, 65, 80),
+        "glow": (20, 184, 166, 105),
         "badge_fill": (8, 118, 117, 245),
         "badge_emoji": "escuadra.png",
         "titular_l2_fill": (45, 212, 191),
         "box_fill": (15, 25, 30, 245),
-        "box_border": (8, 118, 117, 220),
+        "box_border": (20, 184, 166, 220),
         "alerta_fill": (255, 255, 255, 255),
         "alerta_border": (8, 118, 117, 255),
         "alerta_text": (8, 118, 117),
         "alerta_emoji": "objetivo.png",
-        "detalle_fill": (45, 212, 191),
-        "flecha_color": (8, 118, 117, 255),
+        "detalle_fill": (94, 234, 212),
+        "flecha_color": (20, 184, 166, 255),
+    },
+    "pizarra_acrilica": {
+        "modo_claro": True,
+        "fondo_claro": (248, 250, 252, 255),
+        "cuadricula": False,
+        "glow": (37, 99, 235, 30),
+        "badge_fill": (37, 99, 235, 255),
+        "badge_emoji": "rayo.png",
+        "titular_l1_fill": (15, 23, 42),
+        "titular_l2_fill": (37, 99, 235),
+        "box_fill": (255, 255, 255, 255),
+        "box_border": (203, 213, 225, 255),
+        "pregunta_fill": (30, 41, 59),
+        "alerta_fill": (239, 246, 255, 255),
+        "alerta_border": (37, 99, 235, 255),
+        "alerta_text": (29, 78, 216),
+        "alerta_emoji": "objetivo.png",
+        "detalle_fill": (15, 23, 42),
+        "pie_fill": (71, 85, 105),
+        "flecha_color": (37, 99, 235, 255),
+    },
+    "cuaderno_del_profe": {
+        "modo_claro": True,
+        "fondo_claro": (251, 246, 234, 255),
+        "cuadricula": True,
+        "cuadricula_color": (203, 216, 229, 175),
+        "glow": (224, 62, 15, 25),
+        "badge_fill": (224, 62, 15, 255),
+        "badge_emoji": "alerta.png",
+        "titular_l1_fill": (18, 50, 79),
+        "titular_l2_fill": (220, 38, 38),
+        "box_fill": (255, 255, 255, 245),
+        "box_border": (203, 216, 229, 255),
+        "pregunta_fill": (18, 50, 79),
+        "alerta_fill": (254, 242, 242, 255),
+        "alerta_border": (220, 38, 38, 255),
+        "alerta_text": (185, 28, 28),
+        "alerta_emoji": "alerta.png",
+        "detalle_fill": (15, 23, 42),
+        "pie_fill": (71, 85, 105),
+        "flecha_color": (224, 62, 15, 255),
     },
 }
 
@@ -182,8 +229,6 @@ PALETAS["consola_error"] = PALETAS["rojo"]
 PALETAS["consola_mito"] = PALETAS["morado"]
 PALETAS["consola_reto"] = PALETAS["verde"]
 PALETAS["consola_pasos"] = PALETAS["cian"]
-PALETAS["pizarra_acrilica"] = PALETAS["consola_examen"]
-PALETAS["cuaderno_del_profe"] = PALETAS["naranja"]
 
 
 def inferir_paleta(guion: Guion) -> str:
@@ -206,10 +251,12 @@ def inferir_paleta(guion: Guion) -> str:
         return "cian"
     if any(k in t for k in ["noche", "nocturno", "blackprint"]):
         return "noche"
-    if any(k in t for k in ["examen", "acrilica", "pizarra"]):
+    if any(k in t for k in ["acrilica", "pizarra"]):
+        return "pizarra_acrilica"
+    if any(k in t for k in ["examen"]):
         return "consola_examen"
     if any(k in t for k in ["cuaderno"]):
-        return "naranja"
+        return "cuaderno_del_profe"
     if t in PALETAS:
         return t
 
@@ -250,18 +297,35 @@ def _cargar_emoji(nombre: str, tamano: int) -> Image.Image:
 
 
 def _fondo_base(paleta: dict[str, Any], fondo_custom: str | None = None) -> Image.Image:
+    if paleta.get("modo_claro") and not fondo_custom:
+        base_color = paleta.get("fondo_claro", (255, 255, 255, 255))
+        bg = Image.new("RGBA", (ANCHO, ALTO), base_color)
+        if paleta.get("cuadricula"):
+            draw_grid = ImageDraw.Draw(bg)
+            g_col = paleta.get("cuadricula_color", (203, 216, 229, 170))
+            paso = 48
+            for x in range(0, ANCHO, paso):
+                draw_grid.line([(x, 0), (x, ALTO)], fill=g_col, width=2)
+            for y in range(0, ALTO, paso):
+                draw_grid.line([(0, y), (ANCHO, y)], fill=g_col, width=2)
+        return bg
+
     fondos = raiz_proyecto() / "src" / "tpi_videos" / "assets" / "fondos"
-    nombre_bg = (fondo_custom + ".png" if fondo_custom and not fondo_custom.endswith(".png") else fondo_custom) or paleta["fondo"]
+    nombre_bg = (fondo_custom + ".png" if fondo_custom and not fondo_custom.endswith(".png") else fondo_custom) or paleta.get("fondo", "plano_noche.png")
     ruta_bg = fondos / nombre_bg
     if not ruta_bg.exists():
         ruta_bg = fondos / "plano_noche.png"
     bg = Image.open(ruta_bg).convert("RGBA")
 
+    if paleta.get("tint"):
+        tint_layer = Image.new("RGBA", bg.size, paleta["tint"])
+        bg = Image.alpha_composite(bg, tint_layer)
+
     nombre_vin = paleta.get("vineta", "vineta_cine.png")
     ruta_vin = fondos / nombre_vin
     if ruta_vin.exists():
         vineta = Image.open(ruta_vin).convert("RGBA")
-        return Image.blend(bg, vineta, paleta.get("blend", 0.45))
+        return Image.blend(bg, vineta, paleta.get("blend", 0.28))
     return bg
 
 
@@ -319,6 +383,69 @@ def _fuente_adaptada(
     return f
 
 
+def _crear_portada_tiktok_limpia(
+    carpeta: Path,
+    guion: Guion,
+    paleta: dict[str, Any],
+    f_black: Any,
+    f_extra: Any,
+    f_semi: Any,
+) -> Path:
+    """Portada minimalista para TikTok (GEMINI.md §7.A — Regla de los primeros 0,5 s):
+    Fondo blanco ultra limpio, un único foco visual gigante (ecuación/expresión sin cortes)
+    + 2 a 3 palabras de alerta. Cero cajas recargadas ni flyers oscuros.
+    """
+    cfg = guion.portada
+    img = _fondo_base(paleta, cfg.fondo if cfg else None)
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([180, 660, 900, 1180], fill=paleta.get("glow", (37, 99, 235, 24)))
+    img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(90)))
+
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+
+    # 1. Alerta superior breve (2–3 palabras en 1 línea limpia, jamás cortada)
+    alerta_raw = (cfg.alerta if cfg and cfg.alerta else "¡TRAMPA DE EXAMEN!").strip().upper()
+    palabras_alerta = alerta_raw.split()
+    if len(palabras_alerta) > 4:
+        alerta_txt = " ".join(palabras_alerta[:3])
+    else:
+        alerta_txt = alerta_raw
+    f_al = _fuente_adaptada(alerta_txt, f_black, tam_inicial=52, max_ancho=880, min_tam=30)
+    d.text((540, 670), alerta_txt, font=f_al, fill=(220, 38, 38), anchor="mm")
+
+    # 2. Foco visual único gigante al centro (1 sola línea íntegra, sin partir símbolos)
+    foco_txt = (
+        cfg.pregunta
+        if cfg and cfg.pregunta
+        else (guion.gancho.tex or guion.gancho.texto or guion.titulo.replace("\n", " "))
+    ).strip()
+    f_foco = _fuente_adaptada(foco_txt, f_black, tam_inicial=82, max_ancho=900, min_tam=34)
+    d.text((540, 875), foco_txt, font=f_foco, fill=(15, 23, 42), anchor="mm")
+
+    # 3. Línea de acento limpia + micro-pregunta breve debajo (sin cajas)
+    acento_rgb = paleta.get("titular_l2_fill", (37, 99, 235))
+    d.rounded_rectangle([420, 968, 660, 978], radius=5, fill=(*acento_rgb[:3], 255))
+
+    sub_txt = (cfg.pie if cfg and cfg.pie else "¿Cuál es el resultado exacto?").strip()
+    f_sub = _fuente_adaptada(sub_txt, f_extra, tam_inicial=40, max_ancho=860, min_tam=24)
+    d.text((540, 1050), sub_txt, font=f_sub, fill=(51, 65, 85), anchor="mm")
+
+    # 4. Firma discreta en zona segura
+    f_brand = f_semi(28)
+    d.text((540, 1245), "@tuprofeindustrial", font=f_brand, fill=(100, 116, 139), anchor="mm")
+
+    img_comp = Image.alpha_composite(img, ov)
+    rgb_final = img_comp.convert("RGB")
+    destino_png = carpeta / "portada.png"
+    destino_jpg = carpeta / "portada.jpg"
+    destino_mini = carpeta / "miniatura.jpg"
+    rgb_final.save(destino_png, quality=95)
+    rgb_final.save(destino_jpg, quality=95)
+    rgb_final.save(destino_mini, quality=95)
+    return destino_png
+
+
 def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     """Genera la portada/miniatura en alta resolución (1080×1920) y la guarda como PNG y JPG."""
     f = _fuentes()
@@ -349,6 +476,10 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         elif estilo_req in PALETAS:
             nombre_paleta = estilo_req
     paleta = PALETAS.get(nombre_paleta, PALETAS.get(paleta_tema, PALETAS["cian"]))
+
+    # En TikTok Blanco Limpio (pizarra_acrilica / cuaderno_del_profe) rige la Regla 0,5 s minimalista sin cajas
+    if nombre_paleta in ("pizarra_acrilica", "cuaderno_del_profe") or paleta.get("modo_claro"):
+        return _crear_portada_tiktok_limpia(carpeta, guion, paleta, f_black, f_extra, f_semi)
 
     # 2. Fondo base dinámico y resplandor radial
     img = _fondo_base(paleta, cfg.fondo if cfg else None)
@@ -405,11 +536,13 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
 
     f_hook_l1 = _fuente_adaptada(l1, f_black, tam_inicial=80, max_ancho=940, min_tam=36)
     f_hook_l2 = _fuente_adaptada(l2, f_black, tam_inicial=80, max_ancho=940, min_tam=36)
-    for dx, dy in [(-3, -3), (3, -3), (-3, 3), (3, 3), (0, 6), (0, 8)]:
-        d.text((540 + dx, 630 + dy), l1, font=f_hook_l1, fill=(0, 0, 0, 200), anchor="mm")
-        if l2:
-            d.text((540 + dx, 730 + dy), l2, font=f_hook_l2, fill=(0, 0, 0, 200), anchor="mm")
-    d.text((540, 630), l1, font=f_hook_l1, fill=(255, 255, 255), anchor="mm")
+    es_claro = bool(paleta.get("modo_claro"))
+    if not es_claro:
+        for dx, dy in [(-3, -3), (3, -3), (-3, 3), (3, 3), (0, 6), (0, 8)]:
+            d.text((540 + dx, 630 + dy), l1, font=f_hook_l1, fill=(0, 0, 0, 200), anchor="mm")
+            if l2:
+                d.text((540 + dx, 730 + dy), l2, font=f_hook_l2, fill=(0, 0, 0, 200), anchor="mm")
+    d.text((540, 630), l1, font=f_hook_l1, fill=paleta.get("titular_l1_fill", (255, 255, 255)), anchor="mm")
     if l2:
         d.text((540, 730), l2, font=f_hook_l2, fill=paleta["titular_l2_fill"], anchor="mm")
 
@@ -435,7 +568,7 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     else:
         pregunta_txt = "¿CÓMO SE RESUELVE?"
     f_preg = _fuente_adaptada(pregunta_txt, f_extra, tam_inicial=44, max_ancho=800, min_tam=24)
-    d.text((540, 905), pregunta_txt, font=f_preg, fill=(241, 245, 249), anchor="mm")
+    d.text((540, 905), pregunta_txt, font=f_preg, fill=paleta.get("pregunta_fill", (241, 245, 249)), anchor="mm")
 
     # 6. Sello Alerta: FONDO BLANCO con BORDE DINÁMICO adaptado al texto
     if cfg and cfg.alerta:
@@ -503,21 +636,24 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         )
     )
     f_pie = _fuente_adaptada(pie_txt, f_semi, tam_inicial=35, max_ancho=940, min_tam=20)
-    d.text((540, 1250), pie_txt, font=f_pie, fill=(203, 213, 225), anchor="mm")
+    d.text((540, 1250), pie_txt, font=f_pie, fill=paleta.get("pie_fill", (203, 213, 225)), anchor="mm")
 
     # 9. Branding en la base segura
     materia_tag = "PAES M1 · ADMISIÓN 2027" if es_paes else guion.materia.upper()
     branding_txt = f"@tuprofeindustrial · {materia_tag}"
     f_brand = _fuente_adaptada(branding_txt, f_extra, tam_inicial=28, max_ancho=680, min_tam=20)
+    brand_fill = (255, 255, 255, 235) if es_claro else (30, 41, 59, 220)
+    brand_outline = (203, 213, 225, 255) if es_claro else (71, 85, 105, 180)
+    brand_text_fill = (51, 65, 85) if es_claro else (148, 163, 184)
     _rect_con_sombra(
         d,
         [180, 1340, 900, 1405],
         radius=25,
-        fill=(30, 41, 59, 220),
-        outline=(71, 85, 105, 180),
+        fill=brand_fill,
+        outline=brand_outline,
         width=2,
     )
-    d.text((540, 1372), branding_txt, font=f_brand, fill=(148, 163, 184), anchor="mm")
+    d.text((540, 1372), branding_txt, font=f_brand, fill=brand_text_fill, anchor="mm")
 
     # 10. Pegar emojis visuales temáticos
     emoji_badge_nombre = (cfg.emoji_badge if cfg and cfg.emoji_badge else paleta["badge_emoji"])

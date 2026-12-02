@@ -1,0 +1,97 @@
+titulo: |-
+  Dato: el Punto
+  de Equilibrio
+materia: ingenieria
+nivel: Universidad
+carrera: industrial
+camara: quieta
+tema: pizarra_acrilica
+rotulo: DATO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+portada:
+  estilo: pizarra_acrilica
+  alerta: "EN INGENIERÍA"
+  pregunta: "U(q) = 0"
+  pie: "¿Qué significa la raíz de una función?"
+
+gancho:
+  texto: "Para esto sirven las raíces"
+  voz: "En Ingeniería Industrial, esta gráfica decide si un negocio sobrevive o quiebra."
+  tex: 'U(q) = 2q - 10'
+  visual:
+    tipo: grafico_funcion
+    funcion: "2*x - 10"
+    variable: "x"
+    eje_x: "q"
+    eje_y: "U(q)"
+    rango: [0.0, 10.0]
+    marcar: [5.0]
+
+enunciado:
+  texto: "Analiza en el plano la utilidad U(q) = 2q − 10."
+  voz: "Veamos paso a paso la utilidad dos q menos diez."
+  destacar:
+    - "2q − 10"
+
+pasos:
+  - nota: "1. Antes de 5: zona de pérdida (bajo el eje)"
+    error: true
+    tex: 'q < 5 \implies U(q) < 0'
+    voz: "Antes de cinco la recta va bajo el eje y pinta en rojo la pérdida."
+    destacar:
+      - 'U(q) < 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 10"
+      variable: "x"
+      eje_x: "q"
+      eje_y: "U(q)"
+      rango: [0.0, 10.0]
+      marcar: [5.0]
+      movimiento: area
+      desde: 0.0
+      hasta: 5.0
+
+  - nota: "2. En q = 5: Punto de Equilibrio (raíz)"
+    tex: '2q - 10 = 0 \implies q = 5'
+    voz: "Justo en cinco corta el eje: utilidad cero, punto de equilibrio."
+    destacar:
+      - 'q = 5'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 10"
+      variable: "x"
+      eje_x: "q"
+      eje_y: "U(q)"
+      rango: [0.0, 10.0]
+      marcar: [5.0]
+
+  - nota: "3. Después de 5: zona de ganancia (sobre el eje)"
+    tex: 'q > 5 \implies U(q) > 0'
+    voz: "Después de cinco sube sobre el eje y pinta la zona de ganancia."
+    destacar:
+      - 'U(q) > 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 10"
+      variable: "x"
+      eje_x: "q"
+      eje_y: "U(q)"
+      rango: [0.0, 10.0]
+      marcar: [5.0]
+      movimiento: area
+      desde: 5.0
+      hasta: 10.0
+
+resultado:
+  tex: 'U(5) = 0 \implies \text{Punto de Equilibrio}'
+  voz: "Así se lee una raíz en la vida real."
+  destello: true
+
+reto:
+  texto: "Si U(q) = 4q − 20, ¿en qué q empieza la ganancia?"
+  voz: "Tu turno: en cuatro q menos veinte, ¿desde qué q ganas? Te leo."

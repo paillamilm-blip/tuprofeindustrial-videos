@@ -1,0 +1,92 @@
+titulo: |-
+  Mito: ¿toda función
+  es par o impar?
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: consola_mito
+rotulo: MITO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Curious Circuitry.mp3"
+
+portada:
+  estilo: morado
+  badge: "FUNCIONES · PARIDAD"
+  titular: |-
+    ¿TODA FUNCIÓN ES
+    PAR O IMPAR?
+  pregunta: "f(x) = x² + x"
+  alerta: "MITO DESTRUIDO"
+  detalle: "Puede no ser ninguna de las dos"
+  pie: "Análisis preliminar de una función"
+
+gancho:
+  texto: "El mito de la paridad"
+  voz: "Muchos creen que toda función es par o impar, pero la mayoría no es ninguna de las dos."
+  tex: 'f(-x) \stackrel{?}{=} \pm f(x)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2 + x"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.0, 2.5]
+    marcar: [0.0]
+
+enunciado:
+  texto: "Comprueba la paridad de f(x) = x² + x evaluando f(−x)."
+  voz: "Veamos qué pasa con f de equis igual a equis al cuadrado más equis."
+  destacar:
+    - "f(−x)"
+    - "x² + x"
+
+pasos:
+  - nota: "1. Evaluamos f(−x)"
+    tex: 'f(-x) = (-x)^2 + (-x) = x^2 - x'
+    voz: "Reemplazamos equis por menos equis: el cuadrado queda positivo, pero el otro término cambia de signo."
+    destacar:
+      - 'x^2 - x'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 + x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 2.5]
+      marcar: [-1.0, 0.0]
+
+  - nota: "2. ¿Es par? f(−x) = f(x)"
+    error: true
+    tex: 'x^2 - x \neq x^2 + x'
+    voz: "No es igual a la original, así que no es simétrica respecto al eje ye: no es par."
+    destacar:
+      - '\neq'
+
+  - nota: "3. ¿Es impar? f(−x) = −f(x)"
+    error: true
+    tex: 'x^2 - x \neq -x^2 - x'
+    voz: "Tampoco es igual a menos f de equis: no es impar. No tiene ninguna simetría."
+    destacar:
+      - '-x^2 - x'
+
+resultado:
+  tex: '\text{Ni par ni impar}'
+  voz: "Esta función no es par ni impar: la paridad es una propiedad especial, no obligatoria."
+  destello: true
+
+resumen:
+  titulo: "TEST DE PARIDAD"
+  voz: "Evalúa f de menos equis y compara con el original y su opuesto."
+  duracion: 3.2
+  tarjetas:
+    - titulo: "FUNCIÓN PAR"
+      tex: 'f(-x) = f(x)'
+    - titulo: "FUNCIÓN IMPAR"
+      tex: 'f(-x) = -f(x)'
+    - titulo: "CASO GENERAL"
+      tex: 'f(-x) \neq \pm f(x)'
+
+reto:
+  texto: "¿La función g(x) = x³ + 1 es par, impar o ninguna?"
+  voz: "Ahora tú: ¿equis al cubo más uno es par, impar o ninguna?"

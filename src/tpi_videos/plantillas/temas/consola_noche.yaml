@@ -50,3 +50,7 @@ gramatica:
   mapa_color: true
   micro: true
   paleta_pasos: ['#F59E0B', '#38BDF8', '#FFFFFF', '#10B981', '#FCD34D']
+
+musica:
+  archivo: mis_ajustes/musica/scientific_thought.mp3
+  volumen: 0.1

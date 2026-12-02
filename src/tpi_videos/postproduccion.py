@@ -40,13 +40,14 @@ def _codificacion(ffmpeg: str, calidad: Calidad, con_cama: bool = False) -> list
     ]  # fmt: skip
 
 
-def _argumentos_cama(cama: Path, volumen: float) -> list[str]:
+def _argumentos_cama(cama: Path, volumen: float, outro: float = 0.0) -> list[str]:
     """Entrada en bucle + mezcla: la cama suena bajo la voz durante todo el video, sin aire muerto."""
     # La voz «empuja» la música hacia abajo mientras habla (sidechain) y la deja volver en las pausas:
     # se escucha la música sin que tape ni una palabra.
     formato = "aformat=sample_rates=48000:channel_layouts=stereo"
     cadena = (
-        f"[0:a]{formato},asplit=2[voz][llave];"
+        # outro: la voz se alarga con silencio para que la música cierre sola (ventana de consolidación)
+        f"[0:a]{formato}{f',apad=pad_dur={outro}' if outro else ''},asplit=2[voz][llave];"
         f"[1:a]{formato},volume={volumen}[cama0];"
         # suave: cuando hablas baja unos pocos dB (antes bajaba tanto que desaparecía)
         "[cama0][llave]sidechaincompress=threshold=0.06:ratio=2:attack=60:release=450:makeup=1[cama];"
@@ -146,7 +147,7 @@ def _cadena_resplandor(ancho: int, alto: int) -> str:
 
 def quemar_subtitulos(
     video: Path, ass: Path, salida: Path, calidad: Calidad, resplandor: bool = False,
-    cama: Path | None = None, volumen_cama: float = 0.18,
+    cama: Path | None = None, volumen_cama: float = 0.18, outro: float = 0.0,
 ) -> Path:
     ffmpeg = entorno.ffmpeg_con_libass()
     if ffmpeg is None:
@@ -161,7 +162,9 @@ def quemar_subtitulos(
         ancho, alto = resolucion(video)
         # el resplandor va antes: los subtítulos se dibujan encima y quedan nítidos
         filtro = f"{_cadena_resplandor(ancho, alto)},{filtro}"
-    extra = _argumentos_cama(cama, volumen_cama) if cama else []
+    if outro and cama:  # el último cuadro se queda quieto mientras suena el outro musical
+        filtro = f"tpad=stop_mode=clone:stop_duration={outro},{filtro}"
+    extra = _argumentos_cama(cama, volumen_cama, outro) if cama else []
     _ejecutar(
         [
             ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
@@ -179,7 +182,7 @@ def quemar_subtitulos(
 
 def recodificar(
     video: Path, salida: Path, calidad: Calidad, resplandor: bool = False,
-    cama: Path | None = None, volumen_cama: float = 0.18,
+    cama: Path | None = None, volumen_cama: float = 0.18, outro: float = 0.0,
 ) -> Path:
     """Sin subtítulos: solo normaliza volumen y deja el formato listo para redes."""
     ffmpeg = entorno.ffmpeg_cualquiera()
@@ -188,10 +191,13 @@ def recodificar(
         return salida
     argumentos = ["-hide_banner", "-loglevel", "error", "-y", "-i", str(video.resolve())]
     if cama:  # la entrada de la cama va antes de cualquier filtro de salida (-vf)
-        argumentos += _argumentos_cama(cama, volumen_cama)
+        argumentos += _argumentos_cama(cama, volumen_cama, outro)
+    filtros = [f"tpad=stop_mode=clone:stop_duration={outro}"] if (outro and cama) else []
     if resplandor:
         ancho, alto = resolucion(video)
-        argumentos += ["-vf", _cadena_resplandor(ancho, alto)]
+        filtros.append(_cadena_resplandor(ancho, alto))
+    if filtros:
+        argumentos += ["-vf", ",".join(filtros)]
     _ejecutar(
         [ffmpeg, *argumentos, *_codificacion(ffmpeg, calidad, con_cama=cama is not None), str(salida.resolve())],
         cwd=salida.parent,
@@ -242,3 +248,102 @@ def resolucion(video: Path) -> tuple[int, int]:
     with av.open(str(video)) as contenedor:
         flujo = contenedor.streams.video[0]
         return int(flujo.width), int(flujo.height)
+
+
+def hornear_portada(video: Path, portada: Path, calidad: Calidad, segundos: float = 0.25) -> Path:
+    """Deja la portada como cuadro 0 del video (Lección 25).
+
+    Las plataformas toman el primer cuadro al compartir: si el video arranca en negro, la
+    miniatura sale descuidada. Se antepone un tramo corto de la portada y se pega con el video ya
+    terminado con ``-c copy`` (sin recodificar ni desincronizar). Si algo falla, el video queda igual.
+    """
+    ffmpeg = entorno.ffmpeg_cualquiera()
+    if ffmpeg is None or not video.exists() or not portada.exists():
+        return video
+    ancho, alto = resolucion(video)
+    carpeta = video.parent
+    trozo = carpeta / ".portada_cuadro0.mp4"
+    lista = carpeta / ".portada_lista.txt"
+    unido = carpeta / ".portada_unido.mp4"
+    try:
+        _ejecutar(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-loop", "1", "-framerate", str(calidad.fps), "-t", str(segundos), "-i", str(portada.resolve()),
+                "-f", "lavfi", "-t", str(segundos), "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
+                "-vf", f"scale={ancho}:{alto}:force_original_aspect_ratio=increase,crop={ancho}:{alto},setsar=1",
+                "-r", str(calidad.fps),
+                *_codificacion(ffmpeg, calidad, con_cama=True),  # sin loudnorm: sobre silencio da NaN
+                str(trozo.resolve()),
+            ],
+            cwd=carpeta,
+            que="preparar el cuadro de portada",
+        )
+        lista.write_text(f"file '{trozo.resolve()}'\nfile '{video.resolve()}'\n", encoding="utf-8")
+        _ejecutar(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "concat", "-safe", "0", "-i", str(lista.resolve()),
+                "-c", "copy", "-movflags", "+faststart", str(unido.resolve()),
+            ],
+            cwd=carpeta,
+            que="hornear la portada en el cuadro 0",
+        )
+        if unido.exists() and duracion(unido) > duracion(video) + 0.01:
+            unido.replace(video)
+    except ErrorMotor:
+        return video  # sin cuadro horneado, pero el video queda intacto
+    finally:
+        for sobra in (trozo, lista, unido):
+            sobra.unlink(missing_ok=True)
+    return video
+
+
+def _duracion_stream(video: Path, tipo: str) -> float:
+    ffmpeg = entorno.ffmpeg_cualquiera()
+    if ffmpeg is None:
+        return 0.0
+    ffprobe = str(Path(ffmpeg).with_name("ffprobe"))
+    salida = subprocess.run(
+        [ffprobe, "-v", "error", "-select_streams", f"{tipo}:0", "-show_entries", "stream=duration",
+         "-of", "csv=p=0", str(video)], capture_output=True, text=True,
+    ).stdout.strip()  # fmt: skip
+    try:
+        return float(salida.split(",")[0])
+    except ValueError:
+        return 0.0
+
+
+def emparejar_audio(video: Path) -> Path:
+    """Rellena el audio con silencio hasta el largo del video (Lección 24: deriva < 0,5 s).
+
+    El último cuadro suele quedarse quieto unos décimos mientras la voz ya terminó; sin esto, los
+    streams quedan desfasados en el reporte y algunas plataformas recortan el cierre.
+    """
+    if not video.exists():
+        return video
+    largo_video = _duracion_stream(video, "v")
+    largo_audio = _duracion_stream(video, "a")
+    if largo_video <= 0 or largo_audio <= 0 or largo_video - largo_audio <= 0.05:
+        return video
+    ffmpeg = entorno.ffmpeg_cualquiera()
+    if ffmpeg is None:
+        return video
+    arreglado = video.with_name(".audio_emparejado.mp4")
+    try:
+        _ejecutar(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-i", str(video.resolve()),
+                "-c:v", "copy", "-af", "apad", "-t", f"{largo_video:.3f}",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                str(arreglado.resolve()),
+            ],
+            cwd=video.parent,
+            que="emparejar el audio con el video",
+        )
+        if arreglado.exists():
+            arreglado.replace(video)
+    except ErrorMotor:
+        arreglado.unlink(missing_ok=True)
+    return video

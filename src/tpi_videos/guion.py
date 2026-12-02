@@ -1205,6 +1205,40 @@ class Resultado(_Base):
     _texto = field_validator("texto")(classmethod(lambda cls, v: v or None))  # «» = sin conclusión
 
 
+class TarjetaResumen(_Base):
+    titulo: str | None = None
+    tex: str = ""
+    texto: str | None = None
+
+    _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
+
+    @model_validator(mode="after")
+    def _con_contenido(self) -> TarjetaResumen:
+        if not (self.tex.strip() or (self.texto or "").strip()):
+            raise ValueError("Cada tarjeta de resumen necesita «tex» o «texto».")
+        return self
+
+
+class Resumen(_Base):
+    """Pantalla final de resumen (1–3 tarjetas con fórmulas clave para guardar / pantallazo)."""
+
+    titulo: str = "RESUMEN"
+    tarjetas: list[TarjetaResumen] = Field(default=[], max_length=3)
+    tex: str = ""
+    texto: str | None = None
+    voz: str | None = None
+    duracion: float = Field(default=3.0, ge=1.5, le=10.0)
+
+    _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
+    _pausas = field_validator("voz")(classmethod(lambda cls, v: validar_pausas(v) if v else None))
+
+    @model_validator(mode="after")
+    def _tiene_algo(self) -> Resumen:
+        if not self.tarjetas and not (self.tex.strip() or (self.texto or "").strip()):
+            raise ValueError("El bloque «resumen:» necesita «tarjetas:» o bien «tex» / «texto».")
+        return self
+
+
 INTENCIONES: dict[str, str] = {
     "dato": "Dato",
     "mito": "Mito",
@@ -1313,8 +1347,19 @@ class HistoriasConfig(_Base):
     encuesta: HistoriaEncuestaConfig | None = None
 
 
+class MusicaGuion(_Base):
+    """Pista propia de ESTE video (p. ej. Google Flow Music); manda sobre la cama de marca.yaml."""
+
+    archivo: str = Field(min_length=1)  # mp3/wav; ruta absoluta, con ~ o relativa al proyecto
+    inicio: float | None = Field(default=None, ge=0.0)  # s; vacío = parte donde ya tiene ritmo
+    volumen: float | None = Field(default=None, ge=0.0, le=1.0)  # vacío = cama.volumen de marca
+    # s de música sola al final, con el último cuadro quieto: la recompensa que ayuda a fijar lo aprendido
+    outro: float = Field(default=2.0, ge=0.0, le=6.0)
+
+
 class Guion(_Base):
     titulo: str = Field(min_length=1)
+    musica: MusicaGuion | None = None  # pista propia de este video (se ajusta sola al largo)
     materia: Literal["matematica", "fisica", "ingenieria"]
     nivel: str | None = None
     # Para la universidad: la carrera de la malla (ver niveles.py). Opcional, también en Ingeniería.
@@ -1332,6 +1377,7 @@ class Guion(_Base):
     pasos: list[Paso] = Field(min_length=1)
     resultado: Resultado
     verificacion: Bloque | None = None
+    resumen: Resumen | None = None
     reto: Bloque | None = None
     cierre: Bloque | None = None
     # El llamado a la acción del TEXTO de la publicación (no se dice en el video): «¿Tú también lo
@@ -1443,6 +1489,8 @@ class Guion(_Base):
         voces.append(("resultado", self.resultado.voz))
         if self.verificacion:
             voces.append(("verificación", self.verificacion.voz_final))
+        if self.resumen and self.resumen.voz:
+            voces.append(("resumen", self.resumen.voz))
         if self.reto:
             voces.append(("reto", self.reto.voz_final))
         voces.append(("cierre", self.cierre.voz_final if self.cierre else cierre_por_defecto))
@@ -1991,7 +2039,32 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"  emoji: {_dobles(guion['resultado']['emoji'])}")
     if guion["resultado"].get("destello"):
         lineas.append("  destello: true")
-    for nombre in ("verificacion", "reto", "cierre"):
+    if guion.get("verificacion"):
+        bloque("verificacion", guion["verificacion"])
+    if guion.get("resumen"):
+        res = guion["resumen"]
+        lineas += ["", "resumen:"]
+        if res.get("titulo") and res["titulo"] != "RESUMEN":
+            lineas.append(f"  titulo: {_dobles(res['titulo'])}")
+        if res.get("voz"):
+            lineas.append(f"  voz: {_dobles(res['voz'])}")
+        if res.get("tex"):
+            lineas.append(f"  tex: {_simples(res['tex'])}")
+        if res.get("texto"):
+            lineas.append(f"  texto: {_dobles(res['texto'])}")
+        if res.get("tarjetas"):
+            lineas.append("  tarjetas:")
+            for tj in res["tarjetas"]:
+                pref = "    - "
+                if tj.get("titulo"):
+                    lineas.append(f"{pref}titulo: {_dobles(tj['titulo'])}")
+                    pref = "      "
+                if tj.get("tex"):
+                    lineas.append(f"{pref}tex: {_simples(tj['tex'])}")
+                    pref = "      "
+                if tj.get("texto"):
+                    lineas.append(f"{pref}texto: {_dobles(tj['texto'])}")
+    for nombre in ("reto", "cierre"):
         if guion.get(nombre):
             bloque(nombre, guion[nombre])
     if str(guion.get("llamado") or "").strip():

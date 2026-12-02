@@ -1,0 +1,90 @@
+titulo: |-
+  Intersecciones
+  con los ejes X e Y
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: pizarra_acrilica
+rotulo: DATO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+
+portada:
+  estilo: azul
+  badge: "EJES X e Y"
+  titular: |-
+    CORTES CON
+    LOS EJES
+  pregunta: "f(x) = 2x - 6"
+  alerta: "x = 0  Y  y = 0"
+  detalle: "(0, -6)  y  (3, 0)"
+  pie: "@tuprofeindustrial"
+
+gancho:
+  texto: "Dos cortes clave de toda función"
+  voz: "Antes de graficar cualquier función, encuentra sus dos cortes con los ejes en segundos."
+  tex: 'f(x) = 2x - 6'
+  visual:
+    tipo: grafico_funcion
+    funcion: "2*x - 6"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-1.0, 5.0]
+    marcar: [0.0, 3.0]
+
+enunciado:
+  texto: "Calcula las intersecciones de f(x) = 2x − 6 con el eje Y y el eje X."
+  voz: "Encontremos dónde corta f de equis igual a dos equis menos seis a ambos ejes."
+  destacar:
+    - "eje Y"
+    - "eje X"
+
+pasos:
+  - nota: "1. Corte con el eje Y: x = 0"
+    tex: 'f(0) = 2(0) - 6 = -6 \implies (0, -6)'
+    voz: "Para cortar el eje vertical hacemos equis igual cero, y obtenemos el punto cero coma menos seis."
+    destacar:
+      - '(0, -6)'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 6"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-1.0, 5.0]
+      marcar: [0.0]
+
+  - nota: "2. Corte con el eje X: f(x) = 0"
+    tex: '2x - 6 = 0 \implies x = 3 \implies (3, 0)'
+    voz: "Para cortar el eje horizontal igualamos la función a cero, y nos da tres coma cero."
+    destacar:
+      - '(3, 0)'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 6"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-1.0, 5.0]
+      marcar: [3.0]
+
+resultado:
+  tex: '\text{Eje Y: }(0,-6)\quad\text{Eje X: }(3,0)'
+  voz: "Con solo esos dos puntos ya tienes la recta ubicada en el plano."
+  destello: true
+
+resumen:
+  titulo: "REGLA DE LOS EJES"
+  voz: "Eje vertical: equis vale cero. Eje horizontal: ye vale cero."
+  duracion: 3.0
+  tarjetas:
+    - titulo: "CORTE EJE Y"
+      tex: 'x = 0 \implies (0, f(0))'
+    - titulo: "CORTE EJE X"
+      tex: 'f(x) = 0 \implies (x, 0)'
+
+reto:
+  texto: "¿Dónde corta al eje X la función g(x) = 3x + 9?"
+  voz: "Ahora tú: ¿dónde corta al eje equis la función tres equis más nueve?"

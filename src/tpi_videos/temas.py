@@ -314,6 +314,14 @@ class Layout(_Base):
     aire_dibujo: float = 0.28  # el respiro entre el techo del dibujo y la línea más baja de los pasos
 
 
+class MusicaTema(_Base):
+    """La cama musical del estilo: un archivo propio, con su volumen e inicio opcionales."""
+
+    archivo: str = ""
+    volumen: float | None = None
+    inicio: float | None = None
+
+
 class Tema(_Base):
     nombre: str
     descripcion: str = ""
@@ -337,6 +345,8 @@ class Tema(_Base):
     # El rótulo del rincón superior derecho («DATO», «MITO»…): dice qué tipo de video es desde el
     # primer segundo. Vacío = el nombre de la materia, como siempre. Solo en el marco «pizarra».
     rotulo: str = Field(default="", max_length=14)
+    # Música del estilo: si trae archivo, manda sobre la cama sintetizada de marca.yaml
+    musica: MusicaTema = MusicaTema()
 
 
 def temas_usuario_dir() -> Path:

@@ -7,19 +7,30 @@ tema: consola_noche
 molde: dato_nocturno
 camara: quieta
 
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 2.0
+
 gancho:
   texto: "¿Por qué todo número elevado a 0 es 1?"
   voz: "En el Dato Nocturno de hoy: ¿por qué cualquier número elevado a cero da uno y no cero?"
   tex: 'a^0 \stackrel{?}{=} 1'
+  visual:
+    tipo: grafico_funcion
+    funcion: "2**x"
+    eje_x: "x"
+    eje_y: "y"
+    rango: [-2.0, 3.0]
+    marcar: [0.0]
 
 enunciado:
   texto: "Análisis técnico de a⁰ = 1 mediante la curva 2ˣ y simetría de potencias."
   voz: "No es una regla arbitraria. En ingeniería y matemáticas, todo responde a simetría y patrones."
   destacar:
-    - "a^0 = 1"
+    - "a⁰ = 1"
 
 pasos:
-  - nota: "Escalera descendente de potencias"
+  - nota: "1. Escalera descendente de potencias"
     tex: '2^3 = 8 \quad \xrightarrow{\div 2} \quad 2^2 = 4'
     voz: "Mira la escalera descendente: al reducir el exponente, divides por la base. De ocho pasas a cuatro."
     destacar:
@@ -30,9 +41,9 @@ pasos:
       eje_x: "x"
       eje_y: "y"
       rango: [-2.0, 3.5]
-      marcar: [0.0, 1.0, 2.0]
+      marcar: [2.0, 3.0]
 
-  - nota: "El paso hacia el cero"
+  - nota: "2. El paso hacia el cero"
     tex: '2^1 = 2 \quad \xrightarrow{\div 2} \quad 2^0 = 1'
     voz: "Vuelves a dividir: dos a la uno es dos. Y dos dividido entre dos da exactamente uno."
     destacar:
@@ -43,9 +54,9 @@ pasos:
       eje_x: "x"
       eje_y: "y"
       rango: [-2.0, 3.5]
-      marcar: [0.0, 1.0, 2.0]
+      marcar: [0.0, 1.0]
 
-  - nota: "Demostración analítica por división"
+  - nota: "3. Demostración analítica por división"
     tex: '\frac{a^n}{a^n} = a^{n-n} = a^0 \implies a^0 = 1'
     voz: "Por división de potencias restas exponentes y da a a la cero. Pero toda cantidad sobre sí misma es uno."
     destacar:
@@ -58,60 +69,67 @@ pasos:
       rango: [-2.0, 3.5]
       marcar: [0.0, 1.0, 2.0]
 
+  - nota: "4. Comprobación en el plano: corte en (0, 1)"
+    tex: 'y = 2^x \implies y(0) = 2^0 = 1 \implies (0, 1)'
+    voz: "Comprobémoslo en el plano: la curva exponencial corta al eje vertical exactamente en el punto cero coma uno."
+    destacar:
+      - "(0, 1)"
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-2.0, 2.5]
+      marcar: [0.0]
+      movimiento: tangente
+      desde: -1.5
+      hasta: 1.5
+
 resultado:
   tex: 'a^0 = 1 \quad (a \neq 0)'
   texto: "Por consistencia del álgebra y del plano cartesiano, a⁰ = 1."
   voz: "Por coherencia del plano cartesiano y del álgebra, cualquier base distinta de cero a la cero es uno."
-
-verificacion:
-  texto: "Cota en el plano cartesiano: la curva y = 2ˣ interseca el eje Y en (0, 1)."
-  voz: "Comprobémoslo en el plano: la curva exponencial corta al eje vertical exactamente en el punto cero coma uno."
+  destello: true
 
 reto:
-  texto: "¿Cuánto da (-3)⁰ y cuánto da -3⁰?"
+  texto: "¿Cuánto da (−3)⁰ y cuánto da −3⁰?"
   voz: "Ahora tú antes de dormir: ¿cuánto da menos tres con paréntesis a la cero, y sin paréntesis? Deja tu respuesta abajo."
 
 cierre:
   texto: "Guarda este dato nocturno para tu estudio"
   voz: "Guarda este dato nocturno para tu estudio y sígueme para más análisis de ingeniería y matemáticas."
-  emoji: logo
 
 portada:
-  estilo: noche
+  estilo: ambar
   badge: "DATO NOCTURNO"
-  emoji_badge: escuadra.png
   titular: |-
     ¿POR QUÉ a⁰ = 1?
     EL SECRETO DEL CERO
   pregunta: "¿POR QUÉ NO DA CERO?"
-  alerta: "2^0 = 1 (PLANO CAD)"
-  emoji_alerta: engranaje.png
-  detalle: "2^0 -> 1 (Escalera descendente)"
+  alerta: "2⁰ = 1 · CORTE EN (0, 1)"
+  detalle: "2³ → 2² → 2¹ → 2⁰ = 1"
   pie: "Plano Técnico · Tu Profe Industrial"
 
 historias:
   encuesta:
-    badge: "DATO NOCTURNO 🌙"
+    badge: "DATO NOCTURNO"
     titulo: |-
       EL MISTERIO DEL
       EXPONENTE CERO
     pregunta: |-
       ¿Cuánto es el valor de:
-      -3^0 (sin paréntesis)?
+      −3⁰ (sin paréntesis)?
     opcion_a: "1  («Todo a la 0 es 1»)"
-    opcion_b: "-1  («El menos queda fuera»)"
+    opcion_b: "−1  («El menos queda fuera»)"
 
 metadatos:
-  titulo: '¿Por qué cualquier número elevado a 0 es 1? 📐 Dato Nocturno'
-  descripcion: 'En el Dato Nocturno de hoy: demostración técnica de por qué a⁰ = 1 mediante la escalera descendente de potencias y la curva exponencial y = 2ˣ en Manim.'
+  titulo: '¿Por qué cualquier número elevado a 0 es 1? Dato Nocturno'
+  descripcion: 'En el Dato Nocturno de hoy: demostración técnica de por qué a⁰ = 1 mediante la escalera descendente de potencias y la curva exponencial y = 2ˣ.'
   hashtags:
     - '#tuprofeindustrial'
     - '#datosnocturnos'
     - '#ingenieria'
     - '#matematica'
     - '#calculo'
-    - '#paes'
-    - '#paesm1'
     - '#ciencia'
-    - '#aprendeentiktok'
     - '#chile'

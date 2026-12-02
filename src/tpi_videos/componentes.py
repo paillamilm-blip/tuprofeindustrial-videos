@@ -195,7 +195,7 @@ TAM_ECUACION = 84
 TAM_DATO = 60
 TAM_RESULTADO = 96
 ALTO_MAX_ECUACION = 2.1  # una raíz con fracción no debe tapar toda la pizarra
-ESCALA_HISTORIAL = 0.72  # tamaño de los pasos anteriores
+ESCALA_HISTORIAL = 0.58  # tamaño de los pasos anteriores (chico: el paso nuevo manda)
 
 
 # ------------------------------------------------------------------------------------------

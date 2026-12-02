@@ -44,7 +44,7 @@ def datos_mito_cubo():
 
     import yaml
 
-    ruta = Path(__file__).resolve().parents[1] / "guiones" / "caben_ocho_cubos.yaml"
+    ruta = Path(__file__).resolve().parents[1] / "guiones" / "archivados" / "paes_2026-11-29" / "caben_ocho_cubos.yaml"
     datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))
     datos["titulo"] = "El mito del cubo: ¿doble arista, doble volumen?"
     datos["tema"] = "consola_mito"

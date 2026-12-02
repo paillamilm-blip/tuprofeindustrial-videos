@@ -218,7 +218,7 @@ class CambiarEnQcTest(unittest.TestCase):
         (raiz / "salida").mkdir()
         (raiz / "guiones").mkdir()
         self.guion = raiz / "guiones" / "mohr.yaml"
-        shutil.copy(RAIZ / "guiones" / "el_circulo_de_mohr.yaml", self.guion)
+        shutil.copy(RAIZ / "guiones" / "archivados" / "paes_2026-11-29" / "el_circulo_de_mohr.yaml", self.guion)
 
     def tearDown(self) -> None:
         if self.viejo is None:

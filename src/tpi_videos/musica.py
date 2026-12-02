@@ -323,3 +323,85 @@ def bucle_cama(destino: Path, segundos: float | None = None, estilo: str = "suav
         wav.setframerate(FRECUENCIA)
         wav.writeframes((musica * 32767).astype(np.int16).tobytes())
     return destino
+
+
+# --- Pista propia (p. ej. Google Flow Music) ------------------------------------------------------
+ENTRADA_SUAVE = 0.6  # s: la música aparece, no irrumpe
+SALIDA_SUAVE = 1.8  # s: se desvanece con el cierre en vez de cortarse de golpe
+SUBIDA_OUTRO = 2.2  # cuánto sube la música en el outro (la voz ya no la tapa)
+INICIO_MAXIMO = 20.0  # s: nunca saltamos más que esto buscando "la parte con ritmo"
+
+
+def _leer_pista(origen: Path) -> np.ndarray:
+    """Decodifica cualquier mp3/wav a float32 estéreo 48 kHz (forma: muestras × 2)."""
+    import subprocess
+
+    from . import entorno
+    from .errores import ErrorMotor
+
+    ffmpeg = entorno.ffmpeg_cualquiera()
+    if ffmpeg is None:
+        raise ErrorMotor("Para usar tu propia música necesito FFmpeg.", ayuda="brew install ffmpeg")
+    crudo = subprocess.run(
+        [ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(origen), "-vn",
+         "-f", "f32le", "-ac", "2", "-ar", str(FRECUENCIA), "-"],
+        check=True, capture_output=True,
+    ).stdout  # fmt: skip
+    return np.frombuffer(crudo, dtype=np.float32).reshape(-1, 2).copy()
+
+
+def inicio_con_ritmo(x: np.ndarray, ventana: float = 0.5) -> float:
+    """Primer instante en que la pista ya suena «llena» (evita intros casi mudas)."""
+    n = int(FRECUENCIA * ventana)
+    bloques = len(x) // n
+    if bloques < 4:
+        return 0.0
+    rms = np.sqrt(np.mean(x[: bloques * n].reshape(bloques, n, 2) ** 2, axis=(1, 2)))
+    umbral = 0.6 * float(np.median(rms))
+    for i, valor in enumerate(rms):
+        if valor >= umbral:
+            return min(i * ventana, INICIO_MAXIMO)
+    return 0.0
+
+
+def preparar_pista(
+    origen: Path, destino: Path, segundos: float, inicio: float | None = None, outro: float = 0.0
+) -> Path:
+    """Ajusta una pista propia al video: recorte, volumen parejo, entrada y salida suaves.
+
+    - ``inicio`` vacío = parte sola donde la pista ya tiene ritmo.
+    - Volumen: mismo RMS que las camas del motor, así ``cama.volumen`` suena igual con cualquier pista.
+    - Si la pista es más corta que el video, se repite antes de recortar.
+    """
+    x = _leer_pista(Path(origen))
+    desde = inicio_con_ritmo(x) if inicio is None else max(0.0, float(inicio))
+    x = x[int(desde * FRECUENCIA):]
+    largo = max(1, int(segundos * FRECUENCIA))
+    if len(x) == 0:
+        raise ValueError("La pista quedó vacía después del recorte de inicio.")
+    if len(x) < largo:
+        x = np.tile(x, (largo // len(x) + 1, 1))
+    x = x[:largo]
+    rms = float(np.sqrt(np.mean(x**2))) or 1.0
+    x = np.tanh(x * (VOLUMEN_PROMEDIO / rms) * 1.2) / 1.2 * 0.98
+    if outro > 0:  # outro: la música sube sola al callar la voz y después se desvanece
+        n_outro = min(int(outro * FRECUENCIA), largo // 3)
+        subida = min(int(0.4 * FRECUENCIA), n_outro)
+        ganancia = np.ones(n_outro)
+        ganancia[:subida] = np.linspace(1.0, SUBIDA_OUTRO, subida)
+        ganancia[subida:] = SUBIDA_OUTRO
+        x[-n_outro:] *= ganancia[:, None]
+    entrada = min(int(ENTRADA_SUAVE * FRECUENCIA), largo // 4)
+    salida = min(int((min(SALIDA_SUAVE, outro * 0.6) if outro else SALIDA_SUAVE) * FRECUENCIA), largo // 4)
+    if entrada:
+        x[:entrada] *= np.linspace(0.0, 1.0, entrada)[:, None]
+    if salida:
+        x[-salida:] *= np.linspace(1.0, 0.0, salida)[:, None]
+    destino = Path(destino)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(destino), "wb") as wav:
+        wav.setnchannels(2)
+        wav.setsampwidth(2)
+        wav.setframerate(FRECUENCIA)
+        wav.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+    return destino

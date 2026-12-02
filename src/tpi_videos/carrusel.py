@@ -43,25 +43,69 @@ COLOR_ERROR_TINT = (254, 242, 242, 255)  # Fondo suave error
 
 
 def _limpiar_tex(tex: str) -> str:
-    """Convierte notación LaTeX a texto limpio y legible para tipografía estándar."""
+    """Convierte notación LaTeX a glifos matemáticos limpios y legibles (cero LaTeX crudo)."""
+    import re
+
     if not tex:
         return ""
     t = tex
-    t = t.replace(r"\quad", " ").replace(r"\text{y}", " y ").replace(r"\text{ y }", " y ")
-    t = t.replace(r"\implies", " => ").replace(r"\to", " -> ")
-    t = t.replace(r"\sqrt", "√")
-    t = t.replace(r"\pm", "±")
-    t = t.replace(r"\pi", "π")
-    t = t.replace(r"\infty", "∞")
-    t = t.replace(r"\cdot", "·")
-    t = t.replace(r"\Delta", "Δ")
-    t = t.replace(r"\neq", "≠")
-    t = t.replace(r"\theta", "θ")
-    t = t.replace(r"\omega", "ω")
-    t = t.replace(r"\operatorname{sen}", "sen")
-    t = t.replace(r"\frac", "")
-    t = t.replace(r"\stackrel{?}{=}", "?=")
-    t = t.replace("{", "").replace("}", "").replace("\\", "")
+    # Reemplazar \text{...} y \operatorname{...} conservando su contenido
+    t = re.sub(r"\\text\{([^}]*)\}", r"\1", t)
+    t = re.sub(r"\\operatorname\{([^}]*)\}", r"\1", t)
+    t = re.sub(r"\\mathbb\{R\}", "R", t)
+    # Raíces y fracciones anidadas simples antes de quitar llaves
+    for _ in range(3):
+        t = re.sub(r"\\sqrt\{([^{}]+)\}", lambda m: f"√({m.group(1)})" if len(m.group(1)) > 2 else f"√{m.group(1)}", t)
+        def _fmt_frac(m: re.Match[str]) -> str:
+            num, den = m.group(1).strip(), m.group(2).strip()
+            env_num = (" " in num or "+" in num or "-" in num) and not num.startswith(("√(", "("))
+            env_den = (" " in den or "+" in den or "-" in den) and not den.startswith(("√(", "("))
+            n_s = f"({num})" if env_num else num
+            d_s = f"({den})" if env_den else den
+            return f"{n_s} / {d_s}"
+
+        t = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", _fmt_frac, t)
+    reemplazos = (
+        (r"\quad", "  "),
+        (r"\qquad", "   "),
+        (r"\,", " "),
+        (r"\;", " "),
+        (r"\implies", " → "),
+        (r"\Rightarrow", " → "),
+        (r"\iff", " ↔ "),
+        (r"\to", " → "),
+        (r"\rightarrow", " → "),
+        (r"\geq", "≥"),
+        (r"\ge", "≥"),
+        (r"\leq", "≤"),
+        (r"\le", "≤"),
+        (r"\neq", "≠"),
+        (r"\ne", "≠"),
+        (r"\approx", "≈"),
+        (r"\notin", " no en "),
+        (r"\in", " en "),
+        (r"\cup", " U "),
+        (r"\cap", " y "),
+        (r"\setminus", "−"),
+        (r"\sqrt", "√"),
+        (r"\pm", "±"),
+        (r"\pi", "π"),
+        (r"\infty", "∞"),
+        (r"\cdot", "·"),
+        (r"\times", "×"),
+        (r"\Delta", "Δ"),
+        (r"\theta", "θ"),
+        (r"\omega", "ω"),
+        (r"\stackrel{?}{=}", " ?= "),
+        (r"\{", "{"),
+        (r"\}", "}"),
+    )
+    for origen, destino in sorted(reemplazos, key=lambda par: -len(par[0])):
+        t = t.replace(origen, destino)
+    # Limpiar llaves LaTeX residuales que no sean conjuntos explícitos como {5}
+    t = re.sub(r"([_^])\{([^{}]+)\}", r"\1\2", t)
+    t = t.replace("\\", "")
+    t = re.sub(r"\s{2,}", " ", t)
     return t.strip()
 
 
@@ -407,7 +451,12 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     voz_p1 = p1_data.voz if p1_data else "Aplica el orden algebraico sin omitir variables ni signos."
     d4.text((130, 760), f"• {voz_p1[:75]}", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
     d4.text((130, 810), "• Nunca te saltes el orden de operaciones ni los paréntesis.", font=f_med(20), fill=COLOR_MUTED, anchor="lm")
-    d4.text((130, 860), "• En la PAES, un signo mal copiado arruina todo el puntaje.", font=f_semi(20), fill=COLOR_ERROR, anchor="lm")
+    alerta_examen = (
+        "• En la PAES, un signo mal copiado arruina todo el puntaje."
+        if "paes" in guion.titulo.lower()
+        else "• En el certamen, olvidar una restricción anula el puntaje del desarrollo."
+    )
+    d4.text((130, 860), alerta_examen, font=f_semi(20), fill=COLOR_ERROR, anchor="lm")
 
     # Caja de transición
     d4.rounded_rectangle([95, 970, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
@@ -579,15 +628,15 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     d8.text((ANCHO // 2, 735), "Escribe «FORMULARIO» en los comentarios o por DM.", font=f_semi(20), fill=COLOR_DARK, anchor="mm")
     d8.text((ANCHO // 2, 765), "Te lo envío de forma automática e inmediata.", font=f_med(18), fill=COLOR_MUTED, anchor="mm")
 
-    # Tarjeta de Tutorías Personalizadas ($20.000 / hr)
+    # Tarjeta de Tutorías Personalizadas (Cero precios públicos en imagen - Lección 41)
     d8.rounded_rectangle([95, 835, ANCHO - 95, 1160], radius=20, fill=(23, 34, 40, 255))
     d8.rounded_rectangle([130, 870, 480, 910], radius=12, fill=COLOR_TEAL)
     d8.text((305, 890), "TUTORÍAS PERSONALIZADAS", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
 
     d8.text((130, 950), "MATE, FÍSICA E INGENIERÍA CON MATÍAS", font=f_black(27), fill=(255, 255, 255), anchor="lm")
     d8.text((130, 995), "Tutorías personalizadas online en todo Chile y presencial en Santiago.", font=f_semi(21), fill=(203, 213, 225), anchor="lm")
-    d8.text((130, 1040), "Valor: $20.000 / hora · Exámenes universitarios, nivelación y media.", font=f_extra(21), fill=(45, 212, 191), anchor="lm")
-    d8.text((130, 1095), "Escribe «TUTORÍA» por mensaje interno para evaluar tu nivel y coordinar horario.", font=f_med(19), fill=(148, 163, 184), anchor="lm")
+    d8.text((130, 1040), "Exámenes universitarios, nivelación de contenidos y enseñanza media.", font=f_extra(21), fill=(45, 212, 191), anchor="lm")
+    d8.text((130, 1095), "Escribe «TUTORÍA» por mensaje interno para evaluar tu nivel y coordinar.", font=f_med(19), fill=(148, 163, 184), anchor="lm")
 
     _dibujar_pie(d8, f_extra, f_semi, 8, TOTAL_SLIDES)
     p8 = salida_carrusel / "slide_08_cta_dm.png"

@@ -109,13 +109,13 @@ HOLGURA_ANCHO = 0.12  # aire entre lo dibujado y el borde del cuadro cuando la c
 
 # El golpe: la cámara entra rápido, se pasa un poco del encuadre quieto y vuelve a él.
 # El margen es lo que entra de más que el borde seguro: dura un instante, no se queda.
-GOLPE = {"suave": 0.05, "fuerte": 0.08}
+GOLPE = {"suave": 0.035, "fuerte": 0.06}
 SOBREPASO_MAX = 6.0  # más que esto y el golpe deja de parecer una cámara y parece un error
 
 # El primer plano de un término. El aire es el fondo que queda alrededor de lo destacado; la mínima
 # es el freno: más adentro que eso una letra de 84 puntos ocupa todo el cuadro y deja de leerse.
-AIRE_PRIMER_PLANO = 2.4
-MINIMA_PRIMER_PLANO = 0.40
+AIRE_PRIMER_PLANO = 3.3
+MINIMA_PRIMER_PLANO = 0.46
 
 # El gancho que llena el cuadro («nadie te enseñó», POV): la pregunta sola, sin la marca arriba, y
 # con letra un tercio más grande. El centro elegido deja arriba el aire donde todavía no hay cabecera
@@ -353,7 +353,8 @@ def encuadre(
     Nunca se aleja más allá del cuadro completo (escala máxima 1), no recorta lo dibujado por los
     lados y se detiene en el borde del fondo en los dos ejes.
     """
-    acercada = min(1.0, max(minima, escala))
+    por_ancho = (paisaje.ancho_util + HOLGURA_ANCHO) / ancho_cuadro
+    acercada = min(1.0, max(minima, por_ancho, escala))
     return (
         acercada,
         _centro_x(objetivo_x, acercada, ancho_cuadro, paisaje),
@@ -913,25 +914,21 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         return animaciones
 
     def _acercar_al_paso(self, eq: Mobject) -> list[Animation]:
-        if self.modo_camara == "quieta":
+        # L40: la escena permanece estable; los movimientos viven sutilmente en los componentes (solo "fuerte" acerca la escena)
+        if self.modo_camara in ("quieta", "suave"):
             return []
-        con_dibujo = any(p.visual is not None for p in self.guion.pasos)
+        con_dibujo = self.guion.gancho.visual is not None or any(p.visual is not None for p in self.guion.pasos)
         if con_dibujo:
-            # Con dibujo, la cámara no debe hacer zoom de acercamiento total para no cortar la figura ni los números
-            escala = max(0.96, self._camara_escala * 0.99)
+            escala = max(0.95, self._camara_escala * 0.99)
             centro_y = float(np.clip(eq.get_center()[1] * 0.25, -0.2, 0.8))
             return self._animaciones_camara(centro_y, escala, run_time=0.45)
-        escala = escala_del_paso(self._camara_escala, self.modo_camara)
-        pico = pico_del_golpe(self.paisaje, self.ancho_cuadro, self.modo_camara)
+        escala = max(0.86, escala_del_paso(self._camara_escala, self.modo_camara))
+        pico = max(0.86, pico_del_golpe(self.paisaje, self.ancho_cuadro, self.modo_camara))
         return self._animaciones_camara(eq.get_center()[1] + 0.3, escala, run_time=0.45, pico=pico)
 
     def _toma_de_casillero(self, bulto: Mobject, aire: float = 0.25) -> list[Animation]:
-        """Inclina el cuadro hacia la mitad que está hablando (o hacia el dibujo de esa mitad).
-
-        Aquí el límite lo pone el casillero, no la hoja: la cámara entra hasta él y le queda papel
-        libre por arriba y por abajo, que es lo que le permite bajar del mito a la realidad.
-        """
-        if self.modo_camara == "quieta":
+        """Inclina el cuadro hacia la mitad que está hablando solo en modo fuerte; en quieta/suave la escena queda fija."""
+        if self.modo_camara in ("quieta", "suave"):
             return []
         s, centro_x, centro_y = encuadre_de_casillero(
             bulto.width,
@@ -944,7 +941,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         return self._mover_camara(s, centro_x, centro_y, 0.5)
 
     def _primer_plano_de(self, marcos: Mobject, tiempo_sostener: float = 0.55) -> None:
-        """Entra al término recuadrado, lo sostiene y devuelve al paso: el respiro de la receta."""
+        """Entra al término recuadrado solo en modo fuerte; en quieta/suave resalta suavemente el componente."""
+        if self.modo_camara in ("quieta", "suave"):
+            self.play(
+                Indicate(marcos, color=self.col.acento, scale_factor=1.06, rate_func=rate_functions.there_and_back),
+                run_time=0.5,
+            )
+            return
         # Se anota el encuadre de reposo, no la posición del cuadro: con la cámara en mano la posición
         # real está corrida por el vaivén y devolver a ella sumaría deriva sobre deriva.
         antes = (self._camara_escala, self._deriva_base_x, self._deriva_base_y)
@@ -1028,7 +1031,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     mobs_usados.add(id(mob))
 
         if tiene_eq_giro:
-            texto_eval = (getattr(paso, "voz", "") + " " + getattr(paso, "nota", "")).lower()
+            texto_eval = ((getattr(paso, "voz", None) or "") + " " + (getattr(paso, "nota", None) or "")).lower()
             es_giro = any(k in texto_eval for k in ("invierte", "voltea", "inversión", "inversion", "trampa", "signo"))
             if es_giro:
                 signo_piezas = []
@@ -1091,26 +1094,17 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if isinstance(mob[0], (Rectangle, RoundedRectangle)):
                     target = mob[1]
 
-            duracion_resalte = min(0.45, max(0.25, tr.duration - t))
+            duracion_resalte = min(0.55, max(0.32, tr.duration - t))
+            # L40: resalte sutil y suave exclusivamente sobre el componente, sin mover la cámara de la escena
             animaciones: list[Animation] = [
-                Indicate(target, color=self.col.acento, scale_factor=1.22, run_time=duracion_resalte)
-            ]
-
-            if self.modo_camara != "quieta":
-                con_dibujo = any(p.visual is not None for p in self.guion.pasos)
-                # El juego de cámara guía el ojo hacia los números activos sin zoom de acercamiento total
-                escala_dest = (
-                    max(0.95, self._camara_escala * 0.99)
-                    if con_dibujo
-                    else max(escala_base(self.modo_camara), self._camara_escala * 0.94)
-                )
-                cam = self._animaciones_camara(
-                    float(target.get_center()[1]) * (0.40 if con_dibujo else 1.0),
-                    escala_dest,
+                Indicate(
+                    target,
+                    color=self.col.acento,
+                    scale_factor=1.08,
+                    rate_func=rate_functions.there_and_back,
                     run_time=duracion_resalte,
-                    objetivo_x=float(target.get_center()[0]) * 0.25,
                 )
-                animaciones.extend(cam)
+            ]
 
             self.play(*animaciones, run_time=duracion_resalte)
 
@@ -1182,6 +1176,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if self.guion.verificacion:
             self.wait(0.35)
             self._verificacion()
+        if self.guion.resumen:
+            self.wait(0.35)
+            self._resumen()
         if self.guion.reto:
             self.wait(0.35)
             self._reto()
@@ -1287,6 +1284,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         )
         emoji = None if g.visual is not None else self._emoji(g.emoji, 1.7 * k)
         formula = c.ecuacion(g.tex, c.TAM_ECUACION, self.col.formulas).set_z_index(1) if g.tex else None
+        if p.width > c.ANCHO_UTIL - 0.3:
+            p.scale_to_fit_width(c.ANCHO_UTIL - 0.3)
+        if formula is not None and formula.width > c.ANCHO_UTIL - 0.4:
+            formula.scale_to_fit_width(c.ANCHO_UTIL - 0.4)
         suelto = emoji is None and formula is None
         y = Y_GANCHO_LLENO if lleno else c.CENTRO_ZONA + (0.9 if suelto else 0.6)
         if suelto:
@@ -1527,7 +1528,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             with self.hablar(dato.voz, f"dato {i}"):
                 if i == 1:
                     self._con_pendientes(FadeIn(tarjeta[0], scale=0.97), FadeIn(etiqueta), run_time=0.4)
-                self.play(FadeIn(fila, shift=RIGHT * 0.2), run_time=0.45)
+                # L36: la cámara acompaña cada dato igual que un paso (encuadre panorámico, sin ahogo)
+                eq = fila[1] if len(fila) > 1 else fila
+                anim_cam = self._acercar_al_paso(eq)
+                if anim_cam:
+                    self.play(*anim_cam, FadeIn(fila, shift=RIGHT * 0.2), run_time=0.45)
+                else:
+                    self.play(FadeIn(fila, shift=RIGHT * 0.2), run_time=0.45)
 
         # Los datos quedan fijos arriba, en pequeño, como referencia durante la solución.
         ancho_franja = c.ANCHO_UTIL - 0.5
@@ -1738,15 +1745,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         restante = max(self._restante(tr) - 0.5, 1.0)
         if self.receta.partida == "mitades":
             camara = self._toma_de_casillero(dibujo.mobs, aire=0.0)
-        elif mover_camara:
-            escala_vis = (
-                max(escala_base(self.modo_camara), self._camara_escala * 0.96)
-                if self.modo_camara != "quieta"
-                else 1.0
-            )
+        elif mover_camara and self.modo_camara == "fuerte":
+            escala_vis = max(escala_base(self.modo_camara), self._camara_escala * 0.96)
             camara = self._animaciones_camara(centro_y, escala_vis, run_time=0.55)
         else:
-            camara = []  # el gancho se mira entero desde el reposo: acá la cámara no se mueve
+            camara = []  # L40: la escena permanece fija y limpia; se anima el dibujo por dentro
         if dibujo.vivo is not None and dibujo.duracion and previo is not None and dibujo.vista_final is None:
             # Su recorrido ya corrió en el paso anterior (la bola cayó, los cubos entraron, la tangente
             # llegó): se queda en ese mismo instante y solo cambia lo escrito. Repetirlo haría volver la
@@ -2027,7 +2030,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                             copia = VGroup(*[m.copy() for m in linea.mobs])
                             if id(linea.eq) not in en_historial:
                                 copia.scale(c.ESCALA_HISTORIAL)
-                            destinos.append(copia.set_fill(opacity=0.35))
+                            destinos.append(copia.set_fill(opacity=0.22))  # historial tenue: no compite con el paso activo
                         columna = VGroup(*destinos, nueva).arrange(DOWN, buff=0.34)
                         if columna.height <= alto_zona or not pila:
                             break
@@ -2179,9 +2182,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                         self._primer_plano_de(cruz, tiempo_sostener=0.45)
                         hizo_toma = True
                     if not hizo_toma:
-                        # La fórmula y su ✗ tiemblan juntas (mismo centro, mismo movimiento).
-                        # Si la cámara ya entró al término, ese empujón fue el énfasis y sobra el temblor.
-                        temblor = {"scale_value": 1.06, "rotation_angle": 0.02 * TAU}
+                        # L40: vibración muy sutil solo en el componente tachado, sin sacudir la escena
+                        temblor = {"scale_value": 1.025, "rotation_angle": 0.006 * TAU}
                         animaciones: list[Animation] = [Wiggle(eq, **temblor), Wiggle(cruz, **temblor)]
                         if emoji is not None:
                             animaciones.append(self._rebote(emoji))
@@ -2469,6 +2471,68 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 emoji.next_to(etiqueta, RIGHT, buff=0.15)
                 self.play(self._rebote(emoji))
 
+    def _resumen(self) -> None:
+        """Pantalla limpia de resumen final (1–3 tarjetas con fórmulas clave para guardar/pantallazo)."""
+        res = self.guion.resumen
+        salen = self._limpiar_tablero()
+        cam_reset = [self.camera.frame.animate.move_to([0, 0, 0]).set(width=self.ancho_cuadro)]
+        if salen:
+            self.play(*salen, *cam_reset, run_time=0.4)
+        else:
+            self.play(*cam_reset, run_time=0.35)
+
+        items_tarjetas = res.tarjetas or [
+            type("T", (), {"titulo": None, "tex": res.tex, "texto": res.texto})()
+        ]
+        cabeza = c.texto(res.titulo.upper(), c.TAM_TITULO - 4, ULTRABOLD, self.col.acento)
+        tarjetas_vg: list[Mobject] = []
+
+        for tj in items_tarjetas:
+            contenido: list[Mobject] = []
+            if tj.titulo:
+                pill_txt = c.texto(tj.titulo.upper(), c.TAM_ETIQUETA - 4, ULTRABOLD, self.col.fondo)
+                pill_bg = RoundedRectangle(
+                    corner_radius=0.14,
+                    width=min(c.ANCHO_UTIL - 0.8, pill_txt.width + 0.45),
+                    height=pill_txt.height + 0.22,
+                ).set_fill(self.col.acento, 1.0).set_stroke(width=0)
+                pill_txt.move_to(pill_bg)
+                contenido.append(VGroup(pill_bg, pill_txt))
+            if tj.tex:
+                contenido.append(c.ecuacion(tj.tex, c.TAM_RESULTADO - 4, self.col.formulas, ancho_max=c.ANCHO_UTIL - 0.9))
+            if tj.texto:
+                contenido.append(c.parrafo(tj.texto, 26, MEDIUM, self.col.tenue, ancho_max=c.ANCHO_UTIL - 0.9))
+
+            cuerpo = VGroup(*contenido).arrange(DOWN, buff=0.22)
+            caja = RoundedRectangle(
+                corner_radius=0.24,
+                width=c.ANCHO_UTIL,
+                height=max(1.5, cuerpo.height + 0.55),
+            ).set_fill(self.col.panel, 0.96).set_stroke(self.col.borde, 2.5)
+            cuerpo.move_to(caja)
+            tarjetas_vg.append(VGroup(caja, cuerpo))
+
+        grupo = VGroup(cabeza, *tarjetas_vg).arrange(DOWN, buff=0.32)
+        techo = self.tope_pasos if hasattr(self, "tope_pasos") else 4.2
+        hueco = max(2.0, techo - Y_SOBRE_SUBTITULOS)
+        if grupo.height > hueco:
+            grupo.scale(hueco / grupo.height)
+        grupo.move_to([0, (techo + Y_SOBRE_SUBTITULOS) / 2, 0])
+
+        if res.voz:
+            with self.hablar(res.voz, "resumen") as tr:
+                self.play(FadeIn(cabeza, shift=UP * 0.12), run_time=0.35)
+                for card in tarjetas_vg:
+                    self.play(FadeIn(card, shift=UP * 0.15), run_time=0.4)
+                restante = max(0.0, res.duracion - tr.duration)
+                if restante > 0.1:
+                    self.wait(restante)
+        else:
+            self.play(FadeIn(cabeza, shift=UP * 0.12), run_time=0.35)
+            for card in tarjetas_vg:
+                self.play(FadeIn(card, shift=UP * 0.15), run_time=0.4)
+            self.wait(res.duracion)
+
     def _limpiar_tablero(self) -> list[Animation]:
         """FadeOut de todo menos el fondo y la cabecera.
 
@@ -2523,9 +2587,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         icono = (
             sticker if sticker is not None else c.engranaje(0.85, self.col.acento, self.col.fondo, dientes=12)
         )
-        nombre = c.texto(self.marca.nombre.upper(), 40, HEAVY, self.col.titulos)
+        fondo_oscuro = c._luminancia(self.col.fondo) < 0.25
+        color_nombre = "#F8FAFC" if (fondo_oscuro and c._luminancia(self.col.titulos) < 0.45) else self.col.titulos
+        color_llamado = "#E2E8F0" if (fondo_oscuro and c._luminancia(self.col.texto) < 0.45) else self.col.texto
+        nombre = c.texto(self.marca.nombre.upper(), 40, HEAVY, color_nombre)
         usuario = c.texto(self.marca.usuario, 28, SEMIBOLD, self.col.acento)
-        llamado = c.parrafo(cierre.texto, 30, SEMIBOLD, self.col.texto)
+        llamado = c.parrafo(cierre.texto, 30, SEMIBOLD, color_llamado)
         Group(icono, nombre, usuario, llamado).arrange(DOWN, buff=0.38).move_to([0, c.CENTRO_ZONA + 0.7, 0])
         with self.hablar(cierre.voz_final, "cierre") as tr:
             self.play(*self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35)
@@ -2538,8 +2605,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     run_time=0.8,
                 )
                 resto = self._restante(tr)
-                if resto > 0.3:
-                    self.play(Wiggle(sticker, scale_value=1.06, rotation_angle=0.04 * TAU), run_time=resto)
+                if resto > 0.1:
+                    self.wait(resto)
             else:
                 self.play(FadeIn(icono, scale=0.5), run_time=0.4)
                 self.play(

@@ -37,7 +37,7 @@ subtitulos:
   max_caracteres: 18
   resaltar: true
 animacion: {titulos: plumon}
-emojis: true
+emojis: false
 layout:
   banda_subtitulo: 0.28
   banda_panel: 1.6
@@ -48,3 +48,7 @@ gramatica:
   mapa_color: true
   micro: true
   paleta_pasos: ['#38BDF8', '#FFC72C', '#A78BFA', '#22C55E', '#F472B6', '#EF4444']
+
+musica:
+  archivo: mis_ajustes/musica/analytical_mind.mp3
+  volumen: 0.12

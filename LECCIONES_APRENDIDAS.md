@@ -81,3 +81,16 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
    - Tacha de error (`paso.error`): vibración mínima (`scale_value=1.025`, `rotation_angle=0.006 * TAU`) solo sobre el término erróneo.
    - Ancho protegido en `gancho`: tanto el titular como `gancho.tex` se auto-ajustan a `ANCHO_UTIL - 0.4` para jamás cortar letras ni símbolos en los bordes.
 3. **Portada y Gancho de TikTok (`pizarra_acrilica`):** Cumplen estrictamente la Regla de los primeros 0,5 s: fondo blanco limpio sin cajas recargadas, **2 a 3 palabras de alerta en 1 línea** y **1 único foco visual gigante** (la expresión matemática íntegra sin partir líneas).
+
+
+## Lección 42 — Música Propia (Flow Music), Outro de 2 s y Respaldo Automático de Gemini TTS
+
+**Fecha:** 2026-12-01  
+**Disparada por:** Producción en serie para institución (6 estilos con pistas de Google Flow Music) y agotamiento de cuota diaria en `gemini-3.8-flash-tts` / `3.1-flash-tts-preview`.
+
+**Reglas técnicas:**
+1. **Pista propia por guion (`musica:` en YAML):** `archivo` (soporta `~/...`), `inicio` opcional (por defecto detecta dónde arranca el ritmo), `volumen` opcional y `outro: 2.0` (congela el último cuadro y sube la música suave antes de desvanecerse).
+2. **Estabilidad de Gemini TTS (`voz_gemini.py`):**
+   - Si el modelo de respaldo (`gemini-2.5-flash-preview-tts`) rechaza `annotations` (`speech_metadata`), reintenta automáticamente sin `annotations`.
+   - Si el modelo devuelve PCM crudo (24 kHz, 16-bit mono) sin cabecera `RIFF`, `_audio_de()` lo envuelve en un WAV válido antes de guardarlo en caché para evitar errores de `mutagen`.
+3. **Gráficos vivos (`dibujos.py`):** En `movimiento: area`, las zonas bajo el eje X (`y < 0`) pintan tanto el relleno como el barrido en color `col.error` (rojo).

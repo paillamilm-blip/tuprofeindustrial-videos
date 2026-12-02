@@ -37,6 +37,10 @@ subtitulos:
   max_caracteres: 18
   resaltar: true
 animacion: {titulos: plumon}
-emojis: true
+emojis: false
 gramatica:
   mapa_color: true
+
+musica:
+  archivo: mis_ajustes/musica/curious_circuitry.mp3
+  volumen: 0.12

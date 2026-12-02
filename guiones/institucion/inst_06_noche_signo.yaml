@@ -1,0 +1,94 @@
+titulo: |-
+  Signo de una función:
+  ¿positiva o negativa?
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: consola_noche
+rotulo: DATO NOCTURNO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO"
+  titular: |-
+    ¿DÓNDE ES POSITIVA
+    Y DÓNDE NEGATIVA?
+  pregunta: "f(x) = x² − 4"
+  alerta: "ESTUDIO DEL SIGNO"
+  detalle: "f(x) > 0  vs  f(x) < 0"
+  pie: "Análisis preliminar de una función"
+
+gancho:
+  texto: "El mapa de signos de f(x)"
+  voz: "Saber dónde una función sube sobre el eje equis o cae debajo te ahorra errores en todo Cálculo."
+  tex: 'f(x) = x^2 - 4'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2 - 4"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.5, 3.5]
+    marcar: [-2.0, 2.0]
+
+enunciado:
+  texto: "Determina en qué intervalos f(x) = x² − 4 es positiva y dónde es negativa."
+  voz: "Analicemos el signo de equis al cuadrado menos cuatro en la recta real."
+  destacar:
+    - "positiva"
+    - "negativa"
+
+pasos:
+  - nota: "1. Encontramos los ceros de la función"
+    tex: 'x^2 - 4 = 0 \implies x = -2,\; x = 2'
+    voz: "Primero buscamos dónde vale cero: en menos dos y en dos la curva cruza el eje equis."
+    destacar:
+      - 'x = -2,\; x = 2'
+    visual:
+      tipo: recta
+      extremo_a: -2.0
+      extremo_b: 2.0
+      incluye_a: false
+      incluye_b: false
+
+  - nota: "2. Evaluamos entre las raíces: x = 0"
+    tex: 'f(0) = 0^2 - 4 = -4 < 0'
+    voz: "Entre menos dos y dos, probamos en cero y da menos cuatro: ahí toda la curva está abajo."
+    destacar:
+      - '-4 < 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 4"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.5, 3.5]
+      marcar: [-2.0, 0.0, 2.0]
+
+  - nota: "3. En los extremos es positiva"
+    tex: 'f(x) > 0 \;\text{ en }\; ]-\infty,-2[\;\cup\;]2,+\infty['
+    voz: "A la izquierda de menos dos y a la derecha de dos, la parábola queda sobre el eje: positiva."
+    destacar:
+      - 'f(x) > 0'
+
+resultado:
+  tex: 'f(x) < 0 \text{ en } ]-2, 2[\;,\quad f(x) > 0 \text{ fuera}'
+  voz: "Negativa entre menos dos y dos, y positiva en ambos extremos."
+  destello: true
+
+resumen:
+  titulo: "MÉTODO DEL SIGNO"
+  voz: "Halla los ceros y prueba un punto en cada tramo."
+  duracion: 3.0
+  tarjetas:
+    - titulo: "1. RAÍCES"
+      tex: 'f(x) = 0 \implies \text{cortes}'
+    - titulo: "2. PUNTO DE PRUEBA"
+      tex: 'f(x_0) > 0 \text{ o } < 0'
+
+reto:
+  texto: "¿Dónde es negativa g(x) = x² − 9?"
+  voz: "Ahora tú: ¿en qué intervalo es negativa equis al cuadrado menos nueve?"

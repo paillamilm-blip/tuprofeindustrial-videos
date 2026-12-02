@@ -72,6 +72,9 @@ MARCAS_POLIGONO = ("apotema", "radio", "angulo_central", "angulo_interior", "per
 # Lo que se puede anotar en un triángulo rectángulo.
 MARCAS_TRIANGULO = ("angulo_recto", "catetos", "hipotenusa", "pitagoras")
 
+# Lo que se puede anotar en el copo de Koch.
+MARCAS_COPO_KOCH = ("perimetro", "area")
+
 # Lo que se puede anotar en un tiro parabólico.
 MARCAS_PROYECTIL = ("alcance", "altura_maxima", "componentes", "tiempo")
 
@@ -299,6 +302,10 @@ CAMPOS: dict[str, CampoVisual] = {
         CampoVisual("longitud_2", "Largo del brazo de abajo", "texto", "1 m"),
         CampoVisual("angulo_1", "Grados del brazo de arriba, desde la vertical", "numero", "170"),
         CampoVisual("angulo_2", "Grados del brazo de abajo, desde la vertical", "numero", "170"),
+        CampoVisual("cateto_a", "Cateto a (base)", "texto", "6"),
+        CampoVisual("cateto_b", "Cateto b (altura)", "texto", "8"),
+        CampoVisual("hipotenusa", "Hipotenusa", "texto", "10"),
+        CampoVisual("iteracion", "Iteración del fractal (0 a 4)", "numero", "3"),
     ]
 }
 
@@ -679,6 +686,15 @@ VISUALES: dict[str, TipoVisual] = {
             ("flujo", "velocidad", "separacion", "viscosidad", "anotar"),
             MARCAS_FLUJO,
             ejemplo={"flujo": "poiseuille", "velocidad": "2 m/s", "separacion": "1 cm"},
+        ),
+        TipoVisual(
+            "copo_koch",
+            "Copo de Koch (fractal)",
+            "matematica",
+            "❄️",
+            ("iteracion", "anotar"),
+            MARCAS_COPO_KOCH,
+            ejemplo={"iteracion": 3, "anotar": ["perimetro"]},
         ),
     ]
 }
