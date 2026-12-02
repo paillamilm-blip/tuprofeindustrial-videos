@@ -111,3 +111,13 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
    - `consola_mito`: *«¿Mito o verdad? Si no entiendes esto…»* (desmontar creencia).
    - `consola_reto`: *«¿Sabías resolver esto antes que termine?»* (reto directo).
    - `consola_noche`: *«¿Sabías que…?»* (dato nocturno / aplicación real en Ingeniería).
+
+
+## Lección 45 — Limpieza Automática de `qcDefaultPending` tras Aprobación en Grilla
+
+**Fecha:** 2026-12-02  
+**Disparada por:** Videos ya aprobados en `.qc-local-state.json` que volvían a aparecer en **Control de Calidad** al abrir `vercel.app/grilla` desde otro dispositivo porque `grilla-data.ts` aún conservaba `qcDefaultPending: true`.
+
+**Regla:**
+1. Solo los videos **recién renderizados** llevan `qcDefaultPending: true` en `grilla-data.ts`. Los comodines y turnos aprobados arrancan siempre fuera de QC (`false`).
+2. Antes de pushear `tuprofeindustrial-web` a `main`, ejecutar `npm run sync-qc` (integrado además en `npm test` con `--check`): lee `.qc-local-state.json` y elimina `qcDefaultPending: true` de todo video ya aprobado.
