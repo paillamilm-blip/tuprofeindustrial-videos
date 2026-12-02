@@ -17,7 +17,7 @@ portada:
   titular: |-
     ¿EL RECORRIDO SIEMPRE
     SON TODOS LOS REALES?
-  pregunta: "f(x) = x² + 3"
+  pregunta: "f(x) = (x − 2)² + 3"
   alerta: "MITO DESTRUIDO"
   detalle: "Dom(f) = R  pero  Rec(f) = [3, +∞["
   pie: "Proyección al Eje Y paso a paso"
@@ -25,59 +25,59 @@ portada:
 gancho:
   texto: "El mito del recorrido"
   voz: "¿Mito o verdad? Si el dominio son todos los reales, entonces el recorrido también es todo erre."
-  tex: 'f(x) = x^2 + 3'
+  tex: 'f(x) = (x - 2)^2 + 3'
   visual:
     tipo: grafico_funcion
-    funcion: "x**2 + 3"
+    funcion: "(x - 2)**2 + 3"
     variable: "x"
     eje_x: "x"
     eje_y: "f(x)"
-    rango: [-3.0, 3.0]
-    marcar: [0.0]
+    rango: [-1.0, 5.0]
+    marcar: [2.0]
 
 enunciado:
-  texto: "Determina el recorrido real de f(x) = x² + 3 proyectando la curva sobre el eje Y."
-  voz: "Veamos si equis al cuadrado más tres alcanza todos los números o queda atrapada arriba."
+  texto: "Determina el recorrido real de f(x) = (x − 2)² + 3 proyectando la curva sobre el eje Y."
+  voz: "Veamos en el plano dónde vive equis menos dos al cuadrado más tres."
   destacar:
     - "eje Y"
-    - "x² + 3"
+    - "(x − 2)² + 3"
 
 pasos:
   - nota: "El mito: pensar que Dom = ℝ implica Rec = ℝ"
     error: true
     tex: '\operatorname{Dom}(f) = \mathbb{R} \implies \operatorname{Rec}(f) = \mathbb{R}'
-    voz: "Muchos ven que no hay raíz ni fracción y asumen que el recorrido llega hasta menos infinito."
+    voz: "Muchos asumen que llega hasta menos infinito, pero mira cómo la curva baja hasta el vértice y rebota."
     destacar:
       - '\operatorname{Rec}(f) = \mathbb{R}'
     visual:
       tipo: grafico_funcion
-      funcion: "x**2 + 3"
+      funcion: "(x - 2)**2 + 3"
       variable: "x"
       eje_x: "x"
       eje_y: "f(x)"
-      rango: [-3.0, 3.0]
-      marcar: [0.0]
+      rango: [-1.0, 5.0]
+      marcar: [2.0]
+      movimiento: tangente
+      desde: -0.5
+      hasta: 4.5
 
-  - nota: "1. Despejamos la cota real de y"
-    tex: 'x^2 \geq 0 \implies x^2 + 3 \geq 3 \implies y \geq 3'
-    voz: "Pero todo cuadrado real es mayor o igual a cero: al sumar tres, la curva nunca baja de tres."
+  - nota: "1. Todo cuadrado es ≥ 0 ⇒ altura mínima en V(2; 3)"
+    tex: '(x - 2)^2 \geq 0 \implies (x - 2)^2 + 3 \geq 3'
+    voz: "Como el cuadrado es cero o positivo, el vértice proyecta su altura mínima al eje vertical en tres."
     destacar:
-      - 'y \geq 3'
+      - '(x - 2)^2 + 3 \geq 3'
     visual:
       tipo: grafico_funcion
-      funcion: "x**2 + 3"
+      funcion: "(x - 2)**2 + 3"
       variable: "x"
       eje_x: "x"
       eje_y: "f(x)"
-      rango: [-3.0, 3.0]
-      marcar: [0.0]
-      movimiento: area
-      desde: -2.5
-      hasta: 2.5
+      rango: [-1.0, 5.0]
+      marcar: [2.0]
 
-  - nota: "2. Proyección sobre el eje Y"
+  - nota: "2. Proyección sobre el eje Y: desde 3 al +∞"
     tex: '\operatorname{Rec}(f) = [3, +\infty['
-    voz: "Al aplastar la parábola contra el eje vertical, solo cubre desde tres cerrado al más infinito."
+    voz: "Por eso el recorrido parte cerrado en tres y sube hasta más infinito."
     destacar:
       - '[3, +\infty['
     visual:
@@ -88,8 +88,8 @@ pasos:
 
 resultado:
   tex: '\operatorname{Rec}(f) = [3, +\infty['
-  texto: "Todo cuadrado real es ≥ 0; suma la constante para encontrar la altura mínima."
-  voz: "El recorrido es el tramo desde tres cerrado al infinito: los negativos jamás existen."
+  texto: "Todo cuadrado real es ≥ 0; el vértice marca el piso real sobre el eje Y."
+  voz: "El recorrido es de tres cerrado al infinito: los valores menores que tres no existen."
   destello: true
 
 resumen:
@@ -103,17 +103,17 @@ resumen:
       tex: 'y \geq 3 \implies [3, +\infty['
 
 reto:
-  texto: "Acertijo: ¿Cuál es el recorrido exacto de g(x) = −x² + 4?"
-  voz: "Acertijo para ti: ¿cuál es el recorrido de menos equis al cuadrado más cuatro? Te leo abajo."
+  texto: "Acertijo: ¿Cuál es el recorrido exacto de g(x) = −(x − 1)² + 4?"
+  voz: "Acertijo para ti: ¿cuál es el recorrido de menos equis menos uno al cuadrado más cuatro? Te leo abajo."
 
 historias:
   encuesta:
     badge: "MITO FUNCIONES"
     titulo: |-
       ¿CUÁL ES EL RECORRIDO
-      DE f(x) = x² + 3?
+      DE f(x) = (x−2)² + 3?
     pregunta: |-
-      Si el dominio es todo ℝ,
+      Si el dominio es todo R,
       ¿qué valores toma y = f(x)?
-    opcion_a: "Todo ℝ («No tiene restricción»)"
-    opcion_b: "[3, +∞[ («x² nunca es negativo»)"
+    opcion_a: "Todo R («No tiene restricción»)"
+    opcion_b: "[3, +∞[ («El vértice marca el piso»)"
