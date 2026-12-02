@@ -256,7 +256,7 @@ class Visual(_Base):
     eje_x: str | None = None  # ej. "tiempo (s)"
     eje_y: str | None = None  # ej. "altura (m)"
     # Matemática viva (opcional): una tangente que recorre la curva o el área que se llena bajo ella
-    movimiento: Literal["", "tangente", "area"] = ""
+    movimiento: Literal["", "tangente", "area", "horizontal"] = ""
     desde: float | None = None  # x donde empieza el recorrido; vacío = el inicio del rango
     hasta: float | None = None  # x donde termina; vacío = el fin del rango
 
@@ -422,29 +422,31 @@ class Visual(_Base):
             return ""
         if valor is True:
             raise ValueError(
-                'movimiento no es verdadero/falso: di qué se mueve sobre la curva, "tangente" o "area" '
-                "(los dibujos de física ya se mueven solos, sin este campo)"
+                'movimiento no es verdadero/falso: di qué se mueve sobre la curva, "tangente", "area" o '
+                '"horizontal" (los dibujos de física ya se mueven solos, sin este campo)'
             )
         return valor
 
     def _validar_movimiento(self) -> None:
-        """La tangente o el área: un tramo que exista entero y lo que se lee en vivo, coherente."""
+        """La tangente, el área o la recta horizontal: un tramo que exista entero y lo que se lee en vivo, coherente."""
         desconocidas = [m for m in self.anotar if m not in MARCAS_FUNCION]
         if desconocidas:
             raise ValueError(
                 f"«{desconocidas[0]}» no es una marca del gráfico; el motor sabe anotar "
-                f"{', '.join(MARCAS_FUNCION)} (con movimiento: tangente o area)"
+                f"{', '.join(MARCAS_FUNCION)} (con movimiento: tangente, area o horizontal)"
             )
+        pide = {"pendiente": "tangente", "area": "area", "cortes": "horizontal"}
         if not self.movimiento:
             if self.anotar:
                 raise ValueError(
                     f"«{self.anotar[0]}» se lee mientras algo se mueve: agrega movimiento: "
-                    f"{'tangente' if self.anotar[0] == 'pendiente' else 'area'}"
+                    f"{pide.get(self.anotar[0], 'area')}"
                 )
             if self.desde is not None or self.hasta is not None:
-                raise ValueError("desde y hasta marcan el recorrido: agrega movimiento: tangente o area")
+                raise ValueError(
+                    "desde y hasta marcan el recorrido: agrega movimiento: tangente, area o horizontal"
+                )
             return
-        pide = {"pendiente": "tangente", "area": "area"}
         for marca in self.anotar:
             if pide[marca] != self.movimiento:
                 raise ValueError(
@@ -562,10 +564,10 @@ class Visual(_Base):
     @model_validator(mode="after")
     def _campos_del_tipo(self) -> Visual:
         if self.movimiento and self.tipo != "grafico_funcion":
-            raise ValueError("movimiento (tangente o área) solo va en un grafico_funcion")
+            raise ValueError("movimiento (tangente, área o horizontal) solo va en un grafico_funcion")
         if (self.desde is not None or self.hasta is not None) and not self.movimiento:
             raise ValueError(
-                'desde y hasta marcan un recorrido: van con movimiento: "tangente" o "area", en un grafico_funcion'
+                'desde y hasta marcan un recorrido: van con movimiento: "tangente", "area" o "horizontal", en un grafico_funcion'
             )
         if self.despiece:
             if self.tipo not in TIPOS_3D:

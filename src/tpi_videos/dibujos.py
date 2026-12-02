@@ -660,11 +660,20 @@ def _curva_viva(
         if texto == escrito[0]:
             return
         escrito[0] = texto
-        # Arriba a la derecha, alineado por la derecha: cambia de ancho sin moverse de su esquina.
-        # Se calcula cada vez: ``fijo`` sigue al dibujo cuando la escena lo cambia de sitio.
-        esquina = fijo(np.array([der - 0.1, arr - 0.05, 0.0]))
+        # Si la recta horizontal evalúa una curva que sube hacia la derecha (ej. [0, 4] o √x),
+        # el cielo despejado está arriba a la izquierda; en el resto, arriba a la derecha.
+        arriba_izq = (
+            movimiento == "horizontal"
+            and (f.y(f.rango_x[1]) or 0.0) > (f.y(f.rango_x[0]) or 0.0) + 1e-6
+            and f.rango_x[0] >= -1e-6
+        )
         nuevo = c.texto(texto, 22, SEMIBOLD, col.texto)
-        nuevo.move_to(esquina + LEFT * nuevo.width / 2 + DOWN * nuevo.height / 2)
+        if arriba_izq:
+            esquina = fijo(np.array([izq + 0.42, arr - 0.05, 0.0]))
+            nuevo.move_to(esquina + RIGHT * nuevo.width / 2 + DOWN * nuevo.height / 2)
+        else:
+            esquina = fijo(np.array([der - 0.1, arr - 0.05, 0.0]))
+            nuevo.move_to(esquina + LEFT * nuevo.width / 2 + DOWN * nuevo.height / 2)
         # Se cambian los hijos, no se usa become(): con otro número de letras become() rellena con
         # copias y quedan letras fantasma. Los hijos viejos además se apagan: Manim arma la lista de
         # lo que pinta al empezar cada animación y los seguiría dibujando encima del valor nuevo.
@@ -707,6 +716,102 @@ def _curva_viva(
         if lee:
             piezas.append(rotulo_caja)
         return _Viva(piezas=piezas, aparece=[recta, punto, *([rotulo_caja] if lee else [])], vivo=vivo)
+
+    if movimiento == "horizontal":
+        recta_h = Line(LEFT, RIGHT).set_stroke(col.acento, 5.5)
+        max_cortes = 4
+        puntos_corte = [
+            Dot(radius=0.085).set_fill(col.acento, 1).set_stroke(col.formulas, 2).set_opacity(0.0)
+            for _ in range(max_cortes)
+        ]
+        guias_corte = [
+            DashedLine(UP * 0.1, DOWN * 0.1, dash_length=0.08, buff=0).set_stroke(col.acento, 2.8, 0.0)
+            for _ in range(max_cortes)
+        ]
+        lee = "cortes" in marcas
+        base_y = min(max(eje, aba), arr)
+        x_tol = (f.rango_x[1] - f.rango_x[0]) * 0.035
+
+        def cortes_en_y(y_obj: float) -> list[float]:
+            rx0, rx1 = f.rango_x
+            n_m = 240
+            dx = (rx1 - rx0) / n_m
+            candidatos: list[float] = []
+            for i in range(n_m):
+                xa = rx0 + i * dx
+                xb = xa + dx
+                ya = f.y(xa)
+                yb = f.y(xb)
+                if ya is not None and abs(ya - y_obj) < 1e-5:
+                    candidatos.append(xa)
+                if ya is not None and yb is not None and (ya - y_obj) * (yb - y_obj) <= 0:
+                    if abs(yb - ya) > 1e-9:
+                        xc = xa + (y_obj - ya) / (yb - ya) * (xb - xa)
+                        candidatos.append(xc)
+                    elif i == n_m - 1 and abs(yb - y_obj) < 1e-5:
+                        candidatos.append(xb)
+            agrupados: list[float] = []
+            for xc in sorted(candidatos):
+                if not agrupados or abs(xc - agrupados[-1]) >= x_tol:
+                    agrupados.append(xc)
+                else:
+                    err_prev = abs((f.y(agrupados[-1]) or 0.0) - y_obj)
+                    err_curr = abs((f.y(xc) or 0.0) - y_obj)
+                    if err_curr < err_prev:
+                        agrupados[-1] = xc
+            return agrupados[:max_cortes]
+
+        def vivo(t: float) -> None:
+            x_guia = a + _suave(t) * (b - a)
+            y_obj = f.y(x_guia)
+            if y_obj is None or not (y0 <= y_obj <= y1):
+                recta_h.set_stroke(opacity=0.0)
+                for idx in range(max_cortes):
+                    puntos_corte[idx].set_opacity(0.0)
+                    guias_corte[idx].set_stroke(opacity=0.0)
+                encender(x_guia)
+                return
+            xs_c = cortes_en_y(y_obj)
+            es_multiple = len(xs_c) >= 2
+            color_h = col.error if es_multiple else col.exito
+            y_pantalla = p(f.rango_x[0], y_obj)[1]
+            recta_h.put_start_and_end_on(
+                fijo(np.array([izq, y_pantalla, 0.0])),
+                fijo(np.array([der, y_pantalla, 0.0])),
+            ).set_stroke(color_h, 5.5, opacity=0.95)
+            for idx in range(max_cortes):
+                if idx < len(xs_c):
+                    xk = xs_c[idx]
+                    pk = fijo(en_caja(xk, y_obj))
+                    pk_eje = fijo(np.array([p(xk, 0.0)[0], base_y, 0.0]))
+                    puntos_corte[idx].move_to(pk).set_fill(color_h, 1.0).set_opacity(1.0)
+                    if float(np.linalg.norm(pk - pk_eje)) > 0.06:
+                        guias_corte[idx].put_start_and_end_on(pk_eje, pk).set_stroke(
+                            color_h, 2.8, opacity=0.8
+                        )
+                    else:
+                        guias_corte[idx].set_stroke(opacity=0.0)
+                else:
+                    puntos_corte[idx].set_opacity(0.0)
+                    guias_corte[idx].set_stroke(opacity=0.0)
+            encender(x_guia)
+            if lee:
+                n_c = len(xs_c)
+                if n_c >= 2:
+                    escribir(f"{n_c} cortes (NO 1 a 1)")
+                elif n_c == 1:
+                    escribir("1 corte (SÍ 1 a 1)")
+                else:
+                    escribir("0 cortes")
+
+        piezas_h: list[Mobject] = [*halos, *guias_corte, recta_h, *puntos_corte]
+        if lee:
+            piezas_h.append(rotulo_caja)
+        return _Viva(
+            piezas=piezas_h,
+            aparece=[recta_h, *([rotulo_caja] if lee else [])],
+            vivo=vivo,
+        )
 
     # —— El área: se llena de izquierda a derecha, con la partición marcando los tramos ——————
     base = min(max(eje, aba), arr)

@@ -1,0 +1,86 @@
+titulo: |-
+  ¿Sabías que...?
+  Por qué √9 vale 3
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: pizarra_acrilica
+rotulo: DATO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Clockwork Teaser.mp3"
+  outro: 1.0
+
+portada:
+  estilo: pizarra_acrilica
+  alerta: "¿SABÍAS QUE...?"
+  pregunta: "√9 = 3"
+  pie: "NUNCA DA ±3 POR ESTA REGLA"
+
+gancho:
+  texto: "¿Sabías por qué √9 nunca da ±3?"
+  voz: "¿Sabías por qué raíz de nueve vale solo tres positivo?"
+  tex: 'x^2 = 9 \quad\text{vs}\quad \sqrt{9} = 3'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-4.0, 4.0]
+    marcar: [-3.0, 3.0]
+
+enunciado:
+  texto: "Pasa la recta horizontal sobre f(x) = x²:"
+  voz: "Mira la prueba de la recta horizontal."
+  destacar:
+    - "recta horizontal"
+
+pasos:
+  - nota: "1. En todo ℝ: choca 2 veces (−3 y 3)"
+    error: true
+    tex: 'f(-3) = f(3) = 9 \implies \text{NO inyectiva}'
+    voz: "En nueve la recta choca dos veces. No tiene marcha atrás."
+    destacar:
+      - "NO inyectiva"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-4.0, 4.0]
+      marcar: [-3.0, 3.0]
+      movimiento: horizontal
+      desde: 0.8
+      hasta: 3.0
+      anotar:
+        - "cortes"
+
+  - nota: "2. Rama x ≥ 0: 1 solo corte ⇒ √9 = 3"
+    tex: 'x \geq 0 \implies f^{-1}(9) = \sqrt{9} = 3'
+    voz: "Desde cero corta solo en tres. Raíz de nueve da tres."
+    destacar:
+      - '\sqrt{9} = 3'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [0.0, 4.0]
+      marcar: [3.0]
+      movimiento: horizontal
+      desde: 0.8
+      hasta: 3.0
+      anotar:
+        - "cortes"
+
+resultado:
+  tex: '\sqrt{9} = 3 \;\text{ (única salida)}'
+  voz: "Una función jamás devuelve dos valores a la vez."
+  destello: true
+
+reto:
+  texto: "¿Pasa f(x) = x³ la recta horizontal en todo ℝ?"
+  voz: "Ahora tú: ¿equis al cubo pasa esta prueba en todos los reales? Te leo."

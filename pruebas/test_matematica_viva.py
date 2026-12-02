@@ -67,6 +67,7 @@ class ValidacionDelMovimientoTest(unittest.TestCase):
     def test_la_tangente_y_el_area_validan(self):
         self.assertEqual(_grafico(movimiento="tangente", anotar=["pendiente"]).movimiento, "tangente")
         self.assertEqual(_grafico(movimiento="area", desde=0, hasta=2, anotar=["area"]).hasta, 2)
+        self.assertEqual(_grafico(movimiento="horizontal", desde=0.5, hasta=2.5, anotar=["cortes"]).movimiento, "horizontal")
 
     def test_movimiento_en_otro_dibujo_se_rechaza(self):
         with self.assertRaises(ValueError):
@@ -198,6 +199,15 @@ class GraficoVivoTest(unittest.TestCase):
             dib.vivo(float(t))
             self.assertLessEqual(dib.mobs.width, ANCHO_HOJA + 1e-6)
             self.assertLessEqual(dib.mobs.height, ALTO_DIBUJO + 1e-6)
+
+    def test_la_recta_horizontal_cuenta_cortes_sin_salirse(self):
+        dib = self._dibujo(movimiento="horizontal", desde=0.5, hasta=2.5, anotar=["cortes"])
+        for t in (0.0, 0.5, 1.0):
+            dib.vivo(float(t))
+            self.assertLessEqual(dib.mobs.width, ANCHO_HOJA + 1e-6)
+            self.assertLessEqual(dib.mobs.height, ALTO_DIBUJO + 1e-6)
+        textos = [m.text for m in dib.mobs.get_family() if hasattr(m, "text")]
+        self.assertTrue(any("2" in t and "cortes" in t for t in textos), textos)
 
 
 @unittest.skipUnless(MANIM and LATEX, "manim o LaTeX no están instalados")

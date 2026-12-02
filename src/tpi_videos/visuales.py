@@ -54,8 +54,8 @@ SEGUNDOS_VISUAL = {
 }
 
 # Lo que se mueve sobre un gráfico de función, y lo que se puede leer en vivo mientras se mueve.
-MOVIMIENTOS_FUNCION = ("tangente", "area")
-MARCAS_FUNCION = ("pendiente", "area")
+MOVIMIENTOS_FUNCION = ("tangente", "area", "horizontal")
+MARCAS_FUNCION = ("pendiente", "area", "cortes")
 
 # Las piezas industriales en 3D y lo que se puede leer de cada una.
 TIPOS_3D = ("solido_3d", "tolva_3d", "tuberia_3d", "eje_3d")  # los que orbitan y se despiezan
@@ -174,11 +174,12 @@ CAMPOS: dict[str, CampoVisual] = {
             "movimiento",
             "Lo que se mueve sobre la curva",
             "opcion",
-            "la tangente recorre la curva; el área se llena bajo ella",
+            "la tangente recorre la curva; el área se llena; la recta horizontal prueba inyectividad",
             (
                 ("", "Nada (gráfico quieto)"),
                 ("tangente", "Tangente que recorre"),
                 ("area", "Área que se llena"),
+                ("horizontal", "Recta horizontal (inyectividad)"),
             ),
         ),
         CampoVisual("desde", "Desde x =", "numero", "0"),
