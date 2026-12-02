@@ -5,22 +5,24 @@ Convierte un ejercicio de **Matemática, Física o Ingeniería** escrito en un a
 
 - 🎛️ **Sala de producción en tu navegador**: «Para hoy» te propone el video del día, lo apruebas en QC y se
   produce solo, con su kit para publicar. Sin usar la Terminal y solo en tu Mac.
-- 🎓 **Dos públicos**: enseñanza media (1° a 4° medio) y universidad (1° a 4° año de Ing. Civil Industrial, Civil
+- 🎓 **Dos públicos**: enseñanza media (1° a 4° medio) y universidad (1° a 4° año de Ing. Industrial, Civil
   Eléctrica y en Obras Civiles), con la malla de cada año.
-- 📓 **Tu estilo «Hoja de desarrollo»**: hoja cuadriculada sobre fondo difuminado, títulos de cómic técnico
-  (Comic Neue) que se escriben como con plumón. El estilo original «Pizarra nocturna» sigue disponible.
+- 📓 **Tu estilo por defecto es `consola_pasos`** (azul abisal + cian eléctrico, pasos numerados y panel de
+  progreso). Los otros cinco de la familia oficial están en `plantillas/temas/`; los antiguos «Hoja de desarrollo»
+  y «Pizarra nocturna» quedaron archivados y siguen disponibles pidiéndolos por su nombre.
 - 🧮 **Animaciones con Manim**: las fórmulas (LaTeX) se transforman paso a paso, como en una pizarra.
 - ✏️ **33 dibujos que se trazan solos**: gráficos con tangente y área en vivo, fuerzas, circuitos, péndulos y
   osciladores simulados, Mohr, vigas, engranajes, y piezas 3D que giran y se despiezan (tolva, tubería, eje).
   Se dibujan mientras suena ese paso. Lista completa: [docs/GUIA_GUIONES.md](docs/GUIA_GUIONES.md).
-- 🎨 **Una familia de estilos, una variante por forma de contenido**: todos los videos son de la familia
-  **Consola** (misma letra, fondo grafito sobrio, pasos numerados y panel de progreso) y cada forma tiene
-  su acento apagado: Paso a paso (azul acero), Error (rojo ladrillo), Mito (lila), Dato (dorado mate) y
-  Reto (verde salvia).
-  El motor elige la variante sola según el molde; se cambia en un solo lugar (QC). Los 20 estilos anteriores
+- 🎨 **Una familia de estilos, una variante por forma de contenido**: la familia oficial son **6 estilos**
+  (`plantillas/temas/`), cada uno con su letra, su fondo y su acento: `consola_pasos` (azul abisal + cian),
+  `consola_error` (carbón + rojo), `consola_mito` (amatista + púrpura), `consola_reto` (grafito + verde
+  esmeralda), `consola_noche` (Blackprint negro + oro) y `pizarra_acrilica` (pizarra blanca + azul, la de TikTok).
+  El motor elige el estilo solo según el molde; se cambia en un solo lugar (QC). Los 21 estilos anteriores
   quedan archivados en `plantillas/temas/archivo/`: no se ofrecen, pero se pueden seguir pidiendo por su nombre.
-- 🤯 **Emojis 3D y «error típico»**: emojis que aparecen con un salto y un paso que muestra la forma
-  equivocada y la tacha con una ✗ roja («¿Resuelves así?»).
+- 🤯 **«Error típico» y stickers**: un paso muestra la forma equivocada y la tacha con una ✗ roja («¿Resuelves así?»).
+  Los emojis 3D existen (`./tpi emojis`), pero los 6 estilos oficiales los traen apagados (`emojis: false`); lo único
+  que se dibuja igual es el logo/mascota de la marca, que es identidad.
 - 🗣️ **Voz sintética chilena** (manim-voiceover + voces neurales `es-CL`), sincronizada con cada animación.
 - 💬 **Subtítulos estilo CapCut**: letra Bangers, pocas palabras y la que suena en amarillo (FFmpeg; Whisper
   cuando hace falta).
@@ -387,14 +389,18 @@ Agrega `--abrir` a `crear` o `subtitular` para que el video se abra solo al term
   **Avanzado → Ajustes y diagnóstico** (marca, voz y tu público). Cada estilo muestra una vista previa de 3 cuadros
   y en qué videos se sugiere.
 - **Estilo de cada video (un solo lugar):** en el panel, **Aprobación de Guiones (QC)** → la ficha del guion →
-  **Estilo del video**. El motor sugiere uno según el video y su materia, en este orden: 1° el molde (reto →
-  Neón sobre reja, mito/realidad → Pizarra de cine, 3 errores → Rotulador, POV → Kraft y tiza; «Nadie te enseñó esto»
-  luce su materia); 2° los dibujos (circuito → Plano azul, piezas industriales → Plano nocturno); 3° si corrige un
-  error (Cuaderno con sello); 4° la materia (Matemáticas → Pizarra nocturna, Física → Neón cian, Ingeniería →
-  Plano nocturno). Elegir otro escribe `tema:` en el guion; volver al sugerido lo borra.
+  **Estilo del video**. El motor sugiere uno de los 6 estilos oficiales, en este orden (`sugerir_tema` en
+  `src/tpi_videos/temas.py`): 1° el molde — Reto → `consola_reto`, Mito/realidad → `consola_mito`, 3 errores →
+  `consola_error`, Dato Nocturno → `consola_noche`, «Nadie te enseñó esto» y POV → `pizarra_acrilica` /
+  `consola_pasos`; 2° si el guion dibuja una pieza 3D → `pizarra_acrilica`; 3° si corrige un error sin molde →
+  `consola_error`; 4° todo lo demás → `consola_pasos`. Elegir otro escribe `tema:` en el guion; volver al sugerido
+  lo borra. Los nombres antiguos (Neón sobre reja, Pizarra de cine, Rotulador, Kraft y tiza, Plano azul, Cuaderno
+  con sello, Pizarra nocturna, Neón cian) siguen vivos pero solo como archivo: se piden por su nombre, el motor ya
+  no los sugiere.
 - **En la Terminal:** `--tema` al crear le gana a todo. El `tema:` de `marca.yaml` solo se usa si no hay nada más.
-- **`marca.yaml`** también define nombre, usuario (@), voz por defecto y frase de cierre. Sus colores y
-  subtítulos son los del estilo «Pizarra nocturna»; «Hoja de desarrollo» trae los suyos.
+- **`marca.yaml`** también define nombre, usuario (@), voz por defecto y frase de cierre. Su `tema:` es
+  `consola_pasos`, así que los colores y subtítulos que hereda un guion sin `tema:` son los de ese estilo
+  (cada uno de los 6 trae los suyos en su YAML y `mis_ajustes/` los puede sobreescribir).
 - **Tus ajustes van en `mis_ajustes/`** (temas, fondos, stickers y cambios de marca). Git ignora esa carpeta:
   al actualizar el motor nunca se pierden ni chocan.
 
@@ -448,7 +454,7 @@ tpi                   lanzador de comandos
   stickers y fondos; nunca tu clave. Hace un video a la vez: mientras trabaja, el resto del panel sigue
   respondiendo y puedes cancelar.
 - **Voz:** por defecto usa **Gemini TTS (`Charon`)** con entonación de profesor chileno cercano y respaldo automático entre modelos (`3.8-flash-tts` → `2.5-flash-preview-tts`); si no hay cuota, puedes usar `--voz edge` como respaldo temporal.
-- **Familia oficial de 6 estilos:** `consola_pasos`, `consola_error`, `pizarra_acrilica`, `consola_mito`, `consola_reto` y `consola_noche` (los temas antiguos están archivados en `src/tpi_videos/plantillas/temas/archivo/`). Los carruseles de IG generan **8 láminas** (incluyendo el Formulario de Bolsillo).
+- **Familia oficial de 6 estilos:** `consola_pasos`, `consola_error`, `pizarra_acrilica`, `consola_mito`, `consola_reto` y `consola_noche` (los temas antiguos están archivados en `src/tpi_videos/plantillas/temas/archivo/`). Los carruseles de IG generan **9 láminas** (incluyendo el Formulario de Bolsillo, el Acertijo y el CTA por DM).
 - **Whisper** se usa cuando la voz no trae marcas de tiempo (`--voz gtts`, `tpi subtitular`). La primera vez
   descarga su modelo (~140 MB).
 - **IA (Gemini):** con la cuenta gratuita, Google puede usar lo que envías para mejorar sus productos. Para

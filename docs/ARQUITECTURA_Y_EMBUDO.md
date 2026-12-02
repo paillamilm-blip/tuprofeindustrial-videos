@@ -31,7 +31,7 @@ flowchart TD
         SUBTITULOS --> FFMPEG
         FFMPEG --> SALIDA["📦 salida/<video>/video.mp4 (Frame 0 horneado)"]
         SALIDA --> PORTADA["🖼️ portada.py (portada.jpg automática)"]
-        SALIDA --> CARRUSEL["🎠 carrusel.py (8 Láminas 4:5 + Zona Segura 3:4)"]
+        SALIDA --> CARRUSEL["🎠 carrusel.py (9 Láminas 4:5 + Zona Segura 3:4)"]
         SALIDA --> HISTORIAS["📱 historias.py (2 Marcos 9:16 + Zona Segura Meta 35%)"]
         SALIDA --> KIT["📝 publicar.py (Kit Multiplataforma + Comentario Fijado)"]
     end

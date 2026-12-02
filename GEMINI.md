@@ -67,7 +67,7 @@ El motor separa el **molde narrativo** del **tema visual** para maximizar el alg
 
 ### B. Instagram Reels (Autoridad, Guardados y Conversión a Tutorías)
 - **Temas obligatorios:** Familia `consola_*` (`consola_pasos`, `consola_error`, `consola_mito`, `consola_reto`, `consola_noche` Blackprint).
-- **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 8 láminas con Slide 7 Formulario de Bolsillo y CTAs de palabra clave por DM hacia **Tutorías Personalizadas** y **Programas ($100k / $600k)**.
+- **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 9 láminas con Slide 7 Formulario de Bolsillo, Slide 8 Acertijo y Slide 9 CTA por DM con palabra clave hacia **Tutorías Personalizadas** y **Programas ($100k / $600k)**.
 
 ---
 

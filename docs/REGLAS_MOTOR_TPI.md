@@ -1,5 +1,5 @@
 # 📐 REGLAS MAESTRAS DE CALIDAD Y MOTOR TPI (@tuprofeindustrial)
-**Última actualización:** 23 de Noviembre, 2026  
+**Última actualización:** 2 de Diciembre, 2026  
 **Aplica para:** Todos los videos, carruseles, moldes y temas generados por el motor `tpi_videos`.
 
 ---
@@ -114,24 +114,19 @@ El motor `tpi_videos` produce exactamente 7 tipos de productos estandarizados:
    - Estructura: Mística y curiosidad matemática profunda para las 21:15 → Revelación geométrica (ej. plano de Argand con ejes $\text{Re}$, $\text{Im}$ y arcos de rotación $\times i$) → Cierre reflexivo.
 
 ### El 7° Producto: El Carrusel Educativo (4:5 para Instagram y TikTok):
-7. **`carrusel` (Carrusel de 6 Láminas HD 1080×1350):**
-   - **Slide 1:** Portada viral gancho con badge de materia.
-   - **Slide 2:** Enunciado oficial tipo DEMRE / PAES / Certamen.
-   - **Slide 3:** Desarrollo algebraico-geométrico paso a paso.
-   - **Slide 4:** Descarte visual de alternativas trampa.
-   - **Slide 5:** Formulario Oficial de la Marca (Dossier coleccionable).
-   - **Slide 6:** Llamado a la acción nativo a mensaje interno (DM) para tutorías personalizadas.
+7. **`carrusel` (Carrusel de 9 Láminas HD 1080×1350):**
+   - Secuencia: Portada → Segundo gancho → Enunciado DEMRE → Paso 1 → Desarrollo final → Descarte → Formulario de Bolsillo → Acertijo → CTA por DM (estructura completa y justificación en §7.4).
 
 ---
 
 ## 7. Estándar Algorítmico 2026 para Carruseles de Alto Rendimiento
 
-Basado en la investigación empírica consolidada 2025–2026 (Socialinsider, Metricool 24M posts, Buffer 52M posts y directrices de Adam Mosseri), el motor `tpi_videos` implementa la **Arquitectura Modular de 8 Láminas (4:5 HD, 1080×1350 px)**:
+Basado en la investigación empírica consolidada 2025–2026 (Socialinsider, Metricool 24M posts, Buffer 52M posts y directrices de Adam Mosseri), el motor `tpi_videos` implementa la **Arquitectura Modular de 9 Láminas (4:5 HD, 1080×1350 px)**:
 
 ### 7.1 Métricas y Señales Clave del Algoritmo
 1. **Guardados (9x superior a imágenes estáticas):** El carrusel se diseña como material de referencia coleccionable que el usuario guarda para consultar antes de sus ensayos PAES.
 2. **Envíos por DM (Sends per Reach):** Señal #1 para que el algoritmo recomiende la publicación a no seguidores. Cada carrusel incluye llamados explícitos a compartir con compañeros de estudio.
-3. **Profundidad de Deslizamiento (Dwell Time):** Al pasar de 6 a 8 láminas con lectura ágil (10–40 palabras por pantalla), se maximiza el tiempo de permanencia en la publicación.
+3. **Profundidad de Deslizamiento (Dwell Time):** Al pasar de 6 a 9 láminas con lectura ágil (10–40 palabras por pantalla), se maximiza el tiempo de permanencia en la publicación.
 
 ### 7.2 La Regla de la «Segunda Portada» (Mecánica Re-serve)
 * Si un usuario pasa de largo la portada en su feed, el algoritmo le vuelve a mostrar la publicación comenzando en la **Lámina 2**.
@@ -141,7 +136,7 @@ Basado en la investigación empírica consolidada 2025–2026 (Socialinsider, Me
 * El perfil de Instagram recorta la portada (Lámina 1) a proporción vertical 3:4 (1080×1440 px), perdiendo ~34 px laterales en un lienzo 4:5.
 * **Regla estricta:** Todos los titulares, badges, fórmulas y logotipos deben concentrarse en el **70% central** con márgenes laterales mínimos de 95 px.
 
-### 7.4 Estructura Oficial de las 8 Láminas:
+### 7.4 Estructura Oficial de las 9 Láminas:
 1. **Slide 1:** Portada viral gancho con badge de materia, fórmula destacada y cota visual central ($\le 10$ palabras en titular).
 2. **Slide 2 (Segundo Gancho - Re-serve):** El Cazabobos clásico / La trampa del 85% / Por qué la fórmula larga hace perder tiempo.
 3. **Slide 3:** Enunciado oficial del DEMRE con variables identificadas y meta de tiempo (< 45s).
@@ -149,7 +144,8 @@ Basado en la investigación empírica consolidada 2025–2026 (Socialinsider, Me
 5. **Slide 5:** Paso 2 y 3 (Desarrollo final y solución oficial verificada).
 6. **Slide 6:** Estrategia de Descarte Rápido en 15s (Alternativas trampa vs correcta).
 7. **Slide 7:** Formulario de Bolsillo / "Chuleta" para GUARDAR (Matriz 4 fórmulas de la unidad).
-8. **Slide 8:** Reto interactivo (+36% comentarios) + Llamado a la acción por DM con palabra clave «FORMULARIO» (+202% comentarios) y oferta de tutorías personalizadas 1 a 1.
+8. **Slide 8 (`slide_08_acertijo.png`):** Reto interactivo (+36% comentarios) — acertijo que se responde en comentarios.
+9. **Slide 9 (`slide_09_cta_dm.png`):** Llamado a la acción por DM con palabra clave «FORMULARIO» (+202% comentarios) y «TUTORÍA», sin cifras de precios en pantalla (Lección 41: los aranceles solo viven en la respuesta privada y en la web).
 
 ---
 
@@ -238,7 +234,7 @@ Para coordinar con el sistema automatizado de bots de publicación (`scan.cjs`, 
    - `Publicar/<slug-video>.txt` (debe tener exactamente el mismo nombre base que el video).
    - Contiene: Título gancho, copy conciso de 3 líneas (o copy extendido), reto, palabra clave para DM y exactamente 5 hashtags.
 3. **Carruseles de Alto Rendimiento:**
-   - `Publicar/carruseles/<slug-carrusel>/` (carpeta con las 8 láminas `.png`).
+   - `Publicar/carruseles/<slug-carrusel>/` (carpeta con las 9 láminas `.png`).
    - Mosaico de supervisión 4×2: `Publicar/carruseles/<slug-carrusel>-hoja-completa.jpg`.
 4. **Historias Verticales:**
    - `Publicar/historias/<slug-historia>.png`

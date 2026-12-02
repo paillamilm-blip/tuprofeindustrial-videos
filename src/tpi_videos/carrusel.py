@@ -6,7 +6,7 @@ Diseñado para Instagram (formato 4:5 deslizable) y TikTok (Modo Foto):
    - Teal Petróleo Industrial: #087675 (rgb: 8, 118, 117)
    - Carbón Petróleo Profundo: #172228 (rgb: 23, 34, 40)
    - Blanco Técnico Satinado: #FCFDFE (rgb: 252, 253, 254)
-3. Arquitectura Modular de 8 Láminas (Calibración Algorítmica 2026):
+3. Arquitectura Modular de 9 Láminas (Calibración Algorítmica 2026):
    - Slide 1: Portada / Hook visual con zona segura 3:4.
    - Slide 2: El Segundo Gancho autónomo (Mecánica Re-serve del Feed).
    - Slide 3: Pregunta Oficial del DEMRE y datos clave.
@@ -14,7 +14,8 @@ Diseñado para Instagram (formato 4:5 deslizable) y TikTok (Modo Foto):
    - Slide 5: Pasos 2 y 3 (Desenlace formal y solución verificada).
    - Slide 6: Estrategia de Descarte en 15s (Alternativas trampa DEMRE).
    - Slide 7: Formulario de Bolsillo / Chuleta (Imán de Guardados).
-   - Slide 8: Reto comunitario (+36% comentarios) y CTA por DM (+202% comentarios).
+   - Slide 8: Acertijo / reto comunitario (+36% comentarios).
+   - Slide 9: CTA por DM con palabra clave (+202% comentarios), sin precios en pantalla.
 """
 
 from __future__ import annotations
@@ -201,7 +202,7 @@ def _dibujar_pie(
 
 
 def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
-    """Genera las 8 láminas 4:5 del carrusel educativo para Instagram y TikTok.
+    """Genera las 9 láminas 4:5 del carrusel educativo para Instagram y TikTok.
     
     Arquitectura Calibrada 2026:
     1. Portada con zona segura 3:4 (márgenes laterales de 95px).
@@ -211,7 +212,8 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     5. Pasos 2 y 3 con solución final verificada.
     6. Estrategia de descarte rápido en 15 segundos.
     7. Formulario de bolsillo / Chuleta resumen (Save Magnet).
-    8. Reto comunitario (+36% comentarios) y CTA por DM (+202% comentarios).
+    8. Acertijo / reto comunitario (+36% comentarios).
+    9. CTA por DM con palabra clave (+202% comentarios), sin precios en pantalla.
     """
     f = _fuentes()
     f_black = lambda sz: ImageFont.truetype(f["black"], sz)
