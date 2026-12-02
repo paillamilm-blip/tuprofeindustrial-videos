@@ -94,3 +94,20 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
    - Si el modelo de respaldo (`gemini-2.5-flash-preview-tts`) rechaza `annotations` (`speech_metadata`), reintenta automáticamente sin `annotations`.
    - Si el modelo devuelve PCM crudo (24 kHz, 16-bit mono) sin cabecera `RIFF`, `_audio_de()` lo envuelve en un WAV válido antes de guardarlo en caché para evitar errores de `mutagen`.
 3. **Gráficos vivos (`dibujos.py`):** En `movimiento: area`, las zonas bajo el eje X (`y < 0`) pintan tanto el relleno como el barrido en color `col.error` (rojo).
+
+
+## Lección 44 — Tono «¿Sabías que…?» Adaptado a los 6 Estilos y Portada TikTok de Alto Impacto
+
+**Fecha:** 2026-12-01  
+**Disparada por:** Comparación de métricas reales en el perfil de TikTok (`@tuprofeindustrial`): las portadas antiguas de alto contraste con letra gigante (*«FACTORES ¿? x⁴ − 81»* 6.944 vistas, *«¿SABÍAS QUE 0/0…?»* 1.186 vistas) superaron ~6×–30× a las portadas nuevas con letra chica centrada (194–217 vistas).
+
+**Reglas editoriales y visuales:**
+1. **Portada TikTok de alto impacto (`_crear_portada_tiktok_limpia` en `portada.py`):** Mantiene el fondo blanco limpio sin cajas, pero con **titular rojo gigante (`tam=88`, máx. 2 líneas)**, **foco matemático enorme (`tam=124`)** y **remate rojo legible en miniatura (`tam=62`, máx. 2 líneas)** para llenar la zona visible 3×3 del perfil.
+2. **Conexión IG ↔ TikTok en el mismo tema diario:** El TikTok (~30 s) abre con curiosidad / dato rápido conectado al mismo concepto que el Reel largo de IG (`45–55 s`) desarrolla paso a paso.
+3. **Tono «¿Sabías que…?» adaptado a cada uno de los 6 estilos oficiales:**
+   - `pizarra_acrilica` (TikTok): *«¿Sabías que…?»* + fórmula gigante (curiosidad rápida en ~30 s).
+   - `consola_pasos`: *«¿Sabías que en 3 pasos resuelves…?»* (método ordenado).
+   - `consola_error`: *«¿Sabías que el 90% se equivoca en…?»* (error clásico vs. solución).
+   - `consola_mito`: *«¿Mito o verdad? Si no entiendes esto…»* (desmontar creencia).
+   - `consola_reto`: *«¿Sabías resolver esto antes que termine?»* (reto directo).
+   - `consola_noche`: *«¿Sabías que…?»* (dato nocturno / aplicación real en Ingeniería).

@@ -404,36 +404,42 @@ def _crear_portada_tiktok_limpia(
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
 
-    # 1. Alerta superior breve (2–3 palabras en 1 línea limpia, jamás cortada)
-    alerta_raw = (cfg.alerta if cfg and cfg.alerta else "¡TRAMPA DE EXAMEN!").strip().upper()
-    palabras_alerta = alerta_raw.split()
-    if len(palabras_alerta) > 4:
-        alerta_txt = " ".join(palabras_alerta[:3])
-    else:
-        alerta_txt = alerta_raw
-    f_al = _fuente_adaptada(alerta_txt, f_black, tam_inicial=52, max_ancho=880, min_tam=30)
-    d.text((540, 670), alerta_txt, font=f_al, fill=(220, 38, 38), anchor="mm")
+    def _dos_lineas(texto: str) -> str:
+        palabras = texto.split()
+        if len(palabras) <= 2 or len(texto) <= 14:
+            return texto
+        mitad = len(palabras) // 2
+        return " ".join(palabras[:mitad]) + "\n" + " ".join(palabras[mitad:])
 
-    # 2. Foco visual único gigante al centro (1 sola línea íntegra, sin partir símbolos)
+    # 1. Gancho superior en rojo de alto impacto (estilo «¿SABÍAS QUE...?», legible en miniatura 3x3)
+    alerta_raw = (cfg.alerta if cfg and cfg.alerta else "¿SABÍAS QUE...?").strip().upper()
+    alerta_multi = _dos_lineas(alerta_raw)
+    linea_larga_al = max(alerta_multi.splitlines(), key=len)
+    f_al = _fuente_adaptada(linea_larga_al, f_black, tam_inicial=86, max_ancho=940, min_tam=44)
+    d.multiline_text((540, 580), alerta_multi, font=f_al, fill=(185, 28, 28), anchor="mm", align="center", spacing=14)
+
+    # 2. Foco visual único gigante al centro (expresión matemática enorme, sin cortar)
     foco_txt = (
         cfg.pregunta
         if cfg and cfg.pregunta
         else (guion.gancho.tex or guion.gancho.texto or guion.titulo.replace("\n", " "))
     ).strip()
-    f_foco = _fuente_adaptada(foco_txt, f_black, tam_inicial=82, max_ancho=900, min_tam=34)
-    d.text((540, 875), foco_txt, font=f_foco, fill=(15, 23, 42), anchor="mm")
+    f_foco = _fuente_adaptada(foco_txt, f_black, tam_inicial=126, max_ancho=950, min_tam=44)
+    d.text((540, 865), foco_txt, font=f_foco, fill=(15, 23, 42), anchor="mm")
 
-    # 3. Línea de acento limpia + micro-pregunta breve debajo (sin cajas)
+    # 3. Barra de acento + remate grande debajo (2 líneas máx., legible desde el feed)
     acento_rgb = paleta.get("titular_l2_fill", (37, 99, 235))
-    d.rounded_rectangle([420, 968, 660, 978], radius=5, fill=(*acento_rgb[:3], 255))
+    d.rounded_rectangle([390, 1005, 690, 1017], radius=6, fill=(*acento_rgb[:3], 255))
 
-    sub_txt = (cfg.pie if cfg and cfg.pie else "¿Cuál es el resultado exacto?").strip()
-    f_sub = _fuente_adaptada(sub_txt, f_extra, tam_inicial=40, max_ancho=860, min_tam=24)
-    d.text((540, 1050), sub_txt, font=f_sub, fill=(51, 65, 85), anchor="mm")
+    sub_txt = (cfg.pie if cfg and cfg.pie else "¿Cuál es el resultado exacto?").strip().upper()
+    sub_multi = _dos_lineas(sub_txt)
+    linea_larga_sub = max(sub_multi.splitlines(), key=len)
+    f_sub = _fuente_adaptada(linea_larga_sub, f_black, tam_inicial=62, max_ancho=920, min_tam=32)
+    d.multiline_text((540, 1145), sub_multi, font=f_sub, fill=(185, 28, 28), anchor="mm", align="center", spacing=12)
 
     # 4. Firma discreta en zona segura
-    f_brand = f_semi(28)
-    d.text((540, 1245), "@tuprofeindustrial", font=f_brand, fill=(100, 116, 139), anchor="mm")
+    f_brand = f_semi(30)
+    d.text((540, 1345), "@tuprofeindustrial", font=f_brand, fill=(100, 116, 139), anchor="mm")
 
     img_comp = Image.alpha_composite(img, ov)
     rgb_final = img_comp.convert("RGB")
