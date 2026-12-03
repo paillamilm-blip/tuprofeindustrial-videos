@@ -222,3 +222,17 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
 5. **Mi error de reporte:** dije «las 7 puertas» como si fuera un inventario cerrado. Era la lista que yo había usado al construir el tipo, no la lista de lo que el motor exige. Un «todas las puertas» sin una diferencia de conjuntos detrás es una afirmación sin evidencia.
 
 **Estado:** suite completa **1509 pruebas OK en 318,750 s** (`/tmp/suite_pareja1_puerta8.log`, corrida sola, con la prueba de `ideas.md` y el arreglo del escritor). Los módulos puntuales, 64 OK en aislamiento. QC del guion entregado: «✅ Sin observaciones», ~67 s. Sin commitear, sin pushear y sin renderizar (0 MP4 nuevos después de las 14:00).
+
+## Lección 53 — Cambiar los hijos de un rótulo en plena animación deja letras fantasma si no se apagan los viejos
+
+**Fecha:** 2026-12-03  
+**Disparada por:** El video de TikTok de la pareja 1 salió con los rótulos de la búsqueda en vivo duplicados («INTENTO 13 DE 24» encima de «INTENTO 12 DE 24», dos «le falta …» a la vez). Las poses sueltas del dibujo estaban limpias y las 1509 pruebas en verde: el defecto sólo existía **dentro de la animación**. La hoja de contactos del MP4 real lo mostró; una escena mínima de Manim lo reprodujo.
+
+**Reglas de motor:**
+1. **Manim congela la lista de lo que pinta al empezar cada animación.** `begin_animations` aplana la familia de mobjects una sola vez; durante los fotogramas siguientes, un VGroup dibuja sus hijos *actuales* pero los hijos *viejos* capturados al inicio se siguen dibujando encima. Reemplazar `submobjects` no basta: hay que `set_opacity(0.0)` a cada hijo viejo antes de reemplazar.
+2. **El patrón probado se copia completo.** El motor ya tenía ese apagado, con su comentario, en dos sitios (`dibujos.py`, gráfico vivo y calor de placa). El sitio nuevo de la optimización en vivo nació sin él. Antes de escribir un reemplazo de rótulos, buscar los hermanos (`grep -n "submobjects = list(_parche"`) y copiar el ciclo de apagado, no sólo la línea de reemplazo.
+3. **`become()` no es la alternativa:** con otro número de letras rellena con copias y deja fantasmas propios. Hijos nuevos + viejos apagados es el único camino probado.
+4. **Una pose limpia no prueba una animación limpia.** Mis pruebas muestreaban `vivo(t)` por separado y cada foto salía bien; el fantasma aparece sólo cuando Manim pinta la transición. La prueba que lo caza compara los hijos viejos contra los nuevos tras un cambio de pose (`test_los_rotulos_viejos_quedan_apagados_al_cambiar_el_intento`): exige opacidad 0 en los viejos y exactamente un rótulo prendido por papel.
+5. **Mi error:** entregué el render como listo después de mirar subtítulos y duración, sin mirar los fotogramas del paso en vivo. El video se juzga viéndolo — la hoja de contactos del MP4, no el exit 0 ni las poses del mock.
+
+**Estado:** prueba nueva en RED vigilado (`contador`, `error` y `lectura` quedaban prendidos), arreglo = el ciclo de apagado de los sitios hermanos. Suite completa **1510 pruebas OK en 295,512 s** (`/tmp/suite_fantasma_fix.log`, corrida sola). Re-render del guion de la pareja 1: 54,3 s, y la hoja de contactos más cuatro fotogramas a resolución completa dentro de la búsqueda (19,0 / 22,5 / 26,0 / 29,0 s) muestran un solo rótulo por papel: fantasma eliminado.

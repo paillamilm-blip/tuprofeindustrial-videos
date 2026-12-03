@@ -1645,6 +1645,11 @@ def optimizacion_en_vivo(
         elif ancla == "r":
             centro = centro - np.array([nuevo.width / 2.0, 0.0, 0.0])
         nuevo.move_to(centro)
+        # Se cambian los hijos, no se usa become(): con otro número de letras become() rellena con
+        # copias y quedan letras fantasma. Los hijos viejos además se apagan: Manim arma la lista de
+        # lo que pinta al empezar cada animación y los seguiría dibujando encima del valor nuevo.
+        for viejo in grupo.submobjects:
+            viejo.set_opacity(0.0)
         grupo.submobjects = list(_parche(nuevo, papel, 0.14).submobjects)
 
     todo = VGroup(

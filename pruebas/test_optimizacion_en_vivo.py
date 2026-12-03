@@ -403,6 +403,22 @@ class DibujoTest(unittest.TestCase):
         """La voz dice «a cincuenta y cinco metros»: el motor tiene que saber qué rótulo prender."""
         self.assertIn("55", self._dib().partes)
 
+    def test_los_rotulos_viejos_quedan_apagados_al_cambiar_el_intento(self):
+        """Manim congela al empezar la animación la lista de lo que pinta: un hijo viejo visible
+        se sigue dibujando encima del nuevo y el intento se lee dos veces (letras fantasma)."""
+        from manim import Text
+
+        dib = self._dib()
+        viejos = {clave: list(dib.partes[clave].submobjects) for clave in ("contador", "error", "lectura", "falta")}
+        dib.vivo(0.5)
+        for clave, mobs in viejos.items():
+            with self.subTest(rotulo=clave):
+                textos = [m for m in mobs if isinstance(m, Text)]
+                self.assertTrue(textos)
+                self.assertTrue(all(m.fill_opacity == 0.0 for m in textos), f"{clave} quedó prendido")
+                vivos = [m for m in dib.partes[clave].get_family() if isinstance(m, Text) and m.fill_opacity > 0]
+                self.assertEqual(1, len(vivos), f"{clave} tiene {len(vivos)} rótulos prendidos a la vez")
+
 
 class AvisoTest(unittest.TestCase):
     def test_la_busqueda_avisa_que_se_apura_no_que_se_corta(self):
