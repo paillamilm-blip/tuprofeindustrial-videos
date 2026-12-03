@@ -71,7 +71,7 @@ def _mostrar_kit(cuerpo: ui.column, datos: dict[str, Any]) -> None:
             _bloque_texto(
                 "Instagram & TikTok Stories · Guía de publicación",
                 "1. Sube historia_01_encuesta.png con sticker de Encuesta A vs B.\n"
-                "2. Comparte tu Reel a historias diciendo: «El 60% se equivoca aquí... mira la solución en el reel de hoy 👇»\n"
+                "2. Comparte tu Reel a historias diciendo: «Mira la explicación en el reel.»\n"
                 "3. Sube historia_02_clases.png con sticker de DM diciendo «Responde PAES para cupos y horarios disponibles 📩»."
             )
 

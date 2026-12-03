@@ -1,0 +1,104 @@
+titulo: |-
+  Calcula el ángulo
+  paso a paso
+materia: fisica
+nivel: "1° medio"
+camara: quieta
+tema: consola_pasos
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: cian
+  badge: "FÍSICA · TIRO PARABÓLICO"
+  titular: |-
+    CALCULA EL ÁNGULO
+    SIN PROBAR 24 TIROS
+  pregunta: "24 m/s · blanco a 55 m"
+  alerta: "PASO A PASO"
+  detalle: "Despeja · Reemplaza · Calcula · Comprueba"
+  pie: "El mismo lanzamiento, explicado con fórmulas"
+
+gancho:
+  texto: "El ángulo se puede calcular sin probar 24 tiros"
+  voz: "¿Y si calculamos el ángulo sin probar veinticuatro tiros?"
+  tex: 'd = \dfrac{v_0^2\,\sin(2\theta)}{g}'
+  visual:
+    tipo: proyectil
+    velocidad: "24 m/s"
+    angulo: 34.68
+    anotar: ["alcance"]
+
+enunciado:
+  texto: "La pelota sale a 24 m/s y el blanco está a 55 m. Salida y llegada a igual altura, sin resistencia del aire. Usa g = 9,8 m/s² y busca el ángulo menor."
+  voz: "Velocidad: veinticuatro metros por segundo. Blanco a cincuenta y cinco metros. Salida y llegada a igual altura, sin resistencia del aire."
+  destacar:
+    - "24 m/s"
+    - "55 m"
+
+pasos:
+  - nota: "1. Despeja el seno"
+    tex: '\sin(2\theta) = \dfrac{d\,g}{v_0^2}'
+    voz: "Usamos la fórmula del alcance. Despeja el seno: distancia por gravedad, dividido por velocidad al cuadrado."
+    destacar:
+      - '\sin(2\theta)'
+    visual:
+      tipo: proyectil
+      velocidad: "24 m/s"
+      angulo: 34.68
+      anotar: ["alcance"]
+
+  - nota: "2. Reemplaza los datos"
+    tex: '\sin(2\theta) = \dfrac{55\cdot9{,}8}{24^2} \approx 0{,}93576'
+    voz: "Con gravedad nueve coma ocho, reemplazamos los datos. El seno queda en cero coma nueve tres cinco siete seis, aproximadamente."
+    destacar:
+      - '0{,}93576'
+    visual:
+      tipo: proyectil
+      velocidad: "24 m/s"
+      angulo: 34.68
+      anotar: ["alcance"]
+
+  - nota: "3. Seno inverso y divide por dos"
+    tex: '\theta \approx \dfrac{\arcsin(0{,}93576)}{2} \approx 34{,}68°'
+    voz: "Pon la calculadora en grados. Aplica seno inverso y divide por dos. El ángulo menor es treinta y cuatro coma sesenta y ocho grados, aproximadamente."
+    destacar:
+      - '34{,}68°'
+    visual:
+      tipo: proyectil
+      velocidad: "24 m/s"
+      angulo: 34.68
+      anotar: ["alcance"]
+
+  - nota: "4. Comprueba el redondeo a 35°"
+    tex: 'd(35°) = \dfrac{24^2\sin(70°)}{9{,}8} \approx 55{,}2\ \text{m}'
+    voz: "Redondeamos a treinta y cinco grados, como en TikTok. Llegamos a cincuenta y cinco coma dos metros. Nos pasamos unos veintitrés centímetros."
+    destacar:
+      - '55{,}2'
+    visual:
+      tipo: proyectil
+      velocidad: "24 m/s"
+      angulo: 35
+      anotar: ["alcance"]
+
+resultado:
+  tex: '\theta = 35° \quad d \approx 55{,}2\ \text{m}'
+  texto: "35° es el redondeo; para 55 m, el ángulo menor es aproximadamente 34,68°."
+  voz: "Treinta y cinco grados es el redondeo, no la solución exacta."
+  destello: true
+
+resumen:
+  titulo: "CALCULAR NO ES REDONDEAR"
+  voz: "Conserva decimales al calcular; redondea solo al final."
+  duracion: 3.0
+  tarjetas:
+    - titulo: "PARA LLEGAR A 55 m"
+      tex: '\theta \approx 34{,}68°'
+    - titulo: "SI USAS 35°"
+      tex: 'd \approx 55{,}2\ \text{m}'
+
+reto:
+  texto: "¿Qué otro ángulo da el mismo alcance que 35°?"
+  voz: "¿Qué otro ángulo da el mismo alcance que treinta y cinco grados?"

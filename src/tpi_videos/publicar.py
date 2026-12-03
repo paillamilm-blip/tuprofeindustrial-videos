@@ -324,7 +324,7 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
             "",
             "### 2. Historia Compartir el Reel",
             "- Acción: Comparte el Reel recién publicado a tus historias con el texto:",
-            '  "El 60% se equivoca con esto... Mira la explicación paso a paso en el reel de hoy 👇"',
+            '  "Mira la explicación en el reel."',
             "",
             "### 3. Historia Tutorías Personalizadas",
             "- Imagen: `historia_02_clases.png`",

@@ -180,6 +180,125 @@ class ResorteVivoTest(unittest.TestCase):
     def test_dura_lo_que_dice_la_constante(self):
         self.assertAlmostEqual(self._dib().duracion, DURACION_RESORTE)
 
+    def test_una_duracion_explicita_llega_al_dibujo_elastico(self):
+        dib = resorte(
+            analizar_resorte("200 N/m", "10 cm", duracion=3.0),
+            [], ColoresTema(), ANCHO_HOJA, ALTO_DIBUJO,
+        )
+        self.assertEqual(dib.duracion, 3.0)
+
+
+@unittest.skipUnless(MANIM, "manim no está instalado")
+class ResorteLimiteVivoTest(unittest.TestCase):
+    def setUp(self):
+        from tpi_videos.entorno import registrar_fuentes
+
+        registrar_fuentes()
+
+    def _dib(self, extension="15 cm", estilo="consola_error"):
+        from tpi_videos import componentes as c
+        from tpi_videos.config import Marca
+        from tpi_videos.temas import cargar_tema
+
+        tema = cargar_tema(estilo, Marca())
+        token = c.usar_estilo(tema)
+        self.addCleanup(c.restablecer_estilo, token)
+        return resorte(
+            analizar_resorte("200 N/m", extension, limite_elastico="10 cm", duracion=12.0),
+            ["fuerza"], tema.colores, ANCHO_HOJA, ALTO_DIBUJO, tema.colores.panel,
+        ), tema.colores
+
+    def _textos(self, mob):
+        from manim import Text
+
+        return " | ".join(m.original_text for m in mob.get_family() if isinstance(m, Text))
+
+    def test_el_medidor_sube_y_descarga_sin_mover_el_limite(self):
+        dib, col = self._dib()
+        self.assertIn("medidor", dib.partes)
+        self.assertIn("limite", dib.partes)
+        dib.vivo(0.0)
+        limite = dib.partes["limite"].get_center().copy()
+        inicio = dib.partes["bloque"].get_center().copy()
+        dib.vivo(0.5)
+        pico = dib.partes["bloque"].get_center()[0]
+        self.assertIn("15 cm", self._textos(dib.partes["extension"]))
+        self.assertIn("20 N", self._textos(dib.partes["fuerza"]))
+        self.assertEqual(dib.partes["espira"].get_color().to_hex(), col.error.upper())
+        dib.vivo(1.0)
+        final = dib.partes["bloque"].get_center()[0]
+        self.assertGreater(final, inicio[0] + 0.2)
+        self.assertLess(final, pico - 0.2)
+        self.assertIn("5 cm", self._textos(dib.partes["estado"]))
+        self.assertIn("0 N", self._textos(dib.partes["fuerza"]))
+        np.testing.assert_allclose(dib.partes["limite"].get_center(), limite)
+        self.assertEqual(dib.duracion, 12.0)
+        self.assertTrue(dib.fisico)
+
+    def test_el_caso_sano_recupera_su_forma_y_termina_verde(self):
+        dib, col = self._dib(extension="5 cm")
+        self.assertIn("bloque", dib.partes)
+        dib.vivo(0.0)
+        inicio = dib.partes["bloque"].get_center().copy()
+        dib.vivo(0.5)
+        self.assertIn("10 N", self._textos(dib.partes["fuerza"]))
+        dib.vivo(1.0)
+        np.testing.assert_allclose(dib.partes["bloque"].get_center(), inicio)
+        self.assertEqual(dib.partes["espira"].get_color().to_hex(), col.exito.upper())
+        self.assertIn("RECUPERA", self._textos(dib.partes["estado"]))
+
+    def test_tiembla_la_pieza_no_la_pared_ni_el_limite(self):
+        dib, _ = self._dib()
+        self.assertIn("pared", dib.partes)
+        pared = dib.partes["pared"].get_center().copy()
+        dib.vivo(0.345)
+        y1 = dib.partes["bloque"].get_center()[1]
+        dib.vivo(0.355)
+        self.assertGreater(abs(dib.partes["bloque"].get_center()[1] - y1), 0.005)
+        np.testing.assert_allclose(dib.partes["pared"].get_center(), pared)
+
+    def test_reescribir_una_lectura_apaga_las_letras_anteriores(self):
+        dib, _ = self._dib()
+        self.assertIn("extension", dib.partes)
+        dib.vivo(0.5)
+        anteriores = list(dib.partes["extension"].submobjects)
+        dib.vivo(1.0)
+        for viejo in anteriores:
+            for m in viejo.family_members_with_points():
+                self.assertLessEqual(float(np.max(m.get_fill_opacity())), 0.0)
+        self.assertNotIn("15 cm", self._textos(dib.partes["extension"]))
+
+    def test_rotulos_legibles_sin_choques_y_dibujo_dentro_del_marco(self):
+        from itertools import combinations
+        from manim import Text
+
+        for estilo in ("consola_error", "pizarra_acrilica", "cuaderno_del_profe"):
+            dib, _ = self._dib(estilo=estilo)
+            for p in (0.0, 0.25, 1 / 3, 0.35, 0.5, 0.675, 0.85, 1.0):
+                dib.vivo(p)
+                with self.subTest(estilo=estilo, pose=p):
+                    self.assertLessEqual(dib.mobs.width, ANCHO_HOJA + 1e-6)
+                    self.assertLessEqual(dib.mobs.height, ALTO_DIBUJO + 1e-6)
+                    textos = [m for m in dib.mobs.get_family() if isinstance(m, Text)]
+                    for m in textos:
+                        self.assertGreater(m.height, 0.17, m.original_text)
+                    for a, b in combinations(textos, 2):
+                        dx = min(a.get_right()[0], b.get_right()[0]) - max(a.get_left()[0], b.get_left()[0])
+                        dy = min(a.get_top()[1], b.get_top()[1]) - max(a.get_bottom()[1], b.get_bottom()[1])
+                        self.assertFalse(dx > 0.02 and dy > 0.02, (a.original_text, b.original_text))
+
+    def test_mover_el_dibujo_no_hace_que_el_bloque_vuelva_al_origen(self):
+        dib, _ = self._dib()
+        self.assertIn("bloque", dib.partes)
+        dib.vivo(0.5)
+        antes = dib.partes["bloque"].get_center().copy()
+        centro = dib.mobs.get_center().copy()
+        dib.place(1.0, -3.0)
+        dib.vivo(0.5)
+        np.testing.assert_allclose(
+            dib.partes["bloque"].get_center(), antes + np.array([1.0, -3.0, 0.0]) - centro,
+        )
+
 
 @unittest.skipUnless(MANIM, "manim no está instalado")
 class OsciladorVivoTest(unittest.TestCase):

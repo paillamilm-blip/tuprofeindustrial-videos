@@ -47,7 +47,6 @@ from . import componentes as c
 from .errores import ErrorMotor
 from .simulacion import BusquedaAngulo, Intento, Oscilador, PenduloDoble
 from .visuales import (
-    DURACION_RESORTE,
     SEGUNDOS_INTENTO,
     AnguloTrig,
     Barras,
@@ -2949,6 +2948,9 @@ def resorte(
     La cota mide la extensión final que pide el guion y no se mueve; lo que se mueve es el extremo
     libre, el bloque y la flecha de la fuerza. El estiramiento es suave, como el de una mano.
     """
+    if figura.limite_elastico is not None:
+        return _resorte_con_limite(figura, col, ancho, alto, papel)
+
     x_pared = -ancho * 0.32
     largo = ancho * 0.38
     lado = min(alto * 0.30, ancho * 0.13)
@@ -3042,10 +3044,110 @@ def resorte(
         trazo=rayas,
         aparece=[cota, estira, *rótulos],
         vivo=vivo,
-        duracion=DURACION_RESORTE,
+        duracion=figura.duracion,
         estela=estela,
         desplazamiento=desplazamiento,
     )
+
+
+def _resorte_con_limite(figura: Resorte, col: Any, ancho: float, alto: float, papel: str) -> Dibujo:
+    limite = figura.limite_elastico
+    maximo = max(figura.extension, limite * 1.5)
+    x_pared, x_reposo, recorrido = -3.15, -1.65, 3.75
+    y_resorte, y_medidor, lado = -0.25, 0.85, 0.44
+    x_limite = x_reposo + recorrido * limite / maximo
+    pared = Line([x_pared, -0.7, 0], [x_pared, 0.2, 0]).set_stroke(col.formulas, 5)
+    espira = VMobject().set_stroke(col.exito, 5)
+    bloque = Rectangle(width=lado, height=lado).set_stroke(col.formulas, 4)
+    escala = Line([x_reposo, y_medidor, 0], [x_reposo + recorrido, y_medidor, 0]).set_stroke(col.tenue, 8)
+    medidor = Line([x_reposo, y_medidor, 0], [x_reposo + recorrido, y_medidor, 0]).set_stroke(col.exito, 8)
+    cursor = Dot(radius=0.065).set_fill(col.exito, 1).set_stroke(width=0)
+    umbral = DashedLine([x_limite, -0.65, 0], [x_limite, 1.02, 0], dash_length=0.09).set_stroke(col.error, 3.5)
+    estira = Arrow([0, 0, 0], [0.55, 0, 0], buff=0, stroke_width=4, max_tip_length_to_length_ratio=0.25)
+    etiquetas = {k: VGroup() for k in ("extension", "fuerza", "estado")}
+    escritos = {}
+
+    def escribe(clave, texto, color, mapa):
+        if escritos.get(clave) == (texto, color):
+            return
+        escritos[clave] = (texto, color)
+        x, y, ancla = {"extension": (-3.15, 1.36, 1), "fuerza": (3.15, 1.36, -1), "estado": (3.15, -0.96, -1)}[clave]
+        nuevo = c.texto(texto, 21, SEMIBOLD, color).scale(_escala(mapa))
+        nuevo.move_to(mapa([x, y, 0]) + np.array([ancla * nuevo.width / 2, 0, 0]))
+        grupo = etiquetas[clave]
+        # Manim conserva referencias a los hijos durante la animación: hay que apagarlos antes de sustituirlos.
+        for viejo in grupo.submobjects:
+            viejo.set_opacity(0.0)
+        grupo.submobjects = list(_parche(nuevo, papel, 0.10).submobjects)
+
+    rotulo_limite = c.texto(f"LÍMITE {_numero_latex(limite * 100)} cm", 19, SEMIBOLD, col.error)
+    rotulo_limite.move_to([x_limite, 0.48, 0])
+    constante = c.texto(f"k = {_numero_latex(figura.constante)} N/m", 19, SEMIBOLD, col.texto)
+    constante.move_to([-3.15 + constante.width / 2, -0.96, 0])
+    modelo = c.texto("MODELO ELASTOPLÁSTICO IDEAL", 18, MEDIUM, col.tenue).move_to([0, -1.42, 0])
+    cero = c.texto("0", 18, MEDIUM, col.tenue).move_to([x_reposo, 0.48, 0])
+    fijos = VGroup(*[_parche(m, papel, 0.10) for m in (rotulo_limite, constante, modelo, cero)])
+    todo = VGroup(pared, umbral, escala, medidor, cursor, espira, bloque, estira, fijos, *etiquetas.values())
+
+    def pintar(p, mapa):
+        x, fuerza, plastica = figura.estado(p)
+        fallo = plastica > 1e-10
+        color = col.error if fallo else col.exito
+        x_t = x_reposo + recorrido * x / maximo
+        temblor = 0.0
+        if figura.permanente > 0:
+            desde_limite = (p - 0.5 * limite / figura.extension) * figura.duracion
+            if 0 < desde_limite < 0.6:
+                temblor = 0.055 * np.sin(TAU * 8 * desde_limite) * (1 - desde_limite / 0.6)
+        puntos = _puntos_espira(x_pared, x_t, 7)
+        espira.set_points_as_corners([
+            mapa(q + np.array([0, y_resorte + temblor * (q[0] - x_pared) / (x_t - x_pared), 0]))
+            for q in puntos
+        ])
+        espira.set_color(color)
+        bloque.move_to(mapa([x_t + lado / 2, y_resorte + temblor, 0]))
+        bloque.set_fill(color, 0.22).set_stroke(color, 4)
+        medidor.set_points_as_corners([mapa([x_reposo, y_medidor, 0]), mapa([x_t, y_medidor, 0])])
+        medidor.set_color(color)
+        cursor.move_to(mapa([x_t, y_medidor, 0])).set_color(color)
+        largo_fuerza = max(0.04, 0.55 * fuerza / (figura.constante * limite))
+        estira.put_start_and_end_on(
+            mapa([x_t + lado, y_resorte + temblor, 0]),
+            mapa([x_t + lado + largo_fuerza, y_resorte + temblor, 0]),
+        )
+        estira.set_color(color).set_opacity(1.0 if fuerza > 1e-8 else 0.0)
+        if p >= 0.85:
+            estado = f"QUEDAN {_numero_latex(plastica * 100)} cm" if fallo else "RECUPERA SU FORMA"
+        elif fallo:
+            estado = "DEFORMACIÓN PERMANENTE"
+        elif p > 0.5:
+            estado = "DESCARGANDO"
+        else:
+            estado = "DENTRO DEL LÍMITE"
+        escribe("extension", f"x = {_numero_latex(x * 100)} cm", color, mapa)
+        escribe("fuerza", f"F = {_numero_latex(fuerza)} N", color, mapa)
+        escribe("estado", estado, color, mapa)
+
+    pintar(0.5, lambda punto: np.asarray(punto, dtype=float))
+    fijo, desplazamiento = _encaje(todo, ancho, alto)
+
+    def vivo(p):
+        pintar(p, fijo)
+
+    vivo(0.0)
+    estela = _estela(bloque, col.acento, 4)
+    todo.add(estela)
+    dib = Dibujo(
+        mobs=todo, trazo=[pared, escala, espira, umbral],
+        aparece=[bloque, estira, medidor, cursor, fijos, *etiquetas.values()],
+        vivo=vivo, duracion=figura.duracion, estela=estela, desplazamiento=desplazamiento,
+    )
+    for clave, mob in {
+        "pared": pared, "espira": espira, "bloque": bloque, "medidor": medidor,
+        "limite": umbral, "límite": umbral, "constante": constante, **etiquetas,
+    }.items():
+        dib.registrar_parte(clave, mob)
+    return dib
 
 
 def polea(

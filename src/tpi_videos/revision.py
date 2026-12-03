@@ -14,7 +14,6 @@ from .acompanar import PasoParaRevisar, faltas_de_acompanamiento
 from .guion import Guion, Visual
 from .pausas import segundos_de_pausa, sin_pausas
 from .visuales import (
-    DURACION_RESORTE,
     SEGUNDOS_INTENTO,
     analizar_circuito,
     analizar_oscilador,
@@ -138,7 +137,7 @@ def _duracion_de_movimiento(visual: Visual) -> float | None:
     if visual.tipo == "pendulo":
         return analizar_pendulo(visual.longitud or "", visual.angulo or 0.0).periodo
     if visual.tipo == "resorte":
-        return DURACION_RESORTE
+        return visual.resorte().duracion
     if visual.tipo == "oscilador":
         return analizar_oscilador(
             visual.masa or "",

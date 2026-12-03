@@ -121,6 +121,26 @@ def _fuente_de_marcas(modo: str, bloque: dict[str, Any], whisper_ok: bool) -> st
     return "voz" if bloque.get("palabras") else "estimado"
 
 
+def _marcas_cubren_guion(guion: list[str], reconocidas: list[tuple[str, float, float]]) -> bool:
+    if not guion or not reconocidas:
+        return False
+    a = [_normalizar(p) for p in guion]
+    b = [_normalizar(p) for p, _, _ in reconocidas]
+    iguales = [False] * len(guion)
+    for tipo, i1, i2, _, _ in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
+        if tipo == "equal":
+            iguales[i1:i2] = [True] * (i2 - i1)
+        elif tipo == "delete" and (i2 - i1 > 1 or i1 == 0 or i2 == len(guion)):
+            return False
+    inicio = 0
+    for i, palabra in enumerate(guion, 1):
+        if re.search(r'[.!?]["»”]*$', palabra) or i == len(guion):
+            if sum(iguales[inicio:i]) / (i - inicio) < 0.5:
+                return False
+            inicio = i
+    return True
+
+
 def palabras_de_bloques(
     bloques: list[dict[str, Any]], modo: str = "auto", modelo: str = "base"
 ) -> tuple[list[Palabra], set[str]]:
@@ -138,9 +158,18 @@ def palabras_de_bloques(
         if fuente == "voz":
             reconocidas = [(p["texto"], p["inicio"], p["fin"]) for p in bloque["palabras"]]
         elif fuente == "whisper":
-            reconocidas = whisper_sync.transcribir(
-                Path(bloque["audio"]), modelo=modelo, prompt=bloque["texto"]
-            )
+            audio = Path(bloque["audio"])
+            reconocidas = whisper_sync.transcribir(audio, modelo=modelo, prompt=bloque["texto"])
+            if not _marcas_cubren_guion(guion, reconocidas):
+                reconocidas = whisper_sync.transcribir(
+                    audio, modelo=modelo,
+                    cache=audio.with_name(f"{audio.name}.whisper-{modelo}-sin-prompt.json"),
+                )
+            if not _marcas_cubren_guion(guion, reconocidas):
+                raise ErrorMotor(
+                    f"Whisper omitió parte del guion de «{audio.name}»; no puedo sincronizarlo con seguridad.",
+                    ayuda="Revisa la voz y sus marcas. Usa --sincronizar estimado solo si aceptas tiempos aproximados.",
+                )
         else:
             reconocidas = []
         fuentes.add(fuente)

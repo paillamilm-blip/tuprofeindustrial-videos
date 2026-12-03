@@ -484,5 +484,46 @@ class GuionEntregadoTest(unittest.TestCase):
         self.assertEqual("quieta", self.guion.camara)
 
 
+class GuionInstagramTest(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+
+        from tpi_videos.guion import cargar_guion
+
+        carpeta = Path(__file__).resolve().parents[1] / "guiones"
+        ruta = carpeta / "pareja1_ig_angulo.yaml"
+        self.assertTrue(ruta.is_file(), "falta el guion de Instagram del lanzamiento")
+        self.guion = cargar_guion(ruta)
+        self.tiktok = cargar_guion(carpeta / "pareja1_tiktok_angulo.yaml")
+
+    def test_el_qc_del_guion_de_instagram_no_tiene_advertencias(self):
+        from tpi_videos.config import cargar_marca
+        from tpi_videos.revision import revisar
+
+        rev = revisar(self.guion, cargar_marca().cierre.voz)
+        self.assertEqual([], [(a.donde, a.mensaje) for a in rev.avisos if a.nivel == "advertencia"])
+
+    def test_el_calculo_y_el_redondeo_coinciden_con_el_lanzamiento_de_tiktok(self):
+        from tpi_videos.visuales import analizar_proyectil
+
+        busqueda = next(p.visual for p in self.tiktok.pasos if p.visual and p.visual.tipo == TIPO)
+        visuales = [p.visual for p in self.guion.pasos if p.visual]
+        self.assertGreaterEqual(len(visuales), 2)
+        for visual in visuales:
+            self.assertEqual(visual.velocidad, busqueda.velocidad)
+        calculado, redondeado = visuales[-2:]
+        self.assertAlmostEqual(
+            analizar_proyectil(calculado.velocidad, calculado.angulo).alcance,
+            busqueda.blanco,
+            delta=0.01,
+        )
+        solucion = busqueda.busqueda().solucion
+        self.assertEqual(redondeado.angulo, solucion.angulo)
+        self.assertAlmostEqual(
+            analizar_proyectil(redondeado.velocidad, redondeado.angulo).alcance,
+            solucion.alcance,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

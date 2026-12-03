@@ -310,6 +310,64 @@ class CortarPorPalabrasTest(unittest.TestCase):
         self.assertEqual(len(trozos), 3)
 
 
+class FronterasReconocidasTest(unittest.TestCase):
+    TEXTOS = [
+        "El resorte empieza sano.",
+        "Luego aplicamos carga creciente.",
+        "Finalmente quitamos toda fuerza.",
+    ]
+
+    def _audio_y_palabras(self, textos=None):
+        textos = textos or self.TEXTOS
+        partes, reconocidas, inicio = [_silencio(0.2)], [], 0.2
+        for texto in textos:
+            palabras, fin = _reconocidas([texto], inicio=inicio)
+            reconocidas.extend(palabras)
+            partes.extend([_tono(fin - inicio), _silencio(0.6)])
+            inicio = fin + 0.6
+        return _wav(np.concatenate(partes)), reconocidas
+
+    def _no_corta(self, audio, textos, reconocidas):
+        from tpi_videos.voz_completa import cortar_por_palabras
+
+        for funcion in (cortar, cortar_por_palabras):
+            with self.subTest(cortador=funcion.__name__):
+                self.assertTrue(funcion(audio, textos, reconocidas) is None, "Aceptó una frontera sin respaldo")
+
+    def test_frase_omitida_no_se_oculta_con_la_coincidencia_global(self):
+        audio, reconocidas = self._audio_y_palabras()
+        self._no_corta(audio, self.TEXTOS, reconocidas[:4] + reconocidas[8:])
+
+    def test_palabra_omitida_en_la_frontera_no_se_interpela(self):
+        audio, reconocidas = self._audio_y_palabras()
+        for indice in (3, 4):
+            with self.subTest(palabra=indice):
+                self._no_corta(audio, self.TEXTOS, reconocidas[:indice] + reconocidas[indice + 1:])
+
+    def test_frase_con_solo_los_extremos_reconocidos_no_es_suficiente(self):
+        textos = [self.TEXTOS[0], "Después medimos cuánto se estira realmente.", self.TEXTOS[2]]
+        audio, reconocidas = self._audio_y_palabras(textos)
+        self._no_corta(audio, textos, reconocidas[:5] + reconocidas[9:])
+
+    def test_reemplazo_que_cruza_la_frontera_no_inventa_el_corte(self):
+        audio, reconocidas = self._audio_y_palabras()
+        for indice in (3, 4):
+            _, inicio, fin = reconocidas[indice]
+            reconocidas[indice] = ("desconocida", inicio, fin)
+        self._no_corta(audio, self.TEXTOS, reconocidas)
+
+    def test_omision_interior_con_fronteras_reconocidas_conserva_los_cortes(self):
+        from tpi_videos.voz_completa import cortar_por_palabras
+
+        audio, reconocidas = self._audio_y_palabras()
+        for funcion in (cortar, cortar_por_palabras):
+            with self.subTest(cortador=funcion.__name__):
+                completos = funcion(audio, self.TEXTOS, reconocidas)
+                incompletos = funcion(audio, self.TEXTOS, reconocidas[:5] + reconocidas[6:])
+                self.assertEqual(len(completos), 3)
+                self.assertEqual(incompletos, completos)
+
+
 class PrecargaConWhisperTest(_ConGemini):
     def test_sin_silencios_alinea_con_whisper_y_sigue_siendo_un_pedido(self):
         from unittest.mock import patch
@@ -352,6 +410,24 @@ class PrecargaConWhisperTest(_ConGemini):
 
 class PrecargaConComasTest(_ConGemini):
     """La voz completa trae pausas de coma: el pedido único igual queda bien cortado, frase por frase."""
+
+    def test_frase_no_reconocida_no_contamina_cache_y_se_pide_por_separado(self):
+        from unittest.mock import patch
+
+        caso = CortarConComasTest()
+        audio, textos = caso._audio_con_comas(), caso.TEXTOS
+        servicio = self._servicio(ClienteContador())
+        with (
+            patch("tpi_videos.voz_gemini.sintetizar", return_value=audio),
+            patch("tpi_videos.whisper_sync.disponible", return_value=True),
+            patch("tpi_videos.whisper_sync.transcribir", return_value=caso._oidas()[3:]),
+        ):
+            self.assertFalse(self.voces.precargar_voz(servicio, textos))
+        for texto in textos:
+            self.assertIsNone(servicio.base.get_cached_result(servicio.base._datos(texto), self.tmp.name))
+            datos = servicio._wrap_generate_from_text(texto)
+            pieza = (Path(self.tmp.name) / datos["original_audio"]).read_bytes()
+            self.assertGreater(_duracion(pieza), 0.4 + 0.05 * len(texto))
 
     def test_precargar_corta_en_el_silencio_de_parrafo_no_en_la_coma(self):
         from unittest.mock import patch

@@ -349,6 +349,7 @@ class Visual(_Base):
     # resorte
     constante: str | None = None  # '200 N/m'
     extension: str | None = None  # '10 cm' (el motor la pasa a metros él solo)
+    limite_elastico: str | None = None
 
     # polea
     masa_a: str | None = None  # '3 kg'
@@ -382,7 +383,7 @@ class Visual(_Base):
     # oscilador amortiguado y péndulo doble: los dos que se integran con SciPy (simulacion.py)
     masa: str | None = None  # '2 kg' o '500 g'
     amortiguamiento: str | None = None  # '8 N·s/m'; vacío = sin fricción
-    duracion: float | None = None  # segundos simulados (hasta 20); vacío = 6 el resorte, 10 el doble
+    duracion: float | None = None
     masa_1: str | None = None  # la del brazo de arriba: '1 kg'
     masa_2: str | None = None  # la del brazo de abajo: '1 kg'
     longitud_1: str | None = None  # '1 m'
@@ -759,7 +760,7 @@ class Visual(_Base):
                 raise ValueError(
                     "el resorte necesita su constante y su extensión, ej. constante: '200 N/m' y extension: '10 cm'"
                 )
-            analizar_resorte(self.constante, self.extension)
+            analizar_resorte(self.constante, self.extension, self.limite_elastico, self.duracion)
             desconocidas = [m for m in self.anotar if m not in MARCAS_RESORTE]
             if desconocidas:
                 raise ValueError(
@@ -1068,7 +1069,7 @@ class Visual(_Base):
         """La fuerza del resorte con la extensión ya pasada a metros."""
         if self.tipo != "resorte":
             raise ValueError(f"«{self.tipo}» no es un resorte")
-        return analizar_resorte(self.constante or "", self.extension or "")
+        return analizar_resorte(self.constante or "", self.extension or "", self.limite_elastico, self.duracion)
 
     def escala(self):
         """Cuántas piezas del original caben al agrandar el lado (cuadrados o cubos)."""
@@ -1835,6 +1836,10 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
     elif tipo == "resorte":
         campos.append(("constante", _simples(v.get("constante") or "")))
         campos.append(("extension", _simples(v.get("extension") or "")))
+        if v.get("limite_elastico") is not None:
+            campos.append(("limite_elastico", _simples(v["limite_elastico"])))
+        if v.get("duracion") is not None:
+            campos.append(("duracion", _numero(v["duracion"])))
         if v.get("anotar"):
             campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
     elif tipo == "copo_koch":

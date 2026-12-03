@@ -233,7 +233,7 @@ uno están en `src/tpi_videos/visuales.py` (`VISUALES`), y el panel los muestra 
 | `energia` | Barras de energía | Física | categorias |
 | `optica` | Refracción de la luz | Física | n1, n2, angulo_incidence |
 | `pendulo` | Péndulo | Física | longitud, angulo, anotar |
-| `resorte` | Resorte | Física | constante, extension, anotar |
+| `resorte` | Resorte | Física | constante, extension, anotar; limite_elastico y duracion opcionales. Con límite: ciclo elastoplástico ideal, medidor, línea punteada y deformación permanente; carga hasta el 50 %, descarga hasta el 85 %, cierre hasta el 100 %. Por defecto 12 s (máximo 20); la voz debe cubrirlos. Ejemplo: 200 N/m, 15 cm, límite 10 cm → 20 N máximos, quedan 5 cm sin fuerza. No predice rotura; el caso verde debe ser otro resorte sano dentro del límite. |
 | `escala` | Escala: caben N piezas | Matemática | lado, factor (2 o 3), dimension (2 área, 3 volumen), anotar (contador, razon). El dibujo **demuestra**: las copias del original entran de a una antes de la fórmula |
 | `oscilador` | Oscilador que se apaga | Física | masa, constante, amplitud, amortiguamiento, duracion, anotar |
 | `pendulo_doble` | Péndulo doble | Física | masa_1, masa_2, longitud_1, longitud_2, angulo_1, angulo_2, duracion, anotar |

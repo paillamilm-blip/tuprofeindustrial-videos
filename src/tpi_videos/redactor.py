@@ -343,6 +343,10 @@ class PasoIA(BaseModel):
         default="", description='Con dibujo="resorte": constante con unidad, ej. "200 N/m"'
     )
     extension: str = Field(default="", description='Con dibujo="resorte": cuánto se estira, ej. "10 cm"')
+    limite_elastico: str = Field(
+        default="",
+        description='Con dibujo="resorte": extensión de fluencia, ej. "10 cm". Activa carga y descarga elastoplástica ideal; no predice rotura.',
+    )
     factor: int = Field(default=0, description='Con dibujo="escala": cuántas veces crece el lado, 2 o 3')
     dimension: int = Field(
         default=0,
@@ -394,8 +398,8 @@ class PasoIA(BaseModel):
     duracion: float | None = Field(
         default=None,
         description=(
-            'Con dibujo="oscilador" o "pendulo_doble": segundos a simular (hasta 20); '
-            "vacío = 6 el oscilador y 10 el péndulo"
+            'Con dibujo="resorte", "oscilador" o "pendulo_doble": segundos a simular (hasta 20); '
+            "vacío = 12 el resorte con límite (1,4 sin límite), 6 el oscilador y 10 el péndulo"
         ),
     )
     masa_1: str = Field(
@@ -1140,6 +1144,10 @@ def _visual(p: PasoIA) -> dict[str, Any] | None:
             visual["constante"] = _texto(p.constante)
         if p.extension:
             visual["extension"] = _texto(p.extension)
+        if p.limite_elastico:
+            visual["limite_elastico"] = _texto(p.limite_elastico)
+        if p.duracion is not None:
+            visual["duracion"] = p.duracion
         if p.anotar:
             visual["anotar"] = [a.strip() for a in p.anotar if a.strip()]
     elif tipo == "escala":

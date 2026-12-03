@@ -62,6 +62,14 @@ class HerenciaTest(unittest.TestCase):
         self.assertEqual(prestado.colores.cuadricula, base.colores.cuadricula)
         self.assertEqual(base.colores.acento, "#2563EB")  # el tema del archivo quedó intacto
 
+    def test_rojo_literal_tine_el_tema_y_los_subtitulos_sin_cambiar_el_fondo(self):
+        base = cargar_tema("pizarra_acrilica", cargar_marca())
+        prestado = heredar_acento(base, _guion(estilo="rojo"), "pizarra_acrilica")
+        self.assertEqual(prestado.colores.acento, "#B91C1C")
+        self.assertEqual(prestado.subtitulos.color_activo, "#B91C1C")
+        self.assertEqual(prestado.colores.fondo, base.colores.fondo)
+        self.assertEqual(base.colores.acento, "#2563EB")
+
     def test_sin_prestamo_devuelve_el_mismo_tema(self):
         base = cargar_tema("pizarra_acrilica", cargar_marca())
         self.assertIs(heredar_acento(base, _guion(), "pizarra_acrilica"), base)
@@ -92,6 +100,12 @@ class LegibilidadTest(unittest.TestCase):
 
 
 class PortadaTest(unittest.TestCase):
+    def test_rojo_literal_se_ve_en_la_portada_en_lugar_del_azul(self):
+        with TemporaryDirectory() as tmp:
+            ruta = crear_portada(Path(tmp), {}, _guion(estilo="rojo"))
+            self.assertGreater(_pixeles_de(ruta, "#B91C1C"), 2000)
+            self.assertEqual(_pixeles_de(ruta, "#2563EB"), 0)
+
     def test_la_portada_usa_el_color_prestado(self):
         with TemporaryDirectory() as tmp:
             carpeta = Path(tmp)

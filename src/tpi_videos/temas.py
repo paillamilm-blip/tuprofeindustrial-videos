@@ -110,6 +110,7 @@ ACENTO_CLARO: dict[str, str] = {
 
 # Las palabras cortas que los guiones usan para nombrar la familia.
 _ALIAS_DE_FAMILIA: dict[str, str] = {
+    "rojo": "rojo",
     "error": "rojo",
     "mito": "morado",
     "morado": "morado",

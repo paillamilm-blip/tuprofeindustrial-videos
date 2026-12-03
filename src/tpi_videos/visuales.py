@@ -280,6 +280,7 @@ CAMPOS: dict[str, CampoVisual] = {
         CampoVisual("factor", "Cuántas veces crece el lado (2 o 3)", "numero", "2"),
         CampoVisual("dimension", "Qué se compara: 2 = área (cuadrados), 3 = volumen (cubos)", "numero", "3"),
         CampoVisual("extension", "Extensión", "texto", "10 cm"),
+        CampoVisual("limite_elastico", "Límite elástico (extensión de fluencia)", "texto", "10 cm"),
         CampoVisual("masa_a", "Masa A", "texto", "3 kg"),
         CampoVisual("masa_b", "Masa B", "texto", "2 kg"),
         CampoVisual("capacidad", "Capacidad del tanque", "texto", "120 L"),
@@ -521,7 +522,7 @@ VISUALES: dict[str, TipoVisual] = {
             "Resorte",
             "fisica",
             "🌀",
-            ("constante", "extension", "anotar"),
+            ("constante", "extension", "limite_elastico", "duracion", "anotar"),
             MARCAS_RESORTE,
             ejemplo={"constante": "200 N/m", "extension": "10 cm", "anotar": ["fuerza"]},
         ),
@@ -1642,6 +1643,27 @@ class Resorte:
     constante: float  # N/m
     extension: float  # ya en metros
     fuerza: float
+    limite_elastico: float | None = None
+    duracion: float = DURACION_RESORTE
+
+    @property
+    def permanente(self) -> float:
+        return max(0.0, self.extension - self.limite_elastico) if self.limite_elastico is not None else 0.0
+
+    def estado(self, progreso: float) -> tuple[float, float, float]:
+        """Extensión, fuerza y extensión plástica de un ciclo cuasiestático ideal."""
+        p = min(max(progreso, 0.0), 1.0)
+        if self.limite_elastico is None:
+            x = self.extension * p * p * (3.0 - 2.0 * p)
+            return x, self.constante * x, 0.0
+        if p <= 0.5:
+            x = self.extension * p / 0.5
+            plastica = max(0.0, x - self.limite_elastico)
+        else:
+            plastica = self.permanente
+            descarga = min((p - 0.5) / 0.35, 1.0)
+            x = plastica + (self.extension - plastica) * (1.0 - descarga)
+        return x, self.constante * (x - plastica), plastica
 
 
 def _a_metros(valor: float, unidad: str) -> float:
@@ -1654,11 +1676,28 @@ def _a_metros(valor: float, unidad: str) -> float:
     return valor
 
 
-def analizar_resorte(constante: str, extension: str) -> Resorte:
-    k, _ = _medida_solido(constante, "constante")
-    x, uni_x = _medida_solido(extension, "extensión")
+def analizar_resorte(
+    constante: str, extension: str, limite_elastico: str | None = None, duracion: float | None = None
+) -> Resorte:
+    k, uni_k = _medida_solido(constante, "constante", hasta_barra=True)
+    x, uni_x = _medida_solido(extension, "extensión", hasta_barra=True)
     x_m = _a_metros(x, uni_x)
-    return Resorte(k, x_m, k * x_m)
+    limite = None
+    if limite_elastico is not None:
+        if uni_k != "N/m":
+            raise ValueError("la constante del modelo con límite debe expresarse en N/m")
+        valor, unidad = _medida_solido(limite_elastico, "límite elástico", hasta_barra=True)
+        if unidad not in _LONGITUD_EN_METROS:
+            raise ValueError("el límite elástico necesita una longitud con unidad: mm, cm, dm, m o km")
+        if uni_x not in _LONGITUD_EN_METROS:
+            raise ValueError("la extensión necesita una longitud con unidad: mm, cm, dm, m o km")
+        limite = valor * _LONGITUD_EN_METROS[unidad]
+        x_m = x * _LONGITUD_EN_METROS[uni_x]
+    segundos = (12.0 if limite is not None else DURACION_RESORTE) if duracion is None else duracion
+    if not math.isfinite(segundos) or not 0 < segundos <= HASTA_MAXIMA:
+        raise ValueError("la duración del resorte debe ser mayor que 0 y hasta 20 segundos")
+    fuerza = k * (min(x_m, limite) if limite is not None else x_m)
+    return Resorte(k, x_m, fuerza, limite, segundos)
 
 
 @dataclass

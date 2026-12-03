@@ -249,3 +249,75 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
 4. **Mi error de reporte:** mostré el copy del kit como entregable sin revisar los hashtags carácter por carácter; el pegote era visible a simple vista en la primera línea que leí.
 
 **Estado:** dos pruebas nuevas en RED vigilado (el pegote con `刻` y los signos). Suite completa **1512 pruebas OK en 271,278 s** (`/tmp/suite_separador.log`, corrida sola). Kit de la pareja 1 regenerado sin IA: el diff tocó sólo las tres líneas de hashtags; `copy.txt` en `Publicar/JUEVES/2100_angulo/` ya estaba limpio.
+
+## Lección 55 — La plantilla también puede inventar estadísticas, y el kit tiene dos salidas
+
+**Fecha:** 2026-12-03
+
+**Disparada por:** La recomendación «El 60% se equivoca» estaba escrita sin fuente tanto en el generador del kit (`publicar.py`) como en la guía del panel (`panel/paginas/videos.py`). No provenía del ejercicio ni de una respuesta de la IA.
+
+**Reglas de motor:**
+1. **Una plantilla no debe atribuir porcentajes de error sin datos.** Ambos textos ahora proponen «Mira la explicación en el reel.», sin inventar estadísticas ni afirmar cuándo se publicó.
+2. **Se prueba lo que recibe quien publica.** Dos pruebas fallaron con el «60%»: una lee el documento generado y otra los rótulos reales de NiceGUI. No se filtran globalmente los números del ejercicio.
+3. **Documento y panel deben coincidir.** El panel abre `publicacion.json`, no `publicacion.md`. Se corrigieron los hashtags guardados en el JSON de esta entrega y se verificó que el documento coincide exactamente con `_markdown(_limpiar(textos), guion)`.
+4. **Mi error anterior:** había dado por regenerado el kit al modificar sólo el Markdown. Los hashtags seguían pegados en el JSON y, por tanto, en los botones para copiar del panel. Abrir el diálogo real expuso el arreglo incompleto.
+
+**Estado:** las dos pruebas nuevas fallaron antes del arreglo; 93 pruebas del kit y del panel pasan. Suite completa **1514 pruebas OK en 259,641 s** (`/tmp/suite_historia_sin_estadistica.log`, corrida sola). Diálogo real abierto en el navegador: frase nueva presente, estadística inventada ausente y hashtags guardados ya separados. Documento verificado por igualdad con el generador desde el JSON. Sin renderizar el video, llamar a la IA ni modificar los archivos de `Publicar/`.
+
+## Lección 56 — Una simulación de fallo necesita declarar el modelo y conservar el daño al descargar
+
+**Fecha:** 2026-12-03
+
+**Disparada por:** La pareja 2 necesitaba contrastar tres errores de Hooke con una sobrecarga visible del resorte existente, sin mover la cámara ni inventar una rotura.
+
+**Reglas de motor:**
+1. **El límite no permite seguir extrapolando Hooke.** El modelo elastoplástico ideal con 200 N/m, límite de 10 cm y extensión máxima de 15 cm alcanza 20 N, no 30 N; al descargar quedan 5 cm sin fuerza. El caso verde es otro resorte inicialmente sano que llega a 5 cm y recupera su forma, no una reparación del dañado.
+2. **Un campo atraviesa todas sus puertas.** `limite_elastico` y `duracion` llegan por IA, modelo, catálogo del editor, YAML, dibujo y QC; guardar y reabrir no puede borrar ninguno. La duración explícita también debe respetarse sin límite: mi primera implementación conservaba los 1,4 s fijos y la prueba de 3 s detectó el error.
+3. **Las unidades del modelo no se adivinan.** Las pruebas rechazaron N/cm, una constante sin unidad y cm/s; antes de corregir el parser se aceptaban. El modo con límite exige N/m y longitudes reconocidas, además de duración finita entre 0 y 20 segundos, sin incluir cero.
+4. **Los rótulos vivos se miden con el tema y las fuentes instaladas.** Registrar fuentes después del primer `Text` no arregla sus medidas. Hay que apagar los hijos anteriores antes de sustituir las lecturas y conservar el desplazamiento del dibujo; pared y límite permanecen inmóviles durante el temblor local.
+5. **«Sin render» también incluye los tests.** Mi primera suite produjo clips temporales mediante pruebas antiguas aunque declaraban `write_to_movie=False`; fue un error ejecutarlas sin comprobar esa ruta. La verificación posterior intercepta la apertura del codificador y omite explícitamente esos casos. También lancé `discover('pruebas')` sin `top_level_dir='.'`: un import relativo quedó sin cargar; no era un fallo del resorte.
+6. **PNG, editor y QC no aprueban un MP4.** Se revisaron poses, fórmulas y guardado real en una copia temporal. No se arrancó el panel normal porque su inicio puede reanudar la cola. La generación y revisión de los dos videos y sus SRT sigue pendiente del permiso específico y del arreglo conocido del corte de voz.
+
+**Estado:** 122 pruebas dirigidas pasan en 15,353 s con escritura de clips bloqueada. Navegador real: duración decimal guardada y recargada, límite con unidad incorrecta y duración cero rechazados, caso seguro y modo sin límite conservados, consola sin errores. Ambos guiones compilan todas sus fórmulas, sobreviven al formulario/YAML sin pérdidas y no tienen advertencias de QC (estimaciones: IG 93,5 s; TikTok 77,4 s). Comparación final: 11.953 archivos protegidos y 123 guiones originales intactos, sin archivos nuevos en `Publicar/` ni MP4 nuevos o modificados en el repositorio. La regresión sin escritura de video terminó sin fallos: **1532 pruebas en 106,509 s, con 16 omisiones explícitas de pruebas o subcasos que requieren clips** (`/tmp/tpi_pareja2_suite_sin_video_20261203.log`). No equivale a aprobar los videos finales.
+
+## Lección 57 — Una coincidencia global no demuestra dónde termina cada frase
+
+**Fecha:** 2026-12-03
+
+**Disparada por:** El audio original de Instagram de la pareja 1 contenía las frases, pero Whisper omitió un tramo; el cortador aceptó sus fronteras interpoladas porque el resto superaba el 50 % de coincidencia global.
+
+**Reglas de motor:**
+1. **Reutilizar el respaldo probado, no inventar otro.** Se revisaron los PR fusionados #48, #56 y #58 y el cambio `b4cb016`. El #58 ya permite volver a pedir frases individuales cuando no se puede cortar con seguridad; los límites de reloj de #56 se conservan.
+2. **La cobertura se comprueba por frase y la frontera necesita respaldo.** Ambos cortadores comparten la validación: al menos la mitad de las palabras de cada frase deben coincidir y sus extremos de corte no pueden proceder de palabras ausentes interpoladas. Las sustituciones como «4 cm» por «cuatro centímetros» se admiten dentro de una frase, nunca cruzando una frontera.
+3. **No guardar piezas dudosas.** Si falla la validación, la precarga devuelve `False` antes de escribir entradas de caché; el servicio conserva su camino por frase. No se borraron ni alteraron audios o cachés anteriores.
+4. **Mi error de criterio:** una coincidencia global suficiente y diez archivos WAV no demostraban diez frases bien cortadas. Tampoco correspondía atribuir a Gemini una omisión presente solo en el reconocimiento. El arreglo del motor no vuelve correcto el MP4 antiguo.
+5. **Proteger el corte de voz no valida los subtítulos.** En la primera generación autorizada de Instagram de la pareja 2, la voz completa fue rechazada y las frases individuales sí están completas. Sin embargo, `subtitulos.py` aceptó un reconocimiento con sólo 13,3 % de coincidencia en el tercer error: su primera frase se muestra en 0,92 s, frente a 3,4 s en una transcripción independiente del mismo WAV. Este segundo problema queda diagnosticado, no corregido; no se sobrescribió la caché ni se regeneró el video.
+
+**Estado:** las pruebas nuevas reprodujeron 11 fallos antes del arreglo; después, el módulo informa 30 pruebas sin fallos y 2 omisiones de pruebas que requieren clips. Sobre el WAV y reconocimiento reales del fallo, ambos métodos antes aceptaban diez piezas y ahora rechazan el corte inseguro, sin solicitar otra voz ni regenerar la pareja 1. Regresión completa: **1538 pruebas en 137,108 s, sin fallos y con 16 omisiones explícitas de clips** (`/tmp/tpi_pareja2_suite_voz_20261203.log`). Los 11.953 archivos protegidos y 123 guiones originales permanecen intactos. La primera generación autorizada de pareja 2 produjo Instagram (81,055 s) y TikTok (77,521 s) en `salida/pareja2-20261203-v1/`, con MP4 1080×1920/30 fps y SRT íntegros. Ambos se decodifican completos y las voces están completas, pero no se aprueban por los defectos descritos aquí y en la lección siguiente. No hubo regeneración automática.
+
+## Lección 58 — El número pronunciado debe coincidir con el estado visible del dibujo
+
+**Fecha:** 2026-12-03
+
+**Disparada por:** La revisión de los MP4 reales de pareja 2 expuso fallos que las poses PNG, el QC del guion y la suite no cubrían.
+
+**Hallazgos pendientes de corrección:**
+1. **Cálculo estático y descarga son escenas distintas.** En Instagram, a 59,4 s, se pronuncian y subtitulan «diez newtons» sobre una fórmula de 10 N, pero el dibujo ya marca 0 cm y 0 N. Mi guion pidió un ciclo completo mediante `limite_elastico` donde debía mantener el resorte cargado a 5 cm y 10 N.
+2. **La entrada del dibujo también consume tiempo.** En TikTok, a 21 s se dice «al pasar diez» con el medidor todavía en 0 cm; a 30 s se dice «cero newtons» mientras marca 9,21 N; a 43 s se dice «diez newtons» mientras marca 2,11 N. `plan_de_movimiento` reserva un cuarto del tiempo restante para entrar y luego corre la física. El guion no estaba coordinado con ese inicio; corregirlo no autoriza acelerar el reloj físico.
+3. **El color se verifica en el video servido, no en el YAML.** TikTok salió azul pese a `portada.estilo: rojo`: `familia_de_nombre('rojo')` devuelve `None`, mientras `error` y `consola_error` sí devuelven la familia roja. Falta reconocer el alias literal; no faltaba el mecanismo de herencia.
+4. **Un defecto de reconocimiento no demuestra una voz defectuosa.** Transcripciones independientes de los mismos WAV confirmaron las frases omitidas por la caché, tanto en Instagram como en TikTok. El SRT contiene todo el texto, pero eso no prueba sus tiempos.
+
+**Estado:** ambos videos quedan como borradores revisados, no como entregas aprobadas. Los tachados y el contador 1/2/3 de Instagram están presentes. TikTok muestra medidor, límite punteado, daño residual de 5 cm con 0 N, otro resorte sano que vuelve a 0 cm/0 N y temblor local; ocho fotogramas entre 25,70 y 26,40 s conservan idéntica la cabecera durante el temblor. La voz, el dibujo y los subtítulos aún deben coordinarse. En ese momento los arreglos y una versión nueva quedaron pendientes de autorización; no se publicaron ni sobrescribieron entregas anteriores. El usuario autorizó después continuar con «continua a maxima velocidad».
+
+## Lección 59 — Validar las marcas antes de subtitular y medir la voz antes de animar
+
+**Fecha:** 2026-12-03
+
+1. **No convertir omisiones de Whisper en tiempos inventados.** `palabras_de_bloques` comprueba cobertura por frase y rechaza huecos de varias palabras o extremos ausentes. Si falla, reconoce una vez sin el prompt, usando una caché separada; si vuelve a fallar, informa un error. Los tiempos aproximados siguen siendo una elección explícita. No se cambian los WAV ni las cachés anteriores.
+2. **El consumidor prueba el color.** El alias literal `rojo` debe teñir tanto el tema y sus subtítulos como los píxeles de la portada. Las dos pruebas fallaron primero por azul y ausencia de píxeles rojos, y luego pasaron con el alias.
+3. **No confundir cálculo cargado con ciclo de descarga.** El cierre de Instagram reutiliza el resorte simple: conserva 5 cm y 10 N. La sobrecarga sigue en el tercer error. TikTok anticipa la carga como una acción futura y usa las pausas reales ya existentes antes de comentar el resultado; la simulación conserva sus 12 segundos.
+4. **Mi error de proceso:** un SRT completo no probaba sincronización y una portada configurada en rojo no probaba su color real. Tampoco basta con el QC: las sugerencias de cambiar datos en Instagram corresponden aquí a los casos intencionales de sobrecarga y retorno al enunciado, no se silencia el validador.
+
+**Estado de corrección:** 19 pruebas puntuales sin fallos; el filtro rechaza los cuatro reconocimientos defectuosos observados en v1 y conserva los otros doce. Regresión completa: **1.544 pruebas en 150,687 s, sin fallos y con 16 omisiones explícitas de clips** (`/tmp/tpi_pareja2_v2_suite_20261203.log`). Guiones validados y con ida/vuelta íntegra por el editor; TikTok sin observaciones y las dos sugerencias de Instagram revisadas. Las voces nuevas y sus marcas se comprobaron antes de animar. La evaluación real de ambas escenas con `dry_run`, sin MP4 ni TTS adicional, conserva completos los dos ciclos físicos de 12 s: las conclusiones de TikTok comienzan 1,015 s y 0,473 s después de terminar cada descarga, gracias a 0,8 s de silencio inicial y 3 s antes de la conclusión. Los MP4 v2 se generaron sin sobrescribir v1: Instagram dura 80,688 s y TikTok 81,988 s, ambos a 1080×1920/30 fps. Se decodificaron completos sin errores; los SRT conservan toda la narración (24 y 20 entradas). Los fotogramas reales confirman los tres tachados, 5 cm/10 N durante la voz de Instagram y, en TikTok, la portada roja, el pico de 15 cm/20 N, la descarga a 5 cm/0 N y el otro resorte sano a 5 cm/10 N y luego 0 cm/0 N. La cabecera permanece fija: el comparador inicialmente exigía igualdad absoluta; el diagnóstico encontró solo 10 píxeles con una diferencia de un nivel RGB por compresión H.264, y se corrigió esa comprobación temporal, no el video. Ambos llegaron al final en el navegador a velocidad normal: 2.420 y 2.459 fotogramas, sin pérdidas, corrupción ni errores. Se repitieron las 19 pruebas puntuales y `git diff --check` sin fallos. Auditoría final: 11.953 archivos y 123 guiones originales intactos, las 1.884 huellas de v1 iguales y los 137 archivos de Publicar sin cambios.
+
+**Pendiente detectado en el MP4, no ocultarlo:** la mini-fórmula del panel inferior de TikTok casi no se lee sobre el fondo claro. `panel_persistente` fija `#FFFFFF` en `componentes.py:953`; las cifras principales y la simulación sí son correctas. No se considera cerrada la pareja 2: la corrección de contraste y otra generación quedan pendientes de autorización. No se modificó ese componente ni se relanzó el render; sin publicación, commit ni push.

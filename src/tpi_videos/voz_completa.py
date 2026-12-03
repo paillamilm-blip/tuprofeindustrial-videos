@@ -131,33 +131,48 @@ def cortar(
     return trozos
 
 
-COINCIDENCIA_MINIMA = 0.5  # fracción de palabras del guion que Whisper tiene que oír igual para fiarse
+COINCIDENCIA_MINIMA = 0.5  # fracción mínima de coincidencias en cada frase
 
 
 def _esperados_por_palabras(
     textos: list[str], reconocidas: list[tuple[str, float, float]], duracion: float
 ) -> list[float] | None:
-    """Dónde debería caer cada corte: el punto medio entre la última palabra de una frase y la primera
-    de la siguiente, según dónde las oyó Whisper. None si oyó otra cosa (no se corta a ciegas)."""
+    """Fronteras respaldadas por reconocimiento local; nunca por palabras ausentes interpoladas."""
     from .subtitulos import _normalizar, alinear
 
     por_texto = [t.split() for t in textos]
-    palabras = [p for lista in por_texto for p in lista]
-    if not palabras:
+    if not por_texto or not all(por_texto) or not reconocidas:
         return None
+    palabras = [p for lista in por_texto for p in lista]
+    frases = [i for i, lista in enumerate(por_texto) for _ in lista]
     a = [_normalizar(p) for p in palabras]
     b = [_normalizar(p) for p, _, _ in reconocidas]
-    iguales = sum(m.size for m in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_matching_blocks())
-    if iguales / len(palabras) < COINCIDENCIA_MINIMA:
-        return None
+    iguales = [False] * len(palabras)
+    respaldadas = [False] * len(palabras)
+    for tipo, i1, i2, _, _ in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
+        if tipo == "equal":
+            iguales[i1:i2] = [True] * (i2 - i1)
+            respaldadas[i1:i2] = [True] * (i2 - i1)
+        elif tipo == "replace" and frases[i1] == frases[i2 - 1]:
+            # «4 cm» y «cuatro centímetros» pueden diferir, pero no compartir dos frases.
+            respaldadas[i1:i2] = [True] * (i2 - i1)
+    indice = 0
+    for lista in por_texto:
+        fin = indice + len(lista)
+        if sum(iguales[indice:fin]) / len(lista) < COINCIDENCIA_MINIMA:
+            return None
+        indice = fin
     tiempos = alinear(palabras, reconocidas, duracion)
     esperados, indice = [], 0
     for lista in por_texto[:-1]:
         indice += len(lista)
-        if not lista or indice >= len(tiempos):
+        if not respaldadas[indice - 1] or not respaldadas[indice]:
             return None
         fin_frase, inicio_siguiente = tiempos[indice - 1][1], tiempos[indice][0]
-        esperados.append((fin_frase + max(inicio_siguiente, fin_frase)) / 2)
+        corte = (fin_frase + max(inicio_siguiente, fin_frase)) / 2
+        if not (esperados[-1] if esperados else 0.0) < corte < duracion:
+            return None
+        esperados.append(corte)
     return esperados
 
 
@@ -170,35 +185,15 @@ def cortar_por_palabras(
     empieza cada palabra. Usa el mismo emparejamiento que los subtítulos (``subtitulos.alinear``:
     «4» y «cuatro» igual calzan). Si Whisper oyó otra cosa, devuelve None: no se corta a ciegas.
     """
-    from .subtitulos import _normalizar, alinear
-
     leido = _leer(audio)
-    if leido is None or not textos or not reconocidas:
+    if leido is None:
         return None
     muestras, frecuencia = leido
     duracion = len(muestras) / frecuencia
-    por_texto = [t.split() for t in textos]
-    palabras = [p for lista in por_texto for p in lista]
-    if not palabras:
+    esperados = _esperados_por_palabras(textos, reconocidas, duracion)
+    if esperados is None:
         return None
-    a = [_normalizar(p) for p in palabras]
-    b = [_normalizar(p) for p, _, _ in reconocidas]
-    iguales = sum(m.size for m in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_matching_blocks())
-    if iguales / len(palabras) < COINCIDENCIA_MINIMA:
-        return None
-    tiempos = alinear(palabras, reconocidas, duracion)
-    cortes = [0.0]
-    indice = 0
-    for lista in por_texto[:-1]:
-        indice += len(lista)
-        if not lista or indice >= len(tiempos):
-            return None
-        fin_frase, inicio_siguiente = tiempos[indice - 1][1], tiempos[indice][0]
-        corte = (fin_frase + max(inicio_siguiente, fin_frase)) / 2
-        if corte <= cortes[-1]:
-            return None
-        cortes.append(corte)
-    cortes.append(duracion)
+    cortes = [0.0, *esperados, duracion]
     return [
         wav_de(muestras[int(x * frecuencia) : int(y * frecuencia)], frecuencia)
         for x, y in zip(cortes, cortes[1:], strict=False)
