@@ -93,6 +93,7 @@ class PasoIA(BaseModel):
         "circuito",
         "poligono",
         "proyectil",
+        "optimizacion_en_vivo",
         "circulo",
         "solido",
         "solido3d",
@@ -125,6 +126,7 @@ class PasoIA(BaseModel):
         default="",
         description=(
             'Dibujo de este paso: "", "grafico", "fuerzas", "circuito", "poligono", "proyectil", '
+            '"optimizacion_en_vivo", '
             '"circulo", "solido", "solido3d", "venn", "recta", "probabilidad", "torta", "barras", "onda", '
             '"energia", "optica", "pendulo", "resorte", "escala", "polea", "tanque", "viga", "cercha", '
             '"bloques", '
@@ -201,7 +203,22 @@ class PasoIA(BaseModel):
         ),
     )
     velocidad: str = Field(
-        default="", description='Con dibujo="proyectil": la velocidad de lanzamiento, ej. "20 m/s"'
+        default="",
+        description=(
+            'Con "proyectil" u "optimizacion_en_vivo": la velocidad de lanzamiento, ej. "20 m/s"'
+        ),
+    )
+    blanco: float | None = Field(
+        default=None,
+        description='Con "optimizacion_en_vivo": la distancia del blanco en metros, ej. 55',
+    )
+    primer_angulo: float | None = Field(
+        default=None,
+        description='Con "optimizacion_en_vivo": el ángulo del primer intento, en grados (0 a 45)',
+    )
+    paso_grados: float | None = Field(
+        default=None,
+        description='Con "optimizacion_en_vivo": cuánto sube el ángulo por intento; sin pedirlo, 1°',
     )
     figura: str = Field(
         default="",
@@ -420,7 +437,7 @@ class PasoIA(BaseModel):
             'con "grafico" y movimiento="tangente", "pendiente"; con movimiento="area", "area"; '
             'con "tolva", "volumen" o "chapa"; con "tuberia", "seccion" o "material"; '
             'con "eje", "volumen" o "largo"; con "calor", "centro" o "isotermas"; con "flujo", "esfuerzo"; '
-            'con "recta", "torta", "barras", "energia" u "optica" va vacío'
+            'con "recta", "torta", "barras", "energia", "optica" u "optimizacion_en_vivo" va vacío'
         ),
     )
 
@@ -946,6 +963,7 @@ _DIBUJOS = {
     "circuito": "circuito",
     "poligono": "poligono_regular",
     "proyectil": "proyectil",
+    "optimizacion_en_vivo": "optimizacion_en_vivo",
     "circulo": "circulo_trig",
     # Toda figura geométrica sale con volumen: el sólido plano se promociona al cuerpo 3D (caras,
     # luz y relieve) en vez de dibujarse como un contorno de alambre.
@@ -1040,6 +1058,15 @@ def _visual(p: PasoIA) -> dict[str, Any] | None:
             visual["angulo"] = float(p.angulo)
         if p.anotar:
             visual["anotar"] = [a.strip() for a in p.anotar if a.strip()]
+    elif tipo == "optimizacion_en_vivo":
+        if p.velocidad:
+            visual["velocidad"] = _texto(p.velocidad)
+        if p.blanco is not None:
+            visual["blanco"] = float(p.blanco)
+        if p.primer_angulo is not None:
+            visual["primer_angulo"] = float(p.primer_angulo)
+        if p.paso_grados is not None:
+            visual["paso_grados"] = float(p.paso_grados)
     elif tipo == "circulo_trig":
         if p.angulo:
             visual["angulo"] = float(p.angulo)

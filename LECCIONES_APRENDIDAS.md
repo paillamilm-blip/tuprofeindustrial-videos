@@ -121,3 +121,104 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
 **Regla:**
 1. Solo los videos **recién renderizados** llevan `qcDefaultPending: true` en `grilla-data.ts`. Los comodines y turnos aprobados arrancan siempre fuera de QC (`false`).
 2. Antes de pushear `tuprofeindustrial-web` a `main`, ejecutar `npm run sync-qc` (integrado además en `npm test` con `--check`): lee `.qc-local-state.json` y elimina `qcDefaultPending: true` de todo video ya aprobado.
+
+
+## Lección 46 — Componentes que nacen con contenido y legibilidad medida en el celular
+
+**Fecha:** 2026-12-03  
+**Disparada por:** «Pareja 1 · camino A». Al abrir un reel de `consola_pasos`, el panel persistente aparecía en el gancho mostrando solo «paso 1 de 3»: media banda de 1,6 pagada por una tarjeta vacía. Además el paso anterior era ruido ilegible en el teléfono.
+
+**Reglas de motor:**
+1. **Un componente que depende de datos acumulados nace cuando tiene algo que mostrar, no cuando arranca la escena.** `_cerrar_paso_gramatica` crea y fija el panel recién con la primera fórmula cerrada (`panel_persistente` devuelve `None` si `cerrados` está vacío).
+2. **El recuerdo del paso anterior tiene piso de legibilidad:** `ESCALA_HISTORIAL = 0.68` y `OPACIDAD_HISTORIAL = 0.42`, centralizados en `linea_de_historial()` (`componentes.py`). Con 0,22 el historial se leía en el monitor y desaparecía en el celular. El parámetro `ya_reducida` evita achicar dos veces la misma línea.
+3. **La banda manda sobre el contenido:** en 1,6 entran **2** mini-fórmulas legibles a 26 pt (contador 20 pt, `margen=0.15`), no 3. El tope de exhibición (`cerrados[-3:]`) no puede superar lo que la banda admite: o se baja el tope o se sube `layout.banda_panel` — nunca dejar que la tarjeta se comprima entera.
+4. **Medir a resolución de entrega, no a ojo:** alturas verificadas renderizando a 1080×1920 → mini 18,6 → **21,9 px** (28,2 px con descendentes), contador 24,8 → **30,9 px**. Sin esta medición, un cambio de tipografía es una opinión.
+5. **Cualquier imagen fija que se muestre como «así queda» tiene que pasar por `entorno.exigir_fuentes()`.** Solo `render.py` la llama; un script de fotogramas que la omita recibe el fallback del sistema en silencio (`WARNING Font Montserrat not in …`) y la comparación sale con otra letra. Matías lo detectó a simple vista el 2026-12-03. Si además se parcha `Scene.play` para tomar cuadros, sustituir el `file_writer` del renderer por un stub: si no, manim deja fragmentos `partial_movie_files/*.mp4` en el directorio de salida.
+
+
+## Lección 47 — El escritor de YAML no puede conocer sus propios defaults
+
+**Fecha:** 2026-12-03  
+**Disparada por:** `pruebas/test_ganchos.py` llevaba rojo con `'quieta' != 'suave'`. No era una expectativa desactualizada: `guion.py` omitía la línea `camara:` al escribir cuando el valor era `"suave"` — un literal copiado a mano cuando todavía era el default del modelo. Al guardar desde el panel, la cámara elegida desaparecía del YAML.
+
+**Reglas de motor:**
+1. **Nunca comparar contra un default duplicado a mano.** Se le pregunta al modelo: `if camara not in (None, Guion.model_fields["camara"].default)`. Todo `if valor == "literal"` que signifique «es el default» es pérdida de datos esperando que alguien cambie el default.
+2. **La acumulación de estado va atada al tema, no a la existencia del componente.** Al hacer `panel_persistente` devolviera `None`, `cerrados_gram` dejó de crecer porque el `append` vivía dentro de `if self.panel_gram is not None`. El gate correcto es `self.tema.gramatica.panel`.
+3. **Un test rojo preexistente se investiga, no se «actualiza».** Ajustar la expectativa para devolver la suite a verde es justamente cómo un bug de guardado sobrevivió a 1400 pruebas.
+
+
+## Lección 48 — Auditar el motor: sinónimos, herencias y códigos de salida
+
+**Fecha:** 2026-12-03  
+**Disparada por:** Auditoría de la propuesta externa de 6 parejas IG/TikTok. Se declaró ausente un contador de errores que sí existe (`_chip_de_errores` dibuja «✗ 1 de 3», `tachado()` pinta la cruz roja) y se confirmó como novedad seis tintas de TikTok que son exactamente `ACENTO_CLARO`, la herencia de la Lección 42.
+
+**Reglas de auditoría:**
+1. **Buscar por sinónimos antes de sentar que una mecánica no existe y hay que construirla.** Para el chip de errores se buscó `error` y no `tachado`, `chip` ni `✗`. Un inventario falso infla el trabajo y empuja a reescribir algo que ya funciona.
+2. **Toda ausencia declarada se cita con los términos de búsqueda usados**, para que otra persona (u otra IA) pueda refutarla en un minuto.
+3. **Verificar de dónde viene un color antes de atribuirlo a una idea nueva:** `FAMILIA_DE_ESTILO` + `ACENTO_CLARO` ya heredaban el acento IG → TikTok; la propuesta describía esa herencia como mecánica pendiente.
+4. **Un comando en segundo plano devuelve el estado de la última etapa.** `python -m unittest … | tail` reportó `exit 0` siendo el estado de `tail`; el número real (`Ran 1442 tests in 256.312s — OK`) estaba en el archivo de salida. Leer el archivo antes de reportar verde.
+
+
+## Lección 49 — Los números de layout se deciden con contenido real, no con `x = 1`
+
+**Fecha:** 2026-12-03  
+**Disparada por:** Yo había reportado que en la banda de 1,6 «entran 2 mini-fórmulas legibles». Era verdad solo con los strings de las pruebas (`x = 1`, `y = 2`). Con las fórmulas reales del reel de paridad — `(-x)^4 - 4(-x)^2 = x^4 - 4x^2 = f(x)` — `panel_persistente` desecha la más antigua y muestra **1**. Visto el mockup comparativo, Matías aprobó subir la banda a **1,9** en los tres estilos con panel.
+
+**Reglas de motor:**
+1. **Un umbral de layout se verifica con el payload más largo que va a recibir**, no con el más cómodo de escribir. `BandaPanelTest` fija las dos fórmulas reales de paridad como material de prueba para que nadie vuelva a decidir la banda con `x = 1`.
+2. **La banda tenía dos orígenes duplicados a mano y ahora tiene uno solo.** Los YAML oficiales (`consola_pasos` / `consola_error` / `consola_reto` → `banda_panel: 1.9`) declaran la suya; quien no declara nada caía en cinco literales `1.6` repartidos por el motor (`didactica.py`, `render.py`, tres en `escena.py`). Todos leen `temas.BANDA_PANEL_POR_DEFECTO = 1.9`: un tema propio con `gramatica.panel: true` se comporta igual que los tres oficiales. (Queda pendiente, no es de este cambio: `round(posicion_y, 4)` en `componer_tema` puede redondear hacia abajo y recortar los 0,3 u de aire entre el resumen y el subtítulo.)
+3. **Subir la banda se lleva el subtítulo arriba con ella** (`subtitulos_de`: `posicion_y − banda/16`), así que la separación tarjeta↔subtítulo no cambia y la banda extra se paga solo contra el dibujo. El campo está validado hasta 2,0 (`temas.py:380`): 1,9 es el último escalón útil antes del techo.
+4. **Las pruebas que miden texto tienen que registrar las letras del motor** (`entorno.registrar_fuentes()` en `setUp`, como `test_geometria_didactica.py:76`). Los píes de legibilidad de la Lección 46 pasaban midiendo la fuente de reemplazo de Pango: el mismo error del punto 46.5, pero esta vez metido dentro de la suite y invisible porque el número seguía saliendo verde.
+5. **Una tolerancia de `places=3` no sobrevive a una cuantización de 4 decimales.** `test_panel_nuevo_sube_el_subtitulo_solo_lo_justo` se puso rojo por 0,0008 u al pasar a 1,9: `componer_tema` guarda `posicion_y` en 4 decimales y 16 × 5e-5 = 0,0008 es justamente el paso de esa cuantización (el caso 1,6 había caído en un empate a favor). La expectativa no estaba mal: estaba escrita más ajustada de lo que el propio motor puede prometer. Se expresó el paso real (`delta=16 * 5e-5`), no se agrandó el número a ojo.
+6. **`error: true` es semántica, no decoración.** El motor exige ahí «la fórmula equivocada» (`guion.py:1159`), la tacha entera en rojo (`escena.py:2195`), le pega el chip «✗ n de total» y la saca del panel y del conteo de fórmulas (`didactica.py:53`). El paso 3 del reel de paridad llevaba el flag sobre una derivación **correcta** (`h(x) = x² + x ⟹ h(−x) = x² − x`) que además era la que no entraba al panel: se quitó el flag. Un paso de «ojo / cuidado» que no muestra algo mal hecho no es un paso de error.
+
+
+## Lección 50 — La caché de letras de manim reusa sin validar: rótulos invisibles con todo en verde
+
+**Fecha:** 2026-12-03  
+**Disparada por:** El tipo nuevo `optimizacion_en_vivo` (mitad TikTok de la pareja 1) salía con los rótulos dinámicos en blanco: «INTENTO 1 DE 24», «le falta 31,1 m», «BLANCO 55 m» y «¡EN EL BLANCO!» no se veían, y las pruebas pasaban. La causa no era el dibujo: `Text._text2svg` guarda el SVG en `media/texts` con un hash de texto+color y, **si el archivo existe, lo reusa sin abrirlo**. Había 14 SVG sin un solo `<path` (13 de 171 bytes y uno de 0). Cualquier rótulo con ese texto y ese color quedaba invisible para siempre, en cualquier video.
+
+**Reglas de motor:**
+1. **Un artefacto cacheado que el motor no valida es un fallo silencioso.** El arreglo es genérico, no por guion: `entorno.descartar_letras_vacias()` (`entorno.py:146`) barre los SVG sin `<path` y los mueve a `~/.Trash/tpi-letras-cache-<fecha>` (nunca `rm`), y se llama al registrar las fuentes (`entorno.py:142`). `componentes.texto` (`componentes.py:367`) rehace el rótulo una vez borrando su entrada exacta (`svg_de_letra`, `entorno.py:187`) y, si sigue vacío, levanta `ErrorMotor` con el texto, la fuente y el tamaño: el fallo se ve o se nombra, nunca se calla. `parrafo` (`componentes.py:424`) hace lo mismo por línea (`_lineas_invisibles`, `:402`). Cinco pruebas en `pruebas/test_letras_cacheadas.py` envenenan la entrada exacta y exigen que el rótulo vuelva con el mismo ancho.
+2. **Las líneas de un `Paragraph` son `VGroup`, no `Text`:** no tienen `original_text` ni `_text2hash`. Para envenenar o reparar un párrafo hay que ir a `p.lines_text`, que es el `Text` único que manim construye con todas las líneas juntas.
+3. **`registrar_fuentes()` está memoizada** (`@functools.cache`): volver a registrar en el mismo proceso devuelve `False` aunque las fuentes estén bien. Una prueba no puede afirmar ese booleano después de `cache_clear()`; afirma el efecto (el archivo vacío ya no está).
+4. **El encaje se calcula con los rótulos llenos, no vacíos.** Medido con el tema instalado, el conjunto se salía de la franja (7,66 u en `pizarra_acrilica`, 8,14 en `cuaderno_del_profe` contra 7,6) porque `_encaje` corría antes de escribir los números, y el hilo de lectura caía a 0,153 u bajo el piso 0,17. Ahora los rótulos se llenan antes y se anclan a los bordes (`BORDE`), porque «INTENTO 1 DE 24» y «INTENTO 24 DE 24» no miden lo mismo. La barra de % de error salió del dibujo: era redundante con el corchete rojo y era lo que robaba el ancho.
+5. **La escala la fija el blanco, y el blanco no achica los rótulos** (`dibujos.py:1569-1574`): `alcance_max = max(blanco, mayor alcance)` mantiene la cámara quieta entre los 24 encuadres (Lección 42). Pero escalar todo por el blanco dejaba los rótulos en 0,06 u con `blanco: 5` (4× bajo el piso): el texto va a tamaño fijo y solo la geometría escala. Hay prueba para las dos cosas.
+6. **Lo que se puede señalar se registra.** El blanco quedó como `rotulo_blanco` y su número «55» en el registro de números (`dibujos.py:1755-1756`); el corchete se registra aunque esté colapsado, y colapsado va con `set_stroke(opacity=0.0)` — con opacidad baja dejaba un punto rojo flotando sobre el tiro ganador. El guard de `escribe()` (`:1619`) compara texto+color+**posición** (redondeada a 4): sin la posición, dos rótulos iguales en distinto lugar se pisaban.
+7. **Un `tipo` nuevo tiene siete puertas, no cuatro.** Además de `guion.py`, `visuales.py`, `dibujos.py` y `revision.py`: `redactor.py` (lista, prompt, mapa tipo→clave y rama `_visual`), `plantillas/ia/sistema.md` (la línea literal `dibujo = "<clave>"` la exige una prueba) y `docs/GUIA_GUIONES.md`. La prueba del manual de la IA es la que descubre la quinta puerta: no prometer el número sin correr la suite.
+8. **El escritor de YAML se tragaba los campos nuevos.** `_visual_yaml` caía en el `else` de circuito para `optimizacion_en_vivo` y perdía `velocidad`, `blanco` y `primer_angulo`: el guion guardado no volvía a leerse igual. Ahora hay rama propia (`guion.py:1937`) y prueba de ida y vuelta (`yaml.safe_load` de lo escrito).
+9. **Los mensajes nombran el campo del guion, no el interno.** `buscar_angulo` habla de «desde»/«hasta»; el validador (`guion.py:619-632`) topa `primer_angulo` en 45° —el ángulo del alcance máximo— y dice «el ángulo por donde empieza va entre 0 y 45 grados… y dice 95». Dejar pasar 89° terminaba en un error con palabras que quien escribe el guion nunca vio.
+10. **El QC no puede amenazar con un corte que no ocurre.** Con `fisico=False` la búsqueda se reparte entera en la voz del paso (24 intentos × 0,5 s = 12 s): si la voz es más corta, los intentos pasan más rápido, no se cortan. `revision.py:183` ahora dice eso para este tipo y mantiene el aviso de corte para los demás.
+11. **Mis errores de medición en este cambio, para no repetirlos:** el PNG salió negro por usar `config.background` en vez de `config.background_color`; la fila de arriba salió cortada por no recentrar cada pose (`move_to(ORIGIN)` con dibujo nuevo por pose); los primeros «verdes» de encaje se midieron sin el tema instalado (`ColoresTema()` solo da verdes falsos); `get_stroke(opacity=…)` no existe en esta versión de manim (es `.stroke_opacity`); y un `exit 0` de una tubería con `tail` no es el estado de la suite (Lección 48.4): el número real se lee del archivo de salida.
+12. **Los números del guion salen del motor, no se escriben a mano.** `guiones/pareja1_tiktok_angulo.yaml` usa los mismos `24 m/s` / blanco `55 m` / desde `12°` que la búsqueda: 24 intentos, gana **35°** con **55,2 m** (0,4% de sobra). QC limpio, ~67 s. El gancho muestra 45° a propósito (58,8 m, el techo) para que la búsqueda tenga sentido; los pasos repiten el mismo tiro ganador para que el QC no avise «el dibujo cambia de datos».
+
+**Estado:** suite completa **1500 pruebas OK en 321,8 s**. Dibujo verificado mirando las 4 poses (`~/Documents/tuprofeindustrial/Mockups/2026-12-03_optimizacion_en_vivo_motor_4poses.png`, sin dejar mp4). Los nueve hallazgos del revisor se verificaron uno por uno antes de tocar nada. **Sin commitear, sin pushear y sin renderizar**: el render de este guion espera el OK de Matías.
+
+
+## Lección 51 — El escritor de YAML borraba en silencio lo que no sabía escribir
+
+**Fecha:** 2026-12-03  
+**Disparada por:** Al comprobar la ida y vuelta del guion entregado de la pareja 1, el título de dos líneas volvió en una sola. Tirando de ese hilo: `a_yaml` **no escribía `musica`, `rotulo`, `portada` ni `historias`**, y los dos caminos que reescriben un guion existente —elegir gancho (`ganchos.py:189`) y pedir un dibujo nuevo (`redactor.py:1933`, cuyo comentario promete «así nada de lo otro se pierde»)— pasaban el guion completo por ese escritor. Elegir un gancho en el panel **borraba la portada, la música y las historias del archivo**. El `cargar_guion(ruta)` posterior solo comprueba que el YAML se lee, no que sea el mismo guion.
+
+**Reglas de motor:**
+1. **Un escritor que enumera campos a mano pierde los campos que no conoce.** La lista de lo que falta se saca comparando `Guion.model_fields` con el cuerpo de `a_yaml` (faltaban cuatro); esa comparación quedó como prueba permanente (`test_el_escritor_conoce_todos_los_campos_del_guion`) para que el próximo campo nuevo no se borre solo.
+2. **YAML pliega un salto de línea crudo dentro de comillas dobles y lo vuelve espacio.** `_dobles` ahora escapa `\n`, `\r` y `\t`: un título o un titular de portada de dos líneas es diseño y tiene que volver con su salto. El parche ad-hoc que ya existía en `metadatos.descripcion` (`replace(chr(10), …)`) era este mismo bug reconocido a medias —y además dejaba el salto como texto literal `\n`—: se eliminó al generalizar el arreglo.
+3. **«Se lee» no es «es igual».** La prueba de ida y vuelta compara modelos completos (`assertEqual(g, leido)`), no solo que el archivo cargue; y hay una prueba del camino real del panel (`elegir_gancho` sobre un archivo temporal) que exige que portada y música sigan ahí después de elegir variante.
+4. **Mi error de verificación:** primero comparé solo el visual de la búsqueda en la ida y vuelta (los cuatro campos del tipo nuevo) y lo di por bueno. Esa comprobación era un proxy: pasaba mientras el título, la portada y la música se perdían al lado. **La ida y vuelta se hace con el objeto completo, no con el pedazo que me interesa.**
+
+**Estado:** `pruebas/test_contenido_guion.py` 28 pruebas OK (cuatro nuevas); los seis módulos sensibles al YAML, 135 OK. El guion entregado de la pareja 1 ahora vuelve idéntico de la ida y vuelta. Sin commitear ni pushear.
+
+
+## Lección 52 — Las puertas de un tipo nuevo se auditan por diferencia, no de memoria
+
+**Fecha:** 2026-12-03  
+**Disparada por:** Ya había reportado «optimización en vivo dada de alta en las 7 puertas». Al auditarlo de verdad —listar los archivos que nombran un tipo hermano (`proyectil`) y restarle los que nombran el tipo nuevo— apareció una octava puerta que ninguna prueba vigilaba: `src/tpi_videos/plantillas/ia/ideas.md`, el prompt con que la IA propone temas. Su lista de dibujos que se mueven no mencionaba la búsqueda en vivo, así que la IA **nunca la iba a proponer** aunque el motor supiera dibujarla.
+
+**Reglas de motor:**
+1. **La completitud se mide contra el código, no contra una lista recordada.** `grep -rl <tipo_hermano>` menos `grep -rl <tipo_nuevo>` da las puertas faltantes; después se lee cada una para decidir si es registro o prosa. Las que sobraban eran comentarios y textos de ayuda (`cli.py:1526`, `escena.py`), no registros: la diferencia sola no es el veredicto.
+2. **Un prompt de IA es una puerta del motor.** `sistema.md` ya tenía prueba (`test_cada_dibujo_del_catalogo_esta_en_el_manual_de_la_ia`); `ideas.md` no tenía ninguna, y por eso se quedó atrás. Ahora `test_el_prompt_de_ideas_ofrece_la_busqueda` exige que nombre la mecánica.
+3. **Lo que se promete en un prompt tiene que ser lo que el dibujo hace.** Mi primera redacción decía que la optimización en vivo sirve para «cualquier ¿qué valor hace que esto dé justo?»; el dibujo sólo busca el ángulo de un tiro con velocidad fija. Se corrigió a velocidad, distancia del blanco y primer ángulo: una promesa de más hace que la IA pida algo que el motor no sabe hacer.
+4. **Una sola suite de Manim a la vez.** Corrí los módulos puntuales mientras la suite completa seguía en segundo plano y apareció `FileNotFoundError: media/texts/…svg`: los dos procesos comparten la caché de letras y uno barre lo que el otro está leyendo. Los mismos 64 pruebas, solas, dan OK. **El fallo era de concurrencia, no del código**: antes de arreglar nada, repetir en aislamiento.
+5. **Mi error de reporte:** dije «las 7 puertas» como si fuera un inventario cerrado. Era la lista que yo había usado al construir el tipo, no la lista de lo que el motor exige. Un «todas las puertas» sin una diferencia de conjuntos detrás es una afirmación sin evidencia.
+
+**Estado:** suite completa **1509 pruebas OK en 318,750 s** (`/tmp/suite_pareja1_puerta8.log`, corrida sola, con la prueba de `ideas.md` y el arreglo del escritor). Los módulos puntuales, 64 OK en aislamiento. QC del guion entregado: «✅ Sin observaciones», ~67 s. Sin commitear, sin pushear y sin renderizar (0 MP4 nuevos después de las 14:00).

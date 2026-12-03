@@ -45,9 +45,10 @@ from manim import (
 
 from . import componentes as c
 from .errores import ErrorMotor
-from .simulacion import Oscilador, PenduloDoble
+from .simulacion import BusquedaAngulo, Intento, Oscilador, PenduloDoble
 from .visuales import (
     DURACION_RESORTE,
+    SEGUNDOS_INTENTO,
     AnguloTrig,
     Barras,
     Bloques,
@@ -159,6 +160,11 @@ def _numero_latex(valor: float) -> str:
     n = round(float(valor), 2)
     n = 0.0 if n == 0 else n
     return str(int(n)) if n == int(n) else str(n).replace(".", ",")
+
+
+def _numero_de_a_voz(valor: float) -> str:
+    """55,2 y no 55,23: en pantalla se escribe lo que un profesor diría en voz alta."""
+    return f"{float(valor):.1f}".replace(".", ",")
 
 
 def _sufijo_proyectil(figura: Proyectil) -> str:
@@ -1532,6 +1538,226 @@ def proyectil(
         estela=estela,
         desplazamiento=desplazamiento,
     )
+
+
+# ------------------------------------------------------------------------------------------
+# 5 bis · Optimización en vivo: los ángulos que se prueban hasta dar en el blanco
+# ------------------------------------------------------------------------------------------
+#
+# El dibujo ES la búsqueda: un tiro por intento, el anterior quedando tenue, y el número que falta
+# escribiéndose solo. Dos cosas lo sostienen:
+#   · La escala la fija el BLANCO, nunca el último intento. Si cada arco encuadrara el suyo, la cámara
+#     se movería 24 veces seguidas (Lección 42: ``camara: quieta``).
+#   · Los rótulos que cambian se reescriben con la guarda de ``leer()``: un número por frame dejaría
+#     letras fantasma encima del arco.
+
+PUNTOS_ARCO = 24  # con 24 arcos superpuestos, más puntos es peso de más
+
+
+def optimizacion_en_vivo(
+    figura: BusquedaAngulo, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF"
+) -> Dibujo:
+    """Los tiros de a un grado, contados, hasta que la bola alcanza el blanco.
+
+    Cada arco sale de la misma cuenta que el reel de la pareja: ``alcance`` y ``altura`` son los números
+    de ``analizar_proyectil``, así que lo que se ve en el TikTok es lo que el reel resuelve en la fórmula.
+    """
+    intentos = figura.intentos
+    n = len(intentos)
+    unidad = f" {figura.unidad}" if figura.unidad else ""
+
+    x_sale = -3.35
+    # La escala la fija la distancia MAYOR (blanco o tiro más largo), nunca el último intento: si cada
+    # arco encuadrara el suyo la cámara saltaría 24 veces (Lección 42). Con un blanco corto y un tiro que
+    # se pasa, mirar sólo el blanco encogía todo cuatro veces y los rótulos quedaban bajo el piso.
+    alcance_max = max(figura.blanco, max(intento.alcance for intento in intentos))
+    escala = (2.75 - x_sale) / alcance_max
+    x_blanco = x_sale + figura.blanco * escala
+    tope = max(intento.altura for intento in intentos) * escala  # el arco más alto manda la hilera de arriba
+
+    def x_de(metros: float) -> float:
+        return x_sale + metros * escala
+
+    def punto_arco(intento: Intento, r: float) -> np.ndarray:
+        return np.array([x_de(intento.alcance * r), 4 * intento.altura * r * (1.0 - r) * escala, 0.0])
+
+    suelo = Line([x_sale - 0.10, 0.0, 0], [x_blanco + 0.55, 0.0, 0]).set_stroke(col.texto, 4)
+    blanco = DashedLine(
+        [x_blanco, 0.0, 0], [x_blanco, max(tope, 0.95), 0], dash_length=0.09
+    ).set_stroke(col.acento, 4)
+    rotulo_blanco = c.texto(f"BLANCO {_numero_latex(figura.blanco)}{unidad}", 20, SEMIBOLD, col.acento)
+    rotulo_blanco.move_to([x_blanco, max(tope, 0.95) + 0.30, 0.0])
+
+    arcos: list[VMobject] = []
+    marcas: list[Line] = []
+    for intento in intentos:
+        arco = VMobject().set_points_smoothly([punto_arco(intento, i / PUNTOS_ARCO) for i in range(PUNTOS_ARCO + 1)])
+        arco.set_stroke(col.tenue, 3, 0.0)
+        arcos.append(arco)
+        marca = Line([x_de(intento.alcance), -0.09, 0], [x_de(intento.alcance), 0.09, 0])
+        marca.set_stroke(col.tenue, 3, 0.0)
+        marcas.append(marca)
+
+    bola = Dot(radius=0.075).set_fill(col.acento, 1).set_stroke(width=0)
+    aro = Circle(radius=0.19).set_stroke(col.exito, 5)
+    corchete = Line([0.0, -0.30, 0], [0.0, -0.30, 0]).set_stroke(col.error, 5)
+
+    # Las dos hileras de arriba van ancladas a los bordes de la franja: en el estilo de letra grande
+    # el conteo y el error se pisaban si se centraban con números de distinto largo. El remate entra
+    # debajo del eje, en el hueco que deja el «le falta» al apagarse: nunca los dos a la vez.
+    y_fila, y_linea = tope + 1.05, tope + 0.45
+    remate = c.texto("¡EN EL BLANCO!", 24, BOLD, col.exito)
+    remate.move_to([1.90, -0.62, 0.0])
+    parche_remate = VGroup(*_parche(remate, papel, 0.14))
+    parche_remate.set_opacity(0.0)
+
+    # Los cuatro grupos que se reescriben van a la escena vacíos: ``escribe`` los va llenando.
+    etiquetas: dict[str, VGroup] = {clave: VGroup() for clave in ("contador", "error", "lectura", "falta")}
+    escritos: dict[str, tuple[str, str] | None] = dict.fromkeys(etiquetas)
+    BORDE = 3.62  # el filo de la franja: los rótulos largos se anclan acá, no se centran
+
+    def escribe(
+        clave: str,
+        texto: str | None,
+        tam: int,
+        peso: str,
+        color: str,
+        donde: np.ndarray,
+        mapa: Callable[[np.ndarray], np.ndarray],
+        ancla: str = "c",
+    ) -> None:
+        """Un rótulo que se reescribe sólo si cambia el número o el color: nada de letras fantasma."""
+        grupo = etiquetas.setdefault(clave, VGroup())
+        pos = np.asarray(donde, dtype=float)
+        if texto is None:
+            if escritos.get(clave) is not None:
+                escritos[clave] = None
+                grupo.set_opacity(0.0)
+            return
+        if escritos.get(clave) == (texto, color, round(float(pos[0]), 4), round(float(pos[1]), 4)):
+            return
+        escritos[clave] = (texto, color, round(float(pos[0]), 4), round(float(pos[1]), 4))
+        nuevo = c.texto(texto, tam, peso, color)
+        nuevo.scale(_escala(mapa))
+        centro = mapa(np.asarray(donde, dtype=float))
+        if ancla == "l":
+            centro = centro + np.array([nuevo.width / 2.0, 0.0, 0.0])
+        elif ancla == "r":
+            centro = centro - np.array([nuevo.width / 2.0, 0.0, 0.0])
+        nuevo.move_to(centro)
+        grupo.submobjects = list(_parche(nuevo, papel, 0.14).submobjects)
+
+    todo = VGroup(
+        suelo,
+        blanco,
+        parche_remate,
+        *arcos,
+        *marcas,
+        corchete,
+        *etiquetas.values(),
+        bola,
+        aro,
+    )
+    parche_blanco = VGroup(*_parche(rotulo_blanco, papel, 0.14))
+    todo.add(parche_blanco)
+
+    def pintar(p: float, mapa: Callable[[np.ndarray], np.ndarray]) -> None:
+        k = min(int(p * n), n - 1)
+        dentro = min(max(p * n - k, 0.0), 1.0)
+        intento = intentos[k]
+        gano = k == n - 1 and intento.alcance >= figura.blanco
+        for i, (arco, marca) in enumerate(zip(arcos, marcas, strict=True)):
+            if i < k:  # el rastro de lo descartado: se ve la secuencia, no una bolita saltando
+                arco.set_stroke(col.tenue, 3, 0.40)
+                marca.set_stroke(col.tenue, 3, 0.60)
+            elif i == k:
+                arco.set_stroke(col.exito if gano else col.acento, 5, 1.0)
+                marca.set_stroke(col.exito if gano else col.acento, 4, 1.0)
+            else:
+                arco.set_stroke(col.tenue, 3, 0.0)
+                marca.set_stroke(col.tenue, 3, 0.0)
+        bola.move_to(mapa(punto_arco(intento, dentro)))
+        falta = figura.blanco - intento.alcance
+        if falta > 0:
+            corchete.set_stroke(opacity=1.0)
+            corchete.set_points_as_corners([mapa([x_de(intento.alcance), -0.30, 0.0]), mapa([x_blanco, -0.30, 0.0])])
+            escribe(
+                "falta",
+                f"le falta {_numero_de_a_voz(falta)}{unidad}",
+                20,
+                SEMIBOLD,
+                col.error,
+                np.array([(x_de(intento.alcance) + x_blanco) / 2.0, -0.62, 0.0]),
+                mapa,
+            )
+        else:
+            corchete.set_stroke(opacity=0.0)  # colapsado con trazo vivo dejaba un punto rojo bajo el eje
+            corchete.set_points_as_corners([mapa([0.0, -0.30, 0.0]), mapa([0.0, -0.30, 0.0])])
+            escribe("falta", None, 20, SEMIBOLD, col.error, np.array([0.0, -0.62, 0.0]), mapa)
+        a = min(max((dentro - 0.75) / 0.2, 0.0), 1.0) if gano else 0.0
+        aro.set_stroke(opacity=a)
+        parche_remate.set_opacity(a)
+        escribe(
+            "contador",
+            f"INTENTO {k + 1} DE {n}",
+            22,
+            BOLD,
+            col.acento,
+            np.array([-BORDE, y_fila, 0.0]),
+            mapa,
+            ancla="l",
+        )
+        escribe(
+            "error",
+            f"ERROR {_numero_de_a_voz(intento.desvio)}%",
+            22,
+            BOLD,
+            col.exito if gano else col.texto,
+            np.array([BORDE, y_fila, 0.0]),
+            mapa,
+            ancla="r",
+        )
+        escribe(
+            "lectura",
+            f"ÁNGULO {_numero_latex(intento.angulo)}° · ALCANCE {_numero_de_a_voz(intento.alcance)}{unidad}",
+            20,
+            SEMIBOLD,
+            col.tenue,
+            np.array([-BORDE, y_linea, 0.0]),
+            mapa,
+            ancla="l",
+        )
+
+    # El encaje mira los rótulos ya escritos: si se miden después, se salen de la franja y el encaje
+    # nunca los cuenta (el verde de la prueba mentía). Con el mapa crudo quedan en su sitio de diseño.
+    crudo: Callable[[np.ndarray], np.ndarray] = lambda punto: np.asarray(punto, dtype=float)
+    pintar(0.0, crudo)
+    fijo, desplazamiento = _encaje(todo, ancho, alto)
+    aro.move_to(fijo([x_blanco, 0.0, 0.0]))
+
+    def vivo(p: float) -> None:
+        pintar(p, fijo)
+
+    vivo(1.0)  # la miniatura del panel muestra la búsqueda resuelta
+    dib = Dibujo(
+        mobs=todo,
+        trazo=[suelo, blanco],
+        aparece=[parche_blanco, bola],
+        vivo=vivo,
+        duracion=n * SEGUNDOS_INTENTO,
+        fisico=False,
+        desplazamiento=desplazamiento,
+    )
+    dib.registrar_parte("blanco", blanco)
+    for clave, grupo in etiquetas.items():
+        dib.registrar_parte(clave, grupo)
+    dib.registrar_parte("remate", parche_remate)
+    dib.registrar_parte("corchete", corchete)
+    dib.registrar_parte("rotulo_blanco", parche_blanco)
+    _registrar_numero(dib, figura.blanco, parche_blanco)
+    for angulo, arco in zip([i.angulo for i in intentos], arcos, strict=True):
+        _registrar_numero(dib, angulo, arco)
+    return dib
 
 
 # ------------------------------------------------------------------------------------------
@@ -4131,6 +4357,8 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         return triangulo_rectangulo(visual.triangulo_rectangulo(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "proyectil":
         return proyectil(visual.proyectil(), visual.anotar, col, ancho, alto, papel)
+    if visual.tipo == "optimizacion_en_vivo":
+        return optimizacion_en_vivo(visual.busqueda(), col, ancho, alto, papel)
     if visual.tipo == "circulo_trig":
         return circulo_trig(visual.angulo_trig(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "solido":

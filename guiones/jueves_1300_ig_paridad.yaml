@@ -5,7 +5,6 @@ materia: matematica
 nivel: Universidad
 camara: quieta
 tema: consola_pasos
-rotulo: PARIDAD
 
 musica:
   archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Academic Focus.mp3"
@@ -78,7 +77,6 @@ pasos:
       hasta: 1.73
 
   - nota: "3. Ojo: si mezcla par e impar, no es ninguna"
-    error: true
     tex: 'h(x) = x^2 + x \implies h(-x) = x^2 - x'
     voz: "Cuidado: al mezclar potencias pares e impares, la curva pierde toda simetría."
     destacar:

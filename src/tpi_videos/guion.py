@@ -60,6 +60,7 @@ from .visuales import (
     analizar_angulo,
     analizar_barras,
     analizar_bloques,
+    analizar_busqueda,
     analizar_cercha,
     analizar_eje,
     analizar_energia,
@@ -212,6 +213,7 @@ class Visual(_Base):
         "poligono_regular",
         "triangulo_rectangulo",
         "proyectil",
+        "optimizacion_en_vivo",
         "circulo_trig",
         "solido",
         "solido_3d",
@@ -273,6 +275,11 @@ class Visual(_Base):
 
     # proyectil
     velocidad: str | None = None  # la del lanzamiento, con su unidad: '20 m/s'
+
+    # optimizacion_en_vivo (además de velocidad)
+    blanco: float | None = None  # a dónde hay que llegar, en los metros del tiro
+    primer_angulo: float | None = None  # por dónde empieza a probar
+    paso_grados: float | None = None  # de cuántos grados en cuántos; vacío = de a 1°
 
     # poligono_regular
     lados: int | None = None  # de 3 a 8
@@ -609,6 +616,25 @@ class Visual(_Base):
                     f"«{desconocidas[0]}» no es una marca de un proyectil; "
                     f"el motor sabe anotar {', '.join(MARCAS_PROYECTIL)}"
                 )
+        elif self.tipo == "optimizacion_en_vivo":
+            if not (self.velocidad or "").strip():
+                raise ValueError(
+                    "una optimización en vivo necesita la velocidad de lanzamiento, ej. velocidad: '24 m/s'"
+                )
+            if self.blanco is None:
+                raise ValueError("una optimización en vivo necesita el blanco, ej. blanco: 55")
+            if self.primer_angulo is None:
+                raise ValueError(
+                    "una optimización en vivo necesita el ángulo por donde empieza, ej. primer_angulo: 12"
+                )
+            if not 0 < self.primer_angulo <= 45:
+                raise ValueError(
+                    f"el ángulo por donde empieza va entre 0 y 45 grados (pasado 45 el alcance baja), "
+                    f"y dice {self.primer_angulo}"
+                )
+            if self.paso_grados is not None and not self.paso_grados > 0:
+                raise ValueError(f"paso_grados tiene que ser mayor que cero, y dice {self.paso_grados}")
+            self.busqueda()  # si el blanco no se llega, el aviso dice el techo real antes de renderizar
         elif self.tipo == "circulo_trig":
             if self.angulo is None:
                 raise ValueError("un círculo trigonométrico necesita su ángulo en grados, ej. angulo: 30")
@@ -955,6 +981,14 @@ class Visual(_Base):
         if self.tipo != "proyectil":
             raise ValueError(f"«{self.tipo}» no es un proyectil")
         return analizar_proyectil(self.velocidad or "", self.angulo or 0)
+
+    def busqueda(self):
+        """Los intentos ya resueltos de una «optimización en vivo». Sólo en ese dibujo."""
+        if self.tipo != "optimizacion_en_vivo":
+            raise ValueError(f"«{self.tipo}» no es una búsqueda de ángulo")
+        return analizar_busqueda(
+            self.velocidad or "", self.blanco or 0.0, self.primer_angulo or 0.0, self.paso_grados
+        )
 
     def angulo_trig(self):
         """El ángulo resuelto en el círculo (seno, coseno, tangente y cuadrante)."""
@@ -1668,7 +1702,11 @@ def fijar_tema(ruta: str | Path, clave: str | None) -> Guion:
 
 
 def _dobles(s: str) -> str:
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    # YAML pliega un salto de línea crudo dentro de comillas dobles y lo vuelve espacio:
+    # un título o titular de dos líneas quedaría en una al volver a leerse.
+    escapado = s.replace("\\", "\\\\").replace('"', '\\"')
+    escapado = escapado.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+    return '"' + escapado + '"'
 
 
 def _simples(s: str) -> str:
@@ -1900,6 +1938,12 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
                 campos.append((clave, _simples(v[clave])))
         if v.get("anotar"):
             campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
+    elif tipo == "optimizacion_en_vivo":
+        campos.append(("velocidad", _dobles(v.get("velocidad") or "")))
+        campos.append(("blanco", _numero(v["blanco"])))
+        campos.append(("primer_angulo", _numero(v["primer_angulo"])))
+        if v.get("paso_grados") is not None:
+            campos.append(("paso_grados", _numero(v["paso_grados"])))
     elif tipo == "perfil_flujo":
         campos.append(("flujo", v.get("flujo") or ""))
         for clave in ("velocidad", "separacion"):
@@ -1936,9 +1980,12 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"carrera: {guion['carrera']}")
     if guion.get("molde"):
         lineas.append(f"molde: {guion['molde']}")
-    if guion.get("camara") not in (None, "suave"):
-        lineas.append(f"camara: {guion['camara']}")
-    for clave in ("tema", "voz", "velocidad"):
+    # Se omite solo cuando coincide con el default declarado: «suave» dejó de ser el default y el
+    # YAML perdía la cámara elegida al guardar (Lección: nunca duplicar un default a mano).
+    camara = guion.get("camara")
+    if camara not in (None, Guion.model_fields["camara"].default):
+        lineas.append(f"camara: {camara}")
+    for clave in ("tema", "voz", "velocidad", "rotulo"):
         if guion.get(clave):
             lineas.append(f"{clave}: {_dobles(guion[clave])}")
     # Qué enseña y con qué herramientas: solo si vienen. En recursos se omite lo vacío (= sugerido),
@@ -2078,9 +2125,33 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
             "",
             "metadatos:",
             f"  titulo: {_dobles(m['titulo'])}",
-            f"  descripcion: {_dobles(m['descripcion']).replace(chr(10), chr(92) + 'n')}",
+            f"  descripcion: {_dobles(m['descripcion'])}",
         ]
         lineas.append(f"  hashtags: [{', '.join(_dobles(h) for h in m.get('hashtags') or [])}]")
+
+    # Lo que el guion declara para la portada, la música y las historias tiene que volver a leerse:
+    # elegir un gancho o pedir un dibujo reescribe el archivo entero con este escritor.
+    def bloque_fiel(nombre: str, datos: dict[str, Any]) -> None:
+        lineas.extend(["", f"{nombre}:"])
+        for clave, valor in datos.items():
+            if valor is None or valor == "":
+                continue
+            if isinstance(valor, dict):
+                lineas.append(f"  {clave}:")
+                for sub, subvalor in valor.items():
+                    if subvalor is None or subvalor == "":
+                        continue
+                    lineas.append(f"    {sub}: {_dobles(str(subvalor))}")
+            elif isinstance(valor, bool):
+                lineas.append(f"  {clave}: {'true' if valor else 'false'}")
+            elif isinstance(valor, (int, float)):
+                lineas.append(f"  {clave}: {valor}")
+            else:
+                lineas.append(f"  {clave}: {_dobles(str(valor))}")
+
+    for nombre in ("musica", "portada", "historias"):
+        if guion.get(nombre):
+            bloque_fiel(nombre, guion[nombre])
     return "\n".join(lineas) + "\n"
 
 

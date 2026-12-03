@@ -21,6 +21,7 @@ SEGUNDOS_VISUAL = {
     "poligono_regular": 3.0,
     "triangulo_rectangulo": 3.0,
     "proyectil": 3.0,
+    "optimizacion_en_vivo": 3.0,  # el armado es el suelo y el blanco; los arcos los pone el recorrido
     "circulo_trig": 3.0,
     "solido": 3.0,
     "solido_3d": 3.2,  # el relieve se mira un poco más que la lámina
@@ -119,6 +120,7 @@ MARCAS_OSCILADOR = ("regimen", "periodo", "decaimiento")
 MARCAS_PENDULO_DOBLE = ("energia", "angulos")
 HASTA_MAXIMA = 20.0  # segundos de simulación: más que eso, el video se queda esperando
 DURACION_RESORTE = 1.4  # s de estiramiento cuasiestático: el resorte no es un péndulo
+SEGUNDOS_INTENTO = 0.5  # lo que se mira un ángulo probado: la búsqueda dura intentos × esto
 
 # Lo que el motor sabe dibujar como flecha en un diagrama de fuerzas.
 VECTORES: dict[str, str] = {
@@ -200,6 +202,9 @@ CAMPOS: dict[str, CampoVisual] = {
         CampoVisual(
             "velocidad", "Velocidad (de lanzamiento, de la placa o máxima del flujo)", "texto", "20 m/s"
         ),
+        CampoVisual("blanco", "A dónde hay que llegar, en los metros del tiro", "numero", "55"),
+        CampoVisual("primer_angulo", "El ángulo por donde se empieza", "numero", "12"),
+        CampoVisual("paso_grados", "De cuántos grados en cuántos", "numero", "1   ·   0,5"),
         CampoVisual(
             "figura",
             "El sólido",
@@ -455,6 +460,16 @@ VISUALES: dict[str, TipoVisual] = {
             ("velocidad", "angulo", "anotar"),
             MARCAS_PROYECTIL,
             ejemplo={"velocidad": "20 m/s", "angulo": 30, "anotar": ["alcance"]},
+        ),
+        TipoVisual(
+            # Los intentos que se corrigen solos: el dibujo no ilustra la fórmula, muestra la búsqueda.
+            "optimizacion_en_vivo",
+            "Optimización en vivo",
+            "fisica",
+            "🔁",
+            ("velocidad", "blanco", "primer_angulo", "paso_grados"),
+            (),
+            ejemplo={"velocidad": "24 m/s", "blanco": 55, "primer_angulo": 12},
         ),
         TipoVisual(
             "circuito",
@@ -1214,6 +1229,21 @@ def analizar_proyectil(velocidad: str | None, angulo: float, gravedad: float = 9
         altura=vertical**2 / (2 * gravedad),
         horizontal=horizontal,
         vertical=vertical,
+    )
+
+
+def analizar_busqueda(
+    velocidad: str, blanco: float, primer_angulo: float, paso_grados: float | None = None
+) -> "simulacion.BusquedaAngulo":
+    """Los ángulos que se prueban uno por uno hasta que la bola llega al blanco (``simulacion.py``).
+
+    Cada alcance lo calcula ``analizar_proyectil``, la misma cuenta del reel: lo que cae en el TikTok es
+    exactamente lo que el reel resuelve con la fórmula.
+    """
+    from . import simulacion
+
+    return simulacion.buscar_angulo(
+        velocidad, blanco, primer_angulo, 1.0 if paso_grados is None else paso_grados
     )
 
 

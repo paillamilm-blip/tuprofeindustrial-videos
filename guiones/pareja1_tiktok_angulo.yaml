@@ -1,0 +1,82 @@
+# Pareja 1 (cian) · mitad TikTok: la búsqueda del ángulo EN VIVO.
+# Los números salen del motor (simulacion.buscar_angulo), no escritos a mano:
+# 24 m/s, blanco 55 m, desde 12° de a 1° → 24 intentos, gana 35° con 55,2 m (0,4% de sobra).
+# La mitad IG de la pareja usa consola_pasos y portada cian; acá se hereda el mismo cian.
+
+titulo: |-
+  El ángulo que
+  da en el blanco
+materia: fisica
+nivel: "1° medio"
+camara: quieta
+tema: pizarra_acrilica
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+portada:
+  estilo: cian
+  alerta: "FÍSICA EN VIVO"
+  pregunta: "24 m/s · blanco a 55 m"
+  pie: "24 INTENTOS EN PANTALLA"
+
+gancho:
+  texto: "A 45° llegas más lejos, pero no al blanco"
+  voz: "A cuarenta y cinco grados llegas más lejos, pero no le achuntas al blanco."
+  tex: 'd = \dfrac{v_0^2\,\sin 2\theta}{g}'
+  visual:
+    tipo: proyectil
+    velocidad: "24 m/s"
+    angulo: 45
+    anotar: ["alcance"]
+
+enunciado:
+  texto: "La pelota sale a 24 m/s y el blanco está a 55 m. ¿Qué ángulo lo toca?"
+  voz: "La pelota sale a veinticuatro metros por segundo. El blanco está a cincuenta y cinco metros."
+  destacar:
+    - "24 m/s"
+    - "55 m"
+
+pasos:
+  - nota: "1. El alcance lo decide el ángulo"
+    tex: 'd = \dfrac{v_0^2\,\sin 2\theta}{g}'
+    voz: "Con la misma velocidad, el alcance lo decide el ángulo. Por eso conviene probar varios."
+    destacar:
+      - '\theta'
+    visual:
+      tipo: proyectil
+      velocidad: "24 m/s"
+      angulo: 35
+      anotar: ["alcance", "altura_maxima"]
+
+  - nota: "2. La búsqueda: 24 intentos, de 12° a 35°"
+    tex: '\theta = 12°,\ 13°,\ \ldots,\ 35°'
+    voz: "Probamos desde doce grados y subimos de a uno. Cada tiro se queda corto y la pantalla marca cuánto le falta. Veinticuatro intentos después, el treinta y cinco por fin toca el blanco."
+    destacar:
+      - '35°'
+    visual:
+      tipo: optimizacion_en_vivo
+      velocidad: "24 m/s"
+      blanco: 55
+      primer_angulo: 12
+
+  - nota: "3. El tiro que dio en el blanco"
+    tex: '\theta = 35° \implies d = 55{,}2\ \text{m}'
+    voz: "Treinta y cinco grados: cincuenta y cinco coma dos metros. Sobra apenas un cero coma cuatro por ciento."
+    destacar:
+      - '35°'
+    visual:
+      tipo: proyectil
+      velocidad: "24 m/s"
+      angulo: 35
+      anotar: ["alcance"]
+
+resultado:
+  tex: '\theta = 35° \quad d \approx 55{,}2\ \text{m}'
+  voz: "El ángulo que da justo en el blanco son treinta y cinco grados."
+  destello: true
+
+reto:
+  texto: "Hay otro ángulo que llega al mismo blanco. ¿Cuál es?"
+  voz: "Tu turno: hay otro ángulo que llega al mismo blanco. ¿Cuál es? Te leo."

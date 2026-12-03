@@ -227,6 +227,7 @@ uno están en `src/tpi_videos/visuales.py` (`VISUALES`), y el panel los muestra 
 | `barras` | Barras de datos | Matemática | categorias |
 | `diagrama_fuerzas` | Diagrama de fuerzas | Física | cuerpo, vectores, angulo, descomponer |
 | `proyectil` | Tiro parabólico | Física | velocidad, angulo, anotar (alcance, altura_maxima, componentes, tiempo) |
+| `optimizacion_en_vivo` | Búsqueda en vivo del ángulo | Física | velocidad, blanco (metros, sin unidad), primer_angulo, paso_grados |
 | `circuito` | Circuito | Física | fuente, arreglo, resistencias |
 | `onda` | Onda anotada | Física | amplitud, longitud_onda, periodo, anotar (frecuencia, velocidad: piden periodo) |
 | `energia` | Barras de energía | Física | categorias |

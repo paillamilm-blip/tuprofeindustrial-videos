@@ -89,6 +89,7 @@ from .guion import Bloque, Guion
 from .pausas import sin_pausas
 from .rodaje import rodaje_de_guion
 from .revision import PISO_LECTURA, espera_de_lectura, piso_adaptativo
+from .temas import BANDA_PANEL_POR_DEFECTO
 from .voces import RESOLUCION, crear_servicio, precargar_voz
 
 
@@ -606,7 +607,7 @@ def gramatica_de(tema, n_pasos: int) -> tuple[VGroup | None, VGroup | None]:
         panel = (
             c.panel_persistente(
                 n_pasos, [], paleta, c.ancho_util_de(tema), tema.colores.panel, tema.colores.borde,
-                alto_max=tema.layout.banda_panel or 1.6,
+                alto_max=tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO,
             )
             if g.panel else None
         )
@@ -1208,7 +1209,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.add(objeto)
 
     def _colocar_panel_gramatica(self, panel: VGroup) -> VGroup:
-        banda = self.tema.layout.banda_panel or 1.6
+        banda = self.tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
         if panel.height > banda:
             panel.scale_to_fit_height(banda)
         panel.move_to([0, -self.alto_cuadro / 2 + 0.25 + panel.height / 2, 0])
@@ -1231,16 +1232,24 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
     def _cerrar_paso_gramatica(self, i: int, paso: Any) -> None:
         animaciones: list[Animation] = []
-        if self.panel_gram is not None:
+        nuevo: VGroup | None = None
+        if self.tema.gramatica.panel:
             if paso.tex and not paso.error:
                 self.cerrados_gram.append(paso.tex)
             nuevo = c.panel_persistente(
                 len(self.guion.pasos), self.cerrados_gram, self.tema.gramatica.paleta(self.col),
                 c.ancho_util_de(self.tema), self.col.panel, self.col.borde, completados=i,
-                alto_max=self.tema.layout.banda_panel or 1.6,
+                alto_max=self.tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO,
             )
-            self._colocar_panel_gramatica(nuevo)
-            animaciones.append(Transform(self.panel_gram, nuevo))
+            if nuevo is not None:
+                self._colocar_panel_gramatica(nuevo)
+                if self.panel_gram is None:
+                    # Primera fórmula cerrada: el panel nace ahora, no en el gancho vacío.
+                    self.panel_gram = nuevo
+                    self._fijar_gramatica(nuevo)
+                    animaciones.append(FadeIn(nuevo))
+                else:
+                    animaciones.append(Transform(self.panel_gram, nuevo))
         if self.tabs_gram is not None and self.tema.gramatica.micro:
             animacion = c.micro_movimiento("tick", self.tabs_gram[i - 1])
             marca = animacion.mobject.set_z_index(31)
@@ -1248,7 +1257,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             animaciones.append(animacion)
         if animaciones:
             self.play(*animaciones, run_time=0.3)
-        if self.panel_gram is not None:
+        if nuevo is not None and nuevo is not self.panel_gram:
             # Transform conserva los tipos de origen: el panel vacío deja puntos en vez de MathTex.
             self.panel_gram.remove(*list(self.panel_gram))
             self.panel_gram.add(*nuevo)
@@ -2036,10 +2045,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     while True:
                         destinos = []
                         for linea in pila:
-                            copia = VGroup(*[m.copy() for m in linea.mobs])
-                            if id(linea.eq) not in en_historial:
-                                copia.scale(c.ESCALA_HISTORIAL)
-                            destinos.append(copia.set_fill(opacity=0.22))  # historial tenue: no compite con el paso activo
+                            destinos.append(
+                                c.linea_de_historial(linea.mobs, ya_reducida=id(linea.eq) in en_historial)
+                            )
                         columna = VGroup(*destinos, nueva).arrange(DOWN, buff=0.34)
                         if columna.height <= alto_zona or not pila:
                             break

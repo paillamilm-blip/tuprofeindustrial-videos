@@ -366,6 +366,9 @@ def colores_distintos(colores: list[str], papel: str | None = None, cuantos: int
     return salida or list(colores)
 
 
+BANDA_PANEL_POR_DEFECTO = 1.9  # la banda que reservan los estilos que no declaran la suya
+
+
 class Layout(_Base):
     """Diagramación vertical del cuadro.
 

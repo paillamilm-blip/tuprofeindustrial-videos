@@ -15,6 +15,7 @@ from .guion import Guion, Visual
 from .pausas import segundos_de_pausa, sin_pausas
 from .visuales import (
     DURACION_RESORTE,
+    SEGUNDOS_INTENTO,
     analizar_circuito,
     analizar_oscilador,
     analizar_pendulo,
@@ -157,6 +158,9 @@ def _duracion_de_movimiento(visual: Visual) -> float | None:
             visual.duracion,
         )
         return figura.t[-1] - figura.t[0]
+    if visual.tipo == "optimizacion_en_vivo":
+        # Un intento cada medio segundo: la búsqueda dura lo que duran sus ángulos, no un número suelto.
+        return len(visual.busqueda().intentos) * SEGUNDOS_INTENTO
     return None
 
 
@@ -174,13 +178,22 @@ def _avisos_de_visuales(guion: Guion) -> list[Aviso]:
             if fisica > voz:
                 segundos = f"{fisica:.1f}".replace(".", ",")
                 hablado = f"{voz:.1f}".replace(".", ",")
+                if v.tipo == "optimizacion_en_vivo":
+                    detalle = (
+                        "la búsqueda se reparte en la voz de este paso: con una voz más corta los intentos "
+                        "pasan más rápido de medio segundo. Alarga la voz del paso."
+                    )
+                else:
+                    detalle = (
+                        "el motor no comprime la física, así que el recorrido se corta antes de terminar. "
+                        "Alarga la voz del paso o baja la duración del visual."
+                    )
                 avisos.append(
                     Aviso(
                         "advertencia",
                         donde,
                         f"el movimiento dura {segundos} s y la voz de este paso dura unos {hablado} s: "
-                        "el motor no comprime la física, así que el recorrido se corta antes de terminar. "
-                        "Alarga la voz del paso o baja la duración del visual.",
+                        + detalle,
                     )
                 )
         if v.tipo == "circuito":

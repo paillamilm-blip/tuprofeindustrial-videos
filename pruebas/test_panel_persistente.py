@@ -18,9 +18,9 @@ class PanelPersistenteTest(unittest.TestCase):
     def _panel(self, cerrados):
         return c.panel_persistente(4, cerrados, ["#FFC72C"], 6.0, "#141A24", "#2A3444")
 
-    def test_vacio_muestra_paso_1_de_n(self):
-        panel = self._panel([])
-        self.assertIn("paso 1 de 4", panel[1][0].original_text)
+    def test_sin_formula_cerrada_no_hay_panel(self):
+        """En el gancho el panel decía «paso 1 de 4» sobre una tarjeta vacía: 1,6 de cuadro regalado."""
+        self.assertIsNone(self._panel([]))
 
     def test_acumula_sin_resetear(self):
         uno = self._panel(["a"])
@@ -51,7 +51,7 @@ class PanelPersistenteTest(unittest.TestCase):
         tope = 1.6
         paneles = [
             c.panel_persistente(4, cerrados, ["#FFC72C"], 6.0, "#141A24", "#2A3444", alto_max=tope)
-            for cerrados in ([], ["x = 1"], ["x = 1", "y = 2"], ["x = 1", "y = 2", "z = 3"])
+            for cerrados in (["x = 1"], ["x = 1", "y = 2"], ["x = 1", "y = 2", "z = 3"])
         ]
         for panel in paneles:
             self.assertLessEqual(panel.height, tope + 1e-6)
@@ -68,8 +68,12 @@ class PanelPersistenteTest(unittest.TestCase):
         self.assertEqual(len(panel[1][2]), 1)  # la recién cerrada sigue ahí: el cursor la necesita
 
     def test_barra_crece_con_pasos(self):
-        vacio = self._panel([])
-        lleno = self._panel(["a", "b"])
+        vacio = c.panel_persistente(
+            4, ["a"], ["#FFC72C"], 6.0, "#141A24", "#2A3444", completados=0
+        )
+        lleno = c.panel_persistente(
+            4, ["a", "b"], ["#FFC72C"], 6.0, "#141A24", "#2A3444", completados=2
+        )
         self.assertGreater(lleno[1][1][1].width, vacio[1][1][1].width)
 
 

@@ -195,7 +195,8 @@ TAM_ECUACION = 84
 TAM_DATO = 60
 TAM_RESULTADO = 96
 ALTO_MAX_ECUACION = 2.1  # una raíz con fracción no debe tapar toda la pizarra
-ESCALA_HISTORIAL = 0.58  # tamaño de los pasos anteriores (chico: el paso nuevo manda)
+ESCALA_HISTORIAL = 0.68  # tamaño de los pasos anteriores (chico: el paso nuevo manda)
+OPACIDAD_HISTORIAL = 0.42  # con 0,22 el recuerdo del paso anterior era ruido en el celular
 
 
 # ------------------------------------------------------------------------------------------
@@ -369,9 +370,41 @@ def texto(
     familia, grosor, escala = _letra(peso)
     if mayus:
         contenido = contenido.upper()
-    return Text(
-        contenido, font=familia, weight=grosor, font_size=tam * escala, color=color
-    ).set_z_index(CAPA_TEXTO)
+    m = Text(contenido, font=familia, weight=grosor, font_size=tam * escala, color=color)
+    if not m.submobjects and contenido.strip():
+        m = _rehacer_rotulo(m, contenido, familia, grosor, tam * escala, color)
+    return m.set_z_index(CAPA_TEXTO)
+
+
+def _rehacer_rotulo(
+    m: Text, contenido: str, familia: str, grosor: str, tam: float, color: str
+) -> Text:
+    """Un rótulo sin letras es un caché vacío de Manim: se descarta ese archivo y se vuelve a pedir.
+
+    Si después de eso sigue vacío, la letra no se puede dibujar y hay que avisar: un video con un
+    rótulo invisible pasa el render igual de verde y nadie se entera hasta que lo mira.
+    """
+    from .entorno import svg_de_letra
+    from .errores import ErrorMotor
+
+    archivo = svg_de_letra(m, color)
+    if archivo is not None:
+        archivo.unlink(missing_ok=True)
+    rehecho = Text(contenido, font=familia, weight=grosor, font_size=tam, color=color)
+    if not rehecho.submobjects:
+        raise ErrorMotor(
+            f"El rótulo «{contenido}» salió sin letras ({familia} {grosor}, tamaño {tam:g}).",
+            ayuda="Revisa ./tpi doctor: las letras incluidas (Montserrat, Bangers…) no se registraron.",
+        )
+    return rehecho
+
+
+def _lineas_invisibles(p: Paragraph, lineas: list[str]) -> bool:
+    return any(
+        not linea.submobjects
+        for linea, escrito in zip(p, lineas, strict=False)
+        if escrito.strip()
+    )
 
 
 def _resaltados_sin_solapamiento(frases: tuple[str, ...]) -> list[str]:
@@ -424,17 +457,31 @@ def parrafo(
         for f in (_resaltados_sin_solapamiento(destacar) if color_destacado else ())
         if any(f in linea for linea in lineas)
     }
-    p = Paragraph(
-        *lineas,
-        font=familia,
-        weight=grosor,
-        font_size=tam,
-        color=color,
-        alignment=alineacion,
-        t2c=t2c,
-        line_spacing=interlineado,
-        disable_ligatures=True,  # así cada letra es un objeto y se puede ubicar cada frase
-    )
+    def construir() -> Paragraph:
+        return Paragraph(
+            *lineas,
+            font=familia,
+            weight=grosor,
+            font_size=tam,
+            color=color,
+            alignment=alineacion,
+            t2c=t2c,
+            line_spacing=interlineado,
+            disable_ligatures=True,  # así cada letra es un objeto y se puede ubicar cada frase
+        )
+
+    p = construir()
+    if _lineas_invisibles(p, lineas):
+        from .entorno import descartar_letras_vacias
+        from .errores import ErrorMotor
+
+        descartar_letras_vacias()
+        p = construir()
+        if _lineas_invisibles(p, lineas):
+            raise ErrorMotor(
+                f"El párrafo «{contenido[:40]}» salió con una línea sin letras.",
+                ayuda="Revisa ./tpi doctor: las letras incluidas no se registraron.",
+            )
     if p.width > ancho_max:
         p.scale_to_fit_width(ancho_max)
     p.lineas_texto = lineas
@@ -864,11 +911,26 @@ def activar_tab(tabs: VGroup, activo: int) -> None:
             numero.set_fill(opacity=0.4)
 
 
+def linea_de_historial(original: VGroup, *, ya_reducida: bool) -> VGroup:
+    """El recuerdo de una línea ya hablada, que acompaña al paso activo en la cascada.
+
+    ``ya_reducida`` evita achicar dos veces la misma fórmula: la cascada reconstruye el historial en
+    cada paso y una línea achicada otra vez quedaría del tamaño de una mota.
+    """
+    copia = VGroup(*[m.copy() for m in original])
+    if not ya_reducida:
+        copia.scale(ESCALA_HISTORIAL)
+    return copia.set_fill(opacity=OPACIDAD_HISTORIAL)
+
+
 def panel_persistente(
     total: int, cerrados: list[str], paleta: list[str], ancho: float, relleno: str, borde: str,
     *, completados: int | None = None, alto_max: float | None = None,
-) -> VGroup:
+) -> VGroup | None:
     """El segundo panel de XCris: contador de paso, barra de progreso y las últimas fórmulas cerradas.
+
+    Devuelve ``None`` mientras no haya ninguna fórmula cerrada: en el gancho el panel era una tarjeta
+    vacía prometiendo «paso 1 de 4», y regalaba 1,6 de cuadro antes de enseñar algo.
 
     Se reconstruye en cada paso con la lista acumulada (no se resetea): el contenido vive en ``panel[1]``
     (``[0]`` contador, ``[1]`` barra, ``[2]`` mini-fórmulas), porque ``tarjeta`` envuelve el contenido.
@@ -877,21 +939,23 @@ def panel_persistente(
     atrás: el panel nunca crece. Si creciera, la escena lo achicaría entero para meterlo en la banda y
     en cada paso se vería más chico, hasta no poder leerse.
     """
+    if not cerrados:
+        return None
     k = len(cerrados) if completados is None else completados
     color = paleta[min(k, max(0, total - 1)) % len(paleta)] if paleta else "#FFFFFF"
 
     def armar(formulas: list[str], alto_mini: float | None = None) -> VGroup:
-        contador = texto(f"paso {min(k + 1, total)} de {total}", 16, ULTRABOLD, color)
+        contador = texto(f"paso {min(k + 1, total)} de {total}", 20, ULTRABOLD, color)
         pista = Rectangle(width=ancho - 1.2, height=0.12).set_fill(borde, 0.5).set_stroke(width=0)
         lleno = Rectangle(width=max(0.02, pista.width * (k / total if total else 0.0)), height=0.12)
         lleno.set_fill(color, 0.95).set_stroke(width=0)
         lleno.align_to(pista, LEFT).align_to(pista, UP)
-        mini = VGroup(*[ecuacion(t, 22, "#FFFFFF", ancho_max=ancho - 1.2) for t in formulas])
+        mini = VGroup(*[ecuacion(t, 26, "#FFFFFF", ancho_max=ancho - 1.2) for t in formulas])
         mini.arrange(DOWN, buff=0.12, aligned_edge=LEFT)
         if alto_mini is not None and len(mini) and mini.height > alto_mini:
             mini.scale_to_fit_height(alto_mini)
         contenido = VGroup(contador, VGroup(pista, lleno), mini).arrange(DOWN, buff=0.14, aligned_edge=LEFT)
-        return tarjeta(contenido, ancho, relleno, borde, margen=0.25 if alto_max is not None else 0.4)
+        return tarjeta(contenido, ancho, relleno, borde, margen=0.15 if alto_max is not None else 0.4)
 
     ultimas = cerrados[-3:]
     panel = armar(ultimas)

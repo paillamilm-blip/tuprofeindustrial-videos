@@ -14,7 +14,7 @@ from .config import CALIDADES, Marca, cargar_marca
 from .didactica import componer_tema, decisiones_para_registro
 from .errores import ErrorMotor
 from .guion import Guion, cargar_guion, sin_tildes
-from .temas import Tema, cargar_tema, heredar_acento, resolver_tema
+from .temas import BANDA_PANEL_POR_DEFECTO, Tema, cargar_tema, heredar_acento, resolver_tema
 
 # progreso(etapa, avance 0–1, detalle): para barras de progreso (panel y --progreso-json)
 Progreso = Callable[[str, float, str], None]
@@ -182,7 +182,7 @@ def renderizar_manim(
 def subtitulos_de(tema: Tema):
     estilo = tema.subtitulos
     if tema.gramatica.panel:
-        banda = tema.layout.banda_panel or 1.6
+        banda = tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
         return estilo.model_copy(update={"posicion_y": max(0.3, estilo.posicion_y - banda / 16.0)})
     return estilo
 
