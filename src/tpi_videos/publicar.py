@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 from .entorno import PLANTILLAS_DIR, escribir_atomico, raiz_proyecto
 from .errores import ErrorMotor
-from .guion import Guion, cargar_guion
+from .guion import Guion, cargar_guion, sin_tildes
 
 HASHTAGS_MATERIA = {
     "matematica": ["#matematicas", "#algebra"],
@@ -262,9 +262,14 @@ def textos_con_ia(guion: Guion, modelo: str | None = None) -> TextosPublicacion:
 def _limpiar(textos: TextosPublicacion) -> TextosPublicacion:
     etiquetas = []
     for h in textos.hashtags:
-        h = "#" + "".join(h.strip().lstrip("#").split())
-        if len(h) > 1 and h.lower() not in (e.lower() for e in etiquetas):
-            etiquetas.append(h)
+        # La IA puede devolver varias etiquetas pegadas en un elemento («#fisica刻#paes»):
+        # se parte por # y cada pedazo queda sólo con letras, números y guion bajo.
+        for pedazo in h.split("#"):
+            etiqueta = "#" + "".join(
+                ch for ch in sin_tildes(pedazo).lower() if ch in "abcdefghijklmnopqrstuvwxyz0123456789_ñ"
+            )
+            if len(etiqueta) > 1 and etiqueta.lower() not in (e.lower() for e in etiquetas):
+                etiquetas.append(etiqueta)
     if "#tuprofeindustrial" not in (e.lower() for e in etiquetas):
         etiquetas.insert(0, "#tuprofeindustrial")
     # TikTok e Instagram piden que el contenido generado por IA se declare en el texto,

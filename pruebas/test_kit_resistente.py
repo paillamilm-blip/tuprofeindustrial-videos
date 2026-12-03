@@ -46,5 +46,32 @@ class KitResistenteTest(unittest.TestCase):
         self.assertIn("sin cupo", kit.aviso)
 
 
+class HashtagsPegadosTest(unittest.TestCase):
+    """La IA a veces devuelve varias etiquetas pegadas en un solo elemento de la lista."""
+
+    def _textos(self, hashtags: list[str]) -> publicar.TextosPublicacion:
+        return publicar.TextosPublicacion(
+            titulo_youtube="Título",
+            descripcion_youtube="Descripción.",
+            texto_tiktok="Texto.",
+            texto_instagram="Texto.",
+            hashtags=hashtags,
+        )
+
+    def test_una_etiqueta_pegada_con_caracteres_raros_se_separa(self) -> None:
+        crudo = "#tuprofeindustrial刻#fisica刻#tiroparabolico刻#lanzamientodeproyectiles"
+        limpio = publicar._limpiar(self._textos(["#tuprofeindustrial", crudo]))
+        self.assertEqual(
+            ["#tuprofeindustrial", "#fisica", "#tiroparabolico", "#lanzamientodeproyectiles"],
+            limpio.hashtags,
+        )
+
+    def test_ninguna_etiqueta_conserva_signos_ni_espacios(self) -> None:
+        limpio = publicar._limpiar(self._textos(["#fisica, #paes!", "#m1 #m2", "#con espacio"]))
+        for etiqueta in limpio.hashtags:
+            with self.subTest(etiqueta=etiqueta):
+                self.assertRegex(etiqueta, r"^#[a-z0-9]+$")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -236,3 +236,16 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
 5. **Mi error:** entregué el render como listo después de mirar subtítulos y duración, sin mirar los fotogramas del paso en vivo. El video se juzga viéndolo — la hoja de contactos del MP4, no el exit 0 ni las poses del mock.
 
 **Estado:** prueba nueva en RED vigilado (`contador`, `error` y `lectura` quedaban prendidos), arreglo = el ciclo de apagado de los sitios hermanos. Suite completa **1510 pruebas OK en 295,512 s** (`/tmp/suite_fantasma_fix.log`, corrida sola). Re-render del guion de la pareja 1: 54,3 s, y la hoja de contactos más cuatro fotogramas a resolución completa dentro de la búsqueda (19,0 / 22,5 / 26,0 / 29,0 s) muestran un solo rótulo por papel: fantasma eliminado.
+
+## Lección 54 — Un hashtag pegado con caracteres raros se separa por `#`, y el juego de letras se copia del validador del guion
+
+**Fecha:** 2026-12-03  
+**Disparada por:** El kit de la pareja 1 salió con `#tuprofeindustrial刻#fisica刻#tiroparabolico刻…`: la IA devolvió cuatro etiquetas pegadas con un carácter CJK dentro de **un solo elemento** de la lista. `_limpiar` en `publicar.py` sólo quitaba espacios, así que el pegote pasaba entero al markdown y a los tres copies.
+
+**Reglas de motor:**
+1. **Cada elemento de la lista de hashtags se parte por `#` antes de limpiarse.** Un elemento puede traer varias etiquetas; tratarlo como una sola deja pegotes que ninguna plataforma reconoce.
+2. **`isalnum()` no es «letras y números» de hashtag:** los ideogramas CJK son letras Unicode y pasan el filtro. Mi primer arreglo usó `isalnum()` y el RED siguió rojo con `刻` intacto. El juego de caracteres correcto ya existía en el validador del guion (`guion.py`, `sin_tildes` + `a-z0-9_ñ`): se copia esa regla, no se inventa otra.
+3. **El kit se puede regenerar sin IA:** `publicacion.json` guarda los textos; `_limpiar` + `_markdown` con el guion cargado reproducen el documento. El diff del kit regenerado tocó sólo las tres líneas de hashtags: eso es la prueba de que el arreglo no cambió nada más.
+4. **Mi error de reporte:** mostré el copy del kit como entregable sin revisar los hashtags carácter por carácter; el pegote era visible a simple vista en la primera línea que leí.
+
+**Estado:** dos pruebas nuevas en RED vigilado (el pegote con `刻` y los signos). Suite completa **1512 pruebas OK en 271,278 s** (`/tmp/suite_separador.log`, corrida sola). Kit de la pareja 1 regenerado sin IA: el diff tocó sólo las tres líneas de hashtags; `copy.txt` en `Publicar/JUEVES/2100_angulo/` ya estaba limpio.
