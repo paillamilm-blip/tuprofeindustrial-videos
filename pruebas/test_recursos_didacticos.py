@@ -98,7 +98,7 @@ class RecursosTest(unittest.TestCase):
         d = _decisiones(g, tema)
         self.assertFalse(d["micro"].sugerido)
         self.assertIn("puedes activarlo", d["micro"].razon)
-        self.assertEqual(g.camara, "suave")
+        self.assertEqual(g.camara, "quieta")
         self.assertFalse(componer_tema(tema, g).gramatica.micro)
 
     def test_null_hereda_sugerencia(self):

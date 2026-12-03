@@ -14,7 +14,7 @@ from .config import CALIDADES, Marca, cargar_marca
 from .didactica import componer_tema, decisiones_para_registro
 from .errores import ErrorMotor
 from .guion import Guion, cargar_guion, sin_tildes
-from .temas import Tema, cargar_tema, resolver_tema
+from .temas import Tema, cargar_tema, heredar_acento, resolver_tema
 
 # progreso(etapa, avance 0–1, detalle): para barras de progreso (panel y --progreso-json)
 Progreso = Callable[[str, float, str], None]
@@ -217,9 +217,10 @@ def crear_video(
     guion = cargar_guion(ruta_guion)
     marca = cargar_marca()
     tema_usado = resolver_tema(tema, guion, marca)
-    # Una sola composición: el tema del estilo + las herramientas de este guion. La usan la escena,
-    # los subtítulos y la recodificación; el tema cargado no se modifica.
-    estilo_base = cargar_tema(tema_usado, marca)
+    # Una sola composición: el tema del estilo (con el color que el guion pide prestado a su pareja de
+    # Instagram, §7.A) + las herramientas de este guion. La usan la escena, los subtítulos y la
+    # recodificación; el tema cargado desde el archivo no se modifica.
+    estilo_base = heredar_acento(cargar_tema(tema_usado, marca), guion, tema_usado)
     estilo_video = componer_tema(estilo_base, guion)
     didactica = decisiones_para_registro(guion, estilo_base)
     verificar_requisitos(subtitulos)
@@ -437,7 +438,8 @@ def crear_clip_gancho(
     import shutil
 
     marca = cargar_marca()
-    estilo_base = cargar_tema(resolver_tema(None, guion, marca), marca)
+    clave = resolver_tema(None, guion, marca)
+    estilo_base = heredar_acento(cargar_tema(clave, marca), guion, clave)
     estilo = componer_tema(estilo_base, guion)
     verificar_requisitos(subtitulos=False)
     if proveedor == "silencio" or voz == "silencio":

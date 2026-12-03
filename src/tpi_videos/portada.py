@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 from .entorno import raiz_proyecto
 from .guion import Guion
+from .temas import acento_heredado
 
 ANCHO = 1080
 ALTO = 1920
@@ -383,6 +384,102 @@ def _fuente_adaptada(
     return f
 
 
+# La grilla de TikTok recorta la portada en 3:4: de los 1920 px de alto quedan los 1440 del centro.
+# Todo lo que tiene que leerse sin abrir el video vive adentro de esa franja; la firma va afuera.
+CORTE_3A4 = (240, 1680)
+ANCHO_LEIBLE = 972  # 90% del cuadro: el remate se achica hasta llenar esto, nunca hasta holgarse
+
+
+def _rgb(color: str) -> tuple[int, int, int]:
+    """«#B45309» → ``(180, 83, 9)``."""
+    return (int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16))
+
+
+def _fuente_que_cabe(
+    texto: str,
+    creador_fuente: Any,
+    max_ancho: int,
+    tam_inicial: int,
+    min_tam: int = 30,
+    paso: int = 4,
+) -> ImageFont.FreeTypeFont:
+    """La más grande de las letras que caben en todas las líneas.
+
+    `_fuente_adaptada` parte de un tamaño chico y solo lo baja: un remate de dos palabras se quedaba en
+    62 px y la portada se veía diminuta al lado de las otras de la grilla.
+    """
+    lineas = [linea for linea in texto.splitlines() if linea] or [texto]
+    tam = tam_inicial
+    fuente = creador_fuente(tam)
+    while tam > min_tam:
+        if all(fuente.getbbox(linea)[2] - fuente.getbbox(linea)[0] <= max_ancho for linea in lineas):
+            return fuente
+        tam -= paso
+        fuente = creador_fuente(tam)
+    return fuente
+
+
+def _funcion_del_guion(guion: Guion) -> Any:
+    """La primera función graficada del guion: el único dibujo que la portada puede mostrar sin inventar."""
+    for bloque in (guion.gancho, *guion.pasos):
+        visual = bloque.visual
+        if visual is not None and visual.tipo == "grafico_funcion":
+            return visual.funcion_analizada()
+    return None
+
+
+def _tarjeta_de_funcion(
+    d: ImageDraw.ImageDraw,
+    funcion: Any,
+    caja: list[int],
+    color: tuple[int, int, int],
+) -> None:
+    """La curva tal como la calcula el motor, en grande, con sus raíces y su vértice marcados."""
+    x0, y0, x1, y1 = caja
+    d.rounded_rectangle(caja, radius=44, fill=(255, 255, 255, 255), outline=(226, 232, 240, 255), width=4)
+    rx0, rx1 = funcion.rango_x
+    ry0, ry1 = funcion.rango_y()
+    span = ry1 - ry0
+    if 0 < ry0 <= 1.5 * span:  # la curva nunca baja del eje x: igual se dibuja, como en la pizarra
+        ry0 = -0.08 * span
+    elif -1.5 * span <= ry1 < 0:
+        ry1 = 0.08 * span
+    alto_y = ry1 - ry0
+    rebose = alto_y * 0.02
+
+    def px(x: float) -> float:
+        return x0 + (x - rx0) / (rx1 - rx0) * (x1 - x0)
+
+    def py(y: float) -> float:
+        return y1 - (y - ry0) / alto_y * (y1 - y0)
+
+    if ry0 < 0 < ry1:
+        d.line([(x0 + 20, py(0)), (x1 - 20, py(0))], fill=(148, 163, 184, 255), width=6)
+    if rx0 < 0 < rx1:
+        d.line([(px(0), y0 + 24), (px(0), y1 - 24)], fill=(148, 163, 184, 255), width=6)
+
+    # Se corta donde la función no existe (asíntota, raíz de un negativo): un solo trazo mentiría.
+    trazo: list[tuple[float, float]] = []
+    for i in range(241):
+        x = rx0 + (rx1 - rx0) * i / 240
+        valor = funcion.y(x)
+        if valor is None or not (ry0 - rebose <= valor <= ry1 + rebose):
+            if len(trazo) > 1:
+                d.line(trazo, fill=(*color, 255), width=18, joint="curve")
+            trazo = []
+            continue
+        trazo.append((px(x), py(valor)))
+    if len(trazo) > 1:
+        d.line(trazo, fill=(*color, 255), width=18, joint="curve")
+
+    for marca in funcion.puntos:
+        valor = funcion.y(marca)
+        if valor is None or not (ry0 <= valor <= ry1):
+            continue
+        mx, my = px(marca), py(valor)
+        d.ellipse([mx - 15, my - 15, mx + 15, my + 15], fill=(255, 255, 255, 255), outline=(*color, 255), width=8)
+
+
 def _crear_portada_tiktok_limpia(
     carpeta: Path,
     guion: Guion,
@@ -391,9 +488,11 @@ def _crear_portada_tiktok_limpia(
     f_extra: Any,
     f_semi: Any,
 ) -> Path:
-    """Portada minimalista para TikTok (GEMINI.md §7.A — Regla de los primeros 0,5 s):
-    Fondo blanco ultra limpio, un único foco visual gigante (ecuación/expresión sin cortes)
-    + 2 a 3 palabras de alerta. Cero cajas recargadas ni flyers oscuros.
+    """Portada de TikTok (GEMINI.md, Regla de los primeros 0.5 s): fondo limpio, cero flyers oscuros.
+
+    Manda el remate: el gancho va en pastilla, la fórmula como referencia y la frase de curiosidad tan
+    grande que se lea sin abrir el video. Si el guion trae una función graficada, la curva ocupa el
+    tercio inferior; si no, la letra se estira hasta llenar la franja segura.
     """
     cfg = guion.portada
     img = _fondo_base(paleta, cfg.fondo if cfg else None)
@@ -411,51 +510,66 @@ def _crear_portada_tiktok_limpia(
         mitad = len(palabras) // 2
         return " ".join(palabras[:mitad]) + "\n" + " ".join(palabras[mitad:])
 
-    # Color de acento adaptado a los 6 estilos oficiales (alto contraste sobre fondo blanco)
-    acento_por_estilo = {
-        "rojo": (185, 28, 28),      # consola_error
-        "error": (185, 28, 28),
-        "azul": (2, 132, 199),      # consola_pasos
-        "pasos": (2, 132, 199),
-        "morado": (126, 34, 206),   # consola_mito
-        "mito": (126, 34, 206),
-        "verde": (21, 128, 61),     # consola_reto
-        "reto": (21, 128, 61),
-        "ambar": (180, 83, 9),      # consola_noche
-        "noche": (180, 83, 9),
-        "pizarra_acrilica": (185, 28, 28),
-    }
-    estilo_cfg = (cfg.estilo if cfg and cfg.estilo else "pizarra_acrilica").strip().lower()
-    acento_color = acento_por_estilo.get(estilo_cfg, (185, 28, 28))
+    # El color de la portada: el que el guion pide prestado a su pareja de Instagram (§7.A) o, si no
+    # pide ninguno, el del propio estilo. Los dos ya en la versión que se lee sobre fondo blanco.
+    prestado = acento_heredado(guion, (guion.tema or "").strip() or None)
+    acento_color = _rgb(prestado) if prestado else paleta.get("badge_fill", (37, 99, 235, 255))[:3]
 
-    # 1. Gancho superior de alto impacto con el color del estilo (legible en miniatura 3x3)
-    alerta_raw = (cfg.alerta if cfg and cfg.alerta else "¿SABÍAS QUE...?").strip().upper()
-    alerta_multi = _dos_lineas(alerta_raw)
-    linea_larga_al = max(alerta_multi.splitlines(), key=len)
-    f_al = _fuente_adaptada(linea_larga_al, f_black, tam_inicial=86, max_ancho=940, min_tam=44)
-    d.multiline_text((540, 580), alerta_multi, font=f_al, fill=acento_color, anchor="mm", align="center", spacing=14)
-
-    # 2. Foco visual único gigante al centro (expresión matemática enorme, sin cortar)
+    alerta = (cfg.alerta if cfg and cfg.alerta else "¿SABÍAS QUE...?").strip().upper()
     foco_txt = (
         cfg.pregunta
         if cfg and cfg.pregunta
         else (guion.gancho.tex or guion.gancho.texto or guion.titulo.replace("\n", " "))
     ).strip()
-    f_foco = _fuente_adaptada(foco_txt, f_black, tam_inicial=126, max_ancho=950, min_tam=44)
-    d.text((540, 865), foco_txt, font=f_foco, fill=(15, 23, 42), anchor="mm")
+    titular = (cfg.titular or "").strip() if cfg else ""
+    pie = (cfg.pie or "").strip() if cfg else ""
+    remate_txt = (titular or pie or "¿Cuál es el resultado exacto?").strip().upper()
+    if "\n" not in remate_txt:
+        remate_txt = _dos_lineas(remate_txt)
 
-    # 3. Barra de acento + remate grande debajo (2 líneas máx., legible desde el feed)
-    d.rounded_rectangle([390, 1005, 690, 1017], radius=6, fill=(*acento_color, 255))
+    fuente_al = _fuente_que_cabe(alerta, f_black, 820, 92)
+    fuente_foco = _fuente_que_cabe(foco_txt, f_black, ANCHO_LEIBLE, 132)
+    fuente_rem = _fuente_que_cabe(remate_txt, f_black, ANCHO_LEIBLE, 190)
+    lineas_rem = [linea for linea in remate_txt.splitlines() if linea]
 
-    sub_txt = (cfg.pie if cfg and cfg.pie else "¿Cuál es el resultado exacto?").strip().upper()
-    sub_multi = _dos_lineas(sub_txt)
-    linea_larga_sub = max(sub_multi.splitlines(), key=len)
-    f_sub = _fuente_adaptada(linea_larga_sub, f_black, tam_inicial=62, max_ancho=920, min_tam=32)
-    d.multiline_text((540, 1145), sub_multi, font=f_sub, fill=acento_color, anchor="mm", align="center", spacing=12)
+    alto_pil = fuente_al.size + 52
+    alto_foco = int(fuente_foco.size * 1.16)
+    salto_rem = int(fuente_rem.size * 1.12)
+    alto_rem = salto_rem * len(lineas_rem)
+    alto_textos = alto_pil + 36 + alto_foco + 46 + alto_rem
+    funcion = _funcion_del_guion(guion)
+    alto_curva = CORTE_3A4[1] - CORTE_3A4[0] - alto_textos - 54
+    if alto_curva < 360:  # una curva aplastada se lee peor que ninguna curva
+        funcion = None
+        alto_curva = 0
+    total = alto_textos + (54 + alto_curva if funcion is not None else 0)
+    y = (CORTE_3A4[0] + CORTE_3A4[1]) // 2 - total // 2
 
-    # 4. Firma discreta en zona segura
-    f_brand = f_semi(30)
-    d.text((540, 1345), "@tuprofeindustrial", font=f_brand, fill=(100, 116, 139), anchor="mm")
+    # 1. Gancho en pastilla: dos palabras de contexto, blancas sobre el color del estilo
+    ancho_alerta = d.textlength(alerta, font=fuente_al)
+    d.rounded_rectangle(
+        [540 - ancho_alerta / 2 - 46, y, 540 + ancho_alerta / 2 + 46, y + alto_pil],
+        radius=alto_pil // 2,
+        fill=(*acento_color, 255),
+    )
+    d.text((540, y + alto_pil / 2), alerta, font=fuente_al, fill=(255, 255, 255), anchor="mm")
+    y += alto_pil + 36
+
+    # 2. La fórmula, como referencia: se lee entera, sin cortes
+    d.text((540, y + alto_foco / 2), foco_txt, font=fuente_foco, fill=(15, 23, 42), anchor="mm")
+    y += alto_foco + 46
+
+    # 3. El remate: el protagonista de la portada
+    for linea in lineas_rem:
+        d.text((540, y + salto_rem / 2), linea, font=fuente_rem, fill=acento_color, anchor="mm")
+        y += salto_rem
+
+    # 4. La curva del ejercicio, grande, dentro de la franja segura
+    if funcion is not None:
+        _tarjeta_de_funcion(d, funcion, [90, y + 54, 990, y + 54 + alto_curva], acento_color)
+
+    # 5. Firma: abajo del recorte 3:4, para no comerle espacio al remate
+    d.text((540, 1745), "@tuprofeindustrial", font=f_semi(44), fill=(100, 116, 139), anchor="mm")
 
     img_comp = Image.alpha_composite(img, ov)
     rgb_final = img_comp.convert("RGB")

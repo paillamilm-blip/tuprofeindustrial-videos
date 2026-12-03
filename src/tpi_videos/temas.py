@@ -77,6 +77,73 @@ FAMILIA: tuple[str, ...] = (
     "consola_noche",
 )
 
+# ------------------------------------------------------------------------------------------
+# El color heredado entre canales (GEMINI.md §7.A). El reel de TikTok «¿Sabías que…?» tiene fondo
+# blanco obligatorio, pero del color de su pareja de Instagram: el par se reconoce como una sola
+# idea aunque cambie de canal. Se pide escribiendo la familia en «portada: estilo:».
+# ------------------------------------------------------------------------------------------
+
+# Con qué familia de color se conoce a cada estilo (y a los alias que aparecen en los guiones).
+FAMILIA_DE_ESTILO: dict[str, str] = {
+    "consola_pasos": "cian",
+    "consola_error": "rojo",
+    "consola_mito": "morado",
+    "consola_reto": "verde",
+    "consola_noche": "ambar",
+    "noche": "ambar",
+    "dato_nocturno": "ambar",
+    "pizarra_acrilica": "azul",
+    "consola_dato": "azul",
+}
+
+# Cada familia en la versión que se lee sobre fondo claro (las seis dan ≥4,5:1 sobre #F8FAFC con la
+# fórmula WCAG). Los hex de la Consola están elegidos para el negro: el oro #F59E0B da 2,05:1 sobre el
+# blanco hielo y el texto desaparece; el cian #0284C7 se queda en 3,91:1, por eso se baja a sky-700.
+ACENTO_CLARO: dict[str, str] = {
+    "rojo": "#B91C1C",
+    "cian": "#0369A1",
+    "azul": "#2563EB",
+    "morado": "#7E22CE",
+    "verde": "#15803D",
+    "ambar": "#B45309",
+}
+
+# Las palabras cortas que los guiones usan para nombrar la familia.
+_ALIAS_DE_FAMILIA: dict[str, str] = {
+    "error": "rojo",
+    "mito": "morado",
+    "morado": "morado",
+    "reto": "verde",
+    "verde": "verde",
+    "pasos": "cian",
+    "cian": "cian",
+    "azul": "azul",
+    "ambar": "ambar",
+    "oro": "ambar",
+}
+
+
+def familia_de_nombre(valor: str | None) -> str | None:
+    """La familia de color que dice un nombre: un estilo, un tema de la otra red o una palabra suelta."""
+    nombre = str(valor or "").strip().lower()
+    if not nombre:
+        return None
+    if nombre in FAMILIA_DE_ESTILO:
+        return FAMILIA_DE_ESTILO[nombre]
+    return _ALIAS_DE_FAMILIA.get(nombre)
+
+
+def acento_heredado(guion: Any, clave: str | None) -> str | None:
+    """El hex que el guion pide prestado, o ``None`` si le toca su propio color.
+
+    Pide prestado cuando ``portada: estilo:`` nombra una familia distinta de la del estilo del video:
+    un TikTok en ``pizarra_acrilica`` (azul) con ``estilo: ambar`` toma el ámbar del reel de su día.
+    """
+    pedida = familia_de_nombre(getattr(getattr(guion, "portada", None), "estilo", None))
+    if pedida is None or pedida == familia_de_nombre(clave):
+        return None
+    return ACENTO_CLARO.get(pedida)
+
 
 class EstiloSugerido(BaseModel):
     """Qué estilo lleva un video y por qué, en una frase que se le puede mostrar a una persona."""
@@ -436,9 +503,29 @@ def cargar_tema(identificador: str | None, marca: Marca) -> Tema:
     raise ErrorMotor(f"No existe el tema «{identificador}».", ayuda=f"Temas disponibles: {opciones}")
 
 
+def heredar_acento(tema: Tema, guion: Any, clave: str | None) -> Tema:
+    """El tema con el color de su pareja de Instagram, cuando el guion lo pide (§7.A).
+
+    Mueve el acento, el resaltado del subtítulo y las materias que el estilo traía igual que su acento:
+    eso es lo que se lee como «el color de la serie». Fondo, letras, marco y colores semánticos
+    (éxito, error, cuadrícula) siguen siendo los del estilo claro.
+    """
+    prestado = acento_heredado(guion, clave)
+    propio = tema.colores.acento.upper()
+    if prestado is None or prestado.upper() == propio:
+        return tema
+    copia = tema.model_copy(deep=True)
+    copia.colores = copia.colores.model_copy(update={"acento": prestado})
+    copia.subtitulos = copia.subtitulos.model_copy(update={"color_activo": prestado})
+    materias = copia.materias.model_dump()
+    copia.materias = copia.materias.model_copy(
+        update={m: prestado for m, v in materias.items() if v.upper() == propio}
+    )
+    return copia
+
+
 def guardar_tema(identificador: str, tema: Tema) -> Path:
     destino = temas_usuario_dir() / f"{id_tema(identificador)}.yaml"
-    destino.parent.mkdir(parents=True, exist_ok=True)
     datos = tema.model_dump(mode="json")
     destino.write_text(yaml.safe_dump(datos, allow_unicode=True, sort_keys=False), encoding="utf-8")
     return destino

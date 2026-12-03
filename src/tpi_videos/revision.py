@@ -54,6 +54,53 @@ _SIMBOLOS_PROBLEMATICOS = {
 _TERMINOS_SHADOWBAN = ("whatsapp", "link en bio", "link en la bio", "enlace en bio", "enlace en la bio")
 _TERMINOS_LIKE = ("dale like", "deja tu like", "dame un like", "deja un like", "tu me gusta", "deja tu me gusta")
 _HASHTAGS_PROHIBIDOS_2026 = {"fyp", "parati", "viral", "foryou", "paratii", "lentejas", "foryoupage"}
+_PATRON_TARIFA = re.compile(r"\$\s*\d{1,3}(?:\.\d{3}|k\b)|valor\s*:", re.IGNORECASE)
+_PATRON_TELEFONO = re.compile(r"\+56\s*\d")
+_PATRON_ARROBA_EXTERNA = re.compile(r"(?<!\w)@(?!tuprofeindustrial\b)[a-zA-Z0-9_.]{3,}", re.IGNORECASE)
+_TERMINOS_MARCA_PROHIBIDOS = (
+    "clases particulares",
+    "clases 1 a 1",
+    "tutorías 1 a 1",
+    "tutorias 1 a 1",
+    "civil industrial",
+)
+
+
+def _textos_publicos(guion: Guion) -> list[tuple[str, str]]:
+    """Textos visibles (no LaTeX) donde precios, teléfonos o términos prohibidos violan las reglas de marca."""
+    pares: list[tuple[str, str]] = [
+        ("título", guion.titulo),
+        ("gancho", guion.gancho.texto),
+        ("enunciado", guion.enunciado.texto),
+    ]
+    for i, paso in enumerate(guion.pasos, start=1):
+        sec = f"paso {i}"
+        if paso.nota:
+            pares.append((sec, paso.nota))
+        for d in paso.destacar:
+            pares.append((sec, d))
+    if guion.resultado.texto:
+        pares.append(("resultado", guion.resultado.texto))
+    if guion.verificacion and guion.verificacion.texto:
+        pares.append(("verificación", guion.verificacion.texto))
+    if guion.reto and guion.reto.texto:
+        pares.append(("reto", guion.reto.texto))
+    if guion.cierre and guion.cierre.texto:
+        pares.append(("cierre", guion.cierre.texto))
+    if guion.llamado:
+        pares.append(("llamado", guion.llamado))
+    if guion.portada:
+        for campo in ("badge", "titular", "pregunta", "alerta", "detalle", "pie"):
+            val = getattr(guion.portada, campo, None)
+            if val:
+                pares.append((f"portada.{campo}", val))
+    if guion.historias and guion.historias.encuesta:
+        enc = guion.historias.encuesta
+        for campo in ("badge", "titulo", "pregunta", "opcion_a", "opcion_b"):
+            val = getattr(enc, campo, None)
+            if val:
+                pares.append((f"historias.{campo}", val))
+    return pares
 
 
 def estimar_segundos(texto: str) -> float:
@@ -332,6 +379,65 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                         seccion,
                         f"Optimización Algorítmica (Regla #22): la voz pide likes («{term}»). "
                         "Pedir likes reduce un 60% la interacción en TikTok. Usa 'guarda este ejercicio', 'envíaselo a tu compañero' o una pregunta abierta.",
+                    )
+                )
+
+    # Guardián de marca y precios (Lección 41 y Regla #6): revisa voz + textos públicos (nunca tex LaTeX)
+    vistos_marca: set[tuple[str, str, str]] = set()
+    fuentes_marca = [(sec, sin_pausas(v)) for sec, v in voces] + _textos_publicos(guion)
+    for seccion, texto in fuentes_marca:
+        if not texto:
+            continue
+        m_tarifa = _PATRON_TARIFA.search(texto)
+        if m_tarifa:
+            clave = (seccion, "tarifa", m_tarifa.group(0).lower())
+            if clave not in vistos_marca:
+                vistos_marca.add(clave)
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Lección 41 (Cero precios públicos): detectado «{m_tarifa.group(0)}». "
+                        "Mueve tarifas exclusivamente a Capa 2 privada (DM/WhatsApp).",
+                    )
+                )
+        texto_bajo = texto.lower()
+        for term in _TERMINOS_MARCA_PROHIBIDOS:
+            if term in texto_bajo:
+                clave = (seccion, "marca", term)
+                if clave not in vistos_marca:
+                    vistos_marca.add(clave)
+                    avisos.append(
+                        Aviso(
+                            "advertencia",
+                            seccion,
+                            f"Regla de Marca: término prohibido «{term}». "
+                            "Usa únicamente «Tutorías personalizadas» e «Ingeniero Industrial».",
+                        )
+                    )
+        m_tel = _PATRON_TELEFONO.search(texto)
+        if m_tel:
+            clave = (seccion, "telefono", m_tel.group(0))
+            if clave not in vistos_marca:
+                vistos_marca.add(clave)
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        "Anti-Shadowban: detectado teléfono '+56...' en contenido público. "
+                        "Evita derivar tráfico fuera de la plataforma.",
+                    )
+                )
+        m_arroba = _PATRON_ARROBA_EXTERNA.search(texto)
+        if m_arroba:
+            clave = (seccion, "arroba", m_arroba.group(0).lower())
+            if clave not in vistos_marca:
+                vistos_marca.add(clave)
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Anti-Shadowban: mención externa «{m_arroba.group(0)}» distinta a @tuprofeindustrial.",
                     )
                 )
 

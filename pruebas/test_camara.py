@@ -27,11 +27,11 @@ def base(**extra):
 
 
 class CamaraDelGuionTest(unittest.TestCase):
-    def test_por_defecto_la_camara_se_mueve_suave(self):
-        self.assertEqual(Guion.model_validate(base()).camara, "suave")
+    def test_por_defecto_la_camara_es_quieta(self):
+        self.assertEqual(Guion.model_validate(base()).camara, "quieta")
 
-    def test_quieta_y_fuerte_se_pueden_elegir(self):
-        for modo in ("quieta", "fuerte"):
+    def test_suave_y_fuerte_se_pueden_elegir(self):
+        for modo in ("suave", "fuerte"):
             self.assertEqual(Guion.model_validate(base(camara=modo)).camara, modo)
 
     def test_un_modo_inventado_no_pasa(self):

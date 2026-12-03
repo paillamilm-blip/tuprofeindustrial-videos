@@ -104,8 +104,14 @@ ESCALAS: dict[str, dict[str, float]] = {
     "fuerte": {"paso": 0.80, "resultado": 0.68, "minima": 0.50, "base": 0.86},
 }
 
+# La salida del bloque anterior se apura dentro del mismo play de la entrada: si el dibujo viejo y el
+# nuevo se desvanecen a la vez, el cuadro queda con dos ejes y dos títulos pisándose. Es la fracción
+# del run_time en la que la salida ya terminó; no roba cuadros a la voz, solo reacomoda el fundido.
+SALIDA_ADELANTADA = 0.4
+
 
 HOLGURA_ANCHO = 0.12  # aire entre lo dibujado y el borde del cuadro cuando la cámara se acerca
+
 
 # El golpe: la cámara entra rápido, se pasa un poco del encuadre quieto y vuelve a él.
 # El margen es lo que entra de más que el borde seguro: dura un instante, no se queda.
@@ -756,6 +762,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         return tracker.duration * idx / max(len(texto), 1)
 
     def _con_pendientes(self, *animaciones: Animation, run_time: float) -> None:
+        saliendo = [a for a in self._pendientes if isinstance(a, FadeOut)]
+        for a in saliendo:
+            a.set_rate_func(lambda t: rate_functions.smooth(min(1.0, t / SALIDA_ADELANTADA)))
         todas = [*self._pendientes, *animaciones]
         self._pendientes = []
         if todas:
