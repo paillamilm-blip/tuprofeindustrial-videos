@@ -35,7 +35,7 @@ Los cambios de regla, signo o estado nunca deben ocurrir como un corte estático
 
 ## 4. Sincronización Léxica Dinámica Universal (`registrar_parte`)
 - Toda función de dibujo debe asociar sus piezas a palabras clave del lenguaje mediante `dib.registrar_parte("palabra", mob)`.
-- El motor (`_indicar_partes_del_dibujo`) detecta los *timestamps* de audio de la locución y resalta automáticamente (`Indicate` + micro-encuadre de cámara) la pieza visual exacta en el milisegundo en que se pronuncia.
+- El motor (`_indicar_partes_del_dibujo`) detecta los *timestamps* de audio de la locución y resalta automáticamente (`Indicate` / pulso suave sobre la pieza, sin paneo de cámara — Lección 42) la pieza visual exacta en el milisegundo en que se pronuncia.
 
 ---
 
@@ -60,17 +60,19 @@ Los cambios de regla, signo o estado nunca deben ocurrir como un corte estático
 El motor separa el **molde narrativo** del **tema visual** para maximizar el algoritmo de cada red social:
 
 ### A. TikTok (Top of Funnel — Alcance Masivo y Curiosidad en 20–30 s)
-- **Temas obligatorios:** `pizarra_acrilica` (datos, física/ingeniería real, molde `nadie_te_enseno`) o `cuaderno_del_profe` (hoja cuadriculada tipo apuntes, para moldes `mito_realidad`, `tres_errores` y `reto`).
-- **Regla de los primeros 0.5 s:** Portada ultra limpia en fondo blanco con **un solo foco visual gigante** (una ecuación o un dibujo claro + 2–3 palabras de alerta). Cero cajas recargadas ni flyers oscuros.
+- **Contenido ligado al reel del día:** el video de TikTok es un *«¿Sabías que…?»* del **mismo tema** del reel de Instagram, no un tema aparte. La idea se reconoce entre canales; lo que cambia es la profundidad (20–30 s, sin el desarrollo paso a paso).
+- **Temas obligatorios (fondo claro siempre):** `pizarra_acrilica` (datos, física/ingeniería real, molde `nadie_te_enseno`) o `cuaderno_del_profe` (hoja cuadriculada tipo apuntes, para moldes `mito_realidad`, `tres_errores` y `reto`; todavía no existe en `plantillas/temas/`, así que mientras no esté esos moldes salen con `pizarra_acrilica`).
+- **El color se hereda del reel de Instagram:** se pide en `portada: estilo:` con la familia del par (`ambar`, `morado`, `rojo`, `verde`, `cian`) y el motor lo aplica al **video y a la portada** a la vez (acento, materias y resaltado del subtítulo). Nunca se copian los hex de la Consola sobre blanco: el oro `#F59E0B` da 2,05:1 y desaparece. `ACENTO_CLARO` en `temas.py` guarda la versión legible de cada familia (todas ≥4,5:1 sobre `#F8FAFC`, medido en `pruebas/test_acento_heredado.py`). Sin `estilo:` pedido, la pieza sigue el color de su propio tema.
+- **Regla de los primeros 0.5 s:** Portada limpia en fondo claro con tres bloques grandes y legibles de lejos: pastilla de alerta, foco (la ecuación o el dibujo de la función) y **remate gigante**. Todo dentro del recorte 3:4 del perfil (filas 240 a 1680 de 1920): nada esencial por encima de la línea de corte y el `@` por debajo. Cero flyers oscuros, cero cajas recargadas.
 - **Línea editorial:** Errores algebraicos universales (estilo 13k vistas) y cápsulas rápidas de *«¿Sabías que...?»* aplicadas a la vida real (matemática, física e ingeniería cotidiana).
 - **Bio/Copy TikTok:** Prohibido poner números de WhatsApp o `@` de otras redes en la bio mientras la cuenta esté bajo 1.000 seguidores.
 
 ### B. Instagram Reels (Autoridad, Guardados y Conversión a Tutorías)
 - **Temas obligatorios:** Familia `consola_*` (`consola_pasos`, `consola_error`, `consola_mito`, `consola_reto`, `consola_noche` Blackprint).
-- **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 9 láminas con Slide 7 Formulario de Bolsillo, Slide 8 Acertijo y Slide 9 CTA por DM con palabra clave hacia **Tutorías Personalizadas** y **Programas ($100k / $600k)**.
+- **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 9 láminas con Slide 7 Formulario de Bolsillo, Slide 8 Acertijo y Slide 9 CTA por DM con palabra clave hacia **Tutorías Personalizadas** y **Programas de Nivelación e Intensivo de Ingeniería**.
 
 ---
 
 ## 8. Estándar Canónico de Animación y Paso a Paso (Lecciones 38 y 39)
-- **Marco TPI Intacto (Lección 38):** Mantener siempre tarjetas, bordes y marca (`ANCHO_UTIL = 7.6`); animar internamente con código de color sincronizado (ecuación ↔ dibujo), piezas físicas móviles y prueba-error visual.
-- **Paso a Paso Canónico (Lección 39):** En ejercicios de desarrollo (`consola_pasos` / `pizarra_acrilica`), mostrar fórmulas en **cascada vertical** (fórmula → reemplazo en color → resultado en caja verde), mantener el **diagrama superior fijo estampando resultados parciales**, usar etiqueta compacta de etapa y cerrar con **tarjeta de RESUMEN** para maximizar guardados.
+- **Marco TPI Intacto (Lección 38):** Mantener siempre tarjetas, bordes y marca (`ANCHO_UTIL = 7.6` en pizarra; `7.0` en hoja); animar internamente con código de color sincronizado (ecuación ↔ dibujo), piezas físicas móviles y prueba-error visual.
+- **Paso a Paso Canónico (Lección 39):** En ejercicios de desarrollo (`consola_pasos` / `pizarra_acrilica`), mostrar fórmulas en **cascada vertical** (fórmula → reemplazo en color → resultado en caja verde), mantener el **diagrama fijo en la franja inferior estampando resultados parciales**, usar etiqueta compacta de etapa y cerrar con **tarjeta de RESUMEN** para maximizar guardados.

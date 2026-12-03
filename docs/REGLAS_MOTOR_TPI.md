@@ -5,9 +5,9 @@
 ---
 
 ## 1. Reglas de Composición Geométrica y Layout (Pantalla)
-1. **Ancho Modular Único (`c.ANCHO_UTIL = 7.6`):**
-   - Ninguna tarjeta (Enunciado, Problema, Datos, Pasos, Gráficos, Resultado) puede tener un ancho diferente a `c.ANCHO_UTIL`.
-   - Queda estrictamente prohibido usar `scale_to_fit_height` sobre una tarjeta completa (esto encogía el ancho a 6.1 provocando cajas desalineadas). Si el texto es largo, solo se reescala el contenido interno (`contenido.scale_to_fit_height`), manteniendo el contorno exterior en 7.6 fijo.
+1. **Ancho Modular Único (`c.ANCHO_UTIL = 7.6` en pizarra / `7.0` en hoja):**
+   - Ninguna tarjeta (Enunciado, Problema, Datos, Pasos, Gráficos, Resultado) puede salirse del ancho modular definido para su soporte (`7.6` en pizarra; `7.0` en hoja).
+   - Queda estrictamente prohibido usar `scale_to_fit_height` sobre una tarjeta completa (esto encogía el ancho a 6.1 provocando cajas desalineadas). Si el texto es largo, solo se reescala el contenido interno (`contenido.scale_to_fit_height`), manteniendo el contorno exterior fijo.
 2. **Alineación Visual de Contornos:**
    - La tarjeta superior (Enunciado/Problema) y la tarjeta inferior (Soporte visual/3D) deben compartir exactamente los mismos márgenes laterales, radio de esquina (`0.28`) y grosor de borde (`2.5 px`).
 3. **Cero Superposiciones en Transición de Resultado:**
@@ -38,7 +38,7 @@
      b) **Origen, Transformación y Destino:** No se muestran vectores sueltos. Debe marcarse el punto de partida (ej. $+1$), el arco de transformación con su operación (ej. flecha curva $\times i \ [90^\circ]$), y el punto de llegada (ej. $+i$ y $-1$).
      c) **Cotas Multidimensionales en Magnitudes Derivadas:** Para áreas (2D) o volúmenes (3D), deben mostrarse todas las cotas que intervienen en la operación (ancho $100\text{ cm}$ y profundidad $100\text{ cm}$), nunca una cota solitaria.
      d) **Deducción Visible en la Figura:** La clave del paso debe estar rotulada en el cuerpo o plano (ej. en la cara superior: $\text{Área} = 100 \times 100 = 10.000\text{ cm}^2$; o $90^\circ + 90^\circ = 180^\circ \iff i^2 = -1$).
-     e) **Validación Mandatoria por Hoja de Contactos (Contact Sheet):** Todo video generado debe producir una hoja de contactos (grilla de 9 cuadros clave: gancho, enunciado, pasos, resultado, verificación, reto y cierre) exportada tanto en chat como en el Escritorio. Esto permite al creador y al sistema auditar de un solo vistazo la Prueba del Mudo, la estabilidad de las cajas de ancho 7.6, el contraste y la ausencia total de solapamientos antes de publicar.
+     e) **Validación por Hoja de Contactos (Contact Sheet):** Antes de publicar, se audita una hoja de contactos generada con `ffmpeg` sobre el MP4 final (grilla de cuadros clave: gancho, enunciado, pasos, resultado, reto y cierre) para comprobar de un solo vistazo la Prueba del Mudo, la estabilidad de las cajas, el contraste y la ausencia total de solapamientos.
 2. **Cero Fórmulas Desnudas:**
    - Todo ejercicio geométrico, físico o algebraico debe contar con soporte visual interactivo.
    - El dibujo debe demostrar la idea antes o durante la fórmula, nunca después de que el estudiante se perdió en el álgebra.
