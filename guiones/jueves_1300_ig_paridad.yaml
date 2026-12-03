@@ -1,0 +1,124 @@
+titulo: |-
+  Funciones #4:
+  Simetría y Paridad f(−x)
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: consola_pasos
+rotulo: PARIDAD
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Academic Focus.mp3"
+  outro: 2.0
+
+portada:
+  estilo: cian
+  badge: "FUNCIONES · PARIDAD"
+  titular: |-
+    EL ATAJO f(−x) QUE
+    AHORRA MEDIO EXAMEN
+  pregunta: "f(−x) = f(x)  vs  −f(x)"
+  alerta: "PAR vs IMPAR"
+  detalle: "Espejo en Y  |  Giro 180° en el origen"
+  pie: "Análisis preliminar paso a paso"
+
+gancho:
+  texto: "El atajo que ahorra medio examen"
+  voz: "¿Sabías que evaluar f de menos equis te ahorra la mitad del examen?"
+  tex: 'f(-x) = \text{¿?}'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**4 - 4*x**2"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-2.4, 2.4]
+    marcar: [-2.0, 0.0, 2.0]
+
+enunciado:
+  texto: "Evalúa f(−x) antes de tabular o integrar en [−a, a] para detectar simetría al instante."
+  voz: "Antes de tabular o integrar, reemplaza equis por menos equis y mira el plano."
+  destacar:
+    - "f(−x)"
+    - "simetría"
+
+pasos:
+  - nota: "1. Función PAR: f(−x) = f(x) (espejo en el eje Y)"
+    tex: '(-x)^4 - 4(-x)^2 = x^4 - 4x^2 = f(x)'
+    voz: "Si el signo desaparece, la función es par. El eje vertical actúa como espejo exacto."
+    destacar:
+      - 'f(x)'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**4 - 4*x**2"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-2.4, 2.4]
+      marcar: [-2.0, 0.0, 2.0]
+      movimiento: tangente
+      desde: -2.1
+      hasta: 2.1
+
+  - nota: "2. Función IMPAR: g(−x) = −g(x) (áreas opuestas = 0)"
+    tex: '(-x)^3 - 3(-x) = -(x^3 - 3x) = -g(x)'
+    voz: "Si sale un signo menos afuera, es impar. Su integral simétrica se cancela y da cero."
+    destacar:
+      - '-g(x)'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**3 - 3*x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "g(x)"
+      rango: [-2.2, 2.2]
+      marcar: [-1.0, 0.0, 1.0]
+      movimiento: area
+      desde: -1.73
+      hasta: 1.73
+
+  - nota: "3. Ojo: si mezcla par e impar, no es ninguna"
+    error: true
+    tex: 'h(x) = x^2 + x \implies h(-x) = x^2 - x'
+    voz: "Cuidado: al mezclar potencias pares e impares, la curva pierde toda simetría."
+    destacar:
+      - 'x^2 - x'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 + x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "h(x)"
+      rango: [-2.4, 2.0]
+      marcar: [-1.0, 0.0]
+
+resultado:
+  tex: 'f(-x) = f(x)\text{ (Par)} \;\mid\; f(-x) = -f(x)\text{ (Impar)}'
+  texto: "Un test de 10 segundos define espejo en Y o cancelación total al integrar."
+  voz: "En diez segundos sabes si reflejas la curva o si tu integral da cero."
+  destello: true
+
+resumen:
+  titulo: "TEST DE PARIDAD f(−x)"
+  voz: "Par refleja en el eje vertical; impar gira ciento ochenta grados."
+  duracion: 3.0
+  tarjetas:
+    - titulo: "FUNCIÓN PAR"
+      tex: 'f(-x) = f(x)'
+    - titulo: "FUNCIÓN IMPAR"
+      tex: 'f(-x) = -f(x)'
+
+reto:
+  texto: "Acertijo: ¿f(x) = x³ / (x² + 1) es Par, Impar o ninguna?"
+  voz: "Acertijo para ti: equis al cubo partido en equis cuadrado más uno, ¿es par o impar? Te leo."
+
+historias:
+  encuesta:
+    badge: "ATAJO FUNCIONES"
+    titulo: |-
+      ¿QUÉ ES f(x) = x³ / (x² + 1)?
+    pregunta: |-
+      Evalúa f(−x) en 10 segundos:
+      ¿qué simetría tiene esta curva?
+    opcion_a: "Función Impar (f(−x) = −f(x))"
+    opcion_b: "Función Par (espejo en Y)"

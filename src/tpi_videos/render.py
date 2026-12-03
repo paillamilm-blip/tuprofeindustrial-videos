@@ -358,6 +358,13 @@ def crear_video(
             from .subtitulos import desplazar_srt
 
             desplazar_srt(resultado.srt, resultado.duracion - antes)
+    # Hoja de contactos 3×3 automática para auditar la Prueba del Mudo sin ver todo el video (#7).
+    try:
+        from .postproduccion import crear_hoja_contactos
+
+        crear_hoja_contactos(final, carpeta / "hoja-contactos.jpg", duracion_s=resultado.duracion)
+    except Exception:
+        pass
     # Lo que el piso de lectura esperó, medido en la escena (0 en renders antiguos sin la clave).
     resultado.lectura = float(linea.get("silencio_de_lectura") or 0.0)
     resultado.segundos_proceso = time.time() - inicio

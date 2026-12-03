@@ -242,6 +242,51 @@ def extraer_cuadro(video: Path, segundos: float, destino: Path, ancho: int | Non
     return destino
 
 
+def crear_hoja_contactos(
+    video: Path,
+    destino: Path,
+    duracion_s: float | None = None,
+    cuadros: int = 9,
+    ancho_celda: int = 360,
+) -> Path | None:
+    """Genera una hoja de contactos 3×3 (Prueba del Mudo) a partir del MP4 final."""
+    import tempfile
+    from PIL import Image
+
+    if not video.exists() or cuadros <= 0:
+        return None
+    total = float(duracion_s) if duracion_s is not None else duracion(video)
+    if total <= 0.1:
+        return None
+    inicio = min(0.6, total * 0.05)
+    fin = max(inicio + 0.1, total - 0.6)
+    if cuadros == 1:
+        tiempos = [total / 2.0]
+    else:
+        paso = (fin - inicio) / (cuadros - 1)
+        tiempos = [inicio + i * paso for i in range(cuadros)]
+
+    cols = 3
+    rows = (cuadros + cols - 1) // cols
+    imagenes: list[Image.Image] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        for idx, seg in enumerate(tiempos):
+            p_cuadro = tmp_dir / f"c_{idx:02d}.jpg"
+            extraer_cuadro(video, seg, p_cuadro, ancho=ancho_celda)
+            with Image.open(p_cuadro) as im:
+                imagenes.append(im.convert("RGB"))
+    if not imagenes:
+        return None
+    w, h = imagenes[0].size
+    mosaico = Image.new("RGB", (w * cols, h * rows), (15, 23, 42))
+    for idx, im in enumerate(imagenes[: cols * rows]):
+        mosaico.paste(im, ((idx % cols) * w, (idx // cols) * h))
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    mosaico.save(destino, quality=88)
+    return destino
+
+
 def resolucion(video: Path) -> tuple[int, int]:
     import av
 

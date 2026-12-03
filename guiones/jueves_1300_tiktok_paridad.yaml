@@ -1,0 +1,81 @@
+titulo: |-
+  ¿Sabías que...?
+  El Test f(−x)
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: pizarra_acrilica
+rotulo: DATO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+portada:
+  estilo: cian
+  alerta: "¿SABÍAS QUE...?"
+  pregunta: "f(−x) = ±f(x)"
+  pie: "AHORRA MEDIO EXAMEN"
+
+gancho:
+  texto: "El test f(−x) que ahorra medio examen"
+  voz: "¿Sabías que evaluar f de menos equis te ahorra medio examen de cálculo?"
+  tex: 'f(-x) = f(x) \quad\text{vs}\quad -f(x)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**4 - 4*x**2"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-2.4, 2.4]
+    marcar: [-2.0, 0.0, 2.0]
+
+enunciado:
+  texto: "Mira la diferencia en segundos:"
+  voz: "Mira en el plano cómo cambia todo."
+  destacar:
+    - "en segundos"
+
+pasos:
+  - nota: "1. PAR: f(−x) = f(x) ⇒ espejo en eje Y"
+    tex: 'f(x) = x^4 - 4x^2 \implies \text{Par}'
+    voz: "Si el signo muere, es par: analizas la mitad derecha y reflejas."
+    destacar:
+      - 'Par'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**4 - 4*x**2"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-2.4, 2.4]
+      marcar: [-2.0, 0.0, 2.0]
+      movimiento: tangente
+      desde: -2.1
+      hasta: 2.1
+
+  - nota: "2. IMPAR: g(−x) = −g(x) ⇒ integral en [−a, a] = 0"
+    tex: 'g(x) = x^3 - 3x \implies \int_{-a}^{a} g = 0'
+    voz: "Si sale el menos afuera, es impar: las áreas opuestas se anulan y dan cero."
+    destacar:
+      - '0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**3 - 3*x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "g(x)"
+      rango: [-2.2, 2.2]
+      marcar: [-1.0, 0.0, 1.0]
+      movimiento: area
+      desde: -1.73
+      hasta: 1.73
+
+resultado:
+  tex: 'f(-x) \implies \text{Espejo o Cero al instante}'
+  voz: "Diez segundos que salvan tu certamen."
+  destello: true
+
+reto:
+  texto: "¿Qué es f(x) = x³ / (x² + 1): Par, Impar o ninguna?"
+  voz: "Tu turno: equis al cubo sobre equis cuadrado más uno, ¿par o impar? Te leo."
