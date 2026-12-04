@@ -40,6 +40,7 @@ from manim import (
     UP,
     UR,
     Animation,
+    Arrow,
     Circumscribe,
     Create,
     Dot,
@@ -54,6 +55,7 @@ from manim import (
     MovingCameraScene,
     Polygon,
     Rotate,
+    Paragraph,
     Rectangle,
     RoundedRectangle,
     SurroundingRectangle,
@@ -85,7 +87,7 @@ from . import dibujos as d
 from .config import Marca
 from .continuidad import cambia_de_tipo, campos_del_visual, emparejar, repartir_salida, sigue
 from .errores import ErrorMotor
-from .guion import Bloque, Guion
+from .guion import SEGUNDOS_CUENTA_ATRAS, Bloque, Guion, Reto
 from .pausas import sin_pausas
 from .rodaje import rodaje_de_guion
 from .revision import PISO_LECTURA, espera_de_lectura, piso_adaptativo
@@ -592,6 +594,17 @@ def ancla_del_enunciado(pasos: Any, gancho: Any) -> Any:
         if visual is not None:
             return visual
     return getattr(gancho, "visual", None)
+
+
+def ancla_en_arranque(dibujo) -> None:
+    """La miniatura del panel se ve terminada; el ancla de la intro se ve planteada.
+
+    ``dibujar_visual`` deja la pose final a propósito, así la tarjeta del panel muestra el resultado.
+    En el enunciado eso es un spoiler: una carrera aparecería con las dos bolas abajo y el veredicto
+    escrito antes de que alguien la corra. Un dibujo sin reloj físico no tiene «final» que esconder.
+    """
+    if dibujo.vivo is not None and dibujo.fisico:
+        dibujo.vivo(0.0)
 
 
 def gramatica_de(tema, n_pasos: int) -> tuple[VGroup | None, VGroup | None]:
@@ -1418,6 +1431,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             hoja = self.tema.marco == "hoja"
             papel = self.tema.hoja.color if hoja else self.col.panel
             dibujo = d.dibujar_visual(ancla, self.col, c.ANCHO_UTIL, alto_a, papel)
+            ancla_en_arranque(dibujo)
             dibujo.place(0, centro_a)
             c.ajustar_a_zona(dibujo.mobs, alto=alto_a, ancho=c.ANCHO_UTIL, centro_y=centro_a)
             ancla_mobs = dibujo.mobs
@@ -2560,7 +2574,147 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         salen = [m for m in self.mobjects if id(m) not in quedan]
         return [FadeOut(Group(*salen))] if salen else []  # Group: la escena puede tener no-vectoriales
 
+    def _reto_tiktok(self) -> None:
+        reto = self.guion.reto
+        if reto.mito is not None:
+            self._reto_con_mito(reto)
+            return
+        etiqueta = c.texto("AHORA TÚ", 22, HEAVY, self.col.acento)
+        pregunta = c.parrafo(reto.texto, 34, SEMIBOLD, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.8)
+        contenido = VGroup(etiqueta, pregunta).arrange(DOWN, buff=0.18)
+        c.ajustar_a_zona(contenido, alto=0.95, ancho=c.ANCHO_UTIL - 0.8, centro_y=0)
+        tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.acento, alto_fijo=1.6)
+        tarjeta.move_to([0, c.Y_TITULO - tarjeta.height / 2, 0])
+
+        signo = c.texto("?", 90, HEAVY, self.col.acento)
+        flecha = Arrow(LEFT * 1.3, RIGHT * 0.1, color=self.col.acento, buff=0)
+        tapa = VGroup(flecha, signo).arrange(RIGHT, buff=0.3)
+        c.ajustar_a_zona(tapa, alto=0.8, ancho=c.ANCHO_UTIL - 0.8, centro_y=0)
+        caja = c.tarjeta(tapa, c.ANCHO_UTIL, self.col.panel, self.col.acento, alto_fijo=1.1)
+        caja.move_to([0, 0.25, 0])
+        tapa.move_to(caja[0][1].get_center())
+
+        dibujo = None
+        if reto.visual is not None:
+            techo = tarjeta.get_bottom()[1] - 0.2
+            piso = caja.get_top()[1] + 0.2
+            alto = techo - piso
+            papel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+            dibujo = d.dibujar_visual(reto.visual, self.col, c.ANCHO_UTIL, alto, papel)
+            dibujo.place(0, (techo + piso) / 2)
+            c.ajustar_a_zona(dibujo.mobs, alto=alto, ancho=c.ANCHO_UTIL, centro_y=(techo + piso) / 2)
+
+        with self.hablar(reto.voz_final, "reto"):
+            self.play(*self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35)
+            self.play(FadeIn(tarjeta), FadeIn(caja[0]), FadeIn(tapa),
+                      *([FadeIn(dibujo.mobs)] if dibujo else []), run_time=0.45)
+
+        base, reloj = self._barra_de_cuenta()
+
+        respuesta = c.parrafo(reto.respuesta.texto, 36, HEAVY, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.8)
+        c.ajustar_a_zona(respuesta, alto=0.8, ancho=c.ANCHO_UTIL - 0.8, centro_y=caja[0][1].get_y())
+        with self.hablar(reto.respuesta.voz_final, "respuesta del reto"):
+            self.play(FadeOut(tapa), FadeIn(respuesta), run_time=0.35)
+        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"] - 0.35)
+        if espera > 0:
+            self.wait(espera)
+
+    def _barra_de_cuenta(self) -> tuple[Rectangle, VGroup]:
+        """El reloj de cinco segundos que corre solo, sin voz, encima de los subtítulos."""
+        ancho = c.ANCHO_UTIL - 1.3
+        base = Rectangle(width=ancho, height=0.16).set_fill(self.col.acento, 0.2).set_stroke(width=0)
+        base.move_to([-0.65, Y_SOBRE_SUBTITULOS + 0.38, 0])
+        barra = base.copy().set_fill(self.col.acento, 1)
+        numeros = [c.texto(f"{i} s", 28, HEAVY, self.col.acento) for i in range(6)]
+        for numero in numeros:
+            numero.move_to([c.ANCHO_UTIL / 2 - 0.4, base.get_y(), 0])
+        numero = numeros[5].copy()
+        reloj = VGroup(barra, numero)
+        self.add(base, reloj)
+
+        def contar(mob: VGroup, alpha: float) -> None:
+            restante = max(0.0, 1.0 - alpha)
+            mob[0].become(base.copy().set_fill(self.col.acento, 1 if restante else 0)
+                          .stretch_to_fit_width(max(0.0001, ancho * restante)).align_to(base, LEFT))
+            mob[1].become(numeros[math.ceil(SEGUNDOS_CUENTA_ATRAS * restante)])
+
+        inicio = self.renderer.time
+        self.play(UpdateFromAlphaFunc(reloj, contar), run_time=SEGUNDOS_CUENTA_ATRAS,
+                  rate_func=rate_functions.linear)
+        self.cuenta_atras = {"inicio": round(inicio, 3), "fin": round(self.renderer.time, 3)}
+        return base, reloj
+
+    def _casillero_del_reto(self, rotulo: str, color: str, cuerpo: Paragraph) -> VGroup:
+        """Un casillero del tablero MITO/REALIDAD: su rótulo arriba y la fórmula escrita debajo.
+
+        Va quieto en el plano: el acertijo de TikTok no acerca la cámara, la gente tiene que ver
+        el dibujo entero mientras cuenta."""
+        etiqueta = c.texto(rotulo, c.TAM_ETIQUETA + 2, ULTRABOLD, color)
+        c.ajustar_a_zona(cuerpo, alto=0.62, ancho=c.ANCHO_UTIL - 1.2, centro_y=0)
+        contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.14)
+        return c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, color, alto_fijo=1.2)
+
+    def _reto_con_mito(self, reto: Reto) -> None:
+        """El acertijo de TikTok con su trampa delante: MITO tachado arriba, REALIDAD revelada abajo.
+
+        Es el mismo tablero de «Mito vs realidad», pero quieto en el plano: la cuenta atrás ya mueve
+        la pantalla. Todo se ancla desde la barra del reloj hacia arriba (lo que no se puede tapar),
+        y el dibujo se come lo que queda entre la pregunta y el casillero del mito."""
+        pregunta = c.parrafo(reto.texto, 34, HEAVY, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.6)
+        c.ajustar_a_zona(pregunta, alto=1.15, ancho=c.ANCHO_UTIL - 0.6, centro_y=0)
+        pregunta.move_to([0, c.Y_TITULO - pregunta.height / 2 - 0.05, 0])
+
+        trampa = c.parrafo(reto.mito.texto, 34, HEAVY, self.col.error, ancho_max=c.ANCHO_UTIL - 1.2)
+        respuesta = c.parrafo(reto.respuesta.texto, 34, HEAVY, self.col.exito, ancho_max=c.ANCHO_UTIL - 1.2)
+        casillero_mito = self._casillero_del_reto("MITO", self.col.error, trampa)
+        casillero_real = self._casillero_del_reto("REALIDAD", self.col.exito, respuesta)
+        etiqueta_mito = casillero_mito[1][0]
+        etiqueta_real = casillero_real[1][0]
+        pila = VGroup(casillero_mito, casillero_real).arrange(DOWN, buff=0.18)
+        piso_pila = Y_SOBRE_SUBTITULOS + 0.38 + 0.08 + 0.14  # encima de la barra, con su aire
+        pila.move_to([0, piso_pila + pila.height / 2, 0])
+
+        # El hueco de la realidad aguanta con su interrogante hasta que la cuenta llega a cero.
+        signo = c.texto("?", 72, HEAVY, self.col.exito)
+        c.ajustar_a_zona(signo, alto=0.52, ancho=c.ANCHO_UTIL - 1.0, centro_y=respuesta.get_y())
+        casillero_real[1].remove(respuesta)  # no se agrega a la escena todavía
+        casillero_real[1].add(signo)
+
+        techo = pregunta.get_bottom()[1] - 0.2
+        dibujo = None
+        if reto.visual is not None:
+            piso = casillero_mito.get_top()[1] + 0.15
+            alto = techo - piso
+            papel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+            dibujo = d.dibujar_visual(reto.visual, self.col, c.ANCHO_UTIL, alto, papel)
+            dibujo.place(0, (techo + piso) / 2)
+            c.ajustar_a_zona(dibujo.mobs, alto=alto, ancho=c.ANCHO_UTIL, centro_y=(techo + piso) / 2)
+
+        with self.hablar(reto.voz_final, "reto"):
+            self.play(*self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35)
+            self.play(FadeIn(pregunta), FadeIn(casillero_mito[0]), FadeIn(etiqueta_mito),
+                      FadeIn(casillero_real), *([FadeIn(dibujo.mobs)] if dibujo else []), run_time=0.45)
+
+        with self.hablar(reto.mito.voz_final, "mito del reto"):
+            self.play(FadeIn(trampa, shift=DOWN * 0.08), run_time=0.4)
+
+        base, _ = self._barra_de_cuenta()
+        tacha = c.tacha_de(trampa, self.col.error)
+        self.mito_realidad = {
+            "pregunta": pregunta, "mito": casillero_mito, "realidad": casillero_real,
+            "barra": base, "tacha": tacha, "etiqueta_mito": etiqueta_mito,
+            "etiqueta_real": etiqueta_real, "respuesta": respuesta,
+        }
+        with self.hablar(reto.respuesta.voz_final, "respuesta del reto"):
+            self.play(FadeOut(signo), Create(tacha), FadeIn(respuesta), run_time=0.4)
+        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"] - 0.4)
+        if espera > 0:
+            self.wait(espera)
+
     def _reto(self) -> None:
+        if self.guion.red == "tiktok":
+            self._reto_tiktok()
+            return
         reto = self.guion.reto
         etiqueta = c.texto("AHORA TÚ", 26, HEAVY, self.col.acento)
         cuerpo = c.parrafo(
@@ -2650,6 +2804,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             "silencio_de_lectura": round(float(self.silencio_de_lectura), 2),
         }
         # Solo para guiones que deciden algo propio: los renders heredados no reciben campos vacíos.
+        if getattr(self, "cuenta_atras", None) is not None:
+            datos["cuenta_atras"] = self.cuenta_atras
         if self.guion.contenido is not None:
             datos["contenido"] = self.guion.contenido.model_dump()
         if self.op.didactica is not None:

@@ -94,6 +94,7 @@ class PasoIA(BaseModel):
         "poligono",
         "proyectil",
         "optimizacion_en_vivo",
+        "carrera_ab",
         "circulo",
         "solido",
         "solido3d",
@@ -126,7 +127,7 @@ class PasoIA(BaseModel):
         default="",
         description=(
             'Dibujo de este paso: "", "grafico", "fuerzas", "circuito", "poligono", "proyectil", '
-            '"optimizacion_en_vivo", '
+            '"optimizacion_en_vivo", "carrera_ab", '
             '"circulo", "solido", "solido3d", "venn", "recta", "probabilidad", "torta", "barras", "onda", '
             '"energia", "optica", "pendulo", "resorte", "escala", "polea", "tanque", "viga", "cercha", '
             '"bloques", '
@@ -228,7 +229,25 @@ class PasoIA(BaseModel):
         default="", description='Con dibujo="solido" o "solido3d": el radio con su unidad, ej. "3 cm"'
     )
     altura: str = Field(
-        default="", description='Con dibujo="solido" o "solido3d": la altura con su unidad, ej. "5 cm"'
+        default="",
+        description=(
+            'Con dibujo="solido" o "solido3d": la altura con su unidad, ej. "5 cm"; '
+            'con dibujo="carrera_ab": desde qué altura se sueltan los dos cuerpos, ej. "20 m"'
+        ),
+    )
+    rivales: list[str] = Field(
+        default_factory=list,
+        description=(
+            'Con dibujo="carrera_ab": LOS DOS que caen, con lo que se lee en pantalla, '
+            'ej. ["5 kg", "2 kg"] o ["pluma", "martillo"]'
+        ),
+    )
+    mito: str = Field(
+        default="",
+        description=(
+            'Con dibujo="carrera_ab": la creencia que el video desmiente, en lo que se lee, '
+            'ej. "el de 5 kg llega antes". Es lo que se atenúa al cerrar, nunca uno de los cuerpos'
+        ),
     )
     vista: Literal["", "frente", "piso", "ala", "axonometrica"] = Field(
         default="",
@@ -441,7 +460,7 @@ class PasoIA(BaseModel):
             'con "grafico" y movimiento="tangente", "pendiente"; con movimiento="area", "area"; '
             'con "tolva", "volumen" o "chapa"; con "tuberia", "seccion" o "material"; '
             'con "eje", "volumen" o "largo"; con "calor", "centro" o "isotermas"; con "flujo", "esfuerzo"; '
-            'con "recta", "torta", "barras", "energia", "optica" u "optimizacion_en_vivo" va vacío'
+            'con "recta", "torta", "barras", "energia", "optica", "carrera_ab" u "optimizacion_en_vivo" va vacío'
         ),
     )
 
@@ -968,6 +987,7 @@ _DIBUJOS = {
     "poligono": "poligono_regular",
     "proyectil": "proyectil",
     "optimizacion_en_vivo": "optimizacion_en_vivo",
+    "carrera_ab": "carrera_ab",
     "circulo": "circulo_trig",
     # Toda figura geométrica sale con volumen: el sólido plano se promociona al cuerpo 3D (caras,
     # luz y relieve) en vez de dibujarse como un contorno de alambre.
@@ -1071,6 +1091,12 @@ def _visual(p: PasoIA) -> dict[str, Any] | None:
             visual["primer_angulo"] = float(p.primer_angulo)
         if p.paso_grados is not None:
             visual["paso_grados"] = float(p.paso_grados)
+    elif tipo == "carrera_ab":
+        if p.altura:
+            visual["altura"] = _texto(p.altura)
+        visual["rivales"] = [r.strip() for r in p.rivales if r.strip()]
+        if p.mito.strip():
+            visual["mito"] = _texto(p.mito)
     elif tipo == "circulo_trig":
         if p.angulo:
             visual["angulo"] = float(p.angulo)

@@ -61,6 +61,7 @@ from .visuales import (
     analizar_barras,
     analizar_bloques,
     analizar_busqueda,
+    analizar_carrera,
     analizar_cercha,
     analizar_eje,
     analizar_energia,
@@ -214,6 +215,7 @@ class Visual(_Base):
         "triangulo_rectangulo",
         "proyectil",
         "optimizacion_en_vivo",
+        "carrera_ab",
         "circulo_trig",
         "solido",
         "solido_3d",
@@ -280,6 +282,10 @@ class Visual(_Base):
     blanco: float | None = None  # a dónde hay que llegar, en los metros del tiro
     primer_angulo: float | None = None  # por dónde empieza a probar
     paso_grados: float | None = None  # de cuántos grados en cuántos; vacío = de a 1°
+
+    # carrera_ab (la altura es la de «desde dónde se sueltan», con su unidad: '20 m')
+    rivales: list[str] = []  # los dos letreros de la pista, ej. ['5 kg', '2 kg']
+    mito: str | None = None  # la creencia que se prueba, ej. 'llega antes el de 5 kg'
 
     # poligono_regular
     lados: int | None = None  # de 3 a 8
@@ -636,6 +642,12 @@ class Visual(_Base):
             if self.paso_grados is not None and not self.paso_grados > 0:
                 raise ValueError(f"paso_grados tiene que ser mayor que cero, y dice {self.paso_grados}")
             self.busqueda()  # si el blanco no se llega, el aviso dice el techo real antes de renderizar
+        elif self.tipo == "carrera_ab":
+            if not (self.altura or "").strip():
+                raise ValueError("una carrera necesita la altura de la que se sueltan, ej. altura: '20 m'")
+            if not [r for r in self.rivales if r.strip()]:
+                raise ValueError("una carrera necesita dos rivales, ej. rivales: ['5 kg', '2 kg']")
+            self.carrera()  # valida unidad, cantidad de rivales y deja el tiempo real listo
         elif self.tipo == "circulo_trig":
             if self.angulo is None:
                 raise ValueError("un círculo trigonométrico necesita su ángulo en grados, ej. angulo: 30")
@@ -990,6 +1002,12 @@ class Visual(_Base):
         return analizar_busqueda(
             self.velocidad or "", self.blanco or 0.0, self.primer_angulo or 0.0, self.paso_grados
         )
+
+    def carrera(self):
+        """La carrera ya resuelta (su tiempo real de caída y sus dos letreros). Sólo en «carrera_ab»."""
+        if self.tipo != "carrera_ab":
+            raise ValueError(f"«{self.tipo}» no es una carrera")
+        return analizar_carrera(self.altura or "", self.rivales, mito=self.mito)
 
     def angulo_trig(self):
         """El ángulo resuelto en el círculo (seno, coseno, tangente y cuadrante)."""
@@ -1394,8 +1412,19 @@ class MusicaGuion(_Base):
     outro: float = Field(default=2.0, ge=0.0, le=6.0)
 
 
+SEGUNDOS_CUENTA_ATRAS = 5.0
+
+
+class Reto(Bloque):
+    visual: Visual | None = None
+    # La trampa que se escribe y se tacha en el mismo acertijo (el lenguaje de «Mito vs realidad»).
+    mito: _ConTexto | None = None
+    respuesta: _ConTexto | None = None
+
+
 class Guion(_Base):
     titulo: str = Field(min_length=1)
+    red: Literal["instagram", "tiktok"] | None = None
     musica: MusicaGuion | None = None  # pista propia de este video (se ajusta sola al largo)
     materia: Literal["matematica", "fisica", "ingenieria"]
     nivel: str | None = None
@@ -1415,7 +1444,7 @@ class Guion(_Base):
     resultado: Resultado
     verificacion: Bloque | None = None
     resumen: Resumen | None = None
-    reto: Bloque | None = None
+    reto: Reto | None = None
     cierre: Bloque | None = None
     # El llamado a la acción del TEXTO de la publicación (no se dice en el video): «¿Tú también lo
     # creías? Cuéntame 👇». Vacío = el de siempre del kit.
@@ -1426,6 +1455,15 @@ class Guion(_Base):
     # Qué enseña (dato, mito, error, ejercicio) y con qué herramientas; los dos opcionales.
     contenido: Contenido | None = None
     recursos: RecursosDidacticos | None = None
+
+    @model_validator(mode="after")
+    def _respuesta_del_reto(self) -> Guion:
+        if self.reto is not None:
+            if self.red == "tiktok" and self.reto.respuesta is None:
+                raise ValueError("El reto de TikTok necesita respuesta para revelarla tras la cuenta atrás.")
+            if self.red != "tiktok" and (self.reto.respuesta or self.reto.visual or self.reto.mito):
+                raise ValueError("El visual, el mito y la respuesta del reto requieren red: tiktok.")
+        return self
 
     @model_validator(mode="after")
     def _resultado_visible(self) -> Guion:
@@ -1530,6 +1568,10 @@ class Guion(_Base):
             voces.append(("resumen", self.resumen.voz))
         if self.reto:
             voces.append(("reto", self.reto.voz_final))
+            if self.red == "tiktok" and self.reto.mito:
+                voces.append(("mito del reto", self.reto.mito.voz_final))
+            if self.red == "tiktok" and self.reto.respuesta:
+                voces.append(("respuesta del reto", self.reto.respuesta.voz_final))
         voces.append(("cierre", self.cierre.voz_final if self.cierre else cierre_por_defecto))
         return voces
 
@@ -1949,6 +1991,11 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
         campos.append(("primer_angulo", _numero(v["primer_angulo"])))
         if v.get("paso_grados") is not None:
             campos.append(("paso_grados", _numero(v["paso_grados"])))
+    elif tipo == "carrera_ab":
+        campos.append(("altura", _simples(v["altura"])))
+        campos.append(("rivales", "[" + ", ".join(_simples(r) for r in v["rivales"]) + "]"))
+        if v.get("mito"):
+            campos.append(("mito", _simples(v["mito"])))
     elif tipo == "perfil_flujo":
         campos.append(("flujo", v.get("flujo") or ""))
         for clave in ("velocidad", "separacion"):
@@ -1983,6 +2030,8 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"nivel: {_dobles(guion['nivel'])}")
     if guion.get("carrera"):
         lineas.append(f"carrera: {guion['carrera']}")
+    if guion.get("red"):
+        lineas.append(f"red: {guion['red']}")
     if guion.get("molde"):
         lineas.append(f"molde: {guion['molde']}")
     # Se omite solo cuando coincide con el default declarado: «suave» dejó de ser el default y el
@@ -2121,6 +2170,14 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
     for nombre in ("reto", "cierre"):
         if guion.get(nombre):
             bloque(nombre, guion[nombre])
+            for clave in ("mito", "respuesta"):
+                if nombre != "reto" or not (campo := guion[nombre].get(clave)):
+                    continue
+                if isinstance(campo, str):
+                    campo = {"texto": campo}
+                lineas += [f"  {clave}:", f"    texto: {_dobles(campo['texto'])}"]
+                if campo.get("voz"):
+                    lineas.append(f"    voz: {_dobles(campo['voz'])}")
     if str(guion.get("llamado") or "").strip():
         llamado = _dobles(str(guion["llamado"]).strip())
         lineas += ["", f"llamado: {llamado}  # el cierre del texto de la publicación"]

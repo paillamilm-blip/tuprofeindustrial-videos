@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from .acompanar import PasoParaRevisar, faltas_de_acompanamiento
-from .guion import Guion, Visual
+from .guion import SEGUNDOS_CUENTA_ATRAS, Guion, Visual
 from .pausas import segundos_de_pausa, sin_pausas
 from .visuales import (
     SEGUNDOS_INTENTO,
@@ -85,6 +85,10 @@ def _textos_publicos(guion: Guion) -> list[tuple[str, str]]:
         pares.append(("verificación", guion.verificacion.texto))
     if guion.reto and guion.reto.texto:
         pares.append(("reto", guion.reto.texto))
+        if guion.reto.mito:
+            pares.append(("mito del reto", guion.reto.mito.texto))
+        if guion.reto.respuesta:
+            pares.append(("respuesta del reto", guion.reto.respuesta.texto))
     if guion.cierre and guion.cierre.texto:
         pares.append(("cierre", guion.cierre.texto))
     if guion.llamado:
@@ -160,6 +164,9 @@ def _duracion_de_movimiento(visual: Visual) -> float | None:
     if visual.tipo == "optimizacion_en_vivo":
         # Un intento cada medio segundo: la búsqueda dura lo que duran sus ángulos, no un número suelto.
         return len(visual.busqueda().intentos) * SEGUNDOS_INTENTO
+    if visual.tipo == "carrera_ab":
+        # La caída corre a su ritmo real (√(2h/g)): la voz del paso tiene que darle esos segundos.
+        return visual.carrera().tiempo
     return None
 
 
@@ -278,6 +285,8 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     avisos: list[Aviso] = []
     voces = guion.textos_de_voz(cierre_por_defecto)
     segundos = sum(estimar_segundos(t) for _, t in voces) + SEGUNDOS_ANIMACION_EXTRA
+    if guion.red == "tiktok" and guion.reto:
+        segundos += SEGUNDOS_CUENTA_ATRAS
     dibujos = [guion.gancho.visual, *(p.visual for p in guion.pasos)]
     segundos += sum(v.segundos for v in dibujos if v)  # el dibujo se mira un rato más
     palabras = sum(len(sin_pausas(t).split()) for _, t in voces)
@@ -299,7 +308,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                 "sugerencia", "duración", f"~{segundos:.0f} s está bien, pero bajo 100 s suele retener mejor."
             )
         )
-    elif segundos < 25:
+    elif segundos < (20 if guion.red == "tiktok" else 25):
         avisos.append(Aviso("sugerencia", "duración", f"~{segundos:.0f} s es muy corto; ¿falta algún paso?"))
 
     # El dibujo acompaña la explicación: en un ejercicio, el mismo dibujo en cada paso que se puede ver.
@@ -723,4 +732,8 @@ def _textos_visibles(guion: Guion) -> list[tuple[str, str]]:
         bloque = getattr(guion, campo)
         if bloque is not None:
             textos.append((seccion, bloque.texto))
+    if guion.reto and guion.reto.mito:
+        textos.append(("mito del reto", guion.reto.mito.texto))
+    if guion.reto and guion.reto.respuesta:
+        textos.append(("respuesta del reto", guion.reto.respuesta.texto))
     return textos

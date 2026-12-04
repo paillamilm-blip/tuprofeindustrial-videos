@@ -51,6 +51,7 @@ from .visuales import (
     AnguloTrig,
     Barras,
     Bloques,
+    Carrera,
     Cercha,
     Energia,
     Engranaje,
@@ -1761,6 +1762,195 @@ def optimizacion_en_vivo(
     _registrar_numero(dib, figura.blanco, parche_blanco)
     for angulo, arco in zip([i.angulo for i in intentos], arcos, strict=True):
         _registrar_numero(dib, angulo, arco)
+    return dib
+
+
+# ------------------------------------------------------------------------------------------
+# 5 ter · Carrera A/B: dos cuerpos sueltos desde la misma altura
+# ------------------------------------------------------------------------------------------
+
+
+def carrera_ab(
+    figura: Carrera, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF"
+) -> Dibujo:
+    """Dos carriles unidos por una regla: mientras caen, la regla se mantiene horizontal.
+
+    La pose no interpola entre dos dibujos, pregunta ``figura.altura_en`` cuadro a cuadro. Así la
+    igualdad de alturas no depende de que la animación dure lo justo: aunque la voz sea más corta y
+    el recorrido se corte, ningún cuadro muestra a una bola adelantada. Los dos radios son iguales a
+    propósito — si uno fuera más gordo, «tocan el suelo» dependería del tamaño y no de la caída.
+    """
+    x_a, x_b = -1.25, 1.25
+    y_suelo, y_tope = 0.0, 2.55
+    radio = 0.11
+    lado = 2.45
+    x_medida = -2.15
+    ancho_barra = 0.34
+    unidad = f" {figura.unidad}" if figura.unidad else ""
+
+    def centro_en(restante: float) -> float:
+        """Altura en pantalla de un cuerpo al que le quedan ``restante`` metros por caer."""
+        frac = min(max(restante / figura.altura, 0.0), 1.0)
+        return (y_suelo + radio) + (y_tope - y_suelo - radio) * frac
+
+    suelo = Line([-lado, y_suelo, 0.0], [lado, y_suelo, 0.0]).set_stroke(col.texto, 4)
+    salida = DashedLine([-lado, y_tope, 0.0], [lado, y_tope, 0.0], dash_length=0.10).set_stroke(col.tenue, 3)
+    carril_a, carril_b = [
+        Line([x, y_tope, 0.0], [x, y_suelo, 0.0]).set_stroke(col.tenue, 3.4, 0.45) for x in (x_a, x_b)
+    ]
+    # Lo caído, no la pista: cada barra nace arriba del todo y mide cero en el cuadro 0, así el tramo
+    # que falta por caer queda como la parte clara del carril.
+    barra_a = Rectangle(width=ancho_barra, height=0.02).set_fill(col.acento, 0.20).set_stroke(col.acento, 2.2, 0.45)
+    barra_b = barra_a.copy()
+    medida = DashedLine([x_medida, y_suelo, 0.0], [x_medida, y_tope, 0.0], dash_length=0.10).set_stroke(
+        col.acento, 3
+    )
+
+    rotulo_altura = _parche(c.texto(f"{_numero_latex(figura.altura)}{unidad}", 24, BOLD, col.acento), papel, 0.12)
+    rotulo_altura.move_to([x_medida, (y_suelo + y_tope) / 2.0, 0.0])
+    rotulo_meta = _parche(c.texto("META", 19, SEMIBOLD, col.tenue), papel, 0.10)
+    rotulo_meta.move_to([lado - 0.42, y_suelo + 0.34, 0.0])
+
+    fichas: list[tuple[Any, VGroup]] = []
+    for rival, x in zip(figura.rivales, (x_a, x_b), strict=True):
+        ficha = _parche(c.texto(rival.etiqueta, 25, BOLD, col.texto), papel, 0.14)
+        ficha.move_to([x, y_tope + 0.44, 0.0])
+        fichas.append((rival, ficha))
+
+    cuerpo_a = Dot(radius=radio).set_fill(col.acento, 1).set_stroke(width=0)
+    cuerpo_b = Dot(radius=radio).set_fill(col.acento, 1).set_stroke(width=0)
+    empate = Line([x_a, y_tope, 0.0], [x_b, y_tope, 0.0]).set_stroke(col.acento, 3.5, 0.9)
+
+    # El reloj se reescribe solo cuando cambia el número: Manim congela al empezar cada animación la
+    # lista de lo que pinta, así que un tiempo viejo sin apagar quedaría dibujado encima del nuevo.
+    # Va bajo su propia regla de altura, en el borde del pie: el resto de esa fila es de la creencia.
+    reloj = VGroup()
+    escrito: list[str] = [""]
+
+    def pinta_reloj(t: float, mapa: Callable[[np.ndarray], np.ndarray]) -> None:
+        texto = f"t = {_numero_de_a_voz(t)} s"
+        if texto == escrito[0]:
+            return
+        escrito[0] = texto
+        for viejo in reloj.submobjects:
+            viejo.set_opacity(0.0)
+        nuevo = c.texto(texto, 24, BOLD, col.texto)
+        nuevo.scale(_escala(mapa))
+        nuevo.move_to(mapa(np.array([x_medida, y_suelo - 0.45, 0.0])))
+        # La holgura del papel también va en la escala final: escrita a tamaño de diseño, cada
+        # reescritura asomaba el rótulo unos milímetros fuera de la franja que midió ``_encaje``.
+        reloj.submobjects = list(_parche(nuevo, papel, 0.14 * _escala(mapa)).submobjects)
+
+    remate = _parche(
+        c.texto(f"JUNTOS · {_numero_latex(figura.tiempo)} s", 26, BOLD, col.exito), papel, 0.16
+    )
+    remate.move_to([0.0, 1.25, 0.0])
+
+    # Lo que se desmiente es la creencia, no uno de los cuerpos: los dos llegan juntos y se quedan
+    # igual de visibles. El letrero del mito sí se apaga, y sólo al tocar el suelo.
+    chip_mito: VGroup | None = None
+    if figura.mito:
+        chip_mito = _parche(c.texto(f"✗ {figura.mito}", 22, BOLD, col.error, mayus=True), papel, 0.12)
+
+    todo = VGroup(
+        suelo,
+        salida,
+        carril_a,
+        carril_b,
+        medida,
+        rotulo_altura,
+        rotulo_meta,
+        *[ficha for _, ficha in fichas],
+        empate,
+        reloj,
+        remate,
+        barra_a,
+        barra_b,
+        cuerpo_a,
+        cuerpo_b,
+    )
+    if chip_mito is not None:
+        todo.add(chip_mito)
+
+    def pintar(p: float, mapa: Callable[[np.ndarray], np.ndarray]) -> None:
+        fraccion = min(max(p, 0.0), 1.0)
+        t = figura.tiempo * fraccion
+        y = centro_en(figura.altura_en(t))
+        llegaron = fraccion >= 1.0
+        pa = mapa(np.array([x_a, y, 0.0]))
+        pb = mapa(np.array([x_b, y, 0.0]))
+        cuerpo_a.move_to(pa)
+        cuerpo_b.move_to(pb)
+        # Las barras se redibujan con los puntos ya encajados, igual que la regla: un rectángulo
+        # estirado a altura cero se sale de su propio encuadre y mentiría sobre lo caído.
+        for barra, x in ((barra_a, x_a), (barra_b, x_b)):
+            cantos = [
+                mapa(np.array([x + dx, y_tope, 0.0]))
+                for dx in (-ancho_barra / 2.0, ancho_barra / 2.0)
+            ]
+            bases = [
+                mapa(np.array([x + dx, y, 0.0]))
+                for dx in (-ancho_barra / 2.0, ancho_barra / 2.0)
+            ]
+            barra.set_points_as_corners([cantos[0], bases[0], bases[1], cantos[1], cantos[0]])
+        # La regla se traza con los puntos ya encajados: una línea punteada re-posicionada dejaría
+        # sus guiones en el cuadro anterior, y el verde entra sólo al tocar, como en el resto del canal.
+        empate.set_points_as_corners([pa, pb])
+        color = col.exito if llegaron else col.acento
+        for cuerpo in (cuerpo_a, cuerpo_b):
+            cuerpo.set_fill(color, 1)
+        empate.set_stroke(color, 4.2 if llegaron else 3.5, 0.9)
+        pinta_reloj(t, mapa)
+        remate.set_opacity(1.0 if llegaron else 0.0)
+        if chip_mito is not None:
+            chip_mito.set_opacity(0.35 if llegaron else 1.0)
+
+    # El encaje mira los rótulos ya escritos: medidos después se salen de la franja y nunca se cuentan.
+    crudo: Callable[[np.ndarray], np.ndarray] = lambda punto: np.asarray(punto, dtype=float)
+    pintar(0.0, crudo)
+    if chip_mito is not None:
+        # El pie de la carrera se lee de izquierda a derecha: el reloj, bajo su propia regla de altura,
+        # y la creencia a su lado. El reloj se mide en su cuadro más ancho («t = 2,02 s», no «t = 0 s»)
+        # y el letrero se acomoda por su borde izquierdo: lo largo que sea lo decide el guion.
+        pintar(1.0, crudo)
+        borde = float(reloj.get_right()[0]) + 0.22
+        pintar(0.0, crudo)
+        chip_mito.move_to([borde + chip_mito.width / 2.0, y_suelo - 0.45, 0.0])
+    fijo, desplazamiento = _encaje(todo, ancho, alto)
+
+    def vivo(p: float) -> None:
+        pintar(p, fijo)
+
+    vivo(1.0)  # la miniatura del panel muestra el final de la carrera, no el arranque
+    dib = Dibujo(
+        mobs=todo,
+        trazo=[suelo, salida, medida],
+        aparece=[rotulo_altura, rotulo_meta, empate, carril_a, carril_b, *[ficha for _, ficha in fichas]],
+        vivo=vivo,
+        duracion=figura.tiempo,
+        fisico=True,
+        desplazamiento=desplazamiento,
+    )
+    if chip_mito is not None:
+        dib.aparece.append(chip_mito)
+        dib.registrar_parte("mito", chip_mito)
+    dib.registrar_parte("cuerpo_a", cuerpo_a)
+    dib.registrar_parte("cuerpo_b", cuerpo_b)
+    dib.registrar_parte("suelo", suelo)
+    dib.registrar_parte("salida", salida)
+    dib.registrar_parte("carril_a", carril_a)
+    dib.registrar_parte("carril_b", carril_b)
+    dib.registrar_parte("barra_a", barra_a)
+    dib.registrar_parte("barra_b", barra_b)
+    dib.registrar_parte("empate", empate)
+    dib.registrar_parte("reloj", reloj)
+    dib.registrar_parte("remate", remate)
+    dib.registrar_parte("altura", rotulo_altura)
+    _registrar_numero(dib, figura.altura, rotulo_altura)
+    for rival, ficha in fichas:
+        dib.registrar_parte(rival.etiqueta, ficha)
+        if rival.masa is not None:
+            _registrar_numero(dib, rival.masa, ficha)
     return dib
 
 
@@ -4466,6 +4656,8 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         return proyectil(visual.proyectil(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "optimizacion_en_vivo":
         return optimizacion_en_vivo(visual.busqueda(), col, ancho, alto, papel)
+    if visual.tipo == "carrera_ab":
+        return carrera_ab(visual.carrera(), col, ancho, alto, papel)
     if visual.tipo == "circulo_trig":
         return circulo_trig(visual.angulo_trig(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "solido":

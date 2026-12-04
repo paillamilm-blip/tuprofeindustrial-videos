@@ -88,6 +88,40 @@ class AnclaDeLaIntroTest(unittest.TestCase):
 
         self.assertIsNone(ancla_del_enunciado([self._paso(None)], self._paso(None)))
 
+    def test_un_dibujo_con_reloj_fisico_se_muestra_en_su_planteo(self):
+        """El ancla no puede adelantar la meta: una caída se muestra soltada, no llegada."""
+        from tpi_videos.dibujos import dibujar_visual
+        from tpi_videos.escena import ancla_en_arranque
+        from tpi_videos.guion import Visual
+        from tpi_videos.temas import ColoresTema
+
+        dib = dibujar_visual(
+            Visual.model_validate(
+                {"tipo": "carrera_ab", "altura": "20 m", "rivales": ["5 kg", "2 kg"]}
+            ),
+            ColoresTema(),
+            6.0,
+            3.2,
+        )
+        llegada = float(dib.partes["cuerpo_a"].get_center()[1])
+        ancla_en_arranque(dib)
+        self.assertGreater(
+            float(dib.partes["cuerpo_a"].get_center()[1]), llegada + 1.0, "el ancla sigue en la meta"
+        )
+        self.assertAlmostEqual(float(dib.partes["barra_a"].height), 0.0, places=3)
+
+    def test_un_dibujo_sin_reloj_fisico_no_se_mueve(self):
+        """Un sólido o un circuito no tienen «final» que esconder: el ancla los deja como están."""
+        from manim import Rectangle, VGroup
+
+        from tpi_videos.dibujos import Dibujo
+        from tpi_videos.escena import ancla_en_arranque
+
+        marcadas: list[float] = []
+        dib = Dibujo(mobs=VGroup(Rectangle()), vivo=lambda p: marcadas.append(p), fisico=False)
+        ancla_en_arranque(dib)
+        self.assertEqual(marcadas, [])
+
 
 class RepartoDeLaIntroTest(unittest.TestCase):
     """Con ancla, el texto va arriba y el dibujo abajo, los dos dentro de la zona segura."""

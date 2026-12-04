@@ -228,6 +228,7 @@ uno están en `src/tpi_videos/visuales.py` (`VISUALES`), y el panel los muestra 
 | `diagrama_fuerzas` | Diagrama de fuerzas | Física | cuerpo, vectores, angulo, descomponer |
 | `proyectil` | Tiro parabólico | Física | velocidad, angulo, anotar (alcance, altura_maxima, componentes, tiempo) |
 | `optimizacion_en_vivo` | Búsqueda en vivo del ángulo | Física | velocidad, blanco (metros, sin unidad), primer_angulo, paso_grados |
+| `carrera_ab` | Carrera de caída libre (2 cuerpos) | Física | altura (con unidad), rivales (los dos letreros, ej. "5 kg", "2 kg"), mito (opcional: la creencia que se atenúa al cerrar) |
 | `circuito` | Circuito | Física | fuente, arreglo, resistencias |
 | `onda` | Onda anotada | Física | amplitud, longitud_onda, periodo, anotar (frecuencia, velocidad: piden periodo) |
 | `energia` | Barras de energía | Física | categorias |

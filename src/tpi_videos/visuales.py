@@ -22,6 +22,7 @@ SEGUNDOS_VISUAL = {
     "triangulo_rectangulo": 3.0,
     "proyectil": 3.0,
     "optimizacion_en_vivo": 3.0,  # el armado es el suelo y el blanco; los arcos los pone el recorrido
+    "carrera_ab": 3.0,  # dos carriles, su meta y el reloj: hay que ver que llegan juntos
     "circulo_trig": 3.0,
     "solido": 3.0,
     "solido_3d": 3.2,  # el relieve se mira un poco más que la lámina
@@ -213,7 +214,9 @@ CAMPOS: dict[str, CampoVisual] = {
             (("cubo", "Cubo"), ("cilindro", "Cilindro"), ("cono", "Cono"), ("esfera", "Esfera")),
         ),
         CampoVisual("radio", "Radio", "texto", "3 cm"),
-        CampoVisual("altura", "Altura", "texto", "5 cm"),
+        CampoVisual("altura", "Altura", "texto", "5 cm   ·   20 m (la carrera)"),
+        CampoVisual("rivales", "Los dos que corren", "lista", "5 kg, 2 kg"),
+        CampoVisual("mito", "La creencia que pierde", "texto", "llega antes el de 5 kg"),
         CampoVisual(
             "vista",
             "La vista",
@@ -471,6 +474,17 @@ VISUALES: dict[str, TipoVisual] = {
             ("velocidad", "blanco", "primer_angulo", "paso_grados"),
             (),
             ejemplo={"velocidad": "24 m/s", "blanco": 55, "primer_angulo": 12},
+        ),
+        TipoVisual(
+            # Dos cuerpos sueltos desde la misma altura: el dibujo no ilustra la fórmula, es la prueba
+            # de que llegan juntos. La carrera es el argumento.
+            "carrera_ab",
+            "Carrera A/B",
+            "fisica",
+            "🏁",
+            ("altura", "rivales", "mito"),
+            (),
+            ejemplo={"altura": "20 m", "rivales": ["5 kg", "2 kg"]},
         ),
         TipoVisual(
             "circuito",
@@ -1230,6 +1244,71 @@ def analizar_proyectil(velocidad: str | None, angulo: float, gravedad: float = 9
         altura=vertical**2 / (2 * gravedad),
         horizontal=horizontal,
         vertical=vertical,
+    )
+
+
+@dataclass
+class Rival:
+    """Un cuerpo de la carrera: el letrero que se ve en pantalla y la masa que ese letrero nombra."""
+
+    etiqueta: str
+    masa: float | None  # None si el letrero no dice un número («pluma», «martillo»)
+
+
+@dataclass
+class Carrera:
+    """Dos cuerpos soltados desde la misma altura: la masa no entra en su tiempo de caída."""
+
+    altura: float  # en la unidad del guion, lo que se escribe en pantalla
+    unidad: str  # "m", "cm"…
+    tiempo: float  # s reales de caída
+    gravedad: float  # m/s²
+    rivales: list[Rival]
+    mito: str | None = None  # la creencia que se desmiente, ej. «el de 5 kg llega antes»
+
+    def altura_en(self, t: float) -> float:
+        """La altura que les queda a LOS DOS a los ``t`` segundos, en la unidad del guion."""
+        if t <= 0.0:
+            return self.altura
+        if t >= self.tiempo:
+            return 0.0
+        return self.altura * (1.0 - (t / self.tiempo) ** 2)
+
+
+def _masa_del_letrero(etiqueta: str) -> float | None:
+    """El número que el letrero nombra («5 kg» → 5,0); None si el nombre no dice ninguno."""
+    m = re.search(r"\d+(?:[.,]\d+)?", etiqueta)
+    return float(m.group().replace(",", ".")) if m else None
+
+
+def analizar_carrera(
+    altura: str | None, rivales: list[str], gravedad: float = 9.8, mito: str | None = None
+) -> Carrera:
+    """La caída libre del reel, resuelta: ``t = √(2h/g)``, sin masa en la fórmula.
+
+    La unidad del guion es la que se dibuja; los segundos salen de pasarla a metros, así «120 cm»
+    tarda lo que tarda 1,2 m y no 120 segundos.
+    """
+    valor, unidad = _medida_solido(altura, "altura de la carrera")
+    clave = unidad.strip().lower()
+    if clave not in _LONGITUD_EN_METROS:
+        raise ValueError(
+            f"la altura de la carrera tiene que ser una distancia, ej. «20 m», y leí «{altura}»"
+        )
+    metros = valor * _LONGITUD_EN_METROS[clave]
+    nombres = [str(r).strip() for r in rivales if str(r).strip()]
+    if len(nombres) != 2:
+        raise ValueError(
+            f"una carrera necesita exactamente dos rivales, ej. ['5 kg', '2 kg'], y leí {len(nombres)}"
+        )
+    rivales_resueltos = [Rival(etiqueta=n, masa=_masa_del_letrero(n)) for n in nombres]
+    return Carrera(
+        altura=valor,
+        unidad=unidad.strip(),
+        tiempo=math.sqrt(2.0 * metros / gravedad),
+        gravedad=gravedad,
+        rivales=rivales_resueltos,
+        mito=(mito or "").strip() or None,
     )
 
 
