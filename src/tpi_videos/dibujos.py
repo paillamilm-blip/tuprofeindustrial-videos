@@ -1681,7 +1681,9 @@ def optimizacion_en_vivo(
         # lo que pinta al empezar cada animación y los seguiría dibujando encima del valor nuevo.
         for viejo in grupo.submobjects:
             viejo.set_opacity(0.0)
-        grupo.submobjects = list(_parche(nuevo, papel, 0.14).submobjects)
+        # La holgura del papel va en la escala final: escrita a tamaño de diseño, cada reescritura
+        # pasaba el borde que midió ``_encaje`` (en Ubuntu, cuaderno_del_profe se pasaba por 0,0003).
+        grupo.submobjects = list(_parche(nuevo, papel, 0.14 * _escala(mapa)).submobjects)
 
     todo = VGroup(
         suelo,
