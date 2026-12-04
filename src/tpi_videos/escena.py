@@ -87,7 +87,7 @@ from . import dibujos as d
 from .config import Marca
 from .continuidad import cambia_de_tipo, campos_del_visual, emparejar, repartir_salida, sigue
 from .errores import ErrorMotor
-from .guion import SEGUNDOS_CUENTA_ATRAS, Bloque, Guion, Reto
+from .guion import SEGUNDOS_CUENTA_ATRAS, SEGUNDOS_ZOOM, Bloque, Guion, Reto
 from .pausas import sin_pausas
 from .rodaje import rodaje_de_guion
 from .revision import PISO_LECTURA, espera_de_lectura, piso_adaptativo
@@ -328,6 +328,51 @@ def escala_del_resultado(actual: float, modo: str) -> float:
 def escala_base(modo: str) -> float:
     """El encuadre del que sale cada golpe: al volver a él, la cámara se toma aire para entrar."""
     return ESCALAS.get(modo, ESCALAS["suave"])["base"]
+
+
+# Cuánto agranda la lupa como mucho. Con 1,34 el trazo se nota más grueso sin despegarse del papel.
+ZOOM_MAX = 1.34
+
+
+def escala_de_zoom(centro: float, alto: float, piso: float, techo: float, maximo: float = ZOOM_MAX) -> float:
+    """Cuánto se puede agrandar un dibujo sobre su centro sin salirse de la banda de lectura.
+
+    La banda va de ``piso`` (el ``piso_de_lectura`` del tema: ahí empiezan los subtítulos) a ``techo``.
+    Si el dibujo ya la llena, devuelve ``1.0``: la lupa no se paga con letras cortadas ni invadiendo el
+    subtítulo, que es exactamente lo que Lección 42 le prohibió a la cámara.
+    """
+    if alto <= 0:
+        return 1.0
+    libre = min(techo - centro, centro - piso) * 2.0
+    return max(1.0, min(maximo, libre / alto))
+
+
+# Qué fracción de la mitad del barrido se gasta entrando y saliendo; el resto se sostiene en el detalle.
+LUPA_FLOTA = 0.7
+
+
+def escala_de_lupa(segundos: float, escala_max: float) -> float:
+    """Dónde está la lupa en el segundo ``segundos`` del barrido de ``SEGUNDOS_ZOOM``.
+
+    Entra, se sostiene sobre el detalle y sale sola: el dibujo vuelve a su escala exacta, así el paso
+    siguiente puede heredarlo sin salto (Lección 42: el cuadro no se queda acercado).
+    """
+    if segundos <= 0 or segundos >= SEGUNDOS_ZOOM or escala_max <= 1.0:
+        return 1.0
+    mitad = SEGUNDOS_ZOOM / 2
+    tramo = min(segundos, SEGUNDOS_ZOOM - segundos) / (mitad * LUPA_FLOTA)
+    return 1.0 + (escala_max - 1.0) * rate_functions.smooth(min(1.0, tramo))
+
+
+def _lupa_de(foco: Mobject | None, factor: float, duracion: float) -> list[Animation]:
+    """Un tramo de la lupa sobre el dibujo del paso.
+
+    Se agranda el grupo sobre su propio centro: ``camera.frame`` no se toca, y por eso los subtítulos,
+    el rótulo y el panel quedan quietos sin tener que pegarlos a nada.
+    """
+    if foco is None or abs(factor - 1.0) <= 1e-4 or duracion <= 0:
+        return []
+    return [foco.animate.scale(factor, about_point=foco.get_center()).build()]
 
 
 def pico_del_golpe(paisaje: Paisaje, ancho_cuadro: float, modo: str) -> float:
@@ -601,8 +646,12 @@ def ancla_en_arranque(dibujo) -> None:
 
     ``dibujar_visual`` deja la pose final a propósito, así la tarjeta del panel muestra el resultado.
     En el enunciado eso es un spoiler: una carrera aparecería con las dos bolas abajo y el veredicto
-    escrito antes de que alguien la corra. Un dibujo sin reloj físico no tiene «final» que esconder.
+    escrito antes de que alguien la corra. Los dibujos con reloj vuelven al instante cero; los que no lo
+    tienen (un gráfico de barras) traen su propio ``arranque``, que es lo único que sabe qué parte es la
+    respuesta. Un sólido o un circuito no tienen nada que esconder: ``arranque`` es None y no se mueven.
     """
+    if dibujo.arranque is not None:
+        dibujo.arranque()
     if dibujo.vivo is not None and dibujo.fisico:
         dibujo.vivo(0.0)
 
@@ -645,6 +694,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # Cuántos segundos esperó el piso de lectura en total: lo que el panel perdona de la promesa.
         self.silencio_de_lectura = 0.0
         self._dibujo_listo_en: float | None = None  # cuándo quedó completo el dibujo del paso en curso
+        # La lupa de ``zoom_continuo``: el grupo del dibujo, hasta dónde llega, dónde está y cuánto va.
+        self._lupa_foco: Mobject | None = None
+        self._lupa_max = 1.0
+        self._lupa_k = 1.0
+        self._lupa_t = 0.0
         self._titulo_oculto = False  # las dos mitades apagan el título mientras la cámara está en un casillero
         self._pendientes: list[Animation] = []  # transiciones para el próximo bloque de voz
         self._total_bloques = len(guion.textos_de_voz(marca.cierre.voz))
@@ -751,9 +805,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
         El deslizamiento dura lo mismo que duraba la pausa, así la cadena de tiempos de la voz queda
         intacta; solo cuesta el redondeo al cuadro siguiente (un frame por pausa). Con la cámara en
-        «quieta» no hay cuadro que mover y se espera como siempre.
+        «quieta» no hay cuadro que mover y se espera como siempre. Con ``zoom_continuo`` la pausa se va
+        en la lupa sobre el dibujo del paso, que manda sobre la deriva y tampoco agrega silencio.
         """
         if stop_condition is None and frozen_frame is None and duration >= PAUSA_MINIMA_DERIVA:
+            lupa = self._lupa_espera(duration)
+            if lupa:
+                self.play(*lupa, run_time=self.validate_run_time(duration, self.wait, "duration"))
+                return
             desliza = self._mover_camara(
                 self._camara_escala, self._deriva_base_x, self._deriva_base_y, duration, pausa=True
             )
@@ -1376,6 +1435,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 # El gancho no sostiene su dibujo (se va con la pregunta): que su «listo» no lo herede
                 # el primer paso, que esperaría en silencio por un dibujo que ya no está.
                 self._dibujo_listo_en = None
+                self._soltar_lupa()  # y tampoco la lupa: se iría con la pregunta a mitad de barrido
             if emoji is not None and self._restante(tr) > 1.0:
                 self.play(Wiggle(emoji, scale_value=1.08, rotation_angle=0.05 * TAU), run_time=0.8)
             if formula is not None:
@@ -1794,15 +1854,15 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 dibujo.mobs.add(previo.estela)
                 dibujo.estela = previo.estela
             self._reemplazar_dibujo(previo, dibujo, camara, run_time=float(np.clip(restante * 0.3, 0.5, 0.9)))
-            self._dibujo_listo_en = self.renderer.time
+            self._dibujo_terminado(dibujo)
             return dibujo
         if dibujo.vivo is not None and dibujo.duracion:
             self._mover_dibujo(dibujo, dibujo.duracion, restante, camara, previo=previo, sale=sale)
-            self._dibujo_listo_en = self.renderer.time  # desde acá se ve completo (el proyectil ya cayó)
+            self._dibujo_terminado(dibujo)  # desde acá se ve completo (el proyectil ya cayó)
             return dibujo
         if previo is not None:
             self._reemplazar_dibujo(previo, dibujo, camara, run_time=float(np.clip(restante * 0.3, 0.5, 0.9)))
-            self._dibujo_listo_en = self.renderer.time
+            self._dibujo_terminado(dibujo)
             return dibujo
         # El dibujo termina antes que la voz: lo que queda es el rato que se mira ya completo.
         salida = list(sale or [])
@@ -1824,7 +1884,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             salida = []
         if salida:
             self.play(*salida, run_time=0.5)
-        self._dibujo_listo_en = self.renderer.time
+        self._dibujo_terminado(dibujo)
         return dibujo
 
     def _reemplazar_dibujo(
@@ -1868,6 +1928,78 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if espera > 1 / config.frame_rate:
             self.silencio_de_lectura += espera
             self.wait(espera)
+
+    def _dibujo_terminado(self, dibujo: d.Dibujo) -> None:
+        """Anota que el dibujo ya se ve completo: desde acá se mide el rato y la lupa apunta a él."""
+        self._dibujo_listo_en = self.renderer.time
+        self._armar_lupa(dibujo)
+
+    def _armar_lupa(self, dibujo: d.Dibujo) -> None:
+        """Apunta la lupa al dibujo recién terminado; solo existe en el formato con ``zoom_continuo``.
+
+        Cuánto agranda lo decide la banda de lectura del tema (Lección 64) medida en pantalla: si el
+        dibujo ya la llena, la lupa se apaga antes de recortar un trazo o invadir el subtítulo, que es lo
+        que Lección 42 le prohibió a la cámara. Cuando el mismo dibujo pasa al paso siguiente no se
+        reinicia el barrido: se le traspasa la escala al grupo nuevo, que aparece entre dos cuadros y con
+        la lupa encima daría un salto.
+        """
+        if not self.guion.zoom_continuo or self._con_conclusion:
+            return  # la lupa es del ejercicio: el cierre se escribe sobre la hoja quieta
+        from .didactica import SEPARACION, piso_de_lectura
+
+        foco = dibujo.mobs
+        margen = 0.1  # el mismo aire de ``_encajar_conclusion``: nada roza el borde de la banda
+        quadro = self.camera.frame.width / self.ancho_cuadro
+        camara = 1.0 / max(quadro, 1e-6)  # lo que ve el celular, no lo que mide el lienzo
+        centro = float(foco.get_center()[1]) * camara
+        piso = piso_de_lectura(self.tema) + margen
+        techo = (7.52 if self.tabs_gram is not None else 8.0) - SEPARACION - margen
+        self._lupa_max = escala_de_zoom(centro, float(foco.height) * camara, piso, techo)
+        if foco is self._lupa_foco:
+            return
+        if self._lupa_k > 1.0 + 1e-4:
+            foco.scale(self._lupa_k, about_point=foco.get_center())
+        else:
+            self._lupa_k = 1.0
+            self._lupa_t = 0.0
+        self._lupa_foco = foco
+
+    def _lupa_espera(self, duracion: float) -> list[Animation]:
+        """La pausa del dibujo no congela el cuadro: se acerca al detalle lo que dure la pausa.
+
+        Dura lo que duraba la espera, así la cadena de tiempos de la voz queda intacta (el mismo trato de
+        la deriva: el barrido se financia con el silencio que ya había, no con aire nuevo). Cada tramo
+        avanza como mucho media vuelta, para que una pausa larga no se gaste el ida y vuelta entero y no
+        deje el dibujo acercado hacia el paso siguiente.
+        """
+        foco = self._lupa_foco
+        if foco is None:
+            return []
+        if self._lupa_t < SEGUNDOS_ZOOM:
+            self._lupa_t = min(SEGUNDOS_ZOOM, self._lupa_t + min(duracion, SEGUNDOS_ZOOM / 2))
+        objetivo = escala_de_lupa(self._lupa_t, self._lupa_max)
+        anims = _lupa_de(foco, objetivo / self._lupa_k, duracion)
+        self._lupa_k = objetivo
+        return anims
+
+    def _soltar_lupa(self) -> None:
+        """Apaga la lupa sin devolver nada a su medida: se usa cuando el dibujo ya no está en pantalla.
+
+        No es lo mismo que ``_desarmar_lupa``: ahí la hoja se queda quieta para el cierre y hay que
+        desagrande la para que el rótulo no salga encima de un detalle acercado. Aquí el grupo se va con
+        su paso, y encogerlo un instante antes de fundirse sería un salto a la vista.
+        """
+        self._lupa_foco = None
+        self._lupa_k = 1.0
+        self._lupa_t = 0.0
+        self._lupa_max = 1.0
+
+    def _desarmar_lupa(self) -> None:
+        """Devuelve el dibujo a su medida y apaga la lupa: el cierre se escribe sobre la hoja quieta."""
+        foco = self._lupa_foco
+        if foco is not None and self._lupa_k > 1.0 + 1e-4:
+            foco.scale(1.0 / self._lupa_k, about_point=foco.get_center())
+        self._soltar_lupa()
 
     def _portes_de_las_series(self, tope: float) -> dict[int, float]:
         """El porte que comparten los pasos de una serie 3D: el de la vista que deja menos hueco.
@@ -1983,6 +2115,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     cambia_de_tipo(campos_vivos, campos) and alto_dibujo > 0,
                 )
                 dibujo_vivo = None
+                if previo is None:
+                    self._soltar_lupa()  # el dibujo se va con su paso: la lupa no se queda apuntando a la nada
                 campos_vivos, franja_viva = campos, franja
                 if paso.tex is None:  # paso solo hablado
                     self._con_pendientes(*[FadeOut(x) for x in extras_vivos], *salida_antes, run_time=0.5)
@@ -2292,6 +2426,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
     def _conclusion(self) -> None:
         """Resultado con conclusión en texto (dato, mito, error): la fórmula, si la hay, va arriba."""
+        self._desarmar_lupa()  # el cierre se escribe sobre la hoja quieta, no sobre un detalle acercado
         self._con_conclusion = True
         r = self.guion.resultado
         cabeza, caja, eq, parrafo, cuerpo = _partes_resultado(r, self.tema)

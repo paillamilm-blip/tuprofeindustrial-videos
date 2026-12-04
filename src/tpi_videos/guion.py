@@ -1413,13 +1413,19 @@ class MusicaGuion(_Base):
 
 
 SEGUNDOS_CUENTA_ATRAS = 5.0
+# Lo que tarda la lupa de ``zoom_continuo`` en entrar y salir. Más rápido marea (Lección 42); más lento
+# le roba tiempo de lectura al paso. El QC lo usa para exigir voz suficiente en el paso lupa.
+SEGUNDOS_ZOOM = 3.0
 
 
 class Reto(Bloque):
     visual: Visual | None = None
+    pista: str | None = None  # pista opcional para el acertijo de la lámina 8 del carrusel
     # La trampa que se escribe y se tacha en el mismo acertijo (el lenguaje de «Mito vs realidad»).
     mito: _ConTexto | None = None
     respuesta: _ConTexto | None = None
+
+    _pista = field_validator("pista")(classmethod(lambda cls, v: v or None))
 
 
 class Guion(_Base):
@@ -1434,6 +1440,9 @@ class Guion(_Base):
     tema: str | None = None  # estilo visual de este video (ver ./tpi temas)
     rotulo: str | None = None  # etiqueta superior derecha en cabecera (ej. GEOMETRÍA, RETO, PAES M1)
     camara: Literal["quieta", "suave", "fuerte"] = "quieta"  # cuánto se acerca la cámara en los pasos
+    # La lupa del formato «nadie te enseñó»: acerca el dibujo del paso sobre su propio centro. No mueve
+    # ``camera.frame``, así que los subtítulos y el rótulo quedan quietos por construcción (Lección 42).
+    zoom_continuo: bool = False
     voz: str | None = None
     velocidad: str | None = None
     gancho: Gancho
@@ -2039,6 +2048,8 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
     camara = guion.get("camara")
     if camara not in (None, Guion.model_fields["camara"].default):
         lineas.append(f"camara: {camara}")
+    if guion.get("zoom_continuo"):
+        lineas.append("zoom_continuo: true")
     for clave in ("tema", "voz", "velocidad", "rotulo"):
         if guion.get(clave):
             lineas.append(f"{clave}: {_dobles(guion[clave])}")

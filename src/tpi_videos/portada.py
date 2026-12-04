@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+from .carrusel import _DibujoConGlifos
 from .entorno import raiz_proyecto
 from .guion import Guion
 from .temas import acento_heredado
@@ -395,6 +396,35 @@ def _rgb(color: str) -> tuple[int, int, int]:
     return (int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16))
 
 
+_ESTILOS_LIMPIOS = ("pizarra_acrilica", "cuaderno_del_profe")
+
+
+def _papel_es_claro(clave: str | None) -> bool:
+    """Si el video se dibuja sobre papel claro: la hoja de los marcos «hoja», si no, el fondo del estilo."""
+    from .config import cargar_marca
+    from .temas import cargar_tema
+
+    try:
+        tema = cargar_tema(clave, cargar_marca())
+    except Exception:
+        return False
+    papel = tema.hoja.color if tema.marco == "hoja" else tema.colores.fondo
+    rojo, verde, azul = _rgb(papel)
+    return 0.2126 * rojo + 0.7152 * verde + 0.0722 * azul > 140
+
+
+def usa_portada_limpia(tema: str, nombre_paleta: str, paleta: dict[str, Any]) -> bool:
+    """La portada sin cajas de §7.A.
+
+    La regla habla del fondo, no del nombre: un estilo que dibuja sobre papel claro —la hoja de
+    desarrollo o la pizarra cuadriculada de «mis ajustes»— tiene que salir limpio igual que la pizarra,
+    y uno de papel oscuro (la Consola Noche) conserva su volante nocturno.
+    """
+    if tema in _ESTILOS_LIMPIOS or nombre_paleta in _ESTILOS_LIMPIOS or paleta.get("modo_claro"):
+        return True
+    return _papel_es_claro(tema or None)
+
+
 def _fuente_que_cabe(
     texto: str,
     creador_fuente: Any,
@@ -501,7 +531,7 @@ def _crear_portada_tiktok_limpia(
     img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(90)))
 
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(ov)
+    d = _DibujoConGlifos(ImageDraw.Draw(ov))
 
     def _dos_lineas(texto: str) -> str:
         palabras = texto.split()
@@ -616,11 +646,7 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     # En TikTok Blanco Limpio (pizarra_acrilica / cuaderno_del_profe) rige la Regla 0,5 s minimalista sin cajas
     # (el color de acento lo toma de cfg.estilo dentro de _crear_portada_tiktok_limpia)
     tema_limpio = (guion.tema or "").lower().strip()
-    if (
-        tema_limpio in ("pizarra_acrilica", "cuaderno_del_profe")
-        or nombre_paleta in ("pizarra_acrilica", "cuaderno_del_profe")
-        or paleta.get("modo_claro")
-    ):
+    if usa_portada_limpia(tema_limpio, nombre_paleta, paleta):
         paleta_clara = PALETAS.get(tema_limpio, PALETAS["pizarra_acrilica"]) if not paleta.get("modo_claro") else paleta
         return _crear_portada_tiktok_limpia(carpeta, guion, paleta_clara, f_black, f_extra, f_semi)
 
@@ -631,7 +657,7 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(80)))
 
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(ov)
+    d = _DibujoConGlifos(ImageDraw.Draw(ov))
 
     # 3. Badge superior personalizado
     badge_txt = (

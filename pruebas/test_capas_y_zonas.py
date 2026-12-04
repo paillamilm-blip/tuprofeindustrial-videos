@@ -123,6 +123,126 @@ class AnclaDeLaIntroTest(unittest.TestCase):
         self.assertEqual(marcadas, [])
 
 
+class AnclaSinSpoilerTest(unittest.TestCase):
+    """Un gráfico ya resuelto bajo el enunciado adelanta la respuesta: el ancla tiene que llegar planteada.
+
+    Los dibujos con reloj físico se resetean solos con ``vivo(0)``; un gráfico de barras no tiene reloj, así
+    que ``dibujar_visual`` lo dejaba con sus barras llenas y el número arriba — en el segundo 4 del reel de
+    la pareja 3 la lámina ya decía «8» antes de calcularlo. El planteo lo pone el propio dibujo con
+    ``arranque``: la miniatura del panel sigue mostrando el dibujo terminado.
+    """
+
+    def _barras(self):
+        from tpi_videos.dibujos import dibujar_visual
+        from tpi_videos.guion import Visual
+        from tpi_videos.temas import ColoresTema
+
+        return dibujar_visual(
+            Visual.model_validate({"tipo": "barras", "categorias": ["16% de 50 8", "50% de 16 8"]}),
+            ColoresTema(),
+            6.0,
+            3.2,
+        )
+
+    def test_las_barras_llegan_bajas_al_enunciado(self):
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._barras()
+        barras = dib.trazo[3:]  # tras eje_x, eje_y y las guías vienen las barras, en orden
+        llenas = [float(b[0].height) for b in barras]
+        ancla_en_arranque(dib)
+        plantadas = [float(b[0].height) for b in barras]
+        self.assertGreater(max(llenas), 1.0, "el dibujo terminado no tenía barras que bajar")
+        for antes, despues in zip(llenas, plantadas):
+            self.assertLess(despues, antes * 0.25, "la barra sigue mostrando su altura")
+
+    def test_el_numero_de_la_barra_no_se_ve_en_el_enunciado(self):
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._barras()
+        valor = dib.partes["ocho"]  # el rótulo del número, registrado por la lupa léxica
+        self.assertEqual(float(valor.fill_opacity), 1.0)
+        ancla_en_arranque(dib)
+        self.assertEqual(float(valor.fill_opacity), 0.0, "el valor sigue impreso bajo la barra")
+
+    def test_sin_ancla_el_grafico_sigue_mostrando_su_altura(self):
+        # La tarjeta del panel se ve terminada a propósito: el planteo sólo lo pide la intro.
+        dib = self._barras()
+        self.assertGreater(float(dib.trazo[3][0].height), 1.0)
+
+    def test_un_dibujo_sin_arranque_no_se_toca(self):
+        from manim import Rectangle, VGroup
+
+        from tpi_videos.dibujos import Dibujo
+        from tpi_videos.escena import ancla_en_arranque
+
+        rect = Rectangle(width=2.0, height=1.0)
+        dib = Dibujo(mobs=VGroup(rect))
+        ancla_en_arranque(dib)
+        self.assertAlmostEqual(float(rect.height), 1.0, places=6)
+
+
+class GraficoFuncionSinSpoilerTest(unittest.TestCase):
+    """``grafico_funcion`` es el dibujo más usado del repo y el que más se ve bajo el enunciado.
+
+    Un ``marcar: [5.0]`` es el cero de la función: el ejercicio consiste en hallarlo. Si el ancla lo
+    muestra con su punto y su número, el reel entrega la respuesta en el segundo 4 y el paso 1 llega tarde.
+    El planteo de este dibujo es la lámina sin marcas: ejes, graduación y curva.
+    """
+
+    def _recta(self):
+        from tpi_videos.dibujos import dibujar_visual
+        from tpi_videos.guion import Visual
+        from tpi_videos.temas import ColoresTema
+
+        return dibujar_visual(
+            Visual.model_validate(
+                {
+                    "tipo": "grafico_funcion",
+                    "funcion": "2*x - 10",
+                    "variable": "x",
+                    "rango": [0.0, 10.0],
+                    "marcar": [5.0],
+                }
+            ),
+            ColoresTema(),
+            6.0,
+            3.2,
+        )
+
+    def _piezas(self, grupo):
+        return [m for m in grupo.get_family() if m is not grupo]
+
+    def _visibles(self, grupo):
+        return [
+            m
+            for m in self._piezas(grupo)
+            if float(m.get_fill_opacity()) > 0 or float(m.get_stroke_opacity()) > 0
+        ]
+
+    def test_el_punto_marcado_llega_tapado_al_enunciado(self):
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._recta()
+        marcas = dib.aparece[-1]  # aparece = [numeros, nombres, marcas]
+        self.assertTrue(self._visibles(marcas), "el gráfico ya nacía sin marcas que tapar")
+        ancla_en_arranque(dib)
+        self.assertEqual(
+            self._visibles(marcas), [], "bajo el enunciado todavía se ven puntos, guías o su número"
+        )
+
+    def test_la_curva_y_los_ejes_sigue_viendose(self):
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._recta()
+        ancla_en_arranque(dib)
+        self.assertGreater(float(dib.partes["curva"].get_stroke_opacity()), 0.5, "el ancla se quedó vacía")
+
+    def test_sin_ancla_el_grafico_sigue_mostrando_su_cero(self):
+        dib = self._recta()
+        self.assertTrue(self._visibles(dib.aparece[-1]))
+
+
 class RepartoDeLaIntroTest(unittest.TestCase):
     """Con ancla, el texto va arriba y el dibujo abajo, los dos dentro de la zona segura."""
 

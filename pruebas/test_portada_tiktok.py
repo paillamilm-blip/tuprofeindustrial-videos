@@ -106,5 +106,39 @@ class PortadaTikTokTest(unittest.TestCase):
         self.assertGreaterEqual(p.ANCHO - ANCHO_LEIBLE, 80)
 
 
+class PortadaLimpiaPorPapelTest(unittest.TestCase):
+    """§7.A dice «TikTok con fondo limpio», no «TikTok cuyo estilo se llame pizarra»: lo que manda es el
+    papel real del video. Un estilo claro fuera de la lista de nombres no puede salir con volante oscuro."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.carpeta = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _brillo(self, guion: dict) -> float:
+        crear_portada(self.carpeta, {}, Guion.model_validate(guion))
+        return float(np.asarray(Image.open(self.carpeta / "portada.png").convert("L")).mean())
+
+    def _retrato(self, tema: str, estilo: str) -> dict:
+        return {
+            **GUION,
+            "tema": tema,
+            "red": "tiktok",
+            "portada": {**GUION["portada"], "estilo": estilo},
+        }
+
+    def test_un_papel_claro_fuera_de_la_lista_sale_con_portada_limpia(self):
+        # «hoja_de_desarrollo» dibuja sobre papel #FFFFFF y ningún nombre del motor lo conoce.
+        brillo = self._brillo(self._retrato("hoja_de_desarrollo", "ambar"))
+        self.assertGreater(brillo, 150, f"el video es sobre papel blanco y la portada salió en {brillo:.0f}/255")
+
+    def test_un_papel_oscuro_sigue_con_su_volado_oscuro(self):
+        # La serie nocturna es oscura adrede: la regla nueva no puede limpiarla también a ella.
+        brillo = self._brillo(self._retrato("consola_noche", "noche"))
+        self.assertLess(brillo, 120, f"el dato nocturno perdió su fondo de noche ({brillo:.0f}/255)")
+
+
 if __name__ == "__main__":
     unittest.main()

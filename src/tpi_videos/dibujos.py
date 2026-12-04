@@ -118,6 +118,10 @@ class Dibujo:
     # Hasta dónde llegó su recorrido (0..1): si la voz cortó la física, el paso siguiente sigue desde ahí.
     pose_final: float = 1.0
     partes: dict[str, Mobject] = field(default_factory=dict)  # clave/palabra en minúsculas -> Mobject para indicar
+    # Cómo se plantea el dibujo bajo el enunciado, antes de que el paso lo desarrolle. Un gráfico de barras
+    # no tiene reloj, pero su pose final sí adelanta la respuesta: el dibujo es el único que sabe qué parte
+    # es spoiler, así que lo dice él. None = no hay nada que esconder (un sólido, un circuito).
+    arranque: Callable[[], None] | None = None
 
     def registrar_parte(self, clave: str, mob: Mobject) -> None:
         """Asocia una palabra o frase en minúsculas a una pieza del dibujo para indicarla mientras se habla."""
@@ -486,7 +490,16 @@ def grafico_funcion(
     todo = VGroup(ejes, VGroup(*curva), numeros, nombres, marcas)
     if not movimiento:
         _encajar(todo, ancho, alto)
-        dib = Dibujo(mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas])
+
+        def arranque() -> None:
+            """El planteo: ejes, graduación y curva. Lo que hay que descubrir (el punto y su número) se
+            tapa: bajo el enunciado todavía no se sabe dónde corta ni cuánto vale el vértice.
+            """
+            marcas.set_opacity(0)
+
+        dib = Dibujo(
+            mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas], arranque=arranque
+        )
         dib.registrar_parte("eje", ejes)
         dib.registrar_parte("ejes", ejes)
         dib.registrar_parte("curva", VGroup(*curva))
@@ -2810,7 +2823,19 @@ def barras(datos: Barras, col: Any, ancho: float, alto: float, papel: str = "#FF
 
     todo = VGroup(guias, eje_x, eje_y, *barras_grp, parches, rótulos)
     _encajar(todo, ancho, alto)
-    dib = Dibujo(mobs=todo, trazo=[eje_x, eje_y, guias, *barras_grp], aparece=[*rótulos])
+
+    def arranque() -> None:
+        """El planteo: tres muñones sin número. La barra crece y su valor se escribe con el paso."""
+        for _, grp_b, lab_v in partes_barras:
+            barra, rayado = grp_b[0], grp_b[1]
+            suelo = float(barra.get_bottom()[1])
+            alto = max(float(barra.height) * 0.12, 0.04)
+            barra.set_height(alto)
+            barra.move_to([float(barra.get_center()[0]), suelo + alto / 2, 0.0])  # crece desde el eje X
+            rayado.set_opacity(0)
+            lab_v.set_opacity(0)
+
+    dib = Dibujo(mobs=todo, trazo=[eje_x, eje_y, guias, *barras_grp], aparece=[*rótulos], arranque=arranque)
     dib.registrar_parte("ejes", VGroup(eje_x, eje_y))
     for cat, grp_b, lab_v in partes_barras:
         conjunto_cat = VGroup(grp_b, lab_v)

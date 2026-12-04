@@ -274,6 +274,7 @@ class DerivaEnLaEscenaTest(unittest.TestCase):
             self._deriva_base_x, self._deriva_base_y, self._deriva_t = 0.0, 1.0, 0.0
             self._cabecera_fija, self._cabecera_visible, self._camara_cerca = None, True, 1.0
             self._cuadro = DerivaEnLaEscenaTest._Frame()
+            self._lupa_foco, self._lupa_max, self._lupa_k, self._lupa_t = None, 1.0, 1.0, 0.0
             self.jugadas = []
 
         @property

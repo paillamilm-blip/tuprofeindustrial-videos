@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from .acompanar import PasoParaRevisar, faltas_de_acompanamiento
-from .guion import SEGUNDOS_CUENTA_ATRAS, Guion, Visual
+from .guion import SEGUNDOS_CUENTA_ATRAS, SEGUNDOS_ZOOM, Guion, Visual
 from .pausas import segundos_de_pausa, sin_pausas
 from .visuales import (
     SEGUNDOS_INTENTO,
@@ -85,6 +85,8 @@ def _textos_publicos(guion: Guion) -> list[tuple[str, str]]:
         pares.append(("verificación", guion.verificacion.texto))
     if guion.reto and guion.reto.texto:
         pares.append(("reto", guion.reto.texto))
+        if guion.reto.pista:
+            pares.append(("pista del reto", guion.reto.pista))
         if guion.reto.mito:
             pares.append(("mito del reto", guion.reto.mito.texto))
         if guion.reto.respuesta:
@@ -276,6 +278,71 @@ def _avisos_de_visuales(guion: Guion) -> list[Aviso]:
                     donde,
                     f"los ejes salen como «{f.variable}» y «y»; escribe eje_x y eje_y "
                     "(ej. 'tiempo (s)' y 'altura (m)').",
+                )
+            )
+    return avisos
+
+
+def _avisos_de_zoom(guion: Guion) -> list[Aviso]:
+    """La lupa de ``zoom_continuo`` solo tiene permiso donde la bandera la enciende (Lección 42).
+
+    Sin la bandera el cuadro sigue teniendo que quedar quieto: la regla es la excepción, no el default.
+    Con ella, el paso necesita voz de sobra, porque la lupa ocupa ``SEGUNDOS_ZOOM`` del bloque entero y
+    el alumno tiene que poder leer la fórmula ya agrandada.
+    """
+    if not guion.zoom_continuo:
+        return []
+    avisos: list[Aviso] = []
+    if guion.camara != "quieta":
+        avisos.append(
+            Aviso(
+                "advertencia",
+                "zoom_continuo",
+                f"`camara: {guion.camara}` ya acerca la cámara en los pasos: la lupa es la excepción de "
+                "la cámara quieta, las dos juntas marean.",
+            )
+        )
+    con_dibujo = [(i, p) for i, p in enumerate(guion.pasos, 1) if p.visual is not None]
+    if not con_dibujo:
+        avisos.append(
+            Aviso(
+                "advertencia",
+                "zoom_continuo",
+                "no hay ningún dibujo que acercar: la bandera va en guiones con `visual:` en algún paso.",
+            )
+        )
+    for i, paso in con_dibujo:
+        hablado = coma(estimar_segundos(paso.voz))
+        falta = PISO_LECTURA + SEGUNDOS_ZOOM - estimar_segundos(paso.voz)
+        if falta > 0:
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    f"paso {i} (zoom)",
+                    f"la lupa se toma {int(SEGUNDOS_ZOOM)} s y la voz del paso dura {hablado} s: "
+                    f"alárgala {coma(falta)} s más o quítale el `visual:` a ese paso.",
+                )
+            )
+    return avisos
+
+
+def _avisos_de_glifos(guion: Guion) -> list[Aviso]:
+    """Lo que la tipografía de las láminas no puede imprimir: el carácter desaparece al dibujar."""
+    from .carrusel import glifos_perdidos
+    from .emojis import PATRON_EMOJI
+
+    avisos: list[Aviso] = []
+    for donde, texto in _textos_publicos(guion):
+        # El emoji ya tiene su propio aviso más arriba, con la solución (el campo «emoji»): no lo duplicamos.
+        perdidos = [c for c in glifos_perdidos(str(texto)) if not PATRON_EMOJI.fullmatch(c)]
+        if perdidos:
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    donde,
+                    f"«{' '.join(perdidos)}» no está en la tipografía de las láminas y el motor no la puede "
+                    "sustituir: desaparece al dibujar. Escríbela en palabras o cámbiala por un símbolo que "
+                    "sí se imprime (→, ↔, ×, ·, °, ²).",
                 )
             )
     return avisos
@@ -545,6 +612,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
         if seccion not in en_voz and PATRON_EMOJI.search(texto):
             avisos.append(Aviso("advertencia", seccion, "hay un emoji dentro del texto y ahí no se dibuja "
                                 "bien: ponlo en el campo «emoji»."))  # fmt: skip
+    avisos.extend(_avisos_de_glifos(guion))
     errores = [i for i, p in enumerate(guion.pasos, 1) if p.error]
     if errores and errores[-1] == len(guion.pasos):
         avisos.append(Aviso("advertencia", f"paso {errores[-1]}", "el último paso es un error típico: agrega "
@@ -584,7 +652,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
         segundos=segundos,
         palabras=palabras,
         bloques=len(voces),
-        avisos=avisos + _avisos_de_visuales(guion),
+        avisos=avisos + _avisos_de_visuales(guion) + _avisos_de_zoom(guion),
         estirados=estirados,
     )
 

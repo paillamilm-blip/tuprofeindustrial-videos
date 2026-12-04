@@ -95,9 +95,10 @@ def _limpiar_tex(tex: str) -> str:
         (r"\cdot", "·"),
         (r"\times", "×"),
         (r"\Delta", "Δ"),
-        (r"\theta", "θ"),
-        (r"\omega", "ω"),
+        (r"\theta", "theta"),
+        (r"\omega", "omega"),
         (r"\stackrel{?}{=}", " ?= "),
+        (r"\square", "□"),  # el hueco por llenar de un atajo: en la lámina decía la palabra «square»
         (r"\{", "{"),
         (r"\}", "}"),
     )
@@ -108,6 +109,189 @@ def _limpiar_tex(tex: str) -> str:
     t = t.replace("\\", "")
     t = re.sub(r"\s{2,}", " ", t)
     return t.strip()
+
+
+def _linea_aviso(nota: str) -> str:
+    """La viñeta del aviso, o nada: sin aviso la tarjeta no lleva línea.
+
+    Con el aviso vacío ``f"• {nota}"`` seguía devolviendo un punto suelto, y en la lámina de guardar
+    quedaba un viñeta sin texto debajo de cada fórmula.
+    """
+    return f"• {nota}" if nota else ""
+
+
+def _ajustar(dibujo: ImageDraw.ImageDraw, texto: str, fuente: ImageFont.FreeTypeFont, ancho: int) -> list[str]:
+    """Parte un texto por espacios hasta que entre en el ancho del recuadro.
+
+    Se mide con la tipografía real (``textlength``), no contando caracteres: la fórmula larga de una
+    tarjeta se partía al medio («Escalamiento de Me») y el lector se quedaba con la mitad del dato.
+    """
+    if not texto:
+        return []
+    lineas: list[str] = []
+    actual = ""
+    for palabra in texto.split():
+        prueba = f"{actual} {palabra}".strip()
+        if not actual or dibujo.textlength(prueba, font=fuente) <= ancho:
+            actual = prueba
+            continue
+        lineas.append(actual)
+        actual = palabra
+    if actual:
+        lineas.append(actual)
+    return lineas
+
+
+# El formulario de siempre: el respaldo de los guiones que no traen fórmulas propias (lámina 7).
+FORMULARIO_FIJO = (
+    ("Vértice de la Parábola", "V = ( -b / 2a , f(-b / 2a) )", "Eje de simetría en x = -b/2a"),
+    ("Discriminante Cuadrático", "Δ = b² - 4ac", "Δ > 0: 2 cortes | Δ = 0: 1 corte | Δ < 0: 0"),
+    ("Propiedades de Viète", "x₁ + x₂ = -b/a   ·   x₁ · x₂ = c/a", "Ahorra 3 minutos en despejes de k"),
+    ("Escalamiento de Medidas", "Lados × k  |  Área × k²  |  Vol × k³", "En 3D el volumen siempre escala al cubo"),
+)
+
+
+def formulario_de_guion(guion: Guion, maximo: int = 4) -> list[tuple[str, str, str]]:
+    """Las tarjetas (título, fórmula, aviso) de la lámina 7, leídas del guion que se publica.
+
+    Sin esto la lámina salía fija con la unidad de la parábola: un carrusel de porcentajes terminaba su
+    chuleta con «Vértice de la Parábola». El título es la nota del paso y la fórmula su ``tex`` limpio.
+    El aviso queda para lo que el video dice *de* la fórmula —el error típico—: ``destacar`` es un término
+    de la misma fórmula (para el video), y prestado a la lámina salía LaTeX crudo duplicando la tarjeta.
+    """
+    tarjetas: list[tuple[str, str, str]] = []
+    for paso in guion.pasos:
+        if not paso.tex:
+            continue
+        titulo = (paso.nota or "").strip() or f"Paso {len(tarjetas) + 1}"
+        aviso = "Error típico" if paso.error else ""
+        tarjetas.append((titulo, _limpiar_tex(paso.tex), aviso))
+        if len(tarjetas) >= maximo:
+            break
+    return tarjetas or list(FORMULARIO_FIJO)
+
+
+PISTA_POR_DEFECTO = "Aplica la regla del Formulario de la lámina anterior."
+
+_REEMPLAZOS_GLIFOS: dict[str, str] = {
+    "⇒": "→",
+    "⇔": "↔",
+    "ℝ": "R",
+    "ℤ": "Z",
+    "ℕ": "N",
+    "ℚ": "Q",
+    # La ✗ y la ✓ del aviso de error no existen en Montserrat: sin sustituto se borraban y la tarjeta
+    # quedaba en «Error típico» a secas. La × y la √ son lo más cerca que se llega a una cruz y a un tilde.
+    "✗": "×",
+    "✘": "×",
+    "✓": "√",
+    "✔": "√",
+    "⁻": "-",
+    "⁺": "+",
+    "⁰": "0",
+    "¹": "1",
+    "⁴": "4",
+    "⁵": "5",
+    "⁶": "6",
+    "⁷": "7",
+    "⁸": "8",
+    "⁹": "9",
+    "₀": "0",
+    "₁": "1",
+    "₂": "2",
+    "₃": "3",
+    "ₙ": "n",
+    "θ": "theta",
+    "ω": "omega",
+}
+_CACHE_GLIFOS: dict[tuple[str, str], bool] = {}
+_CACHE_NOTDEF: dict[str, bytes] = {}
+
+
+def glifo_en_fuente(fuente: ImageFont.FreeTypeFont, caracter: str) -> bool:
+    """Devuelve False cuando ``caracter`` cae en la cajita ``.notdef`` de ``fuente``."""
+    if not caracter or caracter in ("\n", "\r", "\t") or caracter == " ":
+        return True
+    ruta = str(getattr(fuente, "path", id(fuente)))
+    clave = (ruta, caracter)
+    if clave in _CACHE_GLIFOS:
+        return _CACHE_GLIFOS[clave]
+    sonda = ImageFont.truetype(fuente.path, 32) if getattr(fuente, "path", None) else fuente
+    if ruta not in _CACHE_NOTDEF:
+        im_nd = Image.new("L", (80, 80), 0)
+        ImageDraw.Draw(im_nd).text((10, 10), "\ue123", font=sonda, fill=255)
+        _CACHE_NOTDEF[ruta] = im_nd.tobytes()
+    im_ch = Image.new("L", (80, 80), 0)
+    ImageDraw.Draw(im_ch).text((10, 10), caracter, font=sonda, fill=255)
+    existe = im_ch.tobytes() != _CACHE_NOTDEF[ruta]
+    _CACHE_GLIFOS[clave] = existe
+    return existe
+
+
+def sin_glifos_faltantes(texto: str, fuente: ImageFont.FreeTypeFont) -> str:
+    """Sanea caracteres dinámicos del guion que la fuente no tenga para que jamás salga ``.notdef``."""
+    if not texto:
+        return ""
+    partes: list[str] = []
+    for ch in texto:
+        if ord(ch) < 128 or ch in ("\n", "\r", "\t") or glifo_en_fuente(fuente, ch):
+            partes.append(ch)
+            continue
+        sustituto = _REEMPLAZOS_GLIFOS.get(ch, "")
+        if sustituto and all(ord(c) < 128 or glifo_en_fuente(fuente, c) for c in sustituto):
+            partes.append(sustituto)
+    limpio = "".join(partes)
+    return "\n".join(" ".join(linea.split()) for linea in limpio.splitlines()).strip()
+
+
+PESOS_IMPRIMIDOS = ("black", "extra", "semi", "med")
+_FUENTES_DE_SONDEO: dict[str, ImageFont.FreeTypeFont] = {}
+
+
+def _pesos_disponibles() -> list[ImageFont.FreeTypeFont]:
+    """Las cuatro Montserrat con que se pisan láminas, PDF y portada, cargadas una sola vez."""
+    if not _FUENTES_DE_SONDEO:
+        fuentes = _fuentes()
+        _FUENTES_DE_SONDEO.update({p: ImageFont.truetype(fuentes[p], 24) for p in PESOS_IMPRIMIDOS})
+    return [_FUENTES_DE_SONDEO[p] for p in PESOS_IMPRIMIDOS]
+
+
+def _se_imprime(caracter: str, pesos: list[ImageFont.FreeTypeFont]) -> bool:
+    """True si el carácter (o el sustituto con que el saneador lo reemplaza) tiene glifo en todos los pesos."""
+    if all(glifo_en_fuente(f, caracter) for f in pesos):
+        return True
+    sustituto = _REEMPLAZOS_GLIFOS.get(caracter, "")
+    return bool(sustituto) and all(glifo_en_fuente(f, c) for f in pesos for c in sustituto)
+
+
+def glifos_perdidos(texto: str) -> list[str]:
+    """Los caracteres que jamás van a salir en la lámina: ni la fuente los tiene ni hay sustituto."""
+    if not texto:
+        return []
+    try:
+        pesos = _pesos_disponibles()
+    except OSError:
+        return []  # sin tipografías no hay nada que afirmar; las pruebas de dibujo se saltan igual
+    perdidos: list[str] = []
+    for ch in texto:
+        if ord(ch) < 128 or ch in ("\n", "\r", "\t") or ch in perdidos:
+            continue
+        if not _se_imprime(ch, pesos):
+            perdidos.append(ch)
+    return perdidos
+
+
+def pista_del_acertijo(guion: Guion) -> str:
+    """La pista de la lámina 8 guía el acertijo nuevo sin filtrar ``guion.resultado.texto``.
+
+    La verificación no sirve: comprueba el ejercicio que el video acaba de resolver, no el acertijo que la
+    lámina plantea, así que responderla dejaba una pista contradictoria con la pregunta de arriba.
+    """
+    if guion.reto and getattr(guion.reto, "pista", None) and guion.reto.pista.strip():
+        return guion.reto.pista.strip()
+    if guion.contenido and guion.contenido.objetivo and guion.contenido.objetivo.strip():
+        return guion.contenido.objetivo.strip()
+    return PISTA_POR_DEFECTO
 
 
 def _fuentes() -> dict[str, str]:
@@ -143,10 +327,38 @@ def _logo_oficial(tamano: int = 56) -> Image.Image:
     return fallback
 
 
-def _crear_lienzo_base() -> tuple[Image.Image, ImageDraw.ImageDraw]:
+class _DibujoConGlifos:
+    """Envuelve ``ImageDraw`` para que ningún texto dinámico del guion imprima cajitas ``.notdef``."""
+
+    def __init__(self, base: ImageDraw.ImageDraw) -> None:
+        self._base = base
+
+    def __getattr__(self, nombre: str) -> Any:
+        return getattr(self._base, nombre)
+
+    def text(self, xy: Any, text: str, *args: Any, **kwargs: Any) -> Any:
+        fuente = kwargs.get("font")
+        if isinstance(fuente, ImageFont.FreeTypeFont):
+            text = sin_glifos_faltantes(text, fuente)
+        return self._base.text(xy, text, *args, **kwargs)
+
+    def multiline_text(self, xy: Any, text: str, *args: Any, **kwargs: Any) -> Any:
+        fuente = kwargs.get("font")
+        if isinstance(fuente, ImageFont.FreeTypeFont):
+            text = sin_glifos_faltantes(text, fuente)
+        return self._base.multiline_text(xy, text, *args, **kwargs)
+
+    def textlength(self, text: str, *args: Any, **kwargs: Any) -> float:
+        fuente = kwargs.get("font")
+        if isinstance(fuente, ImageFont.FreeTypeFont):
+            text = sin_glifos_faltantes(text, fuente)
+        return self._base.textlength(text, *args, **kwargs)
+
+
+def _crear_lienzo_base() -> tuple[Image.Image, Any]:
     """Lienzo blanco técnico con sutil textura de fondo."""
     im = Image.new("RGBA", (ANCHO, ALTO), COLOR_BG)
-    d = ImageDraw.Draw(im)
+    d = _DibujoConGlifos(ImageDraw.Draw(im))
     return im, d
 
 
@@ -198,7 +410,7 @@ def _dibujar_pie(
         d.text((ANCHO - 170, ALTO - 60), "DESLIZA >>", font=f_extra(15), fill=COLOR_TEAL, anchor="mm")
     else:
         d.rounded_rectangle([ANCHO - 245, ALTO - 80, ANCHO - 95, ALTO - 40], radius=20, fill=COLOR_TEAL)
-        d.text((ANCHO - 170, ALTO - 60), "COMENTA 💬", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
+        d.text((ANCHO - 170, ALTO - 60), "COMENTA >>", font=f_extra(15), fill=(255, 255, 255), anchor="mm")
 
 
 def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
@@ -332,7 +544,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Banner Rojo Cazabobos
     d2.rounded_rectangle([95, 305, ANCHO - 95, 590], radius=18, fill=COLOR_ERROR_TINT, outline=(252, 165, 165, 220), width=2)
     d2.rounded_rectangle([95, 305, 103, 590], radius=4, fill=COLOR_ERROR)
-    d2.text((130, 345), "⚠️  LA TRAMPA CLÁSICA DE ESTE CONTENIDO", font=f_extra(18), fill=COLOR_ERROR, anchor="lm")
+    d2.text((130, 345), "ALERTA · LA TRAMPA CLÁSICA DE ESTE CONTENIDO", font=f_extra(18), fill=COLOR_ERROR, anchor="lm")
     
     error_txt1 = "El error más costoso en el ensayo es resolver por tanteo o aplicar fórmulas largas."
     error_txt2 = "Los estudiantes olvidan las propiedades simétricas o tropiezan con los signos negativos."
@@ -344,7 +556,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Tarjeta de Principio de Ingeniería
     d2.rounded_rectangle([95, 630, ANCHO - 95, 915], radius=18, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
     d2.rounded_rectangle([95, 630, 103, 915], radius=4, fill=COLOR_TEAL)
-    d2.text((130, 670), "💡  EL PRINCIPIO DE INGENIERÍA QUE TE SALVA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d2.text((130, 670), "CLAVE · EL PRINCIPIO DE INGENIERÍA QUE TE SALVA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     
     ing_txt1 = "Todo ejercicio del DEMRE tiene un atajo analítico exacto."
     ing_txt2 = "Si conoces la definición formal, no necesitas hacer 10 líneas de álgebra pesada."
@@ -355,7 +567,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
 
     # Barra de Tiempo
     d2.rounded_rectangle([95, 955, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
-    d2.text((125, 995), "⏱  COMPARATIVA DE TIEMPO OFICIAL", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d2.text((125, 995), "TIEMPO · COMPARATIVA OFICIAL", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     d2.text((125, 1045), "Tiempo promedio asignado por el DEMRE: 2 minutos con 15 segundos.", font=f_semi(21), fill=COLOR_DARK, anchor="lm")
     d2.text((125, 1090), "Con el método @tuprofeindustrial: Resuélvelo en MENOS DE 30 SEGUNDOS.", font=f_extra(21), fill=COLOR_DARK, anchor="lm")
 
@@ -401,7 +613,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Variables y datos clave identificados
     d3.rounded_rectangle([95, 720, ANCHO - 95, 960], radius=18, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
     d3.rounded_rectangle([95, 720, 103, 960], radius=4, fill=COLOR_TEAL)
-    d3.text((130, 760), "📋  VARIABLES Y DATOS EXTRAÍDOS", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d3.text((130, 760), "DATOS · VARIABLES EXTRAÍDAS", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
 
     if guion.datos:
         y_dat = 810
@@ -416,7 +628,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
 
     # Caja de pauta
     d3.rounded_rectangle([95, 1000, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
-    d3.text((125, 1040), "🎯  PAUTA DE ACCIÓN INMEDIATA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d3.text((125, 1040), "PAUTA DE ACCIÓN INMEDIATA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
     d3.text((125, 1090), "Desliza para ver el primer movimiento de resolución paso a paso >>", font=f_semi(21), fill=COLOR_DARK, anchor="lm")
 
     _dibujar_pie(d3, f_extra, f_semi, 3, TOTAL_SLIDES)
@@ -448,7 +660,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Explicación táctica
     d4.rounded_rectangle([95, 660, ANCHO - 95, 930], radius=18, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
     d4.rounded_rectangle([95, 660, 103, 930], radius=4, fill=COLOR_TEAL)
-    d4.text((130, 700), "🔍  POR QUÉ ESTE PASO ES CLAVE", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d4.text((130, 700), "ANÁLISIS · POR QUÉ ESTE PASO ES CLAVE", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     
     voz_p1 = p1_data.voz if p1_data else "Aplica el orden algebraico sin omitir variables ni signos."
     d4.text((130, 760), f"• {voz_p1[:75]}", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
@@ -462,7 +674,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
 
     # Caja de transición
     d4.rounded_rectangle([95, 970, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 80), width=1)
-    d4.text((125, 1010), "⚡  SIGUIENTE ETAPA", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d4.text((125, 1010), "SIGUIENTE ETAPA >>", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     d4.text((125, 1060), "Desliza para ver el desenlace formal y la solución verificada >>", font=f_semi(21), fill=COLOR_DARK, anchor="lm")
 
     _dibujar_pie(d4, f_extra, f_semi, 4, TOTAL_SLIDES)
@@ -495,7 +707,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Tarjeta de Solución Oficial Verificada
     d5.rounded_rectangle([95, y_p + 15, ANCHO - 95, 1160], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 120), width=2)
     d5.rounded_rectangle([95, y_p + 15, 103, 1160], radius=4, fill=COLOR_TEAL)
-    d5.text((130, y_p + 55), "🏆  RESULTADO OFICIAL COMPROBADO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d5.text((130, y_p + 55), "RESULTADO OFICIAL COMPROBADO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     
     res_clean = _limpiar_tex(guion.resultado.texto or guion.resultado.tex or "Solución Final")
     d5.text((130, y_p + 115), res_clean[:45], font=f_black(30), fill=COLOR_DARK, anchor="lm")
@@ -545,7 +757,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
 
     # Tip de descarte
     d6.rounded_rectangle([95, 960, ANCHO - 95, 1160], radius=16, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
-    d6.text((125, 1000), "💡  REGLA DE ESTRATEGIA DE PRUEBA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d6.text((125, 1000), "ESTRATEGIA · REGLA DE PRUEBA", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
     d6.text((125, 1045), "Si tienes dudas entre dos opciones, evalúa con un caso particular (x = 0 o x = 1).", font=f_med(20), fill=COLOR_DARK, anchor="lm")
     d6.text((125, 1085), "Esto descarta las alternativas falsas en segundos sin rehacer el cálculo.", font=f_semi(20), fill=COLOR_DARK, anchor="lm")
 
@@ -563,12 +775,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     d7.text((95, 185), "07 // RESUMEN DE BOLSILLO · PARA GUARDAR", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     d7.text((95, 240), "TEOREMAS Y FÓRMULAS", font=f_black(48), fill=COLOR_DARK, anchor="lm")
 
-    formulas_grid = [
-        ("Vértice de la Parábola", "V = ( -b / 2a , f(-b / 2a) )", "Eje de simetría en x = -b/2a"),
-        ("Discriminante Cuadrático", "Δ = b² - 4ac", "Δ > 0: 2 cortes | Δ = 0: 1 corte | Δ < 0: 0"),
-        ("Propiedades de Viète", "x₁ + x₂ = -b/a   ·   x₁ · x₂ = c/a", "Ahorra 3 minutos en despejes de k"),
-        ("Escalamiento de Medidas", "Lados × k  |  Área × k²  |  Vol × k³", "En 3D el volumen siempre escala al cubo"),
-    ]
+    formulas_grid = formulario_de_guion(guion)
 
     coords = [
         (95, 305, 525, 570),
@@ -580,19 +787,26 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     for (titulo_f, cuerpo_f, nota_f), (bx0, by0, bx1, by1) in zip(formulas_grid, coords):
         d7.rounded_rectangle([bx0, by0, bx1, by1], radius=14, fill=(255, 255, 255, 240), outline=COLOR_LINE, width=1)
         d7.rounded_rectangle([bx0, by0, bx0 + 6, by1], radius=2, fill=COLOR_TEAL)
-        d7.text((bx0 + 20, by0 + 35), titulo_f, font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
-        
-        # Fórmula
-        d7.text((bx0 + 20, by0 + 100), cuerpo_f[:26], font=f_black(22), fill=COLOR_DARK, anchor="lm")
-        if len(cuerpo_f) > 26:
-            d7.text((bx0 + 20, by0 + 135), cuerpo_f[26:52], font=f_black(20), fill=COLOR_DARK, anchor="lm")
-            
+        ancho_tarjeta = bx1 - bx0 - 40
+        # Se parte por palabras y con la tipografía medida: antes entraba «cuerpo_f[:26]» y la fórmula
+        # larga salía cortada por la mitad, que es justo lo que no se puede leer de un formulario.
+        y = by0 + 35
+        for linea in _ajustar(d7, titulo_f, f_extra(18), ancho_tarjeta)[:2]:
+            d7.text((bx0 + 20, y), linea, font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+            y += 27
+        y += 38
+        for linea in _ajustar(d7, cuerpo_f, f_black(22), ancho_tarjeta)[:3]:
+            d7.text((bx0 + 20, y), linea, font=f_black(22), fill=COLOR_DARK, anchor="lm")
+            y += 35
+
         d7.line([(bx0 + 20, by1 - 50), (bx1 - 20, by1 - 50)], fill=COLOR_LINE, width=1)
-        d7.text((bx0 + 20, by1 - 25), f"• {nota_f[:30]}", font=f_semi(14), fill=COLOR_MUTED, anchor="lm")
+        aviso = _ajustar(d7, _linea_aviso(nota_f), f_semi(14), ancho_tarjeta)
+        if aviso:
+            d7.text((bx0 + 20, by1 - 25), aviso[0], font=f_semi(14), fill=COLOR_MUTED, anchor="lm")
 
     # Banner inferior de guardado
     d7.rounded_rectangle([95, 930, ANCHO - 95, 1160], radius=16, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 90), width=1)
-    d7.text((125, 970), "📌  GUARDA ESTE CARRUSEL PARA TU REPASO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
+    d7.text((125, 970), "GUARDA ESTE CARRUSEL PARA TU REPASO", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     d7.text((125, 1020), "Pulsa el ícono de guardar para tener esta chuleta siempre a mano.", font=f_semi(22), fill=COLOR_DARK, anchor="lm")
     d7.text((125, 1065), "Desliza a la última lámina para recibir el formulario completo en PDF >>", font=f_med(20), fill=COLOR_DARK, anchor="lm")
 
@@ -632,10 +846,7 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
         spacing=14,
     )
 
-    pista_txt = (
-        (guion.resultado.texto or "").strip()
-        or "Aplica la regla del Formulario de la lámina anterior."
-    )
+    pista_txt = pista_del_acertijo(guion)
     d_ac.rounded_rectangle([95, 800, ANCHO - 95, 1020], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 130), width=2)
     d_ac.text((135, 845), "PISTA CLAVE DEL PROFE", font=f_extra(18), fill=COLOR_TEAL, anchor="lm")
     lineas_pista = textwrap.wrap(pista_txt, width=48)[:3]
@@ -667,9 +878,9 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     # Tarjeta de interacción
     d8.rounded_rectangle([95, 305, ANCHO - 95, 520], radius=18, fill=(255, 255, 255, 250), outline=COLOR_LINE, width=1)
     d8.rounded_rectangle([95, 305, 103, 520], radius=4, fill=COLOR_TEAL)
-    d8.text((130, 345), "✍️  GUARDA Y COMPARTE ESTE MÉTODO", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
+    d8.text((130, 345), "GUARDA Y COMPARTE ESTE MÉTODO", font=f_extra(17), fill=COLOR_TEAL, anchor="lm")
     d8.text((130, 405), "Envíale este carrusel a tu compañero de ramo.", font=f_semi(23), fill=COLOR_DARK, anchor="lm")
-    d8.text((130, 465), "👉 Cuéntanos en comentarios cómo te fue con el acertijo.", font=f_extra(19), fill=COLOR_ERROR, anchor="lm")
+    d8.text((130, 465), "→ Cuéntanos en comentarios cómo te fue con el acertijo.", font=f_extra(19), fill=COLOR_ERROR, anchor="lm")
 
     # Caja interactiva para DM (+202% comentarios con keyword)
     d8.rounded_rectangle([95, 550, ANCHO - 95, 800], radius=18, fill=COLOR_TEAL_TINT, outline=(8, 118, 117, 140), width=2)
@@ -738,7 +949,7 @@ def crear_formulario_pdf(carpeta: Path, guion: Guion) -> Path:
     # A4 a 150 DPI: 1240 x 1754
     W_A4, H_A4 = 1240, 1754
     im = Image.new("RGBA", (W_A4, H_A4), COLOR_BG)
-    d = ImageDraw.Draw(im)
+    d = _DibujoConGlifos(ImageDraw.Draw(im))
 
     # Borde exterior de plano de ingeniería
     d.rectangle([35, 35, W_A4 - 35, H_A4 - 35], outline=COLOR_TEAL, width=2)
@@ -781,7 +992,7 @@ def crear_formulario_pdf(carpeta: Path, guion: Guion) -> Path:
                 ("Caso Δ = 0 (Un corte / Tangente):", "1 solución real doble (Toca en 1 punto)"),
                 ("Caso Δ < 0 (Cero cortes):", "0 soluciones reales (No toca el eje X)"),
             ],
-            "Test de 5 segundos: evalúa Δ antes de aplicar toda la fórmula cuadrática.",
+            "Test de 5 segundos: evalúa b² - 4ac antes de aplicar toda la fórmula cuadrática.",
         ),
         (
             "3. PROPIEDADES DE LAS RAÍCES DE VIÈTE",
@@ -818,7 +1029,7 @@ def crear_formulario_pdf(carpeta: Path, guion: Guion) -> Path:
             y_item += 38
 
         d.line([(95, y_top + 225), (W_A4 - 95, y_top + 225)], fill=COLOR_LINE, width=1)
-        d.text((95, y_top + 245), f"💡 {nota_pie}", font=f_caveat(20), fill=COLOR_MUTED, anchor="lm")
+        d.text((95, y_top + 245), f"Nota: {nota_pie}", font=f_caveat(20), fill=COLOR_MUTED, anchor="lm")
         y_top += 295
 
     # Pie institucional
