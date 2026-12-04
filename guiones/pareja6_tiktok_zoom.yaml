@@ -1,0 +1,101 @@
+# Pareja 6 · azul plumón. TikTok: el mismo color de serie sobre hoja cuadriculada #F4F4F0, con la lupa
+# del formato «zoom_continuo» prendida solo acá (los demás formatos siguen con cámara quieta).
+# El acento #2563EB no abre un estilo nuevo: «portada: estilo: azul» se lo presta a pizarra_cuadriculada.
+# Reutiliza el atajo archivado guiones/archivados/32_por_11_sin_lapiz_un_atajo_de_dos_segundos.yaml
+# (ese archivo quedó con el texto plantilla, así que la redacción del atajo es nueva y hay que revisarla).
+titulo: |-
+  32 POR 11
+  SIN LÁPIZ
+materia: matematica
+nivel: "1° medio"
+red: tiktok
+tema: pizarra_cuadriculada
+rotulo: "ATAJO"
+molde: nadie_te_enseno
+camara: quieta
+zoom_continuo: true
+
+contenido:
+  intenciones: [dato, ejercicio]
+  objetivo: "Multiplicar por once sumando los dígitos al medio, y ver por qué esa suma vale 320 más 32."
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+gancho:
+  texto: "32 × 11 en dos segundos"
+  voz: "Nadie te enseñó el once: separa los dígitos y suma al medio."
+  tex: '32 \times 11'
+
+enunciado:
+  texto: "Multiplica 32 por 11 separando sus dígitos."
+  voz: "Tres y dos se separan, y entre las dos va algo que ya sabes calcular."
+  destacar: ["32", "11"]
+
+pasos:
+  - nota: "Separamos los dígitos"
+    tex: '32 \times 11 = 3 \ \square \ 2'
+    voz: "Separamos el tres del dos: el hueco del medio es lo que falta."
+    destacar: ['3 \ \square \ 2']
+
+  - nota: "Sumamos los dígitos"
+    tex: '3 + 2 = 5'
+    voz: "Tres más dos son cinco: ese número entra en el medio."
+    destacar: ['5']
+
+  - nota: "Ya está el resultado"
+    tex: '32 \times 11 = 352'
+    voz: "Tres, cinco, dos: trescientos cincuenta y dos."
+    destacar: ['352']
+
+  - nota: "Por qué funciona"
+    tex: '32 \times 11 = 320 + 32'
+    voz: "Funciona porque por once son dos cuentas: treinta y dos por diez, trescientos veinte. Y un treinta y dos suelto, que es el cinco del medio."
+    destacar: ['320 + 32']
+    visual:
+      tipo: barras
+      categorias: ["32 por 10 320", "32 por 1 32"]
+
+resultado:
+  tex: '32 \times 11 = 352'
+  texto: "Dos segundos: separa, suma, mete al medio."
+  voz: "Separa, suma, mete al medio. Dos segundos sin lápiz."
+
+verificacion:
+  texto: "Si la suma pasa de nueve, se lleva: 5 + 7 = 12, así que 57 × 11 es 627."
+  voz: "Ojo: si la suma pasa de nueve, la decena se lleva adelante. Cincuenta y siete por once es seiscientos veintisiete."
+
+reto:
+  texto: "¿Cuánto es 46 × 11?"
+  voz: "Ahora tú: ¿cuánto es cuarenta y seis por once?"
+  respuesta:
+    texto: "4 + 6 = 10: se lleva el uno y quedan 506."
+    voz: "Cuarenta y seis por once: cinco cero seis."
+
+cierre:
+  texto: "Guárdate el once para el próximo simulacro"
+  voz: "Guarda este atajo y úsalo en tu próximo simulacro."
+
+llamado: "¿Con qué número lo probaste primero? 👇"
+
+portada:
+  estilo: azul
+  badge: "ATAJO DE 2 SEGUNDOS"
+  titular: |-
+    32 POR 11
+    SIN LÁPIZ
+  pregunta: "3 _ 2 = ¿?"
+  alerta: "3 + 2 VA AL MEDIO"
+  detalle: "32 × 11 = 352"
+  pie: "Matemática · Tu Profe Industrial"
+
+metadatos:
+  titulo: '32 × 11 sin lápiz: separa, suma y mete al medio ⚡'
+  descripcion: 'Multiplicar por once no se calcula, se arma: se separan los dígitos del número y la suma de ellos va en el medio. 32 por 11 es 3, 3+2 y 2, o sea 352. Y por qué funciona: 32 veces 10 más 32 suelto. Si la suma pasa de nueve, la decena se lleva.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#atajos'
+    - '#matematicas'
+    - '#paes'
+    - '#calculomental'
