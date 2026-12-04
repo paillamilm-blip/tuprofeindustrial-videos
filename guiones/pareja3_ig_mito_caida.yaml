@@ -1,0 +1,123 @@
+titulo: |-
+  Caen igual:
+  5 kg y 2 kg
+materia: fisica
+nivel: "1° medio"
+camara: quieta
+tema: consola_mito
+rotulo: MITO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Curious Circuitry.mp3"
+  outro: 2.0
+
+portada:
+  estilo: morado
+  badge: "FÍSICA · CAÍDA LIBRE"
+  titular: |-
+    ¿EL MÁS PESADO
+    LLEGA ANTES?
+  pregunta: "5 kg y 2 kg sueltos desde 20 m"
+  alerta: "MITO DESTRUIDO"
+  detalle: "t = √(2h ÷ g) · la masa no aparece"
+  pie: "En el vacío: mismo tiempo, otra fuerza"
+
+gancho:
+  texto: "El mito del más pesado"
+  voz: "¿Mito o verdad? Si pesa más, cae más rápido y llega antes."
+
+enunciado:
+  texto: "Soltamos los dos cuerpos desde 20 m, sin empujarlos."
+  voz: "Soltamos los dos desde veinte metros, al mismo tiempo y sin empujarlos."
+  destacar:
+    - "20 m"
+
+pasos:
+  - nota: "El mito: la masa apura la caída"
+    error: true
+    tex: 'm \uparrow \quad \Rightarrow \quad t \downarrow'
+    voz: "Con cinco kilos parece obvio que llega primero: más peso, más prisa."
+    destacar:
+      - 't \downarrow'
+
+  - nota: "1. La fuerza sí cambia: P = m · g"
+    tex: 'P_5 = 5 \cdot 9{,}8 = 49\ \mathrm{N} \qquad P_2 = 2 \cdot 9{,}8 = 19{,}6\ \mathrm{N}'
+    voz: "La fuerza sí es distinta: cuarenta y nueve newtons contra diecinueve coma seis."
+    destacar:
+      - '49\ \mathrm{N}'
+    visual:
+      tipo: barras
+      categorias: ["5 kg 49", "2 kg 19.6"]
+
+  - nota: "2. La masa se cancela: a = P ÷ m = g"
+    tex: 'a = \frac{m \cdot g}{m} = 9{,}8\ \mathrm{m/s^2}'
+    voz: "Al dividir el peso por su masa, la masa se borra: nueve coma ocho."
+    destacar:
+      - '= 9{,}8\ \mathrm{m/s^2}'
+    visual:
+      tipo: diagrama_fuerzas
+      cuerpo: "bloque"
+      vectores: ["P"]
+
+  - nota: "3. En el tiempo no entra la masa"
+    tex: 't = \sqrt{\frac{2h}{g}} = \sqrt{\frac{40}{9{,}8}} = 2{,}02\ \mathrm{s}'
+    voz: "Y en la raíz de dos h sobre g no hay ninguna m."
+    destacar:
+      - '2{,}02\ \mathrm{s}'
+    halo:
+      - '\sqrt{\frac{2h}{g}}'
+    mapa:
+      - termino: '2h'
+        concepto: "ALTURA · 20 m"
+        color: '#38BDF8'
+      - termino: 'g'
+        concepto: "GRAVEDAD · 9,8"
+        color: '#94A3B8'
+      - termino: '2{,}02\ \mathrm{s}'
+        concepto: "TOCA EL SUELO AQUÍ"
+        color: '#A855F7'
+    visual:
+      tipo: grafico_funcion
+      funcion: "20 - 4.9*t**2"
+      variable: "t"
+      eje_x: "t (s)"
+      eje_y: "h (m)"
+      rango: [0.0, 2.1]
+      marcar: [2.02]
+
+resultado:
+  tex: 't_{5\,\mathrm{kg}} = t_{2\,\mathrm{kg}} = 2{,}02\ \mathrm{s}'
+  texto: "El peso cambia la fuerza, no la caída."
+  voz: "En el vacío: dos coma cero dos segundos para los dos. El peso cambia la fuerza, no la caída."
+  destello: true
+
+resumen:
+  titulo: "FUERZA VS CAÍDA"
+  voz: "La masa pesa en la fuerza; no pesa en el tiempo."
+  duracion: 3.2
+  tarjetas:
+    - titulo: "PESO (SÍ CAMBIA)"
+      tex: 'P = m \cdot g'
+    - titulo: "TIEMPO (NO CAMBIA)"
+      tex: 't = \sqrt{\frac{2h}{g}}'
+
+reto:
+  texto: "Una hoja plana y la misma hoja arrugada, desde 2 m. ¿Cuál llega primero?"
+  voz: "Una hoja plana y la misma hoja arrugada, desde dos metros: ¿cuál llega primero? Te leo abajo."
+
+historias:
+  encuesta:
+    badge: "MITO CAÍDA LIBRE"
+    titulo: |-
+      ¿QUÉ LLEGA PRIMERO
+      AL SUELO?
+    pregunta: |-
+      Soltamos 5 kg y 2 kg desde 20 m,
+      en el vacío, a la vez.
+    opcion_a: "El de 5 kg («más peso, más prisa»)"
+    opcion_b: "Llegan juntos («t no tiene masa»)"
+
+metadatos:
+  titulo: "¿El más pesado llega antes?"
+  descripcion: "5 kg y 2 kg sueltos desde 20 m en el vacío: llegan juntos en 2,02 s. Con aire manda la forma, no la masa. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#fisica", "#caidalibre", "#mitoorealidad"]
