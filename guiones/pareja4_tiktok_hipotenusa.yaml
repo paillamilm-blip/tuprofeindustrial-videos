@@ -1,0 +1,63 @@
+titulo: "Reto de cinco segundos: la hipotenusa"
+red: tiktok
+materia: matematica
+nivel: "Enseñanza media"
+molde: reto
+tema: pizarra_acrilica
+camara: quieta
+rotulo: RETO
+
+portada:
+  estilo: verde
+  badge: "GEOMETRÍA · PITÁGORAS"
+  titular: "¿QUÉ LADO FALTA?"
+  pregunta: "Catetos: 6 y 8 cm"
+  alerta: "TIENES 5 SEGUNDOS"
+  detalle: "Hipotenusa = ?"
+  pie: "Un ejemplo y tu turno"
+
+gancho:
+  texto: "¿Qué lado falta?"
+  voz: "¿Qué lado falta?"
+
+enunciado:
+  texto: "Ejemplo: catetos de 3 y 4 cm"
+  voz: "Primero, un ejemplo."
+
+pasos:
+  - nota: "Pitágoras: elevar, sumar y sacar raíz"
+    tex: 'c = \sqrt{3^2 + 4^2}'
+    voz: "Eleva, suma y raíz."
+    visual:
+      tipo: triangulo_rectangulo
+      cateto_a: '3 cm'
+      cateto_b: '4 cm'
+      hipotenusa: 'c = ?'
+
+resultado:
+  tex: 'c = 5\,\mathrm{cm}'
+  voz: "Cinco centímetros."
+
+reto:
+  texto: "¿La hipotenusa?"
+  voz: "Ahora tú: catetos 6 y 8."
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: '6 cm'
+    cateto_b: '8 cm'
+    hipotenusa: 'c = ?'
+  mito:
+    texto: "c = 6 + 8 = 14"
+    voz: "El mito dice: catorce."
+  respuesta:
+    texto: "c = √100 = 10 cm"
+    voz: "Raíz de cien: diez centímetros."
+
+cierre:
+  texto: "Guárdalo para practicar"
+  voz: "Guárdalo para practicar."
+
+metadatos:
+  titulo: "¿Cuánto mide la hipotenusa?"
+  descripcion: "Un ejemplo de Pitágoras y cinco segundos para resolver otro. Contenido creado con IA; voz sintética."
+  hashtags: ["#Pitagoras", "#Geometria", "#Matematicas", "#TuProfeIndustrial"]

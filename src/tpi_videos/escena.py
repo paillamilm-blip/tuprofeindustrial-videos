@@ -2613,9 +2613,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
         respuesta = c.parrafo(reto.respuesta.texto, 36, HEAVY, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.8)
         c.ajustar_a_zona(respuesta, alto=0.8, ancho=c.ANCHO_UTIL - 0.8, centro_y=caja[0][1].get_y())
+        self.reto_simple = {"signo": signo, "tapa": tapa, "respuesta": respuesta,
+                            "barra": base, "reloj": reloj}
         with self.hablar(reto.respuesta.voz_final, "respuesta del reto"):
-            self.play(FadeOut(tapa), FadeIn(respuesta), run_time=0.35)
-        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"] - 0.35)
+            self.play(FadeOut(tapa), run_time=0.25)
+            self.play(FadeOut(base), FadeOut(reloj), FadeIn(respuesta), run_time=0.35)
+        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"])
         if espera > 0:
             self.wait(espera)
 
@@ -2698,16 +2701,19 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         with self.hablar(reto.mito.voz_final, "mito del reto"):
             self.play(FadeIn(trampa, shift=DOWN * 0.08), run_time=0.4)
 
-        base, _ = self._barra_de_cuenta()
+        base, reloj = self._barra_de_cuenta()
         tacha = c.tacha_de(trampa, self.col.error)
         self.mito_realidad = {
             "pregunta": pregunta, "mito": casillero_mito, "realidad": casillero_real,
-            "barra": base, "tacha": tacha, "etiqueta_mito": etiqueta_mito,
-            "etiqueta_real": etiqueta_real, "respuesta": respuesta,
+            "barra": base, "reloj": reloj, "tacha": tacha, "etiqueta_mito": etiqueta_mito,
+            "etiqueta_real": etiqueta_real, "respuesta": respuesta, "signo": signo,
         }
+        # La cuenta ya se cumplió: la pista y su «0 s» estorban abajo, y el ? se apaga antes de que
+        # entre la respuesta para que el casillero de la realidad muestre un solo texto a la vez.
+        self.play(FadeOut(signo), FadeOut(base), FadeOut(reloj), run_time=0.3)
         with self.hablar(reto.respuesta.voz_final, "respuesta del reto"):
-            self.play(FadeOut(signo), Create(tacha), FadeIn(respuesta), run_time=0.4)
-        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"] - 0.4)
+            self.play(Create(tacha), FadeIn(respuesta), run_time=0.4)
+        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"])
         if espera > 0:
             self.wait(espera)
 
@@ -2716,6 +2722,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self._reto_tiktok()
             return
         reto = self.guion.reto
+        if reto.visual is not None:
+            self._reto_con_diagrama(reto)
+            return
         etiqueta = c.texto("AHORA TÚ", 26, HEAVY, self.col.acento)
         cuerpo = c.parrafo(
             reto.texto,
@@ -2743,6 +2752,45 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if acercamiento:
                     self.play(*acercamiento)
 
+    def _reto_con_diagrama(self, reto: Reto) -> None:
+        """El reto del reel: primero el planteamiento (pregunta + diagrama) y la tarjeta al cierre.
+
+        Es el orden de una pizarra real: el profe escribe el ejercicio, señala el dibujo y recién
+        dice «ahora tú». La banda baja hasta el piso de lectura del tema —lo que el subtítulo quemado
+        ocupa en este video—, no hasta la constante genérica: con la constante quedaba un franja muerta
+        de más de un unidad sobre los subtítulos y el diagrama chico. Cámara quieta: el diagrama tiene
+        que leerse entero sin que nadie tenga que acercar."""
+        from .didactica import piso_de_lectura
+
+        pregunta = c.parrafo(reto.texto, 34, HEAVY, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.6)
+        c.ajustar_a_zona(pregunta, alto=1.15, ancho=c.ANCHO_UTIL - 0.6, centro_y=0)
+        pregunta.move_to([0, c.Y_TITULO - pregunta.height / 2 - 0.05, 0])
+
+        lectura = piso_de_lectura(self.tema)
+        etiqueta = c.texto("AHORA TÚ", 26, HEAVY, self.col.acento)
+        tarjeta = c.tarjeta(etiqueta, c.ANCHO_UTIL, self.col.panel, self.color_materia, alto_fijo=0.9)
+        # Entra subiendo 0,2 al aparecer: por eso el aire extra, si no la tarjeta pisa el subtítulo.
+        tarjeta.move_to([0, lectura + 0.25 + tarjeta.height / 2, 0])
+        emoji = self._emoji(reto.emoji, 0.72)
+        if emoji is not None:  # dentro de la tarjeta, a la derecha del rótulo: el diagrama ocupa lo demás
+            emoji.move_to([tarjeta.get_right()[0] - 0.6, tarjeta.get_center()[1], 0]).rotate(0.18)
+
+        techo = pregunta.get_bottom()[1] - 0.2
+        bajo = tarjeta.get_top()[1] + 0.15
+        papel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+        dibujo = d.dibujar_visual(reto.visual, self.col, c.ANCHO_UTIL, techo - bajo, papel)
+        dibujo.place(0, (techo + bajo) / 2)  # registra el desplazamiento para las partes del dibujo
+        c.ajustar_a_zona(dibujo.mobs, alto=techo - bajo, ancho=c.ANCHO_UTIL, centro_y=(techo + bajo) / 2)
+        # Anclaje para las pruebas: sin saber dónde cayó cada pieza no se puede medir la banda.
+        self.reto_ig = {"pregunta": pregunta, "dibujo": dibujo.mobs, "tarjeta": tarjeta, "sticker": emoji}
+
+        with self.hablar(reto.voz_final, "reto"):
+            self.play(*self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35)
+            self.play(FadeIn(pregunta), FadeIn(dibujo.mobs), run_time=0.45)
+            self.play(FadeIn(tarjeta, shift=UP * 0.2), run_time=0.45)
+            if emoji is not None:
+                self.play(self._rebote(emoji))
+
     def _cierre(self) -> None:
         cierre = self.guion.cierre or Bloque(texto=self.marca.cierre.texto, voz=self.marca.cierre.voz)
         # El guion manda (ej. la mascota de un ejercicio); si no pide sticker, va el de la marca (tu logo).
@@ -2758,7 +2806,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         icono = (
             sticker if sticker is not None else c.engranaje(0.85, self.col.acento, self.col.fondo, dientes=12)
         )
-        fondo_oscuro = c._luminancia(self.col.fondo) < 0.25
+        # El cierre se escribe encima de la hoja, no de la página oscura que asoma alrededor: medir ahí
+        # evita el blanco que desaparecía en los temas de papel claro.
+        superficie = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.fondo
+        fondo_oscuro = c._luminancia(superficie) < 0.25
         color_nombre = "#F8FAFC" if (fondo_oscuro and c._luminancia(self.col.titulos) < 0.45) else self.col.titulos
         color_llamado = "#E2E8F0" if (fondo_oscuro and c._luminancia(self.col.texto) < 0.45) else self.col.texto
         nombre = c.texto(self.marca.nombre.upper(), 40, HEAVY, color_nombre)

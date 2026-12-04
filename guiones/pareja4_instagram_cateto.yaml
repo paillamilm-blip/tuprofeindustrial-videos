@@ -1,0 +1,75 @@
+titulo: "El cateto que falta: aquí se resta"
+red: instagram
+materia: matematica
+nivel: "Enseñanza media"
+molde: reto
+tema: consola_reto
+camara: quieta
+rotulo: RETO
+
+portada:
+  estilo: verde
+  badge: "GEOMETRÍA · PITÁGORAS"
+  titular: "NO SE SUMAN"
+  pregunta: "Hipotenusa: 13 cm · cateto: 5 cm"
+  alerta: "SE RESTAN LOS CUADRADOS"
+  detalle: "b = √(13² − 5²)"
+  pie: "Guárdalo antes de la próxima prueba"
+
+gancho:
+  texto: "¿Sumar o restar?"
+  voz: "Con la hipotenusa conocida, el cateto no se suma."
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: '5 cm'
+    cateto_b: 'b = ?'
+    hipotenusa: '13 cm'
+
+enunciado:
+  texto: "La hipotenusa mide 13 cm y un cateto mide 5 cm. ¿Cuánto mide el otro?"
+  voz: "La hipotenusa mide trece centímetros y un cateto, cinco. Buscamos el otro."
+
+pasos:
+  - nota: "Se despeja el cateto"
+    tex: 'b = \sqrt{c^2 - a^2}'
+    voz: "Despejamos: raíz de la hipotenusa al cuadrado menos el cateto al cuadrado."
+    destacar:
+      - 'c^2 - a^2'
+    visual:
+      tipo: triangulo_rectangulo
+      cateto_a: '5 cm'
+      cateto_b: 'b = ?'
+      hipotenusa: '13 cm'
+
+  - nota: "Entran los números"
+    tex: 'b = \sqrt{13^2 - 5^2} = \sqrt{169 - 25}'
+    voz: "Ciento sesenta y nueve menos veinticinco deja ciento cuarenta y cuatro."
+    visual:
+      tipo: triangulo_rectangulo
+      cateto_a: '5 cm'
+      cateto_b: 'b = ?'
+      hipotenusa: '13 cm'
+
+resultado:
+  tex: 'b = \sqrt{144} = 12\,\mathrm{cm}'
+  voz: "Raíz de ciento cuarenta y cuatro: doce centímetros."
+  destello: true
+
+reto:
+  texto: "Catetos de 6 cm y 8 cm: ¿hipotenusa?"
+  voz: "Ahora tú: con catetos de seis y ocho centímetros, ¿cuánto mide la hipotenusa?"
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: '6 cm'
+    cateto_b: '8 cm'
+    hipotenusa: 'c = ?'
+    tamano: grande
+
+cierre:
+  texto: "Guárdalo para practicar"
+  voz: "Guárdalo para practicar."
+
+metadatos:
+  titulo: "El cateto no se suma: se resta"
+  descripcion: "Con la hipotenusa conocida, el otro cateto sale restando cuadrados. Guarda el despeje para tu próxima prueba. Contenido creado con IA; voz sintética."
+  hashtags: ["#Pitagoras", "#Geometria", "#Matematicas", "#TuProfeIndustrial"]

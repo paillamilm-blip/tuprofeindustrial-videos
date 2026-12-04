@@ -90,5 +90,80 @@ class GuionMoldesTest(unittest.TestCase):
         self.assertFalse(any("con uno basta" in a.mensaje for a in revision.avisos))
 
 
+class RetoTikTokTest(unittest.TestCase):
+    def datos(self):
+        return base(
+            red="tiktok", molde="reto", camara="quieta",
+            reto={
+                "texto": "¿Cuánto mide la hipotenusa?", "voz": "Ahora tú.",
+                "visual": {"tipo": "triangulo_rectangulo", "cateto_a": "6 cm", "cateto_b": "8 cm"},
+                "respuesta": {"texto": "10 cm", "voz": "Diez centímetros."},
+            },
+        )
+
+    def test_la_respuesta_se_precarga_despues_del_reto(self):
+        from pydantic import ValidationError
+
+        try:
+            g = Guion.model_validate(self.datos())
+        except ValidationError as e:
+            self.fail(f"El guion TikTok debe aceptar red y respuesta: {e}")
+        self.assertEqual(g.textos_de_voz("Guárdalo.")[-3:], [
+            ("reto", "Ahora tú."), ("respuesta del reto", "Diez centímetros."), ("cierre", "Guárdalo."),
+        ])
+
+    def test_el_diagrama_del_reto_tambien_plantea_en_instagram(self):
+        """El reel cierra su reto con el diagrama puesto; la trampa que se revela sigue siendo de TikTok."""
+        from pydantic import ValidationError
+
+        ig = self.datos()
+        ig["red"] = "instagram"
+        ig["reto"].pop("respuesta")
+        try:
+            g = Guion.model_validate(ig)
+        except ValidationError as e:
+            self.fail(f"Instagram debe aceptar el visual del reto: {e}")
+        self.assertEqual(g.reto.visual.tipo, "triangulo_rectangulo")
+
+        for campo, valor in (
+            ("respuesta", {"texto": "10 cm", "voz": "Diez centímetros."}),
+            ("mito", {"texto": "c = 6 + 8 = 14", "voz": "Catorce."}),
+        ):
+            trampa = self.datos()
+            trampa["red"] = "instagram"
+            trampa["reto"][campo] = valor
+            with self.subTest(campo=campo):
+                with self.assertRaises(ValidationError):
+                    Guion.model_validate(trampa)
+
+    def test_guardar_yaml_y_editor_no_pierde_red_visual_ni_respuesta(self):
+        from tpi_videos.panel.editor import a_formulario, desde_formulario
+
+        datos = self.datos()
+        escrito = yaml.safe_load(a_yaml(datos))
+        self.assertEqual(escrito.get("red"), "tiktok")
+        self.assertEqual(escrito["reto"].get("respuesta"), datos["reto"]["respuesta"])
+        g = Guion.model_validate(escrito)
+        vuelta = Guion.model_validate(yaml.safe_load(a_yaml(desde_formulario(a_formulario(g)))))
+        self.assertEqual(vuelta.model_dump(), g.model_dump())
+
+    def test_tiktok_no_admite_reto_sin_respuesta_y_no_cambia_el_legado(self):
+        from pydantic import ValidationError
+
+        datos = self.datos()
+        datos["reto"].pop("respuesta")
+        with self.assertRaises(ValidationError) as error:
+            Guion.model_validate(datos)
+        self.assertIn("respuesta", str(error.exception))
+        for red in (None, "instagram"):
+            legado = base(reto="Intenta con seis y ocho.")
+            if red:
+                legado["red"] = red
+            g = Guion.model_validate(legado)
+            self.assertEqual(g.textos_de_voz("Guárdalo.")[-2:], [
+                ("reto", "Intenta con seis y ocho."), ("cierre", "Guárdalo."),
+            ])
+
+
 if __name__ == "__main__":
     unittest.main()

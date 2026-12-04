@@ -70,6 +70,18 @@ class HerenciaTest(unittest.TestCase):
         self.assertEqual(prestado.colores.fondo, base.colores.fondo)
         self.assertEqual(base.colores.acento, "#2563EB")
 
+    def test_el_reto_tiktok_usa_tinta_verde_sin_recolorear_instagram(self):
+        base = cargar_tema("cuaderno_del_profe", cargar_marca())
+        g = _guion(estilo="verde").model_copy(update={"red": "tiktok", "molde": "reto"})
+        prestado = heredar_acento(base, g, "cuaderno_del_profe")
+        for campo in ("acento", "titulos", "texto", "formulas"):
+            self.assertEqual(getattr(prestado.colores, campo), "#15803D", campo)
+        self.assertTrue(prestado.hoja.cuadricula)
+        self.assertEqual(prestado.hoja, base.hoja)
+        ig = heredar_acento(base, g.model_copy(update={"red": "instagram"}), "cuaderno_del_profe")
+        self.assertEqual(ig.colores.texto, base.colores.texto)
+        self.assertEqual(ig.colores.formulas, base.colores.formulas)
+
     def test_sin_prestamo_devuelve_el_mismo_tema(self):
         base = cargar_tema("pizarra_acrilica", cargar_marca())
         self.assertIs(heredar_acento(base, _guion(), "pizarra_acrilica"), base)

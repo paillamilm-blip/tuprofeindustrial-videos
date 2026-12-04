@@ -144,5 +144,44 @@ class PisoAdaptativoTest(unittest.TestCase):
         self.assertEqual(piso_adaptativo("", 2.5), 2.5)
 
 
+class DuracionTikTokTest(unittest.TestCase):
+    def test_veinte_a_veinticinco_segundos_solo_se_aceptan_en_tiktok(self):
+        for red in (None, "instagram", "tiktok"):
+            for largo, corto_tiktok in ((48, True), (49, False), (50, False), (63, False), (64, False)):
+                with self.subTest(red=red, caracteres=largo):
+                    voz = "a" * largo
+                    g = Guion.model_validate({
+                        "titulo": "Reto", "materia": "matematica", "red": red,
+                        "gancho": {"texto": "Reto", "voz": voz},
+                        "enunciado": {"texto": "Calcula", "voz": voz},
+                        "pasos": [{"voz": voz, "tex": "x=2"}],
+                        "resultado": {"tex": "x=2", "voz": voz},
+                        "cierre": {"texto": "Guárdalo", "voz": voz},
+                    })
+                    rev = revisar(g, "Guárdalo")
+                    aviso = any("muy corto" in a.mensaje for a in rev.avisos)
+                    self.assertEqual(aviso, corto_tiktok if red == "tiktok" else largo < 64)
+
+    def test_el_qc_suma_los_cinco_segundos_y_la_respuesta(self):
+        g = Guion.model_validate({
+            "titulo": "Reto", "materia": "matematica", "red": "tiktok",
+            "gancho": "Piensa.", "enunciado": "Calcula.",
+            "pasos": [{"voz": "Mira.", "tex": "x=2"}],
+            "resultado": {"tex": "x=2", "voz": "Dos."},
+            "reto": {"texto": "¿Otro?", "respuesta": "Tres."}, "cierre": "Guárdalo.",
+        })
+        self.assertEqual(revisar(g, "").segundos, 14.0)
+
+    def test_la_respuesta_visible_tambien_se_revisa(self):
+        g = Guion.model_validate({
+            "titulo": "Reto", "materia": "matematica", "red": "tiktok",
+            "gancho": "Piensa.", "enunciado": "Calcula.",
+            "pasos": [{"voz": "Mira.", "tex": "x=2"}],
+            "resultado": {"tex": "x=2", "voz": "Dos."},
+            "reto": {"texto": "¿Otro?", "respuesta": {"texto": "Valor: $20.000", "voz": "Tres."}},
+        })
+        self.assertTrue(any(a.donde == "respuesta del reto" for a in revisar(g, "Guárdalo.").avisos))
+
+
 if __name__ == "__main__":
     unittest.main()

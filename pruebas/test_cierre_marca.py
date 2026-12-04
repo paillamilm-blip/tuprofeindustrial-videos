@@ -133,6 +133,124 @@ class LogoEnCabeceraTest(unittest.TestCase):
         self.assertEqual(len(trampa._cabecera()), 0)
 
 
+@unittest.skipUnless(escena is not None, "manim no está instalado")
+class CierreLegibleTest(unittest.TestCase):
+    """El nombre y el llamado del cierre se eligen contra la superficie que tienen realmente detrás.
+
+    El defecto que cierra: el color se decidía con ``colores.fondo`` —la página oscura que asoma
+    alrededor de la hoja— y en ``cuaderno_del_profe`` el cierre salía en #F8FAFC y #E2E8F0 sobre el
+    papel #FBF6EA: contraste 1,03 y 1,14, es decir letra invisible. Los tres textos caen dentro de la
+    hoja (el grupo va a y≈1,9 y el papel llega de -5,7 a 5,9), así que esa es la superficie medida.
+    """
+
+    def _fades(self, tema_clave: str):
+        from contextlib import contextmanager
+
+        from tpi_videos import componentes as comp
+        from tpi_videos.temas import cargar_tema
+
+        marca = Marca()  # sin sticker: el color del cierre se decide antes de la rama del logo
+        tema = cargar_tema(tema_clave, marca)
+
+        class Trampa(escena.VideoEjercicio):
+            """Lo mínimo que pide ``_cierre``: marca, tema y colores, sin armar la escena."""
+
+            def __init__(self) -> None:
+                self.marca = marca
+                self.tema = tema
+                self.col = tema.colores
+                self.guion = SimpleNamespace(cierre=None)
+                self.animadas: list = []
+
+            def _emoji(self, nombre, alto, forzar=False):
+                return None
+
+            @contextmanager
+            def hablar(self, voz, seccion):
+                yield SimpleNamespace(start_t=0.0, duration=0.0)
+
+            def play(self, *animaciones, **kwargs):
+                self.animadas.extend(animaciones)
+
+            def wait(self, *args, **kwargs):
+                pass
+
+            def _limpiar_tablero(self):
+                return []
+
+            def _volver_al_plano(self):
+                return []
+
+            def _restante(self, tr):
+                return 0.0
+
+        trampa = Trampa()
+        token = comp.usar_estilo(tema)
+        try:
+            trampa._cierre()
+        finally:
+            comp.restablecer_estilo(token)
+        fades = [a.mobject for a in trampa.animadas if type(a).__name__ == "FadeIn"]
+        # Sin sticker el cierre entra primero con su engranaje: los textos llegan después de ese fade.
+        self.assertEqual(
+            len(fades), 4, f"se esperaban engranaje + nombre + usuario + llamado, llegó {len(fades)}"
+        )
+        icono, nombre, usuario, llamado = fades
+        return tema, {"icono": icono, "nombre": nombre, "usuario": usuario, "llamado": llamado}
+
+    def _medir(self, textos, superficie):
+        """Los tres textos del cierre contra la superficie que tienen detrás, en el orden de arriba abajo."""
+        from pruebas.test_acento_heredado import _contraste
+        from pruebas.test_tapa import _color_de_letras
+
+        salida = {}
+        for etiqueta in ("nombre", "usuario", "llamado"):
+            color = _color_de_letras(textos[etiqueta])
+            salida[etiqueta] = (color, _contraste(color, superficie))
+        return salida
+
+    def _dentro_de_la_hoja(self, textos):
+        """Premisa de la medición: si los textos cayeran fuera del papel, su fondo sería otro."""
+        from tpi_videos import componentes as comp
+
+        arriba = comp.HOJA_CENTRO_Y + comp.HOJA_ALTO / 2
+        abajo = comp.HOJA_CENTRO_Y - comp.HOJA_ALTO / 2
+        for etiqueta in ("nombre", "usuario", "llamado"):
+            mob = textos[etiqueta]
+            self.assertLess(mob.get_bottom()[1], arriba, f"«{etiqueta}» se sale de la hoja por arriba")
+            self.assertGreater(mob.get_top()[1], abajo, f"«{etiqueta}» se sale de la hoja por abajo")
+
+    def test_en_el_cuaderno_el_cierre_se_escribe_con_la_tinta_del_papel(self):
+        """40, 28 y 30 puntos: el piso de WCAG para texto grande es 3,0."""
+        from pruebas.test_acento_heredado import _luminosidad
+
+        tema, textos = self._fades("cuaderno_del_profe")
+        papel = tema.hoja.color
+        self.assertGreater(_luminosidad(papel), 0.8, "la sonda exige papel claro para tener sentido")
+        self._dentro_de_la_hoja(textos)
+        for etiqueta, (color, razon) in self._medir(textos, papel).items():
+            self.assertGreaterEqual(razon, 3.0, f"«{etiqueta}» va en {color} sobre el papel {papel}")
+
+    def test_en_un_tema_oscuro_el_cierre_sigue_en_claro(self):
+        """El arreglo es medir la superficie, no forzar tinta clara: lo oscuro no puede cambiar de letra."""
+        from pruebas.test_acento_heredado import _luminosidad
+
+        tema, textos = self._fades("consola_noche")
+        self.assertLess(_luminosidad(tema.colores.fondo), 0.1, "la sonda exige un tema realmente oscuro")
+        for etiqueta, (color, razon) in self._medir(textos, tema.colores.fondo).items():
+            self.assertGreaterEqual(razon, 4.5, f"«{etiqueta}» va en {color} sobre {tema.colores.fondo}")
+
+    def test_en_la_pizarra_clara_el_cierre_usa_la_tinta_del_estilo(self):
+        tema, textos = self._fades("pizarra_acrilica")
+        esperado = {"nombre": tema.colores.titulos, "llamado": tema.colores.texto}
+        for etiqueta, (color, razon) in self._medir(textos, tema.colores.fondo).items():
+            if etiqueta in esperado:  # el @usuario va siempre en el color de acento del estilo
+                self.assertEqual(
+                    color.lower(), esperado[etiqueta].lower(), f"«{etiqueta}» dejó de seguir {tema.nombre}"
+                )
+            self.assertGreaterEqual(razon, 4.5, f"«{etiqueta}» va en {color} sobre {tema.colores.fondo}")
+
+
 class StickersDelPanelTest(unittest.TestCase):
     def test_el_panel_ofrece_los_png_subidos_por_su_nombre(self):
         """Lo que se sube en Ajustes aparece en la lista del selector del cierre."""

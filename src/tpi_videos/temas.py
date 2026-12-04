@@ -519,7 +519,10 @@ def heredar_acento(tema: Tema, guion: Any, clave: str | None) -> Tema:
     if prestado is None or prestado.upper() == propio:
         return tema
     copia = tema.model_copy(deep=True)
-    copia.colores = copia.colores.model_copy(update={"acento": prestado})
+    tinta = {"acento": prestado}
+    if getattr(guion, "red", None) == "tiktok" and guion.molde == "reto" and tema.marco == "hoja":
+        tinta.update(titulos=prestado, texto=prestado, formulas=prestado)
+    copia.colores = copia.colores.model_copy(update=tinta)
     copia.subtitulos = copia.subtitulos.model_copy(update={"color_activo": prestado})
     materias = copia.materias.model_dump()
     copia.materias = copia.materias.model_copy(

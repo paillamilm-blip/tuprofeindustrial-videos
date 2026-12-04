@@ -1461,8 +1461,8 @@ class Guion(_Base):
         if self.reto is not None:
             if self.red == "tiktok" and self.reto.respuesta is None:
                 raise ValueError("El reto de TikTok necesita respuesta para revelarla tras la cuenta atrás.")
-            if self.red != "tiktok" and (self.reto.respuesta or self.reto.visual or self.reto.mito):
-                raise ValueError("El visual, el mito y la respuesta del reto requieren red: tiktok.")
+            if self.red != "tiktok" and (self.reto.respuesta or self.reto.mito):
+                raise ValueError("El mito y la respuesta del reto requieren red: tiktok.")
         return self
 
     @model_validator(mode="after")
