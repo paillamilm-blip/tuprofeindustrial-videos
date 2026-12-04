@@ -59,32 +59,39 @@ jobs:
           echo "✅ El render completo (LaTeX → Manim → subtítulos → volumen) sigue funcionando."
 
       - name: Familia Consola neón (un borrador por variante)
-        # Las cinco variantes con guiones reales del repo: Paso a paso (POV, 8 pasos: prueba el panel),
+        # Cinco variantes de la familia con guiones reales del repo: Paso a paso (POV, 8 pasos: prueba el panel),
         # Error (tres errores, con el contador ✗), Mito (tablero partido), Dato y Reto. De cada uno se
-        # guardan 3 cuadros para mirarlos en la pestaña Actions.
+        # guardan 3 cuadros para mirarlos en la pestaña Actions. El tema se fija con --tema: si se dejara
+        # elegir al molde, el CI se caería cada vez que se retoca esa sugerencia (así se murió «dato», que
+        # hoy el molde resuelve a pizarra_acrilica). Son guiones de la tanda PAES del 29-n, archivada tras
+        # publicarse: se archivedan en guiones/archivados/, no se borran (el CI los necesita).
         run: |
           mkdir -p muestras
-          for par in "pasos:guiones/calculando_el_iva_de_una_boleta.yaml" "error:guiones/f_3_mas_1_no_es_10.yaml" "mito:guiones/el_mito_del_doble_descuento_2.yaml" \
-                     "dato:guiones/por_que_sen_30_vale_medio.yaml" "reto:guiones/reto_de_apotema_y_centro.yaml"; do
-            variante=${par%%:*}; guion=${par#*:}
-            tpi crear "$guion" --borrador --voz silencio --salida salida/familia
+          Viejo=guiones/archivados/paes_2026-11-29
+          for par in "pasos:consola_pasos:$Viejo/calculando_el_iva_de_una_boleta.yaml" \
+                     "error:consola_error:$Viejo/f_3_mas_1_no_es_10.yaml" \
+                     "mito:consola_mito:$Viejo/el_mito_del_doble_descuento_2.yaml" \
+                     "dato:pizarra_acrilica:$Viejo/por_que_sen_30_vale_medio.yaml" \
+                     "reto:consola_reto:$Viejo/reto_de_apotema_y_centro.yaml"; do
+            variante=${par%%:*}; resto=${par#*:}; tema=${resto%%:*}; guion=${resto#*:}
+            tpi crear "$guion" --borrador --voz silencio --tema "$tema" --salida salida/familia
             nombre=$(basename "$guion" .yaml | tr '_' '-')
             video="salida/familia/$nombre/${nombre}_borrador.mp4"
             test -f "$video" || { echo "❌ La variante $variante no dejó $video"; exit 1; }
-            grep -q "\"tema_clave\": \"consola_$variante\"" "$(dirname "$video")/linea_de_tiempo.json" \
-              || { echo "❌ $guion no salió con consola_$variante"; exit 1; }
+            grep -q "\"tema_clave\": \"$tema\"" "$(dirname "$video")/linea_de_tiempo.json" \
+              || { echo "❌ $guion no salió con $tema"; exit 1; }
             dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$video")
             for n in 1 2 3; do
               ffmpeg -v error -y -ss "$(awk "BEGIN { print $dur * $n / 4 }")" -i "$video" -frames:v 1 \
                 "muestras/${variante}_${n}.png"
             done
-            echo "✅ consola_$variante: ${dur} s"
+            echo "✅ $tema: ${dur} s"
           done
 
       - name: El dibujo demuestra (los cubos que caben al duplicar la arista)
         # 4 cuadros repartidos en cada paso con dibujo «escala»: tienen que verse entrar las piezas.
         run: |
-          tpi crear guiones/caben_ocho_cubos.yaml --borrador --voz silencio --salida salida/demuestra
+          tpi crear guiones/archivados/paes_2026-11-29/caben_ocho_cubos.yaml --borrador --voz silencio --salida salida/demuestra
           carpeta=salida/demuestra/caben-ocho-cubos
           python - "$carpeta" <<'PY'
           import json, subprocess, sys
@@ -106,7 +113,7 @@ jobs:
         # Antes el proyectil caía y el paso siguiente lo borraba al instante. Cuadros a mitad del vuelo,
         # al final de la voz y 0,8 s / 1,6 s después: en los dos últimos el tiro tiene que seguir ahí.
         run: |
-          tpi crear guiones/el_tiro_que_nunca_cae_donde_apuntas.yaml --borrador --voz silencio --salida salida/sostener
+          tpi crear guiones/archivados/paes_2026-11-29/el_tiro_que_nunca_cae_donde_apuntas.yaml --borrador --voz silencio --salida salida/sostener
           python - <<'PY'
           import json, subprocess
           carpeta = "salida/sostener/el-tiro-que-nunca-cae-donde-apuntas"
