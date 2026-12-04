@@ -186,24 +186,26 @@ _REEMPLAZOS_GLIFOS: dict[str, str] = {
     "✘": "×",
     "✓": "√",
     "✔": "√",
-    "⁻": "-",
-    "⁺": "+",
-    "⁰": "0",
-    "¹": "1",
-    "⁴": "4",
-    "⁵": "5",
-    "⁶": "6",
-    "⁷": "7",
-    "⁸": "8",
-    "⁹": "9",
-    "₀": "0",
-    "₁": "1",
-    "₂": "2",
-    "₃": "3",
-    "ₙ": "n",
     "θ": "theta",
     "ω": "omega",
+    # σ τ ζ ∪ ∩ salen de guiones reales (Mohr, amortiguamiento, Venn) y no tienen forma corta posible:
+    # se escribe el nombre de la letra o de la operación, igual que ya se hace con θ → «theta».
+    "σ": "sigma",
+    "τ": "tau",
+    "ζ": "zeta",
+    "∪": "unión",
+    "∩": "intersección",
+    "⟹": "→",
 }
+# ⁻ ⁺ ₙ y ˣ no tienen glifo, pero cambiarlos uno por uno escribía otra operación: «2⁻³» salía «2-3»
+# y dejaba al lado una ³ que sí existe. La racha entera pasa a notación de calculadora («2^-3»), que
+# es como se teclea en la máquina; ² ³ y los subíndices ₀₉ existen y se dejan solos si nada cae.
+_SUPER_ASCII = {
+    "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
+    "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9",
+    "⁺": "+", "⁻": "-", "ⁿ": "n", "ˣ": "x",
+}
+_SUB_ASCII = {chr(0x2080 + d): str(d) for d in range(10)} | {"ₙ": "n"}
 _CACHE_GLIFOS: dict[tuple[str, str], bool] = {}
 _CACHE_NOTDEF: dict[str, bytes] = {}
 
@@ -228,12 +230,40 @@ def glifo_en_fuente(fuente: ImageFont.FreeTypeFont, caracter: str) -> bool:
     return existe
 
 
+def _rachas_a_ascii(texto: str, fuente: ImageFont.FreeTypeFont) -> str:
+    """Pasa a ``^``/``_`` las rachas de super o subíndices en que algún carácter no tiene glifo.
+
+    Solo se toca la racha que pierde algo: «a⁰ = 1» y «x₁» conservan su escritura bonita.
+    """
+    def racha_desde(inicio: int, mapa: dict[str, str]) -> tuple[str, int]:
+        fin = inicio
+        while fin < len(texto) and texto[fin] in mapa:
+            fin += 1
+        racha = texto[inicio:fin]
+        if all(glifo_en_fuente(fuente, c) for c in racha):
+            return racha, fin
+        return prefijo + "".join(mapa[c] for c in racha), fin
+
+    salida: list[str] = []
+    i = 0
+    while i < len(texto):
+        for prefijo, mapa in (("^", _SUPER_ASCII), ("_", _SUB_ASCII)):
+            if texto[i] in mapa:
+                texto_nuevo, i = racha_desde(i, mapa)
+                salida.append(texto_nuevo)
+                break
+        else:
+            salida.append(texto[i])
+            i += 1
+    return "".join(salida)
+
+
 def sin_glifos_faltantes(texto: str, fuente: ImageFont.FreeTypeFont) -> str:
     """Sanea caracteres dinámicos del guion que la fuente no tenga para que jamás salga ``.notdef``."""
     if not texto:
         return ""
     partes: list[str] = []
-    for ch in texto:
+    for ch in _rachas_a_ascii(texto, fuente):
         if ord(ch) < 128 or ch in ("\n", "\r", "\t") or glifo_en_fuente(fuente, ch):
             partes.append(ch)
             continue
@@ -260,6 +290,8 @@ def _se_imprime(caracter: str, pesos: list[ImageFont.FreeTypeFont]) -> bool:
     """True si el carácter (o el sustituto con que el saneador lo reemplaza) tiene glifo en todos los pesos."""
     if all(glifo_en_fuente(f, caracter) for f in pesos):
         return True
+    if caracter in _SUPER_ASCII or caracter in _SUB_ASCII:
+        return True  # la racha se reescribe entera a notación de calculadora, siempre sale en ASCII
     sustituto = _REEMPLAZOS_GLIFOS.get(caracter, "")
     return bool(sustituto) and all(glifo_en_fuente(f, c) for f in pesos for c in sustituto)
 

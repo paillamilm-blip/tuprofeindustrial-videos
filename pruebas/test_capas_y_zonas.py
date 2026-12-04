@@ -274,5 +274,209 @@ class RepartoDeLaIntroTest(unittest.TestCase):
         self.assertAlmostEqual(alto, self.SUP - self.INF, places=6)
 
 
+class PlanteoDeLosNumerosCalculadosTest(unittest.TestCase):
+    """Todo dibujo que imprime un número se lo tapa al enunciado: el planteo son los datos, no el resultado.
+
+    ``barras`` y ``grafico_funcion`` ya traían su ``arranque``. Torta, venn, círculo trigonométrico, sólido,
+    la búsqueda de ángulo y el proyectil no: nacían con su porcentaje, su total, su seno, su área, su acierto
+    y su alcance ya escritos, así que el reel los mostraba en el segundo 4 y el paso 1 llegaba tarde a decir
+    lo que se veía.
+    """
+
+    def _visual(self, datos: dict):
+        from tpi_videos.dibujos import dibujar_visual
+        from tpi_videos.guion import Visual
+        from tpi_videos.temas import ColoresTema
+
+        return dibujar_visual(Visual.model_validate(datos), ColoresTema(), 7.6, 3.2)
+
+    def _letras(self, dib) -> list[str]:
+        from manim import Text
+
+        return [
+            str(m.original_text)
+            for m in dib.mobs.get_family()
+            if isinstance(m, Text) and float(m.get_fill_opacity()) > 0.05
+        ]
+
+    def test_la_torta_plantea_con_sus_nombres_sin_sus_porcentajes(self):
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._visual({"tipo": "torta", "categorias": ["Fútbol 12", "Baile 8", "Otros 5"]})
+        antes = self._letras(dib)
+        self.assertTrue(
+            [t for t in antes if any(p in t for p in ("48", "32", "20"))],
+            f"la torta no llegaba a pintar sus porcentajes: {antes}",
+        )
+        ancla_en_arranque(dib)
+        despues = self._letras(dib)
+        self.assertFalse(
+            [t for t in despues if any(p in t for p in ("48", "32", "20"))],
+            f"bajo el enunciado todavía se lee el porcentaje calculado: {despues}",
+        )
+        self.assertTrue(any("Fútbol" in t for t in despues), "el ancla quedó sin sus categorías")
+        self.assertTrue(any("100%" in t for t in despues), "el núcleo no es spoiler: dice que las porciones son el todo")
+
+    def test_el_venn_tapa_su_total_y_deja_los_datos(self):
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._visual(
+            {"tipo": "venn", "solo_a": 5, "solo_b": 3, "ambos": 2, "fuera": 4, "anotar": ["total"]}
+        )
+        self.assertTrue([t for t in self._letras(dib) if "total" in t], "el venn no anotaba su total")
+        ancla_en_arranque(dib)
+        despues = self._letras(dib)
+        self.assertFalse([t for t in despues if "total" in t], f"el total se suma solo: {despues}")
+        for dato in ("5", "3", "2", "4"):
+            self.assertIn(dato, despues, f"se fue un dato que el guion dio: {despues}")
+
+    def test_la_etiqueta_tapada_se_lleva_su_parche(self):
+        """El trozo de papel del rótulo se tapa con él: si no, queda una pastilla blanca flotando en la hoja."""
+        from manim import Rectangle, Text
+
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._visual({"tipo": "venn", "solo_a": 5, "solo_b": 3, "ambos": 2, "anotar": ["total"]})
+        total = next(
+            m for m in dib.mobs.get_family() if isinstance(m, Text) and "total" in str(m.original_text)
+        )
+        centro = total.get_center()
+        ancla_en_arranque(dib)
+        parches_del_total = [
+            m
+            for m in dib.mobs.get_family()
+            if isinstance(m, Rectangle)
+            and abs(float(m.get_center()[0]) - centro[0]) < 0.05
+            and abs(float(m.get_center()[1]) - centro[1]) < 0.05
+        ]
+        self.assertTrue(parches_del_total, "no encontraba el parche del total")
+        for parche in parches_del_total:
+            self.assertEqual(float(parche.get_fill_opacity()), 0.0, "el parche del total sigue impreso")
+
+    def test_el_circulo_trig_llega_sin_su_seno_al_enunciado(self):
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._visual({"tipo": "circulo_trig", "angulo": 30, "anotar": ["seno"]})
+        antes = self._letras(dib)
+        self.assertTrue([t for t in antes if "sen" in t], f"el círculo no anotaba su seno: {antes}")
+        ancla_en_arranque(dib)
+        despues = self._letras(dib)
+        self.assertFalse([t for t in despues if "sen" in t], f"el valor del seno es lo que hay que hallar: {despues}")
+        self.assertTrue(any("30" in t for t in despues), "el ángulo, que es el dato, se fue con el valor")
+
+    def test_el_solido_plantea_con_sus_medidas_sin_su_area(self):
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._visual(
+            {"tipo": "solido", "figura": "cilindro", "radio": "3 cm", "altura": "5 cm", "anotar": ["area"]}
+        )
+        antes = self._letras(dib)
+        self.assertTrue([t for t in antes if t.strip().startswith("A ")], f"el sólido no anotaba su área: {antes}")
+        ancla_en_arranque(dib)
+        despues = self._letras(dib)
+        self.assertFalse([t for t in despues if t.strip().startswith("A ")], f"el área ya está respondida: {despues}")
+        self.assertTrue(any(t.strip().startswith("r") for t in despues), "el radio es el dato: tenía que quedar")
+        self.assertTrue(any(t.strip().startswith("h") for t in despues), "la altura es el dato: tenía que quedar")
+
+    def test_la_busqueda_de_angulo_plantea_sin_su_acierto(self):
+        """Su reloj no es «físico», así que el planteo lo tiene que declarar el dibujo: si no, el ancla
+        muestra la última prueba entrando al blanco y el paso 1 se dedica a contar lo que ya se ve."""
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._visual(
+            {"tipo": "optimizacion_en_vivo", "velocidad": "24 m/s", "blanco": 55.0, "primer_angulo": 12}
+        )
+        antes = self._letras(dib)
+        self.assertTrue([t for t in antes if "BLANCO" in t and "EN" in t], f"no llegaba al acierto: {antes}")
+        ancla_en_arranque(dib)
+        despues = self._letras(dib)
+        self.assertFalse([t for t in despues if "EN EL BLANCO" in t], f"el acierto está escrito: {despues}")
+        self.assertFalse([t for t in despues if "24 DE 24" in t], f"la búsqueda aparece terminada: {despues}")
+        self.assertTrue(any("INTENTO" in t for t in despues), "el planteo debía mostrar el primer intento")
+
+    def test_el_proyectil_plantea_con_su_angulo_sin_su_altura_ni_su_alcance(self):
+        """``vivo`` sólo mueve la bola, así que las etiquetas calculadas no se esconden solas.
+
+        El ángulo es el dato del enunciado: se queda. La altura y el alcance llevan tilde de aproximación
+        porque el motor los resolvió, y eso es justo lo que el paso tiene que ganar con su voz.
+        """
+        from tpi_videos.escena import ancla_en_arranque
+
+        dib = self._visual(
+            {"tipo": "proyectil", "velocidad": "24 m/s", "angulo": 35, "anotar": ["alcance", "altura_maxima"]}
+        )
+        antes = self._letras(dib)
+        self.assertTrue([t for t in antes if "d ≈" in t], f"el proyectil no anotaba su alcance: {antes}")
+        self.assertTrue([t for t in antes if "h ≈" in t], f"el proyectil no anotaba su altura: {antes}")
+        ancla_en_arranque(dib)
+        despues = self._letras(dib)
+        self.assertFalse([t for t in despues if "d ≈" in t], f"el alcance está respondido bajo el enunciado: {despues}")
+        self.assertFalse([t for t in despues if "h ≈" in t], f"la altura está respondida bajo el enunciado: {despues}")
+        self.assertTrue(any("35" in t for t in despues), "el ángulo es el dato: tenía que quedar plantado")
+
+
+class PoseDelAnclaTest(unittest.TestCase):
+    """El ancla replantada no puede afirmar que su física ya corrió.
+
+    ``ancla_en_arranque`` devolvía el reloj al instante cero pero dejaba ``pose_final`` en 1.0, y el primer
+    paso copiaba ese valor creyendo que el recorrido ya se había mostrado: la caída quedaba planteada en el
+    enunciado y congelada en el paso, sin animarse nunca. ``hereda_el_recorrido`` es lo que el paso mira para
+    decidir si toma la pose del dibujo anterior o corre la física con su propia voz.
+    """
+
+    CARRERA = {"tipo": "carrera_ab", "altura": "20 m", "rivales": ["5 kg", "2 kg"]}
+
+    def _visual(self, datos: dict):
+        from tpi_videos.dibujos import dibujar_visual
+        from tpi_videos.guion import Visual
+        from tpi_videos.temas import ColoresTema
+
+        return dibujar_visual(Visual.model_validate(datos), ColoresTema(), 7.6, 3.2)
+
+    def test_un_reloj_replantado_queda_en_el_instante_cero(self):
+        from tpi_videos.escena import ancla_en_arranque, hereda_el_recorrido
+
+        dib = self._visual(self.CARRERA)
+        ancla_en_arranque(dib)
+        self.assertEqual(dib.pose_final, 0.0, "el paso siguiente heredaría una caída terminada")
+        self.assertFalse(
+            hereda_el_recorrido(previo=dib, dibujo=self._visual(self.CARRERA)),
+            "el paso 1 congela la carrera en vez de correrla con su voz",
+        )
+
+    def test_un_dibujo_que_no_tiene_reloj_no_decide_nada(self):
+        from tpi_videos.escena import hereda_el_recorrido
+
+        nuevo = self._visual(self.CARRERA)
+        self.assertFalse(hereda_el_recorrido(previo=None, dibujo=nuevo), "sin anterior no hay qué heredar")
+        barras = self._visual({"tipo": "barras", "categorias": ["16% de 50 8", "50% de 16 8"]})
+        self.assertFalse(hereda_el_recorrido(previo=barras, dibujo=nuevo), "un gráfico sin reloj nunca recorrió nada")
+
+    def test_el_paso_siguiente_de_un_reloj_terminado_sigue_desde_ahi(self):
+        from tpi_videos.escena import hereda_el_recorrido
+
+        dib = self._visual(self.CARRERA)
+        dib.vivo(1.0)
+        dib.pose_final = 1.0
+        nuevo = self._visual(self.CARRERA)
+        self.assertTrue(
+            hereda_el_recorrido(previo=dib, dibujo=nuevo), "la carrera del paso anterior no se vuelve a correr"
+        )
+        dib.pose_final = 0.6  # la voz se cortó a mitad: el paso siguiente toma desde ese instante
+        self.assertTrue(hereda_el_recorrido(previo=dib, dibujo=nuevo))
+
+    def test_un_cuerpo_3d_si_se_mueve_porque_va_a_su_vista_nueva(self):
+        from tpi_videos.escena import hereda_el_recorrido
+
+        dib = self._visual(self.CARRERA)
+        dib.vivo(1.0)
+        dib.pose_final = 1.0
+        giro = self._visual(self.CARRERA)
+        giro.vista_final = "lateral"
+        self.assertFalse(
+            hereda_el_recorrido(previo=dib, dibujo=giro), "una vista nueva congelada no muestra el giro"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

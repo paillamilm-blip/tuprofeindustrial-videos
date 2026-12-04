@@ -120,7 +120,7 @@ class Dibujo:
     partes: dict[str, Mobject] = field(default_factory=dict)  # clave/palabra en minúsculas -> Mobject para indicar
     # Cómo se plantea el dibujo bajo el enunciado, antes de que el paso lo desarrolle. Un gráfico de barras
     # no tiene reloj, pero su pose final sí adelanta la respuesta: el dibujo es el único que sabe qué parte
-    # es spoiler, así que lo dice él. None = no hay nada que esconder (un sólido, un circuito).
+    # es spoiler, así que lo dice él. None = no hay nada que esconder (un circuito, una máquina térmica).
     arranque: Callable[[], None] | None = None
 
     def registrar_parte(self, clave: str, mob: Mobject) -> None:
@@ -279,6 +279,20 @@ def _parche(m: Mobject, papel: str, holgura: float = 0.14) -> VGroup:
         .move_to(m.get_center())
     )
     return VGroup(fondo, m)
+
+
+def _planteo_tapando(derivadas: list[Mobject]) -> Callable[[], None]:
+    """El ``arranque`` de un dibujo cuyo número es la respuesta: la etiqueta llega tapada.
+
+    Bajo el enunciado se quedan los datos que dio el guion y se oculta lo que el paso calcula (un área, un
+    total, un porcentaje). El parche de papel se tapa junto con su rótulo: si no, queda la pastilla vacía.
+    """
+
+    def arranque() -> None:
+        for mob in derivadas:
+            mob.set_opacity(0.0)
+
+    return arranque
 
 
 def _cartela(
@@ -1449,12 +1463,15 @@ def proyectil(
     curva.set_stroke(col.tenue, 3)
     rayas: list = [suelo, curva]
     parches, rótulos = VGroup(), VGroup()
+    # Lo que el motor resolvió a partir de la velocidad y el ángulo, no lo que el guion dio.
+    derivadas: list[Mobject] = []
 
-    def medida(texto: str, donde: np.ndarray, tam: float = 22) -> None:
+    def medida(texto: str, donde: np.ndarray, tam: float = 22) -> list[Mobject]:
         rotulo = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
         fondo, rotulo = _parche(rotulo, papel, 0.16)
         parches.add(fondo)
         rótulos.add(rotulo)
+        return [fondo, rotulo]
 
     # La flecha del lanzamiento sale del punto de partida, con su ángulo contra el suelo.
     rad = float(np.arctan2(figura.vertical, figura.horizontal))
@@ -1468,14 +1485,14 @@ def proyectil(
     rayas.append(arco)
     medida(f"{_numero_latex(figura.angulo)}°", izquierda + np.array([0.95, 0.16, 0.0]))
     if "alcance" in marcas:
-        medida(f"d ≈ {_numero_latex(figura.alcance)}{_sufijo_proyectil(figura)}", derecha + DOWN * 0.36, 24)
+        derivadas += medida(f"d ≈ {_numero_latex(figura.alcance)}{_sufijo_proyectil(figura)}", derecha + DOWN * 0.36, 24)
     if "tiempo" in marcas:
         # Bajo el suelo, al centro: el alcance va en la punta derecha.
-        medida(f"t ≈ {_numero_latex(figura.tiempo)} s", np.array([0.0, izquierda[1] - 0.36, 0.0]), 24)
+        derivadas += medida(f"t ≈ {_numero_latex(figura.tiempo)} s", np.array([0.0, izquierda[1] - 0.36, 0.0]), 24)
     if "altura_maxima" in marcas:
         bajada = DashedLine(cima, cima * np.array([1.0, 0.0, 1.0]), buff=0).set_stroke(col.acento, 4)
         rayas.append(bajada)
-        medida(
+        derivadas += medida(
             f"h ≈ {_numero_latex(figura.altura)}{_sufijo_proyectil(figura)}",
             cima + np.array([0.95, -0.3, 0.0]),
             24,
@@ -1547,6 +1564,7 @@ def proyectil(
         trazo=rayas,
         aparece=aparece,
         vivo=vivo,
+        arranque=_planteo_tapando(derivadas),
         duracion=figura.tiempo,
         estela=estela,
         desplazamiento=desplazamiento,
@@ -1757,11 +1775,22 @@ def optimizacion_en_vivo(
         pintar(p, fijo)
 
     vivo(1.0)  # la miniatura del panel muestra la búsqueda resuelta
+
+    def arranque() -> None:
+        """El planteo: el primer intento fallido, con el blanco sin tocar. La búsqueda la corre el paso.
+
+        Su reloj no es «físico» (se estira a la voz del paso), así que ``ancla_en_arranque`` no lo devuelve
+        al cero por sí solo: lo pide el dibujo, que es quien sabe que la última prueba entrando al blanco
+        es la respuesta.
+        """
+        vivo(0.0)
+
     dib = Dibujo(
         mobs=todo,
         trazo=[suelo, blanco],
         aparece=[parche_blanco, bola],
         vivo=vivo,
+        arranque=arranque,
         duracion=n * SEGUNDOS_INTENTO,
         fisico=False,
         desplazamiento=desplazamiento,
@@ -2050,12 +2079,15 @@ def circulo_trig(
     circulo = Circle(radius=radio).set_stroke(col.tenue, 4)
     rayas: list = [eje_h, eje_v, circulo]
     parches, rótulos, puntos_vivos = VGroup(), VGroup(), []
+    derivadas: list[Mobject] = []  # el valor de la función es la respuesta; el ángulo es el dato
 
-    def medida(texto: str, donde: np.ndarray, tam: float = 22) -> None:
+    def medida(texto: str, donde: np.ndarray, tam: float = 22, derivada: bool = False) -> None:
         rotulo = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
         fondo, rotulo = _parche(rotulo, papel, 0.16)
         parches.add(fondo)
         rótulos.add(rotulo)
+        if derivada:
+            derivadas.extend([fondo, rotulo])
 
     radio_linea = Line(np.zeros(3), punto, buff=0).set_stroke(col.formulas, 5)
     rayas.append(radio_linea)
@@ -2070,23 +2102,25 @@ def circulo_trig(
         seno = Line(base, punto, buff=0).set_stroke(col.error, 6)
         rayas.append(seno)
         lado = RIGHT if figura.coseno >= 0 else LEFT
-        medida(f"sen = {_numero_latex(figura.seno)}", (base + punto) / 2 + lado * 0.85)
+        medida(f"sen = {_numero_latex(figura.seno)}", (base + punto) / 2 + lado * 0.85, derivada=True)
     if "coseno" in marcas:
         coseno = Line(np.zeros(3), base, buff=0).set_stroke(col.cuadricula, 6)
         rayas.append(coseno)
         arriba = DOWN if figura.seno >= 0 else UP
-        medida(f"cos = {_numero_latex(figura.coseno)}", base / 2 + arriba * 0.3)
+        medida(f"cos = {_numero_latex(figura.coseno)}", base / 2 + arriba * 0.3, derivada=True)
     if "tangente" in marcas and figura.tangente is not None:
         toque = np.array([radio, radio * figura.tangente, 0.0])
         pie = np.array([radio, 0.0, 0.0])
         segmento = Line(pie, toque, buff=0).set_stroke(col.acento, 6)
         alargo = DashedLine(punto, toque, buff=0).set_stroke(col.tenue, 3)
         rayas.extend([segmento, alargo])
-        medida(f"tan = {_numero_latex(figura.tangente)}", (pie + toque) / 2 + RIGHT * 0.85)
+        medida(f"tan = {_numero_latex(figura.tangente)}", (pie + toque) / 2 + RIGHT * 0.85, derivada=True)
 
     todo = VGroup(*rayas, parches, *puntos_vivos, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos_vivos, *rótulos])
+    return Dibujo(
+        mobs=todo, trazo=rayas, aparece=[*puntos_vivos, *rótulos], arranque=_planteo_tapando(derivadas)
+    )
 
 
 # ------------------------------------------------------------------------------------------
@@ -2119,8 +2153,11 @@ def solido(
 
     rayas: list = []
     parches, rótulos = VGroup(), VGroup()
+    derivadas: list[Mobject] = []  # el área y el volumen los saca el paso, no son el planteo
 
-    def medida(texto: str, donde: np.ndarray, tam: float = 22, destacada: bool = False) -> None:
+    def medida(
+        texto: str, donde: np.ndarray, tam: float = 22, destacada: bool = False, derivada: bool = False
+    ) -> None:
         color_txt = col.acento if destacada else col.texto
         peso_txt = BOLD if destacada else SEMIBOLD
         rotulo = c.texto(texto, tam + (2 if destacada else 0), peso_txt, color_txt).move_to(donde)
@@ -2129,6 +2166,8 @@ def solido(
             fondo.set_stroke(col.acento, 2.5)
         parches.add(fondo)
         rótulos.add(rotulo)
+        if derivada:
+            derivadas.extend([fondo, rotulo])  # la caja resaltada se va con su número
 
     def acotada(p: np.ndarray, q: np.ndarray, texto: str, donde: np.ndarray, clave: str = "") -> None:
         destacada = (
@@ -2227,6 +2266,7 @@ def solido(
             np.array([columna, 0.32, 0.0]),
             24,
             destacada=True,
+            derivada=True,
         )
     if "area" in marcas:
         medida(
@@ -2234,6 +2274,7 @@ def solido(
             np.array([columna, -0.32, 0.0]),
             24,
             destacada=True,
+            derivada=True,
         )
     if "area_base" in marcas or "base" in marcas:
         medida(
@@ -2241,11 +2282,14 @@ def solido(
             np.array([columna, 0.0, 0.0]),
             24,
             destacada=True,
+            derivada=True,
         )
 
     todo = VGroup(*rayas, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*rótulos])
+    return Dibujo(
+        mobs=todo, trazo=rayas, aparece=[*rótulos], arranque=_planteo_tapando(derivadas)
+    )
 
 
 # ------------------------------------------------------------------------------------------
@@ -2264,12 +2308,15 @@ def venn(
     circ_b = Circle(radius=r).move_to(cb).set_stroke(col.formulas, 4)
     rayas: list = [circ_a, circ_b]
     parches, rótulos = VGroup(), VGroup()
+    derivadas: list[Mobject] = []  # el total lo saca el paso: bajo el enunciado llega tapado
 
-    def rotulo(texto: str, donde: np.ndarray, color: str, tam: float = 24) -> None:
+    def rotulo(texto: str, donde: np.ndarray, color: str, tam: float = 24, derivada: bool = False) -> None:
         m = c.texto(texto, tam, SEMIBOLD, color).move_to(donde)
         fondo, m = _parche(m, papel, 0.16)
         parches.add(fondo)
         rótulos.add(m)
+        if derivada:
+            derivadas.extend([fondo, m])
 
     rotulo(_numero_latex(figura.solo_a), ca + LEFT * r * 0.55, col.texto, 26)
     rotulo(_numero_latex(figura.ambos), np.zeros(3), col.acento, 26)
@@ -2278,11 +2325,19 @@ def venn(
     rotulo("A", ca + UP * (r + 0.28), col.tenue, 20)
     rotulo("B", cb + UP * (r + 0.28), col.tenue, 20)
     if "total" in marcas:
-        rotulo(f"total = {_numero_latex(figura.total)}", np.array([0.0, -r - 0.45, 0.0]), col.texto, 24)
+        rotulo(
+            f"total = {_numero_latex(figura.total)}",
+            np.array([0.0, -r - 0.45, 0.0]),
+            col.texto,
+            24,
+            derivada=True,
+        )
 
     todo = VGroup(*rayas, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*rótulos])
+    return Dibujo(
+        mobs=todo, trazo=rayas, aparece=[*rótulos], arranque=_planteo_tapando(derivadas)
+    )
 
 
 def recta(
@@ -2718,6 +2773,7 @@ def torta(datos: Torta, col: Any, ancho: float, alto: float, papel: str = "#FFFF
     colores = _paleta(col)
     sectores: list = []
     parches, rótulos = VGroup(), VGroup()
+    derivadas: list[Mobject] = []  # lo que el paso calcula: se tapa bajo el enunciado
     partes_torta: list[tuple[Any, Mobject]] = []
     angulo = PI / 2
     max_frac = max((cat.fraccion for cat in datos.categorias), default=0.0)
@@ -2733,11 +2789,17 @@ def torta(datos: Torta, col: Any, ancho: float, alto: float, papel: str = "#FFFF
         mitad = angulo + barrido / 2
         u = np.array([np.cos(mitad), np.sin(mitad), 0.0])
         pos = u * (r + 0.14)
-        lab = c.texto(f"{cat.nombre} {_porcentaje(cat.fraccion)}", 16, SEMIBOLD, col.texto)
+        # Nombre y porcentaje van separados: el porcentaje lo calcula el paso, el nombre es el dato que
+        # el guion dio. Juntos en un solo texto no se puede tapar mitad sin borrar la categoría.
+        lab = VGroup(
+            c.texto(cat.nombre, 16, SEMIBOLD, col.texto),
+            c.texto(_porcentaje(cat.fraccion), 16, SEMIBOLD, col.texto),
+        ).arrange(RIGHT, buff=0.075, aligned_edge=DOWN)
         lab.move_to(pos + (RIGHT if u[0] >= 0 else LEFT) * (lab.width / 2))
         fondo, lab = _parche(lab, papel, 0.12)
         parches.add(fondo)
         rótulos.add(lab)
+        derivadas.append(lab[1])  # el parche se queda: detrás sigue estando el nombre
         partes_torta.append((cat, VGroup(sector, lab)))
         angulo += barrido
 
@@ -2745,7 +2807,9 @@ def torta(datos: Torta, col: Any, ancho: float, alto: float, papel: str = "#FFFF
     lbl_100 = c.texto("100%", 14, BOLD, col.acento).move_to(np.zeros(3))
     todo = VGroup(*sectores, nucleo, lbl_100, parches, rótulos)
     _encajar(todo, ancho, alto)
-    dib = Dibujo(mobs=todo, trazo=[*sectores, nucleo], aparece=[lbl_100, *rótulos])
+    dib = Dibujo(
+        mobs=todo, trazo=[*sectores, nucleo], aparece=[lbl_100, *rótulos], arranque=_planteo_tapando(derivadas)
+    )
     for cat, grp in partes_torta:
         dib.registrar_parte(cat.nombre.lower(), grp)
         for palabra in cat.nombre.lower().split():

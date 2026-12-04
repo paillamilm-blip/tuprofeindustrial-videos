@@ -647,13 +647,36 @@ def ancla_en_arranque(dibujo) -> None:
     ``dibujar_visual`` deja la pose final a propósito, así la tarjeta del panel muestra el resultado.
     En el enunciado eso es un spoiler: una carrera aparecería con las dos bolas abajo y el veredicto
     escrito antes de que alguien la corra. Los dibujos con reloj vuelven al instante cero; los que no lo
-    tienen (un gráfico de barras) traen su propio ``arranque``, que es lo único que sabe qué parte es la
-    respuesta. Un sólido o un circuito no tienen nada que esconder: ``arranque`` es None y no se mueven.
+    tienen (un gráfico de barras, un sólido con su área) traen su propio ``arranque``, que es lo único que
+    sabe qué parte es la respuesta. Un circuito no tiene nada que esconder: ``arranque`` es None y no se mueve.
     """
     if dibujo.arranque is not None:
         dibujo.arranque()
-    if dibujo.vivo is not None and dibujo.fisico:
+    reloj_plantado = dibujo.vivo is not None and dibujo.fisico
+    if reloj_plantado:
         dibujo.vivo(0.0)
+    if dibujo.arranque is not None or reloj_plantado:
+        # El recorrido del ancla no corrió. Si ``pose_final`` se queda en 1.0, el primer paso —que toma el
+        # dibujo del enunciado como anterior— cree que la física ya está hecha: la planta y nunca la anima.
+        dibujo.pose_final = 0.0
+
+
+def hereda_el_recorrido(previo, dibujo) -> bool:
+    """El dibujo nuevo es el mismo que sigue en pantalla y su física ya recorrió: no se vuelve a correr.
+
+    Repetir el recorrido haría volver la bola al suelo o vaciar los cubos en cada paso. El ancla de la intro
+    es la excepción: llega planteada (``pose_final`` 0.0), así que el paso 1 no hereda nada —cae la bola
+    recién ahí, con la voz del paso. Un 0,6 es una voz cortada a mitad: se sigue desde ese instante. Un
+    cuerpo 3D sí se mueve aunque haya terminado: va a su vista nueva.
+    """
+    return (
+        dibujo.vivo is not None
+        and bool(dibujo.duracion)
+        and dibujo.vista_final is None
+        and previo is not None
+        and previo.vivo is not None
+        and previo.pose_final > 0.0
+    )
 
 
 def gramatica_de(tema, n_pasos: int) -> tuple[VGroup | None, VGroup | None]:
@@ -1842,10 +1865,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             camara = self._animaciones_camara(centro_y, escala_vis, run_time=0.55)
         else:
             camara = []  # L40: la escena permanece fija y limpia; se anima el dibujo por dentro
-        if dibujo.vivo is not None and dibujo.duracion and previo is not None and dibujo.vista_final is None:
+        if hereda_el_recorrido(previo, dibujo):
             # Su recorrido ya corrió en el paso anterior (la bola cayó, los cubos entraron, la tangente
             # llegó): se queda en ese mismo instante y solo cambia lo escrito. Repetirlo haría volver la
             # bola al suelo o vaciar los cubos en cada paso. (Un cuerpo 3D sí se mueve: va a su vista nueva.)
+            # El ancla de la intro es la excepción que corta el bug: llega con el reloj en cero, así que
+            # el paso 1 no hereda nada —cae la bola recién ahí, con la voz del paso.
             dibujo.pose_final = previo.pose_final
             dibujo.vivo(dibujo.pose_final)
             if dibujo.estela is not None and previo.estela is not None:

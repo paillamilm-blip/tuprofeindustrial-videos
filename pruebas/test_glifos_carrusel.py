@@ -122,6 +122,47 @@ class SustitucionesTest(unittest.TestCase):
             "GUARDA ESTE CARRUSEL PARA TU REPASO",
         )
 
+    def test_el_exponente_negativo_no_se_vuelve_resta(self):
+        # ² y ³ sí tienen glifo, pero ⁻ no: sustituirlo por «-» pintaba «2-3», que es otra operación.
+        fuente = ImageFont.truetype(_fuentes()["extra"], 24)
+        self.assertEqual(sin_glifos_faltantes("¿Por qué 2⁻³ = 1/8?", fuente), "¿Por qué 2^-3 = 1/8?")
+
+    def test_la_inversa_no_se_lee_ef_menos_uno(self):
+        fuente = ImageFont.truetype(_fuentes()["extra"], 24)
+        self.assertEqual(sin_glifos_faltantes("la inversa f⁻¹(x)", fuente), "la inversa f^-1(x)")
+
+    def test_el_subindice_de_la_sucesion_se_marca_con_guion_bajo(self):
+        fuente = ImageFont.truetype(_fuentes()["extra"], 24)
+        self.assertEqual(sin_glifos_faltantes("el término aₙ crece", fuente), "el término a_n crece")
+
+    def test_la_letra_modificativa_tambien_cae_en_el_acento_circunflejo(self):
+        # La ˣ de «2ˣ» (nocturno 01) es una letra modificativa: Montserrat no la tiene y no era un dígito.
+        fuente = ImageFont.truetype(_fuentes()["extra"], 24)
+        self.assertEqual(sin_glifos_faltantes("la curva 2ˣ sube", fuente), "la curva 2^x sube")
+
+    def test_la_sigma_y_la_tau_del_mohr_se_leen_como_palabra(self):
+        # Mesmo criterio que θ → «theta»: si no hay glifo, se escribe el nombre de la letra.
+        fuente = ImageFont.truetype(_fuentes()["extra"], 24)
+        self.assertEqual(
+            sin_glifos_faltantes("σx = 90 MPa, τxy = 40 MPa", fuente),
+            "sigmax = 90 MPa, tauxy = 40 MPa",
+        )
+
+    def test_la_zeta_del_amortiguamiento_no_deja_un_igual_suelto(self):
+        fuente = ImageFont.truetype(_fuentes()["extra"], 24)
+        self.assertEqual(sin_glifos_faltantes("ζ = 0,2 < 1", fuente), "zeta = 0,2 < 1")
+
+    def test_la_union_y_la_interseccion_se_leen(self):
+        fuente = ImageFont.truetype(_fuentes()["extra"], 24)
+        self.assertEqual(
+            sin_glifos_faltantes("n(A ∪ B) = n(A) + n(B) - n(A ∩ B)", fuente),
+            "n(A unión B) = n(A) + n(B) - n(A intersección B)",
+        )
+
+    def test_la_doble_flecha_es_la_unica_flecha_que_hay(self):
+        fuente = ImageFont.truetype(_fuentes()["extra"], 24)
+        self.assertEqual(sin_glifos_faltantes("x₁ = 2 ⟹ k = 6", fuente), "x₁ = 2 → k = 6")
+
     def test_lo_que_la_fuente_si_tiene_no_se_toca(self):
         fuente = ImageFont.truetype(_fuentes()["black"], 24)
         self.assertEqual(sin_glifos_faltantes("Δ = b² − 4ac · x₁", fuente), "Δ = b² − 4ac · x₁")

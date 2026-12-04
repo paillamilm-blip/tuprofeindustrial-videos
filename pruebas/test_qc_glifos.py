@@ -34,6 +34,13 @@ class GlifosPerdidosTest(unittest.TestCase):
         # ✗ no está en Montserrat, pero el motor la cambia por ×, que sí está: la lámina se ve igual.
         self.assertEqual(glifos_perdidos("✗ Error típico ✓"), [])
         self.assertEqual(glifos_perdidos("θ = 30°"), [])
+        self.assertEqual(glifos_perdidos("n(A ∪ B), σx = 90 MPa, ζ = 0,2"), [])
+
+    def test_los_exponentes_que_el_motor_pasa_a_calculadora_no_se_pierden(self):
+        # ⁻, ˣ y ₙ no tienen glifo, pero la racha completa se reescribe en ASCII («2^-3»): se ve, no se borra.
+        self.assertEqual(glifos_perdidos("¿Por qué 2⁻³ = 1/8?"), [])
+        self.assertEqual(glifos_perdidos("la curva 2ˣ sube"), [])
+        self.assertEqual(glifos_perdidos("el término aₙ crece"), [])
 
     def test_los_simbolos_de_geometria_se_pierden(self):
         self.assertEqual(glifos_perdidos("∠A = 90°, rectas ⊥"), ["∠", "⊥"])
