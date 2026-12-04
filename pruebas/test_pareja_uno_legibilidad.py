@@ -33,7 +33,11 @@ class HistorialLegibleTest(unittest.TestCase):
 @unittest.skipUnless(LATEX, "LaTeX no está instalado")
 class PanelLegibleTest(unittest.TestCase):
     def setUp(self):
-        registrar_fuentes()  # sin Montserrat, Pango sustituye y las alturas medidas mintieron
+        self.assertTrue(
+            registrar_fuentes(),
+            "No se pudieron registrar las fuentes incluidas (Montserrat): Pango mediría con otra "
+            "fuente y las alturas del panel no serían comparables.",
+        )  # sin Montserrat, Pango sustituye y las alturas medidas mintieron
         self.token = c.usar_estilo(Tema(nombre="prueba"))
 
     def tearDown(self):
@@ -79,7 +83,11 @@ class BandaPanelTest(unittest.TestCase):
     ]
 
     def setUp(self):
-        registrar_fuentes()
+        self.assertTrue(
+            registrar_fuentes(),
+            "No se pudieron registrar las fuentes incluidas (Montserrat): Pango mediría con otra "
+            "fuente y las alturas del panel no serían comparables.",
+        )
         self.tema = cargar_tema("consola_pasos", Marca())
         self.token = c.usar_estilo(self.tema)
 

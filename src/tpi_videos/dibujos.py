@@ -3350,7 +3350,13 @@ def _resorte_con_limite(figura: Resorte, col: Any, ancho: float, alto: float, pa
         if escritos.get(clave) == (texto, color):
             return
         escritos[clave] = (texto, color)
-        x, y, ancla = {"extension": (-3.15, 1.36, 1), "fuerza": (3.15, 1.36, -1), "estado": (3.15, -0.96, -1)}[clave]
+        # El estado lleva su propia fila: compartirla con «k = … N/m» dejaba 0,17 de holgura y en
+        # Ubuntu (otras métricas de Pango) el texto largo se montaba encima del parámetro.
+        x, y, ancla = {
+            "extension": (-3.15, 1.36, 1),
+            "fuerza": (3.15, 1.36, -1),
+            "estado": (3.15, -0.68, -1),
+        }[clave]
         nuevo = c.texto(texto, 21, SEMIBOLD, color).scale(_escala(mapa))
         nuevo.move_to(mapa([x, y, 0]) + np.array([ancla * nuevo.width / 2, 0, 0]))
         grupo = etiquetas[clave]

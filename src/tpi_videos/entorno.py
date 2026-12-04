@@ -136,9 +136,14 @@ def registrar_fuentes() -> bool:
     """Registra las letras incluidas para Manim (Pango). Devuelve False si no se pudo."""
     import manimpango
 
+    # manimpango devuelve False al repetir una letra ya registrada (y las pruebas limpian este
+    # caché para comprobar otra cosa): eso no es un fallo. Solo cuenta si la ruta no estaba ya.
+    ya = {getattr(f, "path", "") for f in getattr(manimpango, "registered_fonts", ())}
     ok = True
     for ttf in sorted(FUENTES_DIR.glob("*.ttf")):
-        ok = bool(manimpango.register_font(str(ttf))) and ok
+        ruta = str(ttf)
+        if not manimpango.register_font(ruta) and ruta not in ya:
+            ok = False
     descartar_letras_vacias()
     return ok
 

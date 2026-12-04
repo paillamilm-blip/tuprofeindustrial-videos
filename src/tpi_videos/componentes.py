@@ -951,10 +951,12 @@ def panel_persistente(
         lleno.set_fill(color, 0.95).set_stroke(width=0)
         lleno.align_to(pista, LEFT).align_to(pista, UP)
         mini = VGroup(*[ecuacion(t, 26, "#FFFFFF", ancho_max=ancho - 1.2) for t in formulas])
-        mini.arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+        mini.arrange(DOWN, buff=0.08, aligned_edge=LEFT)
         if alto_mini is not None and len(mini) and mini.height > alto_mini:
             mini.scale_to_fit_height(alto_mini)
-        contenido = VGroup(contador, VGroup(pista, lleno), mini).arrange(DOWN, buff=0.14, aligned_edge=LEFT)
+        # Con buff 0.14/0.12 el panel quedaba a 0,004 del tope de 1,6 y un 1 % de diferencia de TeX
+        # expulsaba la segunda mini-fórmula. Ahora sobran ~0,12 para la misma banda.
+        contenido = VGroup(contador, VGroup(pista, lleno), mini).arrange(DOWN, buff=0.10, aligned_edge=LEFT)
         return tarjeta(contenido, ancho, relleno, borde, margen=0.15 if alto_max is not None else 0.4)
 
     ultimas = cerrados[-3:]
@@ -964,7 +966,7 @@ def panel_persistente(
         panel = armar(ultimas)
     if alto_max is not None and panel.height > alto_max and ultimas:
         # Ni la recién cerrada entra a su tamaño (una fracción alta): se achica solo ella, no el panel.
-        libre = alto_max - armar([]).height - 0.14
+        libre = alto_max - armar([]).height - 0.10
         panel = armar(ultimas, alto_mini=libre) if libre > 0.12 else armar([])
     return panel
 

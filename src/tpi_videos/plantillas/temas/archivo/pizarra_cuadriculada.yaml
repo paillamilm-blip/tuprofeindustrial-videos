@@ -1,0 +1,60 @@
+# Tema propio (esta carpeta la ignora Git: actualizar el motor no lo toca).
+# El blanco hielo de Pizarra Acrílica, pero con el dibujo sobre hoja cuadriculada #F4F4F0.
+# Nace para la pareja 3 (morado): el acento ya es #7E22CE, así «portada: estilo: morado» no tiene
+# nada que prestarle y el reel de IG y el TikTok quedan con el mismo color de serie.
+nombre: "Pizarra cuadriculada"
+descripcion: 'Acrílico blanco hielo con hoja cuadriculada #F4F4F0: plumón morado y subtítulos abajo del centro.'
+rotulo: MITO
+marco: hoja
+resplandor: false
+colores:
+  fondo: '#F8FAFC'
+  panel: '#FFFFFF'
+  borde: '#CBD5E1'
+  titulos: '#0F172A'
+  texto: '#1E293B'
+  formulas: '#0F172A'
+  tenue: '#64748B'
+  acento: '#7E22CE'
+  exito: '#16A34A'
+  cuadricula: '#0284C7'
+  error: '#DC2626'
+materias: {matematica: '#7E22CE', fisica: '#7E22CE', ingenieria: '#7E22CE'}
+tipografia:
+  titulos: {familia: Montserrat, grosor: HEAVY, mayusculas: true}
+  texto: {familia: Montserrat, grosor: SEMIBOLD}
+nota: {rol: texto, escala: 1.0, color: acento}
+formulas_negrita: true
+fondo: {tipo: degradado, degradado: ['#FFFFFF', '#F1F5F9']}
+hoja:
+  encabezado: ""
+  etiqueta: ""
+  fecha: ""
+  color: '#F4F4F0'       # el color del PAPEL, el fondo cuadriculado que pidió el guion
+  lineas: '#DFDFE6'      # la rejilla, un tono abajo para que el plumón mande
+  cuadricula: true
+subtitulos:
+  fuente: Montserrat Black
+  tamano: 84
+  color: '#FFFFFF'
+  color_activo: '#7E22CE'
+  color_borde: '#0F172A'
+  borde: 8
+  sombra: 4
+  posicion_y: 0.82
+  mayusculas: true
+  max_palabras: 3
+  max_caracteres: 18
+  resaltar: true
+animacion: {titulos: plumon}
+emojis: false
+gramatica:
+  tabs: false
+  panel: false
+  mapa_color: true
+  micro: true
+  paleta_pasos: ['#7E22CE', '#DC2626', '#16A34A', '#D97706', '#2563EB', '#0284C7']
+
+musica:
+  archivo: mis_ajustes/musica/academic_focus.mp3
+  volumen: 0.12

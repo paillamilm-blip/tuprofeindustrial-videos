@@ -193,7 +193,11 @@ class ResorteLimiteVivoTest(unittest.TestCase):
     def setUp(self):
         from tpi_videos.entorno import registrar_fuentes
 
-        registrar_fuentes()
+        self.assertTrue(
+            registrar_fuentes(),
+            "No se pudieron registrar las fuentes incluidas (Montserrat): Pango mediría con otra "
+            "fuente y los choques de rótulos no serían comparables.",
+        )
 
     def _dib(self, extension="15 cm", estilo="consola_error"):
         from tpi_videos import componentes as c
