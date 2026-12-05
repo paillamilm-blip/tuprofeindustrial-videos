@@ -73,7 +73,7 @@ cama:
 
 cierre:
   texto: "Guárdalo para tu examen · Compártelo con quien esté en este ramo"
-  voz: "Guarda este video para tu examen y compártelo con quien esté dando este ramo."
+  voz: "Guarda este video para tu examen."
   emoji: ""
 
 subtitulos:         # estilo CapCut

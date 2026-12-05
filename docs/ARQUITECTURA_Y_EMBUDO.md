@@ -133,6 +133,6 @@ Manim visual:                          Indicate(hipotenusa, color=col.acento, sc
 
 | Plataforma | Lo que penaliza con Shadowban | La Solución Naitva del Motor |
 | :--- | :--- | :--- |
-| **TikTok** | Pronunciar "WhatsApp", "Link en bio", decir precios en voz alta. | Llamado nativo en audio: *«Déjalo en comentarios y compártelo»*. La venta va en el comentario fijado y DMs. |
+| **TikTok** | Pronunciar "WhatsApp", "Link en bio", decir precios en voz alta. | En audio, solo *«Guarda esto para el repaso»* y una pregunta abierta; la invitación a comentar o compartir va en el texto del pie, y la venta en el comentario fijado y DMs. |
 | **Instagram Reels** | Tratar de sacar al usuario fuera de la app en los primeros segundos. | Retención > 100% con pausa activa. Captación en Stories nocturnas (21:15) y enlace en perfil. |
 | **YouTube Shorts** | Enlaces spam en descripción sin contexto. | Miniatura atractiva, título con gancho de trampa y enlace limpio en la bio del canal. |
