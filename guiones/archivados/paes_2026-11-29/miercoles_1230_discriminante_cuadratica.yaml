@@ -1,0 +1,117 @@
+titulo: |-
+  PAES M1:
+  El secreto del discriminante
+materia: matematica
+nivel: "PAES M1"
+tema: consola_pasos
+molde: mito_realidad
+camara: quieta
+
+gancho:
+  texto: "¿Tiene 2, 1 o 0 soluciones reales?"
+  voz: "El secreto del discriminante para ahorrar tres minutos en la PAES."
+  tex: '\Delta = b^2 - 4ac'
+  emoji: "⚡"
+
+enunciado:
+  texto: "Dada la ecuación x² - 4x + 3 = 0, determina el número de soluciones reales sin usar la fórmula larga."
+  voz: "En la ecuación equis al cuadrado menos cuatro equis más tres igual a cero, ¿cuántas soluciones reales hay?"
+  destacar:
+    - "x² - 4x + 3 = 0"
+
+pasos:
+  - nota: "El error común: la fórmula completa"
+    tex: 'x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}'
+    voz: "Casi todos aplican la fórmula cuadrática completa y gastan valiosos minutos de la prueba."
+    error: true
+    emoji: "🚨"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 4*x + 3"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-0.5, 4.5]
+      marcar: [1.0, 3.0]
+
+  - nota: "Calcular solo el discriminante"
+    tex: '\Delta = (-4)^2 - 4(1)(3) = 16 - 12 = 4'
+    voz: "Basta calcular el discriminante: menos cuatro al cuadrado dieciséis, menos doce, nos da cuatro positivo."
+    destacar:
+      - "4"
+    emoji: "💡"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 4*x + 3"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-0.5, 4.5]
+      marcar: [1.0, 3.0]
+
+  - nota: "La regla de oro del signo"
+    tex: '\Delta > 0 \implies \text{2 soluciones reales distintas}'
+    voz: "Como cuatro es mayor que cero, la parábola corta el eje en dos puntos distintos: uno y tres."
+    destacar:
+      - '\Delta > 0'
+    emoji: "✅"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 4*x + 3"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-0.5, 4.5]
+      marcar: [1.0, 3.0]
+
+resultado:
+  tex: '\Delta = 4 > 0 \implies 2 \text{ soluciones reales}'
+  texto: "Tiene 2 soluciones reales distintas porque Δ > 0."
+  voz: "Tiene dos soluciones reales distintas. Si fuera cero sería una, y si fuera negativo, ninguna."
+  emoji: "🏆"
+
+verificacion:
+  texto: "Comprobación: al factorizar (x - 1)(x - 3) = 0 se confirman las dos raíces reales x=1 y x=3."
+  voz: "Al factorizar confirmamos que las raíces reales son exactamente uno y tres."
+
+reto:
+  texto: "En x² - 6x + 9 = 0, ¿cuántas soluciones reales hay?"
+  voz: "Ahora tú: en equis al cuadrado menos seis equis más nueve igual a cero, ¿cuántas soluciones hay? Coméntalo abajo."
+  emoji: "🤔"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video y compártelo con tu compa de estudio."
+  emoji: logo
+
+portada:
+  estilo: cian
+  badge: "PAES M1 · TRUCO ALGORÍTMICO"
+  emoji_badge: rayo.png
+  titular: |-
+    ¿2, 1 O 0 SOLUCIONES?
+    ¡EL TEST EN 5 SEGUNDOS!
+  pregunta: "¿AHORRA 3 MINUTOS EN LA PAES?"
+  alerta: "¡USA EL DISCRIMINANTE Δ = b² - 4ac!"
+  emoji_alerta: cerebro.png
+  detalle: "Δ > 0 -> 2 reales | Δ = 0 -> 1 real | Δ < 0 -> 0 reales"
+  pie: "No necesitas calcular toda la fórmula cuadrática"
+
+historias:
+  encuesta:
+    badge: "RETO ADMISIÓN 2027"
+    titulo: |-
+      ¿CUÁNTAS SOLUCIONES
+      TIENE x² - 6x + 9 = 0?
+    pregunta: |-
+      Al calcular el
+      discriminante Δ:
+    opcion_a: "2 reales distintas"
+    opcion_b: "1 real única (doble)"
+
+metadatos:
+  titulo: '¿2, 1 o 0 soluciones en la cuadrática? ⚡ Test del Discriminante PAES M1'
+  descripcion: 'Cómo saber el número de soluciones reales de una ecuación cuadrática en 5 segundos con el discriminante Δ = b² - 4ac sin usar la fórmula larga.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#paesm1'
+    - '#algebra'
+    - '#ecuaciones'
+    - '#demre'

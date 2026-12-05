@@ -394,3 +394,90 @@ def gradiente_de_perfil(flujo: str, s: np.ndarray | float) -> np.ndarray:
     if flujo == "couette":
         return np.ones_like(s)
     return 4 * (1 - 2 * s)
+
+
+# ------------------------------------------------------------------------------------------
+# Búsqueda de ángulo: «optimización en vivo», el intentos que se corrigen solos
+# ------------------------------------------------------------------------------------------
+#
+# La regla que se muestra en pantalla es tan simple que se puede decir en voz alta: se sube el ángulo
+# de a un grado y se para en el primero que llega al blanco. No hay varita ni número decorativo: cada
+# alcance lo calcula `analizar_proyectil`, la misma función del reel de Instagram de la pareja, así que
+# lo que cae en el TikTok es exactamente lo que el reel resuelve con la fórmula.
+
+
+@dataclass
+class Intento:
+    """Un ángulo probado: dónde cayó la bola, qué tan alto llegó y qué porcentaje del blanco faltaba."""
+
+    angulo: float  # grados
+    alcance: float  # m
+    altura: float  # m: con el alcance define la parábola que se dibuja
+    desvio: float  # % de la distancia al blanco
+
+
+@dataclass
+class BusquedaAngulo:
+    """La secuencia que se anima, con el intento que dio dentro del blanco al final."""
+
+    velocidad: str
+    blanco: float
+    intentos: list[Intento]
+    unidad: str = "m"  # la de las distancias: la misma con la que ``analizar_proyectil`` escribe el alcance
+
+    @property
+    def solucion(self) -> Intento:
+        return self.intentos[-1]
+
+    @property
+    def en_blanco(self) -> bool:
+        return self.solucion.alcance >= self.blanco
+
+
+def _coma(valor: float, cifras: int = 1) -> str:
+    return f"{valor:.{cifras}f}".replace(".", ",")
+
+
+def buscar_angulo(
+    velocidad: str, blanco: float, desde: float, paso: float = 1.0, hasta: float = 45.0
+) -> BusquedaAngulo:
+    """De `desde` hacia arriba, de a `paso`, hasta que el alcance llegue a `blanco`.
+
+    El techo default es 45° porque es el ángulo del alcance máximo: pasado él la curva empieza a bajar y
+    la búsqueda subiría en vano. Para la rama alta (el otro ángulo que llega al mismo blanco) se declaran
+    `desde` y `hasta` explícitos, y la búsqueda baja por su cuenta.
+    """
+    from .visuales import analizar_proyectil  # visuales importa simulación al vuelo: así no se muerden
+
+    if not math.isfinite(float(blanco)) or blanco <= 0:
+        raise ValueError(f"el blanco tiene que ser una distancia mayor que cero (dice {blanco})")
+    for valor, nombre in ((float(desde), "desde"), (float(hasta), "hasta"), (float(paso), "paso")):
+        if not math.isfinite(valor) or valor <= 0:
+            raise ValueError(f"«{nombre}» tiene que ser un número mayor que cero (dice {valor})")
+    if hasta >= 90 or desde > hasta:
+        raise ValueError("la búsqueda va entre 0 y 90 grados y «desde» no puede pasar a «hasta»")
+
+    techo = analizar_proyectil(velocidad, 45.0).alcance
+    if blanco > techo:
+        raise ValueError(
+            f"el blanco está fuera de alcance: con {velocidad} lo más lejos que llega es {_coma(techo)} m, "
+            "a 45°"
+        )
+
+    intentos: list[Intento] = []
+    indice = 0
+    while True:
+        angulo = float(desde) + indice * float(paso)
+        if angulo > hasta + 1e-9:
+            mejor = max(intento.alcance for intento in intentos)
+            raise ValueError(
+                f"la búsqueda se corta en {angulo - float(paso):.0f}° sin llegar al blanco: lo mejor que "
+                f"salió fueron {_coma(mejor)} m; subí `hasta` o bajá el blanco"
+            )
+        vuelo = analizar_proyectil(velocidad, angulo)
+        intentos.append(
+            Intento(angulo, vuelo.alcance, vuelo.altura, abs(vuelo.alcance - blanco) / blanco * 100.0)
+        )
+        if vuelo.alcance >= blanco:
+            return BusquedaAngulo(velocidad=str(velocidad), blanco=float(blanco), intentos=intentos)
+        indice += 1

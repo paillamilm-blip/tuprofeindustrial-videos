@@ -1,0 +1,117 @@
+titulo: |-
+  PAES M1:
+  El signo que arruina el vértice
+materia: matematica
+nivel: "PAES M1"
+tema: consola_pasos
+molde: mito_realidad
+camara: quieta
+
+gancho:
+  texto: "¿A qué precio ganas más dinero?"
+  voz: "El signo que arruina el vértice de la parábola en la PAES."
+  tex: 'f(x) = -x^2 + 6x'
+  emoji: "📉"
+
+enunciado:
+  texto: "La ganancia de un producto está dada por f(x) = -x² + 6x. ¿Qué precio x maximiza la ganancia?"
+  voz: "La ganancia de un producto es menos equis al cuadrado más seis equis. ¿Qué precio maximiza la ganancia?"
+  destacar:
+    - "f(x) = -x² + 6x"
+
+pasos:
+  - nota: "El error típico: olvidar el signo de a"
+    tex: 'x_v = \frac{-6}{2(1)} = -3'
+    voz: "El error de casi todos es olvidar que la a vale menos uno y decir precio menos tres."
+    error: true
+    emoji: "❌"
+    visual:
+      tipo: grafico_funcion
+      funcion: "-x**2 + 6*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 7.0]
+      marcar: [0.0, 6.0]
+
+  - nota: "Aplicar la fórmula con su signo real"
+    tex: 'x_v = \frac{-b}{2a} = \frac{-6}{2(-1)} = 3'
+    voz: "La fórmula es menos b sobre dos a. Menos seis dividido entre menos dos da tres positivo."
+    destacar:
+      - "3"
+    emoji: "💡"
+    visual:
+      tipo: grafico_funcion
+      funcion: "-x**2 + 6*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 7.0]
+      marcar: [0.0, 3.0, 6.0]
+
+  - nota: "Calcular la ganancia máxima"
+    tex: 'f(3) = -(3)^2 + 6(3) = -9 + 18 = 9'
+    voz: "Evaluamos tres en la función: menos nueve más dieciocho da nueve de ganancia máxima."
+    destacar:
+      - "9"
+    emoji: "✅"
+    visual:
+      tipo: grafico_funcion
+      funcion: "-x**2 + 6*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 7.0]
+      marcar: [3.0]
+
+resultado:
+  tex: 'V = (3, 9)'
+  texto: "El vértice está en (3, 9): precio óptimo x = 3 y ganancia máxima = 9."
+  voz: "El vértice está en tres coma nueve: precio óptimo tres y ganancia máxima nueve."
+  emoji: "🏆"
+
+verificacion:
+  texto: "Comprobación: como a = -1 < 0, la parábola abre hacia abajo y el vértice es un punto máximo absoluto."
+  voz: "Como la parábola abre hacia abajo, el vértice es un máximo real en el plano cartesiano."
+
+reto:
+  texto: "En f(x) = -x² + 8x, ¿cuál es el precio óptimo del vértice?"
+  voz: "Ahora tú: en f de equis igual a menos equis al cuadrado más ocho equis, ¿cuál es el precio óptimo? Coméntalo abajo."
+  emoji: "🤔"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso y compártelo con tu compa de estudio."
+  emoji: logo
+
+portada:
+  estilo: cian
+  badge: "PAES M1 · FUNCIONES Y VÉRTICE"
+  emoji_badge: rayo.png
+  titular: |-
+    ¿CÓMO HALLAR EL
+    VÉRTICE EN LA PAES?
+  pregunta: "¿OLVIDAS EL SIGNO DE a?"
+  alerta: "¡x_v = -b / (2a) = 3!"
+  emoji_alerta: cerebro.png
+  detalle: "a = -1 (abre hacia abajo) -> Máximo en x = 3"
+  pie: "El signo negativo en a cambia todo el resultado"
+
+historias:
+  encuesta:
+    badge: "RETO ADMISIÓN 2027"
+    titulo: |-
+      ¿VÉRTICE DE LA
+      PARÁBOLA PAES?
+    pregunta: |-
+      En f(x) = -x² + 6x
+      ¿En qué x está el máximo?
+    opcion_a: "En x = -3"
+    opcion_b: "En x = 3"
+
+metadatos:
+  titulo: 'El signo que arruina el vértice de la parábola ⚠️ PAES M1'
+  descripcion: 'Cómo calcular el vértice de una parábola cuadrática en la PAES M1 sin perder el signo negativo de a. Gráfica animada en vivo.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#paesm1'
+    - '#funciones'
+    - '#parabola'
+    - '#demre'

@@ -1,0 +1,134 @@
+titulo: |-
+  DATO NOCTURNO:
+  ¿Por qué 2⁻³ = 1/8?
+materia: matematica
+nivel: "Dato Nocturno"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Analytical Mind.mp3"
+  outro: 2.0
+
+gancho:
+  texto: "¿Por qué un exponente negativo no da un número negativo?"
+  voz: "Dato Nocturno: ¿por qué dos a la menos tres no da menos ocho, sino un octavo?"
+  tex: '2^{-3} \stackrel{?}{=} \frac{1}{8}'
+  visual:
+    tipo: grafico_funcion
+    funcion: "2**x"
+    eje_x: "x"
+    eje_y: "y"
+    rango: [-3.5, 2.0]
+    marcar: [-3.0, 0.0]
+
+enunciado:
+  texto: "Un exponente negativo no cambia el signo: invierte la operación."
+  voz: "Un exponente negativo jamás cambia el signo. En ingeniería, significa división sucesiva."
+  destacar:
+    - "invierte la operación"
+
+pasos:
+  - nota: "1. El origen en el neutro multiplicativo"
+    tex: '2^0 = 1 \quad \xrightarrow{\div 2} \quad 2^{-1} = \frac{1}{2}'
+    voz: "Partimos en uno. Al reducir el exponente, divides entre dos. Dos a la menos uno es un medio."
+    destacar:
+      - '2^{-1} = \frac{1}{2}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-3.5, 2.5]
+      marcar: [-1.0, 0.0]
+
+  - nota: "2. La cascada hacia el octavo"
+    tex: '2^{-2} = \frac{1}{4} \quad \xrightarrow{\div 2} \quad 2^{-3} = \frac{1}{8}'
+    voz: "Vuelves a dividir: la mitad de un medio es un cuarto. Y su mitad es exactamente un octavo."
+    destacar:
+      - '2^{-3} = \frac{1}{8}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-3.5, 2.5]
+      marcar: [-3.0, -2.0, -1.0]
+
+  - nota: "3. Demostración formal del cociente"
+    tex: '2^{-3} = \frac{2^0}{2^3} = \frac{1}{8}'
+    voz: "Analíticamente: dos a la cero es uno, y abajo queda dos al cubo. El resultado es un octavo."
+    destacar:
+      - '\frac{1}{8}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-3.5, 2.5]
+      marcar: [-3.0, 0.0]
+
+  - nota: "4. En el plano: siempre positiva (asíntota y = 0)"
+    tex: 'x < 0 \implies 2^x > 0 \quad (\text{jamás toca } 0)'
+    voz: "En el plano cartesiano: para cualquier equis negativo, la curva siempre es positiva y jamás toca el cero."
+    destacar:
+      - '2^x > 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2**x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-3.5, 1.5]
+      marcar: [-3.0, -2.0, -1.0, 0.0]
+      movimiento: area
+      desde: -3.5
+      hasta: 0.0
+
+resultado:
+  tex: 'a^{-n} = \frac{1}{a^n} \quad (a \neq 0)'
+  texto: "El exponente negativo invierte la base, no cambia su signo."
+  voz: "La regla de oro: el exponente negativo no hace negativo al número; lo invierte hacia el denominador."
+  destello: true
+
+reto:
+  texto: "¿Cuánto es (−2)⁻³ y cuánto es −(2)⁻³?"
+  voz: "Ahora tú antes de dormir: ¿cuánto da menos dos con paréntesis a la menos tres, y sin paréntesis?"
+
+cierre:
+  texto: "Guarda este dato nocturno y compártelo con tu compañero"
+  voz: "Guarda este dato nocturno para tu certamen y compártelo con tu compañero."
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO"
+  titular: |-
+    ¿POR QUÉ 2^(-3) = 1/8?
+    EXPONENTES NEGATIVOS
+  pregunta: "¿POR QUÉ NO DA −8?"
+  alerta: "2^(-3) = 1/8 · INVERSO"
+  detalle: "1 → 1/2 → 1/4 → 1/8"
+  pie: "Plano Técnico · Tu Profe Industrial"
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO"
+    titulo: |-
+      EL MISTERIO DEL
+      EXPONENTE NEGATIVO
+    pregunta: |-
+      ¿Cuánto es:
+      3^(-2) ?
+    opcion_a: "1/9  («Se invierte la potencia»)"
+    opcion_b: "−9  («Da número negativo»)"
+
+metadatos:
+  titulo: '¿Por qué 2^(-3) = 1/8 y no -8? Dato Nocturno'
+  descripcion: 'En el Dato Nocturno de hoy: demostración técnica de por qué los exponentes negativos generan fracciones (a⁻ⁿ = 1/aⁿ) y no números negativos.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#datosnocturnos'
+    - '#ingenieria'
+    - '#matematica'
+    - '#calculo'
+    - '#chile'

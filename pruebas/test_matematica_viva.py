@@ -67,6 +67,7 @@ class ValidacionDelMovimientoTest(unittest.TestCase):
     def test_la_tangente_y_el_area_validan(self):
         self.assertEqual(_grafico(movimiento="tangente", anotar=["pendiente"]).movimiento, "tangente")
         self.assertEqual(_grafico(movimiento="area", desde=0, hasta=2, anotar=["area"]).hasta, 2)
+        self.assertEqual(_grafico(movimiento="horizontal", desde=0.5, hasta=2.5, anotar=["cortes"]).movimiento, "horizontal")
 
     def test_movimiento_en_otro_dibujo_se_rechaza(self):
         with self.assertRaises(ValueError):
@@ -199,6 +200,15 @@ class GraficoVivoTest(unittest.TestCase):
             self.assertLessEqual(dib.mobs.width, ANCHO_HOJA + 1e-6)
             self.assertLessEqual(dib.mobs.height, ALTO_DIBUJO + 1e-6)
 
+    def test_la_recta_horizontal_cuenta_cortes_sin_salirse(self):
+        dib = self._dibujo(movimiento="horizontal", desde=0.5, hasta=2.5, anotar=["cortes"])
+        for t in (0.0, 0.5, 1.0):
+            dib.vivo(float(t))
+            self.assertLessEqual(dib.mobs.width, ANCHO_HOJA + 1e-6)
+            self.assertLessEqual(dib.mobs.height, ALTO_DIBUJO + 1e-6)
+        textos = [m.text for m in dib.mobs.get_family() if hasattr(m, "text")]
+        self.assertTrue(any("2" in t and "cortes" in t for t in textos), textos)
+
 
 @unittest.skipUnless(MANIM and LATEX, "manim o LaTeX no están instalados")
 class HaloDelCambioTest(unittest.TestCase):
@@ -221,6 +231,39 @@ class HaloDelCambioTest(unittest.TestCase):
         self.assertEqual(anchos, sorted(anchos, reverse=True))
         self.assertEqual(opacidades, sorted(opacidades))
         self.assertGreater(halo[-1].width, parte.width)
+
+    def test_formula_sin_espacios_se_divide_en_partes_para_animar(self):
+        from tpi_videos import componentes as c
+
+        eq = c.ecuacion("5x+5x=20")
+        partes = [p.tex_string for p in eq.submobjects]
+        self.assertEqual(partes, ["5x", "+", "5x", "=", "20"])
+
+    def test_coincidencias_con_termino_real_permite_morphing(self):
+        from tpi_videos import componentes as c
+
+        antes = c.ecuacion("x^2 + 5x = 20")
+        despues = c.ecuacion("x^2 + 5x - 20 = 0")
+        mapa = c.coincidencias(antes, despues)
+        self.assertIsNotNone(mapa)
+
+    def test_coincidencias_solo_con_igual_no_fuerza_morphing(self):
+        from tpi_videos import componentes as c
+
+        antes = c.ecuacion("x^2 - 5x + 6 = 0")
+        despues = c.ecuacion("(x - 2)(x - 3) = 0")
+        # No deben morphing porque solo comparten '=' y deformaría la factorización
+        self.assertIsNone(c.coincidencias(antes, despues))
+
+    def test_ecuacion_con_fraccion_y_factores_separa_factores(self):
+        from tpi_videos import componentes as c
+
+        eq = c.ecuacion(r"V = \frac{1}{3}\pi r^2 h")
+        partes = [p.tex_string for p in eq.submobjects]
+        self.assertIn(r"\frac{1}{3}", partes)
+        self.assertIn(r"\pi", partes)
+        self.assertIn("r^2", partes)
+        self.assertIn("h", partes)
 
 
 @unittest.skipUnless(MANIM, "manim no está instalado")

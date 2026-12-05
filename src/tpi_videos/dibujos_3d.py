@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,7 @@ from manim import (
     Cone,
     Cylinder,
     DashedLine,
+    Dot,
     Group,
     ImageMobject,
     Line,
@@ -171,6 +173,9 @@ def _medidas(visual: Any) -> tuple[float, float, float]:
     """
     cuerpo = visual.solido()
     if cuerpo.figura == "cubo":
+        if cuerpo.altura and cuerpo.lado:
+            rel = max(0.12, min(float(cuerpo.altura) / float(cuerpo.lado), 2.0))
+            return 1.0, rel, 2.6
         return 1.0, 1.0, 2.6
     if cuerpo.figura == "esfera":
         return 1.5, 0.0, 0.0
@@ -362,15 +367,16 @@ def _piezas_vivas(figura: str, corte: str, despiece: bool, r: float, h: float, a
     lados = 48
     if figura == "cubo":
         s = a / 2
+        hz = s * (h if h > 0 else 1.0)
         if corte == "mitad":
             # Las dos mitades: la de arriba se levanta y deja ver la cara nueva que destapó el corte.
             return [
-                _Pieza(_caja(-s, s, -s, s, -s, 0.0, corte="arriba"), np.zeros(3), True, False),
+                _Pieza(_caja(-s, s, -s, s, -hz, 0.0, corte="arriba"), np.zeros(3), True, False),
                 _Pieza(
-                    _caja(-s, s, -s, s, 0.0, s, corte="abajo"), np.array([0.0, 0.0, 0.85 * a]), True, False
+                    _caja(-s, s, -s, s, 0.0, hz, corte="abajo"), np.array([0.0, 0.0, 0.85 * a]), True, False
                 ),
             ]
-        caras = _caja(-s, s, -s, s, -s, s)
+        caras = _caja(-s, s, -s, s, -hz, hz)
         if not despiece:
             return [_Pieza(caras, np.zeros(3), True, False)]
         # Las seis caras se apartan cada una por su normal: el área son seis cuadrados, y se ven.
@@ -449,37 +455,85 @@ def dibujar_solido_3d(visual: Any, col: Any, ancho: float, alto: float, papel: s
     piezas = _piezas_vivas(cuerpo.figura, corte, despiece, r, h, a)
     unidad = cuerpo.unidad or ""
 
+    contexto = str(getattr(visual, "_contexto_paso", "")).lower()
+    marcas_set = set(visual.anotar)
+
+    # Identificar qué dimensiones están destacadas en este paso (vía anotar o por contexto)
+    destaca_h = any(m in marcas_set for m in ("altura", "h")) or (
+        any(w in contexto for w in ("altura", "alto", "profundidad"))
+        and not any(m in marcas_set for m in ("radio", "r", "lado", "a"))
+    )
+    destaca_r = any(m in marcas_set for m in ("radio", "r", "diametro", "diámetro")) or (
+        any(w in contexto for w in ("radio", "diámetro", "diametro", "base", "basal"))
+        and "altura" not in contexto
+        and "alto" not in contexto
+        and not any(m in marcas_set for m in ("altura", "h", "lado", "a"))
+    )
+    destaca_a = any(m in marcas_set for m in ("lado", "arista", "a")) or (
+        any(w in contexto for w in ("lado", "arista"))
+        and not any(m in marcas_set for m in ("altura", "h", "radio", "r"))
+    )
+    destaca_g = any(m in marcas_set for m in ("generatriz", "g")) or ("generatriz" in contexto)
+
+    destaca_base = any(m in marcas_set for m in ("area_base", "base")) or (
+        any(w in contexto for w in ("base", "basal", "fondo")) and not destaca_h
+    )
+    destaca_volumen = (
+        bool(getattr(visual, "agua", False))
+        or "volumen" in marcas_set
+        or any(w in contexto for w in ("volumen", "agua", "cabe", "capacidad", "litros", "litro", "líquido", "liquido", "llenar"))
+    )
+
     def mide(clave: str, valor: float) -> str:
         return f"{clave} = {d._numero_latex(valor)} {unidad}".strip()
 
     if cuerpo.figura == "cubo":
-        medidas = [(mide("a", cuerpo.lado or a), [0, -a / 2, -a / 2], 0, "abajo")]
+        s = a / 2
+        hz = s * (h if h > 0 else 1.0)
+        seg_a = ([-s, -s, -hz], [s, -s, -hz])
+        medidas = [(mide("a", cuerpo.lado or a), [0, -a / 2, -hz], 0, "abajo", destaca_a, seg_a)]
     elif cuerpo.figura == "cilindro":
+        seg_r = ([0.0, 0.0, h / 2], [r, 0.0, h / 2])
+        seg_h = ([-r, 0.0, -h / 2], [-r, 0.0, h / 2])
         medidas = [
-            (mide("r", cuerpo.radio or 0.0), [r / 2, 0, h / 2], 2 if despiece else 0, "arriba"),
-            (mide("h", cuerpo.altura or 0.0), [-r, 0, 0], 1 if despiece else 0, "izquierda"),
+            (mide("r", cuerpo.radio or 0.0), [r / 2, 0, h / 2], 2 if despiece else 0, "arriba", destaca_r, seg_r),
+            (mide("h", cuerpo.altura or 0.0), [-r, 0, 0], 1 if despiece else 0, "izquierda", destaca_h, seg_h),
         ]
     elif cuerpo.figura == "cono":
+        seg_r = ([0.0, 0.0, -h / 2], [r, 0.0, -h / 2])
+        seg_h = ([0.0, 0.0, -h / 2], [0.0, 0.0, h / 2])
         medidas = [
-            (mide("r", cuerpo.radio or 0.0), [r / 2, 0, -h / 2], 0, "abajo"),
-            (mide("h", cuerpo.altura or 0.0), [0, 0, 0], 1 if despiece else 0, "izquierda"),
+            (mide("r", cuerpo.radio or 0.0), [r / 2, 0, -h / 2], 0, "abajo", destaca_r, seg_r),
+            (mide("h", cuerpo.altura or 0.0), [0, 0, 0], 1 if despiece else 0, "izquierda", destaca_h, seg_h),
         ]
+        if destaca_g or "generatriz" in marcas_set or "g" in marcas_set:
+            g_val = math.hypot(cuerpo.radio or 0.0, cuerpo.altura or 0.0)
+            seg_g = ([0.0, 0.0, h / 2], [r, 0.0, -h / 2])
+            medidas.append((mide("g", g_val), [r / 2, 0, 0], 1 if despiece else 0, "derecha", destaca_g, seg_g))
     else:
-        medidas = [(mide("r", cuerpo.radio or 0.0), [r / 2, 0, 0], 0, "arriba")]
+        seg_r = ([0.0, 0.0, 0.0], [r, 0.0, 0.0])
+        medidas = [(mide("r", cuerpo.radio or 0.0), [r / 2, 0, 0], 0, "arriba", destaca_r, seg_r)]
+
     notas = []
     for marca in visual.anotar[:2]:
-        valor = cuerpo.volumen if marca == "volumen" else cuerpo.area
-        sufijo = "³" if marca == "volumen" else "²"
-        notas.append(
-            f"{'V' if marca == 'volumen' else 'A'} = {d._numero_latex(valor)} {unidad}{sufijo}".strip()
-        )
+        if marca in ("volumen", "area", "area_base", "base"):
+            rotulo, valor, sufijo = cuerpo.nota(marca, visual.vista)
+            notas.append(f"{rotulo} = {d._numero_latex(valor)} {unidad}{sufijo}".strip())
     cotas = None
     if cuerpo.figura == "cubo":
         s = a / 2
-        cotas = [(medidas[0][0], [-s, -s, -s], [s, -s, -s], 0, "abajo")]
+        hz = s * (h if h > 0 else 1.0)
+        cotas = [(medidas[0][0], [-s, -s, -hz], [s, -s, -hz], 0, "abajo")]
     return _cuerpo_vivo(
         piezas, visual.vista, corte == "mitad" or despiece, col, ancho, alto, papel,
         medidas, notas, cotas=cotas,
+        figura=cuerpo.figura,
+        r_geom=r,
+        h_geom=h,
+        destaca_base=destaca_base,
+        destaca_volumen=destaca_volumen,
+        destaca_h=destaca_h,
+        destaca_g=destaca_g,
     )
 
 
@@ -495,6 +549,13 @@ def _cuerpo_vivo(
     notas: list[str],
     ancho_cuerpo: float = 0.50,
     cotas: list[tuple[str, list[float], list[float], int, str]] | None = None,
+    figura: str = "",
+    r_geom: float = 0.0,
+    h_geom: float = 0.0,
+    destaca_base: bool = False,
+    destaca_volumen: bool = False,
+    destaca_h: bool = False,
+    destaca_g: bool = False,
 ) -> d.Dibujo:
     """El motor común de los cuerpos 3D: órbita, luz, despiece, silueta y rótulos que viajan.
 
@@ -523,9 +584,14 @@ def _cuerpo_vivo(
         return phi_f + cabeceo * (1 - orbita), theta_f + GIRO_ORBITA * (1 - orbita), separacion
 
     # La luz es del estudio, no de la cámara: al orbitar el brillo resbala por el cuerpo y se lee el
-    # volumen. Se fija con la vista final para que el último cuadro quede bien iluminado.
+    # volumen. El mismo cuerpo del paso anterior conserva la luz con que se lo vio, así al girar la
+    # cámara no se reilumina la escena; sin paso anterior se fija con la vista final.
     der_f, arr_f, hacia_f = _ejes_de_camara(phi_f, theta_f)
-    luz = _unitario(-0.45 * der_f + 0.7 * arr_f + 0.55 * hacia_f)
+    encuadre = d.desde_encuadre.get()
+    if encuadre is not None and encuadre[1] is not None:
+        luz = np.asarray(encuadre[1], dtype=float)
+    else:
+        luz = _unitario(-0.45 * der_f + 0.7 * arr_f + 0.55 * hacia_f)
 
     # Una sola escala para todo el recorrido: el cuerpo no puede crecer ni encogerse al girar.
     vistos = []
@@ -542,9 +608,17 @@ def _cuerpo_vivo(
     k = min(0.80 * alto / max(alto_[1] - bajo[1], 1e-6), ancho_cuerpo * ancho / max(alto_[0] - bajo[0], 1e-6))
 
     tecnico = cotas is not None
-    oscuro = _tono(col.tenue, "#000000", 0.15 if tecnico else 0.22)
-    claro = _tono(col.tenue, "#FFFFFF", 0.55 if tecnico else 0.78)
-    canto = _tono(col.formulas, col.tenue, 0.35) if tecnico else ManimColor(col.formulas)
+    if figura == "cubo":
+        # Acabado metal industrial tecnológico (Apple Pro / 3Blue1Brown):
+        # Base de titanio/petróleo con reflejos cian sutiles y cantos nítidos
+        base_metal = ManimColor("#1E2D3D").interpolate(ManimColor(col.acento), 0.16)
+        oscuro = _tono(base_metal, "#080F18", 0.45)
+        claro = _tono(base_metal, ManimColor(col.acento), 0.32).interpolate(ManimColor("#E2E8F0"), 0.55)
+        canto = ManimColor(col.acento).interpolate(ManimColor("#FFFFFF"), 0.55)
+    else:
+        oscuro = _tono(col.tenue, "#000000", 0.15 if tecnico else 0.22)
+        claro = _tono(col.tenue, "#FFFFFF", 0.55 if tecnico else 0.78)
+        canto = _tono(col.formulas, col.tenue, 0.35) if tecnico else ManimColor(col.formulas)
     limites = [np.zeros(4)]
     poligonos = [[VMobject() for _ in pieza.caras] for pieza in piezas]
     siluetas = [VMobject().set_stroke(canto, 1.8 if tecnico else 3.5) if pieza.lisa else None for pieza in piezas]
@@ -553,10 +627,33 @@ def _cuerpo_vivo(
          if tecnico and cara.clase == "corte" else None for cara in pieza.caras]
         for pieza in piezas
     ]
+    tiene_base = figura in ("cono", "cilindro") and r_geom > 0 and h_geom > 0
+    borde_base = VMobject() if tiene_base else None
+    angulos_base = np.linspace(0.0, 2 * np.pi, 65) if tiene_base else None
+    pts_base_3d = (
+        np.stack([r_geom * np.cos(angulos_base), r_geom * np.sin(angulos_base), np.full(65, -h_geom / 2)], axis=1)
+        if tiene_base
+        else None
+    )
+
+    tiene_escuadra = figura == "cono" and r_geom > 0 and h_geom > 0
+    escuadra_recta = VMobject() if tiene_escuadra else None
+    s_esc = min(r_geom, h_geom) * 0.16 if tiene_escuadra else 0.0
+    pts_escuadra_3d = (
+        np.array([
+            [0.0, 0.0, -h_geom / 2 + s_esc],
+            [s_esc, 0.0, -h_geom / 2 + s_esc],
+            [s_esc, 0.0, -h_geom / 2],
+        ])
+        if tiene_escuadra
+        else None
+    )
+
     cuerpo_mob = VGroup(
         *[m for fila in poligonos for m in fila],
         *[s for s in siluetas if s is not None],
         *[r for fila in rayados for r in fila if r is not None],
+        *([borde_base] if borde_base is not None else []),
     )
     aristas = [_aristas(pieza) if pieza.lisa else [] for pieza in piezas]
 
@@ -564,7 +661,24 @@ def _cuerpo_vivo(
         if cara.clase == "corte":
             return _tono(col.acento, papel, 0.85) if tecnico else ManimColor(col.acento)
         if de_espalda:
-            return _tono(oscuro, "#000000", 0.25)  # el interior de una pieza abierta
+            return _tono(oscuro, "#000000", 0.35)  # el interior de una pieza abierta
+
+        if figura == "cubo":
+            if normal[2] > 0.6:  # Cara superior (+Z)
+                lambert = max(float(normal @ luz), 0.0)
+                brillo = max(float(normal @ _unitario(luz + hacia)), 0.0) ** 14
+                tono_top = claro.interpolate(ManimColor(col.acento), 0.18)
+                return tono_top.interpolate(ManimColor("#FFFFFF"), 0.28 * brillo)
+            if normal[2] < -0.6:  # Cara basal (-Z)
+                if destaca_base:
+                    return ManimColor(col.acento).interpolate(ManimColor("#FFFFFF"), 0.2)
+                return oscuro
+            # Caras laterales (frente y costados)
+            lambert = max(float(normal @ luz), 0.0)
+            brillo = max(float(normal @ _unitario(luz + hacia)), 0.0) ** 20
+            base = oscuro.interpolate(claro, 0.25 + 0.65 * lambert)
+            return base.interpolate(ManimColor("#FFFFFF"), 0.18 * brillo)
+
         lambert = max(float(normal @ luz), 0.0)
         brillo = max(float(normal @ _unitario(luz + hacia)), 0.0) ** (18 if tecnico else 28)
         base = oscuro.interpolate(claro, 0.2 + 0.8 * lambert)
@@ -605,9 +719,14 @@ def _cuerpo_vivo(
                 mob.set_points_as_corners([pantalla(q) for q in [*pts, pts[0]]])
                 tinte = color_de(cara, cara.normal, hacia, not de_frente)
                 if pieza.lisa and cara.clase in ("cuerpo", "anillo", "interior"):
-                    mob.set_fill(tinte, 1.0).set_stroke(tinte, 1.2, 1.0)  # borde del mismo tono: sin rendijas
+                    if destaca_volumen:
+                        color_agua = ManimColor("#38BDF8")
+                        tinte_vol = tinte.interpolate(color_agua, 0.55)
+                        mob.set_fill(tinte_vol, 0.38).set_stroke(tinte_vol, 1.2, 0.5)
+                    else:
+                        mob.set_fill(tinte, 0.30).set_stroke(tinte, 1.0, 0.35)
                 else:
-                    mob.set_fill(tinte, 1.0).set_stroke(canto, 1.6 if tecnico else 3.0, 1.0)
+                    mob.set_fill(tinte, 1.0).set_stroke(canto, 2.0 if (tecnico or figura == "cubo") else 3.0, 1.0)
                 # El hueco de un tubo se ve solo por la boca: se pinta antes que la cáscara de afuera.
                 profundidad = float(pts.mean(axis=0) @ hacia) - (1e6 if cara.clase == "interior" else 0.0)
                 filas.append((profundidad, mob))
@@ -635,6 +754,27 @@ def _cuerpo_vivo(
                         silueta.start_new_path(pantalla(q0 + salida))
                         silueta.add_line_to(pantalla(q1 + salida))
                 nuevos.append(silueta)
+
+        if borde_base is not None and pts_base_3d is not None:
+            salida_base = piezas[0].salida * sep if piezas else np.zeros(3)
+            pts_proy = [pantalla(p + salida_base) for p in pts_base_3d]
+            borde_base.set_points_as_corners(pts_proy)
+            if destaca_base:
+                borde_base.set_stroke(col.acento, width=3.5, opacity=1.0)
+                borde_base.set_fill(col.acento, opacity=0.28)
+            else:
+                borde_base.set_stroke(canto, width=2.2, opacity=0.75)
+                borde_base.set_fill(opacity=0.0)
+            nuevos.append(borde_base)
+
+        if escuadra_recta is not None and pts_escuadra_3d is not None:
+            salida_base = piezas[0].salida * sep if piezas else np.zeros(3)
+            pts_esc_proy = [pantalla(p + salida_base) for p in pts_escuadra_3d]
+            escuadra_recta.set_points_as_corners(pts_esc_proy)
+            color_esc = col.acento if (destaca_h or destaca_g) else canto
+            escuadra_recta.set_stroke(color_esc, width=2.2, opacity=0.85)
+            escuadra_recta.set_fill(opacity=0.0)
+
         # El orden de pintado va en z_index y no en el orden de los hijos: Manim fija la lista de lo
         # que pinta al empezar cada animación, pero la reordena por z_index en cada cuadro. Todo el
         # cuerpo cabe bajo 0,5 para que los rótulos (0,55) y las fórmulas (1) queden siempre encima.
@@ -645,19 +785,49 @@ def _cuerpo_vivo(
 
     # —— Rótulos: las medidas pegadas al cuerpo; las notas a un costado, quietas ——————————————
     parches, rótulos = VGroup(), VGroup()
-    # (cartón, rótulo, punto 3D, pieza a la que va pegado, lado del cuerpo donde se apoya)
-    viajeros: list[tuple[Mobject, Mobject, np.ndarray, int | None, str]] = []
+    lineas_destacadas = VGroup()
+    if escuadra_recta is not None:
+        lineas_destacadas.add(escuadra_recta)
+    elementos_destacados = []
+    # (cartón, rótulo, punto 3D, pieza a la que va pegado, lado del cuerpo donde se apoya, destacada)
+    viajeros: list[tuple[Mobject, Mobject, np.ndarray, int | None, str, bool]] = []
 
-    def etiqueta(texto: str, donde: np.ndarray, tam: int = 26) -> tuple[Mobject, Mobject]:
-        rotulo = c.texto(texto, tam, c.SEMIBOLD, col.texto).move_to(donde)
+    def etiqueta(texto: str, donde: np.ndarray, tam: int = 26, destacada: bool = False) -> tuple[Mobject, Mobject]:
+        color_texto = col.acento if destacada else col.texto
+        peso = c.BOLD if destacada else c.SEMIBOLD
+        rotulo = c.texto(texto, tam + (2 if destacada else 0), peso, color_texto).move_to(donde)
         fondo, rotulo = d._parche(rotulo, papel, 0.16)
+        if destacada:
+            fondo.set_stroke(col.acento, 2.8, 1.0)
+            fondo.set_fill(papel, 1.0)
         parches.add(fondo)
         rótulos.add(rotulo)
         return fondo, rotulo
 
-    for texto, punto, pieza, lado in ([] if tecnico else medidas):
-        fondo, rotulo = etiqueta(texto, np.zeros(3))
-        viajeros.append((fondo, rotulo, np.array(punto, dtype=float), pieza, lado))
+    for item in ([] if tecnico else medidas):
+        texto = item[0]
+        punto = item[1]
+        pieza = item[2]
+        lado = item[3]
+        destacada = bool(item[4]) if len(item) > 4 else False
+        seg_3d = item[5] if len(item) > 5 else None
+
+        fondo, rotulo = etiqueta(texto, np.zeros(3), 26, destacada=destacada)
+        viajeros.append((fondo, rotulo, np.array(punto, dtype=float), pieza, lado, destacada))
+
+        if seg_3d is not None:
+            p_ini, p_fn = seg_3d
+            ancho_trazo = 3.5 if destacada else 1.8
+            color_trazo = col.acento if destacada else canto
+            opacidad_trazo = 0.95 if destacada else 0.60
+            linea_dest = Line(np.zeros(3), np.zeros(3)).set_stroke(color_trazo, ancho_trazo, opacidad_trazo)
+            dot_a = Dot(np.zeros(3), radius=0.06 if destacada else 0.04, color=color_trazo)
+            dot_b = Dot(np.zeros(3), radius=0.06 if destacada else 0.04, color=color_trazo)
+            grupo_seg = VGroup(linea_dest, dot_a, dot_b)
+            lineas_destacadas.add(grupo_seg)
+            elementos_destacados.append(
+                (linea_dest, dot_a, dot_b, np.array(p_ini, dtype=float), np.array(p_fn, dtype=float), pieza, destacada)
+            )
 
     lineas_cota = VGroup()
     acotadas = []
@@ -688,7 +858,24 @@ def _cuerpo_vivo(
         der, arr, _ = _ejes_de_camara(phi, theta)
         x0, x1, y0, y1 = limites[0]
         factor = float(np.linalg.norm(llevar(np.array([1.0, 0.0, 0.0])) - llevar(np.zeros(3)))) or 1.0
-        for fondo, rotulo, punto, pieza, lado in viajeros:
+
+        def proy(p3: np.ndarray) -> np.ndarray:
+            x, y = (p3 @ der - centro_2d[0]) * k, (p3 @ arr - centro_2d[1]) * k
+            return llevar(np.array([x, y, 0.0]))
+
+        for linea_dest, dot_a, dot_b, p_ini_3d, p_fn_3d, pz, dest in elementos_destacados:
+            salida = piezas[pz].salida * sep if pz is not None else 0.0
+            pt_a = proy(p_ini_3d + salida)
+            pt_b = proy(p_fn_3d + salida)
+            if np.linalg.norm(pt_b - pt_a) < 1e-5:
+                linea_dest.set_stroke(opacity=0.0)
+            else:
+                linea_dest.set_stroke(opacity=0.95 if dest else 0.60)
+                linea_dest.put_start_and_end_on(pt_a, pt_b)
+            dot_a.move_to(pt_a)
+            dot_b.move_to(pt_b)
+
+        for fondo, rotulo, punto, pieza, lado, destacada in viajeros:
             p3 = punto + (piezas[pieza].salida * sep if pieza is not None else 0.0)
             x, y = (p3 @ der - centro_2d[0]) * k, (p3 @ arr - centro_2d[1]) * k
             medio_ancho, medio_alto = fondo.width / factor / 2, fondo.height / factor / 2
@@ -757,6 +944,9 @@ def _cuerpo_vivo(
     # Las notas van a la derecha, donde siempre hubo hueco; si el cuerpo es largo (una tubería, un eje)
     # se corren lo justo para no pisar su punta en ninguna pose de la órbita.
     punta_derecha = (alto_[0] - centro_2d[0]) * k
+    for fondo_v, _, _, _, lado_v, _ in viajeros:
+        if lado_v == "derecha":
+            punta_derecha = max(punta_derecha, fondo_v.get_right()[0])
     quietas = []
     for pie, texto in enumerate(notas[:3]):
         fondo, rotulo = etiqueta(texto, np.array([ancho * 0.30, 0.42 - pie * 0.62, 0.0]), 28)
@@ -767,10 +957,11 @@ def _cuerpo_vivo(
             fondo.shift(corrimiento)
             rotulo.shift(corrimiento)
 
+    lineas_destacadas.set_z_index(0.53)
     lineas_cota.set_z_index(0.52)
     parches.set_z_index(0.55)
     rótulos.set_z_index(0.56)
-    todo = VGroup(cuerpo_mob, lineas_cota, parches, rótulos)
+    todo = VGroup(cuerpo_mob, lineas_cota, lineas_destacadas, parches, rótulos)
     envolvente = None
     if tecnico:
         extremos = []
@@ -800,10 +991,24 @@ def _cuerpo_vivo(
         mover_rotulos(1.0, lambda q: q)
     corrido = -todo.get_center()
     todo.shift(corrido)
+    factor_encaje = d.factor_de_encaje(todo.width, todo.height, ancho * 0.94, alto * 0.94)
     fijo, desplazamiento = d._encaje(todo, ancho * 0.94, alto * 0.94)
+    # El mismo cuerpo conserva el porte del paso anterior: la cámara gira, el cuerpo no se reencuadra.
+    # Solo baja si la vista nueva no cabe entero con ese porte (de lado un cilindro ocupa más alto que
+    # la base vista desde arriba); nunca sube, porque agrandarlo lo sacaría de la franja.
+    escala = k * factor_encaje
+    achique = 1.0
+    if encuadre is not None and encuadre[0] and escala > 0:
+        achique = min(1.0, encuadre[0] / escala)
+    escala *= achique
+    centro = todo.get_center().copy()
+    if achique != 1.0:
+        # Las notas quietas no pasan por ``llevar``: se achican con el grupo, o quedarían sueltas.
+        todo.scale(achique, about_point=centro)
 
     def llevar(q: np.ndarray) -> np.ndarray:
-        return fijo(q + corrido)
+        # El desplazamiento se suma al final, sin achicarlo: ``place`` corre el dibujo ya armado.
+        return centro + (fijo(q + corrido) - centro - desplazamiento[0]) * achique + desplazamiento[0]
 
     def vivo(t: float) -> None:
         pose(t, llevar)
@@ -812,14 +1017,16 @@ def _cuerpo_vivo(
     vivo(1.0)
     return d.Dibujo(
         mobs=todo,
-        trazo=[],
-        aparece=[cuerpo_mob, *lineas_cota, *rótulos],
+        trazo=[cuerpo_mob],
+        aparece=[cuerpo_mob, *lineas_cota, *lineas_destacadas, *rótulos],
         vivo=vivo,
         duracion=d.SEGUNDOS_RECORRIDO,
         fisico=False,
         desplazamiento=desplazamiento,
         vista_final=(phi_f, theta_f),
         separado_final=separa,
+        escala_3d=float(escala),
+        luz_3d=(float(luz[0]), float(luz[1]), float(luz[2])),
     )
 
 
@@ -1083,10 +1290,9 @@ def dibujar_solido_3d_lamina(
     # El volumen y el área al costado, donde siempre hay hueco: el cuerpo mide ~2,6 de 7,6 de ancho.
     pie = 0
     for marca in visual.anotar[:2]:
-        valor = cuerpo.volumen if marca == "volumen" else cuerpo.area
-        sufijo = "³" if marca == "volumen" else "²"
+        rotulo, valor, sufijo = cuerpo.nota(marca, visual.vista)
         etiqueta(
-            f"{'V' if marca == 'volumen' else 'A'} = {d._numero_latex(valor)} {unidad}{sufijo}".strip(),
+            f"{rotulo} = {d._numero_latex(valor)} {unidad}{sufijo}".strip(),
             np.array([ancho * 0.30, 0.42 - pie * 0.62, 0.0]),
             28,
         )

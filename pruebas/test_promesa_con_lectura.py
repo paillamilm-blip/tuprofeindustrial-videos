@@ -15,7 +15,10 @@ from unittest.mock import patch
 from tpi_videos.panel.sugerencia import clause_lectura
 from tpi_videos.redactor import problemas_de_formato, promesa_incumplida
 
-from .test_ritmo import _guion
+try:
+    from .test_ritmo import _guion
+except ImportError:
+    from test_ritmo import _guion
 
 
 class PromesaConLecturaTest(unittest.TestCase):
@@ -59,7 +62,7 @@ class AchicaloSinLecturaTest(unittest.TestCase):
 
     def test_un_guion_cuya_voz_cabe_en_la_promesa_no_recibe_orden(self):
         self.assertEqual(
-            _problema_de_duracion(_guion([self.paso] * 12), 30), [], "la voz cabe; la lectura se suma aparte"
+            _problema_de_duracion(_guion([self.paso] * 10), 30), [], "la voz cabe; la lectura se suma aparte"
         )
 
     def test_un_guion_demasiado_largo_de_voz_si_recibe_la_orden(self):

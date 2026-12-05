@@ -1,0 +1,126 @@
+titulo: |-
+  Dato Nocturno:
+  El Punto de Equilibrio
+materia: ingenieria
+nivel: Universidad
+carrera: industrial
+camara: quieta
+tema: consola_noche
+rotulo: DATO NOCTURNO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO"
+  titular: |-
+    ¿PARA QUÉ SIRVEN LOS
+    CEROS DE UNA FUNCIÓN?
+  pregunta: "U(q) = 2q − 10"
+  alerta: "PUNTO DE EQUILIBRIO"
+  detalle: "U(q) < 0 pérdida  |  U(q) > 0 ganancia"
+  pie: "Ingeniería Industrial · Tu Profe Industrial"
+
+gancho:
+  texto: "Para esto sirven las raíces"
+  voz: "¿Crees que buscar ceros de una función es solo álgebra? Así decides si un negocio vive o quiebra."
+  tex: 'U(q) = 2q - 10'
+  visual:
+    tipo: grafico_funcion
+    funcion: "2*x - 10"
+    variable: "x"
+    eje_x: "q"
+    eje_y: "U(q)"
+    rango: [0.0, 10.0]
+    marcar: [5.0]
+
+enunciado:
+  texto: "Analiza la utilidad U(q) = 2q − 10 (en miles) según sus ceros y su signo."
+  voz: "En Ingeniería Industrial modelamos la utilidad U de q igual dos q menos diez."
+  destacar:
+    - "U(q) = 2q − 10"
+
+pasos:
+  - nota: "1. Zona de pérdida: U(q) < 0"
+    error: true
+    tex: 'q < 5 \implies U(q) < 0'
+    voz: "Bajo cinco unidades la curva está debajo del eje: estás en zona de pérdida operativa."
+    destacar:
+      - 'U(q) < 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 10"
+      variable: "x"
+      eje_x: "q"
+      eje_y: "U(q)"
+      rango: [0.0, 10.0]
+      marcar: [5.0]
+      movimiento: area
+      desde: 0.0
+      hasta: 5.0
+
+  - nota: "2. El cero: Punto de Equilibrio"
+    tex: '2q - 10 = 0 \implies q = 5'
+    voz: "Justo en la raíz, cuando q vale cinco, la utilidad es cero: ese es el punto de equilibrio."
+    destacar:
+      - 'q = 5'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 10"
+      variable: "x"
+      eje_x: "q"
+      eje_y: "U(q)"
+      rango: [0.0, 10.0]
+      marcar: [5.0]
+
+  - nota: "3. Zona de ganancia: U(q) > 0"
+    tex: 'q > 5 \implies U(q) > 0'
+    voz: "Sobre cinco unidades la curva sube del eje: recién ahí el proyecto genera ganancia."
+    destacar:
+      - 'U(q) > 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 10"
+      variable: "x"
+      eje_x: "q"
+      eje_y: "U(q)"
+      rango: [0.0, 10.0]
+      marcar: [5.0]
+      movimiento: area
+      desde: 5.0
+      hasta: 10.0
+
+resultado:
+  tex: 'q = 5 \;\text{ es el Punto de Equilibrio}'
+  voz: "El signo de una función separa pérdidas de ganancias en la vida real."
+  destello: true
+
+resumen:
+  titulo: "ANÁLISIS DE UTILIDAD"
+  voz: "Cero es equilibrio; signo negativo es pérdida y positivo es ganancia."
+  duracion: 3.0
+  tarjetas:
+    - titulo: "PÉRDIDA"
+      tex: 'U(q) < 0'
+    - titulo: "EQUILIBRIO (RAÍZ)"
+      tex: 'U(q) = 0'
+    - titulo: "GANANCIA"
+      tex: 'U(q) > 0'
+
+reto:
+  texto: "Si U(q) = 4q − 20, ¿cuál es el punto de equilibrio?"
+  voz: "Ahora tú: si la utilidad es cuatro q menos veinte, ¿dónde está el equilibrio?"
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO"
+    titulo: |-
+      ¿QUÉ ES U(q) = 0
+      EN INGENIERÍA?
+    pregunta: |-
+      Cuando la función de utilidad
+      corta el eje X (cero o raíz):
+    opcion_a: "Punto de Equilibrio (0 pérdida)"
+    opcion_b: "Máxima ganancia posible"

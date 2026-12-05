@@ -1,36 +1,34 @@
 # Familia Consola · MITO (molde Mito vs realidad).
-# Versión sobria (12-11-2026): fondo grafito liso con un degradado suave, sin rejas ni viñetas, sin
-# brillo neón y con un solo acento apagado por variante. Se conservan la estructura (pasos
-# numerados, panel, mapa de color), el plumón y los subtítulos de 3 palabras.
+# Versión Neón Moderna: atmósfera amatista noche ultra-oscura con púrpura cibernético (#A855F7).
 nombre: Consola · Mito
-descripcion: 'Grafito con un lila apagado: el mito arriba, la realidad abajo y la respuesta tapada.'
+descripcion: 'Amatista noche profundo con púrpura tecnológico: el mito se contrasta con la realidad y la verdad se revela con brillo.'
 rotulo: MITO
 marco: pizarra
 resplandor: false
 colores:
-  fondo: '#121118'
-  panel: '#1E1B26'
-  borde: '#36324A'
-  titulos: '#ECEFF3'
-  texto: '#E4E7EB'
-  formulas: '#F2F4F7'
-  tenue: '#9893A8'
-  acento: '#A399C9'
-  exito: '#7DB894'
-  cuadricula: '#D4B26A'  # el segundo color de los dibujos (otra porción, el coseno, el agua): nunca igual al acento
-  error: '#D27A72'
-materias: {matematica: '#A399C9', fisica: '#A399C9', ingenieria: '#A399C9'}
+  fondo: '#0F0618'
+  panel: '#1A0B2A'
+  borde: '#2D1445'
+  titulos: '#F8FAFC'
+  texto: '#F1F5F9'
+  formulas: '#FFFFFF'
+  tenue: '#94A3B8'
+  acento: '#A855F7'
+  exito: '#22C55E'
+  cuadricula: '#38BDF8'
+  error: '#EF4444'
+materias: {matematica: '#A855F7', fisica: '#A855F7', ingenieria: '#A855F7'}
 tipografia:
   titulos: {familia: Montserrat, grosor: HEAVY, mayusculas: true}
   texto: {familia: Montserrat, grosor: SEMIBOLD}
 nota: {rol: texto, escala: 1.0, color: acento}
 formulas_negrita: true
-fondo: {tipo: degradado, degradado: ['#18161F', '#0D0C11']}
+fondo: {tipo: degradado, degradado: ['#0F0618', '#030106']}
 subtitulos:
   fuente: Montserrat Black
   tamano: 84
   color: '#FFFFFF'
-  color_activo: '#A399C9'
+  color_activo: '#A855F7'
   borde: 6
   sombra: 2
   posicion_y: 0.74
@@ -39,6 +37,10 @@ subtitulos:
   max_caracteres: 18
   resaltar: true
 animacion: {titulos: plumon}
-emojis: true
+emojis: false
 gramatica:
   mapa_color: true
+
+musica:
+  archivo: mis_ajustes/musica/curious_circuitry.mp3
+  volumen: 0.12

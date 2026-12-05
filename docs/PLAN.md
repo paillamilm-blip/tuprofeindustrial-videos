@@ -169,10 +169,27 @@ panel/ (NiceGUI, solo 127.0.0.1): Cola de Producción («Para hoy») · Aprobaci
 25. ✅ **Dos públicos** (#37): enseñanza media y universidad de ingeniería (Industrial, Eléctrica, Obras Civiles),
     malla por año y carrera, campo `carrera`, `tpi completar-niveles` y «Pedírselo a la IA».
     Spec: `docs/superpowers/specs/2026-11-10-dos-publicos-design.md`.
+26. ✅ **Campamento PAES M1 & Lotes 1 y 2** (#38, 17-19 Nov 2026): Plan de 2 videos diarios con embudo de captación
+    para clases particulares ($18.000/h). Producción, renderizado y verificación de los primeros 9 videos
+    (Videos 01 al 09) con voz oficial Charon (Gemini TTS) y blindaje multi-modelo ante límites de cuota diaria.
+27. ✅ **Los 5 Formatos Oficiales y Regla Anti-Clones** (#39): Consola Pasos (Cian Eléctrico), Consola Error (Rojo
+    Carmesí), Pizarra Acrílica (Cobalto sobre blanco), Consola Mito (Púrpura Cyber) y Consola Reto (Verde Esmeralda).
+    Rotación estricta diaria sin repetición de paleta, molde ni emoción pedagógica.
+28. ✅ **Motor Visual al 100% y Sincronía Dibujo-Voz** (#40): Cero fórmulas desnudas. Toda igualdad lleva su soporte
+    gráfico: `triangulo_rectangulo` con ángulo recto y cotas explícitas, `grafico_funcion` con parábola continua,
+    barras comparativas proporcionales y despiece 3D. Mecanismo `_indicar_partes_del_dibujo` que resalta la pieza
+    activa al milisegundo exacto de la locución.
+29. ✅ **Embudo en Dos Capas y Ruptura del Techo Algorítmico** (#41, 20 Nov 2026): Diagnóstico del estancamiento en
+    ~240 vistas por venta prematura en el audio. Nueva estrategia: Capa 1 viral en el video (Gatillos de Compartir,
+    Guardar y Reto en Comentarios; cero venta en audio) y Capa 2 fuera del video (Primer comentario fijado para
+    captación de clases particulares + Stories Quiz A/B + DMs directos a WhatsApp).
+30. ✅ **Grilla Ganadora Sincronizada en Vivo** (#42): Tablero interactivo en `Documents/tuprofeindustrial/grilla-ganadora-paes.html`
+    con el estado de cada video (publicados 01-03, listos 04-09), kits de publicación por red social y cronograma
+    hacia la Semana de Fuego Previa a la PAES (23–29 de noviembre).
 
 ## Lo que sigue
 
-- Escribir con la IA los guiones que faltan para que los 8 niveles tengan sus tres materias
-  (`./tpi completar-niveles`), y revisar en el Mac la calidad de los de universidad con el Gemini real.
-- Ajustar `malla.yaml` a la malla concreta de la universidad que se quiera seguir.
-- Probar en el Mac el Gemini real con las instrucciones nuevas (en CI se usa un Gemini de prueba).
+- Publicación del lote listo (Videos 04 al 09) con el nuevo estándar de Comentario Fijado y Gatillos Virales.
+- Monitoreo del ratio de compartidos (shares) y respuestas en comentarios en TikTok e Instagram.
+- Escribir y producir con la IA el Lote 3 para la Semana de Fuego (Potencias, Raíces, Gráficos en 10s, Simulacro mental).
+- Captación y agendamiento de los cupos semanales de clases particulares vía DMs y WhatsApp (+56 9 5793 6649).

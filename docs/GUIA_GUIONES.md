@@ -17,13 +17,14 @@ Plantilla comentada: `./tpi nuevo mi_ejercicio` · Ejemplos completos: `guiones/
 | 1 | `gancho` | 0–3 s | Que no pasen de largo: una pregunta o un dato sorprendente |
 | 2 | `enunciado` | 5–8 s | El problema concreto, antes de cualquier fórmula |
 | 3 | `datos` (opcional) | 2–3 s c/u | Lo que sabemos; luego queda fijo arriba como referencia |
-| 4 | `pasos` | 3–6 s c/u | Una idea por paso; la fórmula se transforma en la siguiente. Un paso puede llevar `visual:` y dibujarse abajo |
-| 5 | `resultado` | 3–5 s | La respuesta destacada, **con unidades** |
-| 6 | `verificacion` (opcional) | 4–6 s | "¿Tiene sentido?": interpretar, no solo calcular |
-| 7 | `reto` (opcional, recomendado) | 5–8 s | Un ejercicio parecido para que practiquen y comenten |
-| 8 | `cierre` (opcional) | 3–4 s | Un solo llamado a la acción (por defecto, el de `marca.yaml`) |
+| 1 | `gancho` | 3–5 s | La pregunta o curiosidad que frena el scroll |
+| 2 | `enunciado` | 5–8 s | Los datos del problema (lo que nos dan y lo que nos piden) |
+| 3 | `error` (en molde mito) | 5–7 s | El error clásico o trampa común (tarjeta roja ❌) |
+| 4 | `pasos` (con `visual:`) | 30–45 s total | El corazón del video: desarrollo algebraico con animación Manim (gráficas, sólidos 3D, figuras) con respiro pedagógico |
+| 5 | `resultado` / comprobación | 4–6 s | La respuesta destacada, con unidades y validación |
+| 6 | `reto` (Ahora tú) | 7–9 s | Punch zoom cinematográfico, tiempo para que el estudiante pause el video, comente y vaya al WhatsApp del perfil |
 
-**Total ideal: 30–75 segundos** (~120–160 palabras de voz). `./tpi revisar` estima la duración.
+**Pacing Asimétrico Calibrado: 45–55 segundos** (~110–135 palabras de voz). Mantiene la máxima retención en TikTok y Reels con ganchos fulminantes (< 3s), desarrollo analítico en 3 pasos con Manim y cierre con reto interactivo sin venta intrusiva en audio. `./tpi revisar` estima la duración.
 
 ## 2. Los campos
 
@@ -35,9 +36,11 @@ nivel: "2° medio"                                # opcional: "1° medio"… "4�
 carrera: electrica                               # opcional (universidad): industrial | electrica | obras_civiles
 molde: reto                                      # opcional: la estructura del video (sección 8)
 tema: consola_dato                               # opcional: si falta, el molde elige la variante (se cambia en QC)
-camara: suave                                    # opcional: quieta | suave (por defecto) | fuerte
-voz: "es-CL-CatalinaNeural"                      # opcional: otra voz solo para este video
-velocidad: "+10%"                                # opcional
+camara: quieta                                   # opcional: quieta (recomendado para álgebra/fórmulas) | suave | fuerte
+voz:
+  proveedor: gemini                              # gemini (oficial con fallback multi-modelo)
+  nombre: "Charon"                               # voz cálida institucional de profesor chileno
+velocidad: "normal"                              # opcional
 
 gancho:
   texto: "¿Cuánto tarda una piedra en caer 20 metros?"   # en pantalla (los números se destacan solos)
@@ -71,6 +74,16 @@ pasos:
     voz: "Mucha gente olvida la raíz. Así el tiempo sale mal."
     error: true                     # se tacha con una ✗ roja (ver sección 5)
 
+> [!IMPORTANT]
+> **REGLA DE ÁLGEBRA: RESOLUCIÓN VERTICAL HACIA ABAJO (RESPETANDO LA IGUALDAD)**
+> Al resolver una ecuación, el paso a paso debe progresar **hacia abajo**, un movimiento por paso.
+> * **PROHIBIDO:** Escribir cadenas horizontales amontonadas con flechas o múltiples signos igual (ej: `tex: '3x = 14 - 2 = 12 \rightarrow x = 4'`).
+> * **OBLIGATORIO:** Cada paso del guion es una ecuación equivalente independiente que desciende verticalmente, manteniendo el signo igual (`=`) como eje central de la balanza:
+>   - Paso 1: `tex: '3x = 14 - 2'` (el 2 que suma a la izquierda pasa restando a la derecha)
+>   - Paso 2: `tex: '3x = 12'` (se opera el lado derecho)
+>   - Paso 3: `tex: 'x = 4'` (se despeja dividiendo por 3)
+> Así se respeta la balanza de la igualdad, se aprovecha el alto vertical de la pantalla 9:16 y el alumno sigue visualmente el despeje sin saltos confusos.
+
 resultado:
   tex: 't \approx 2,02\ \text{s}'
   voz: "La piedra tarda unos dos segundos."
@@ -98,14 +111,63 @@ reto:
 `verificacion`, `reto` y `cierre` también aceptan `emoji:`. En el `cierre`, el emoji o tu sticker
 reemplaza al engranaje de la marca.
 
+> [!CAUTION]
+> **REGLA ALGORÍTMICA DE CIERRE: CERO VENTA DIRECTA EN EL AUDIO**
+> Está terminantemente prohibido incluir precios (`$18.000`), números de teléfono o llamados a «escríbeme por interno para clases» en la locución de `cierre:` o `reto:`. Eso activa el filtro de contenido comercial pasivo y frena el video en 240 vistas.
+> * **En el audio:** Usa exclusivamente **Gatillos Virales** de compartir, guardar o retar:
+>   * *Gatillo Compartir:* «Mándale esto a tu compa que va a dar la PAES para que no pierda estos puntos.»
+>   * *Gatillo Guardar:* «Guarda este video para tu repaso rápido antes de la prueba.»
+>   * *Gatillo Reto:* «¿Te dio la opción A o la B? Déjamelo en comentarios y te digo si entras a la U.»
+> * **En el texto exterior:** La venta de clases particulares se realiza a través del **primer comentario fijado (Pin)** en TikTok/Reels, en las historias interactivas (`_quiz.png`) y en el enlace de WhatsApp de tu perfil.
+
 ### El dibujo de un paso (`visual:`)
 
 Un paso puede llevar un dibujo, que se traza en el pie de la hoja mientras suena la voz de ese paso.
-Sirve para lo que la fórmula sola no muestra: la parábola de la caída, las fuerzas sobre el cuerpo,
-las ramas del circuito. El motor conoce **33 dibujos** (tabla al final de esta sección). Estos son los tres
-de base:
+Sirve para lo que la fórmula sola no muestra: la parábola de la caída, el cuerpo geométrico en 3D, las fuerzas sobre el bloque o el circuito eléctrico. El motor cuenta con un catálogo nativo de **33 dibujos especializados** (tabla al final de esta sección).
 
-**1. `grafico_funcion`** — la curva de una función.
+> [!IMPORTANT]
+> **REGLA DE ORO UNIVERSAL: CERO FÓRMULAS DESNUDAS (OBLIGATORIO PARA TODAS LAS MATERIAS)**
+> Queda terminantemente prohibido generar videos con fórmulas aisladas en la pizarra sin su correspondiente soporte gráfico en el pie. En cualquier problema de Matemática, Física o Ingeniería, es **OBLIGATORIO** incluir la etiqueta `visual:` en cada paso que plantee, relacione o calcule magnitudes:
+> 
+> * **En Matemática (PAES M1 / M2 / Universidad):**
+>   * *Geometría espacial y volumen (cilindro, cono, cubo, esfera):* **OBLIGATORIO `tipo: solido_3d`** con `vista: axonometrica`, medidas con unidad (`radio`, `altura`, `lado`), y `anotar: [volumen, radio, altura, generatriz, area_base]`. Si hay fluidos o llenado, activa `agua: true`.
+>   * *Geometría plana y polígonos (triángulos, cuadrados, pentágonos, hexágonos):* **OBLIGATORIO `tipo: poligono_regular`** con `lados` y `anotar: [apotema, perimetro, radio]`.
+>   * *Álgebra, raíces, vértices y trayectorias:* **OBLIGATORIO `tipo: grafico_funcion`** con curvas trazadas en vivo. En derivadas/integrales: `movimiento: tangente` o `area`.
+>   * *Trigonometría:* **OBLIGATORIO `tipo: circulo_trig`** con `angulo` y proyecciones de seno, coseno o tangente.
+>   * *Probabilidad y Conjuntos:* **OBLIGATORIO `tipo: venn`** o `tipo: probabilidad`.
+>   * *Estadística y proporciones:* **OBLIGATORIO `tipo: torta`**, `tipo: barras` o `tipo: escala`.
+> 
+> * **En Física (Mecánica, Ondas, Electricidad):**
+>   * *Leyes de Newton y dinámica:* **OBLIGATORIO `tipo: diagrama_fuerzas`** (con `descomponer: true` en planos inclinados).
+>   * *Cinemática y tiros:* **OBLIGATORIO `tipo: proyectil`** con `anotar: [componentes, alcance, altura_maxima]`.
+>   * *Circuitos eléctricos:* **OBLIGATORIO `tipo: circuito`** con fuente y resistencias en serie/paralelo.
+>   * *Ondas y luz:* **OBLIGATORIO `tipo: onda`** u `tipo: optica` (Snell).
+>   * *Oscilaciones y máquinas:* **OBLIGATORIO `tipo: pendulo`**, `tipo: resorte`, `tipo: oscilador` o `tipo: polea`.
+> 
+> * **En Ingeniería (Estructuras, Fluidos, Máquinas, Procesos):**
+>   * *Estructuras:* **OBLIGATORIO `tipo: viga`**, `tipo: cercha` o `tipo: mohr`.
+>   * *Fluidos y tuberías:* **OBLIGATORIO `tipo: tanque`**, `tipo: tuberia_3d` o `tipo: perfil_flujo`.
+>   * *Mecánica y diseño:* **OBLIGATORIO `tipo: tolva_3d`**, `tipo: eje_3d` o `tipo: engranaje` (con `despiece: true` al desensamblar).
+>   * *Termodinámica y control:* **OBLIGATORIO `tipo: gradiente_termico`** o `tipo: bloques`.
+
+#### Los cuatro modelos de referencia inmediata:
+
+**1. `solido_3d`** — cuerpos geométricos en 3D con rotación axonométrica viva (cilindro, cono, cubo, esfera).
+
+```yaml
+    visual:
+      tipo: solido_3d
+      figura: cilindro              # cilindro | cono | cubo | esfera
+      radio: "3 cm"                 # según la figura
+      altura: "5 cm"                # según la figura
+      lado: "4 cm"                  # solo para cubo
+      vista: axonometrica           # SIEMPRE axonometrica para continuidad espacial
+      agua: true                    # opcional: nivel de líquido animado en el cuerpo
+      despiece: false               # opcional: separa tapas y manto en el paso final
+      anotar: [radio, volumen]      # radio · altura · volumen · generatriz · area_base
+```
+
+**2. `grafico_funcion`** — la curva de una función trazada en vivo en el plano cartesiano.
 
 ```yaml
     visual:
@@ -118,12 +180,7 @@ de base:
       eje_y: "altura (m)"
 ```
 
-Las raíces (donde corta el eje) y el vértice se marcan y se rotulan solos; `marcar` agrega los puntos
-que tú quieras. Si un punto o un extremo del rango se sale de lo que la función puede calcular,
-`./tpi revisar` lo avisa. Funciona con `2x^3 - 3x`, `12/U`, `sin(x)`, `sqrt(x)`, `1/x`, `exp(x)`
-(la «e» de Euler se escribe `E` o `exp`, porque una letra suelta se toma por otra variable).
-
-**2. `diagrama_fuerzas`** — el cuerpo con sus flechas.
+**3. `diagrama_fuerzas`** — el cuerpo con sus flechas de física mecánica.
 
 ```yaml
     visual:
@@ -133,9 +190,7 @@ que tú quieras. Si un punto o un extremo del rango se sale de lo que la funció
       angulo: 30                    # opcional: plano inclinado en grados (solo con bloque)
 ```
 
-Sin `angulo` el cuerpo está sobre una mesa horizontal.
-
-**3. `circuito`** — la pila y sus resistencias.
+**4. `circuito`** — la fuente eléctrica y sus resistencias.
 
 ```yaml
     visual:
@@ -149,8 +204,8 @@ Las reglas: **el dibujo acompaña cada paso que se puede ver**. Usa el mismo dib
 en cada uno y cambia solo lo que muestra (`anotar`, `vista`, `corte`, `despiece`), como en `guiones/el_cubo_partido.yaml`.
 Cuando dos pasos seguidos usan el mismo dibujo, **el dibujo se queda en pantalla**: no se borra ni se vuelve a
 trazar; solo aparece lo nuevo y se va lo que sobra (un sólido 3D parte de la vista donde quedó, sin dar la vuelta
-de nuevo). No mezcles
-tipos distintos en un ejercicio (eso sí confunde en 60 segundos), los campos de otro tipo se pueden dejar fuera, y `./tpi revisar` avisa si la función no se
+de nuevo). Un ejercicio **puede cambiar de tipo de dibujo** (una caja 3D y después barras): el viejo se desvanece
+mientras el nuevo se traza y cada tipo lleva sus propios números; los campos de otro tipo se pueden dejar fuera, y `./tpi revisar` avisa si la función no se
 entiende o si falta un número. En el panel, el mismo dibujo se arma en cada tarjeta de paso, dentro de
 «Dibujo en el pie de la hoja». Ejemplo con los tres: `guiones/ejemplos/visuales_tres_tipos.yaml`.
 
@@ -160,6 +215,7 @@ uno están en `src/tpi_videos/visuales.py` (`VISUALES`), y el panel los muestra 
 | `tipo` | Qué dibuja | Materia | Campos |
 |---|---|---|---|
 | `grafico_funcion` | Gráfico de la función | Matemática | funcion, variable, eje_x, eje_y, rango, marcar, movimiento, desde, hasta, anotar |
+| `triangulo_rectangulo` | Triángulo rectángulo (Pitágoras / Trigonometría) | Matemática | cateto_a, cateto_b, hipotenusa, anotar (angulo_recto) |
 | `poligono_regular` | Polígono regular | Matemática | lados, lado, anotar (apotema, radio, angulo_central, angulo_interior, perimetro) |
 | `circulo_trig` | Círculo trigonométrico | Matemática | angulo, anotar |
 | `solido` | Sólido (lámina) | Matemática | figura, lado, radio, altura, anotar |
@@ -171,17 +227,19 @@ uno están en `src/tpi_videos/visuales.py` (`VISUALES`), y el panel los muestra 
 | `barras` | Barras de datos | Matemática | categorias |
 | `diagrama_fuerzas` | Diagrama de fuerzas | Física | cuerpo, vectores, angulo, descomponer |
 | `proyectil` | Tiro parabólico | Física | velocidad, angulo, anotar (alcance, altura_maxima, componentes, tiempo) |
+| `optimizacion_en_vivo` | Búsqueda en vivo del ángulo | Física | velocidad, blanco (metros, sin unidad), primer_angulo, paso_grados |
+| `carrera_ab` | Carrera de caída libre (2 cuerpos) | Física | altura (con unidad), rivales (los dos letreros, ej. "5 kg", "2 kg"), mito (opcional: la creencia que se atenúa al cerrar) |
 | `circuito` | Circuito | Física | fuente, arreglo, resistencias |
 | `onda` | Onda anotada | Física | amplitud, longitud_onda, periodo, anotar (frecuencia, velocidad: piden periodo) |
 | `energia` | Barras de energía | Física | categorias |
 | `optica` | Refracción de la luz | Física | n1, n2, angulo_incidence |
 | `pendulo` | Péndulo | Física | longitud, angulo, anotar |
-| `resorte` | Resorte | Física | constante, extension, anotar |
+| `resorte` | Resorte | Física | constante, extension, anotar; limite_elastico y duracion opcionales. Con límite: ciclo elastoplástico ideal, medidor, línea punteada y deformación permanente; carga hasta el 50 %, descarga hasta el 85 %, cierre hasta el 100 %. Por defecto 12 s (máximo 20); la voz debe cubrirlos. Ejemplo: 200 N/m, 15 cm, límite 10 cm → 20 N máximos, quedan 5 cm sin fuerza. No predice rotura; el caso verde debe ser otro resorte sano dentro del límite. |
 | `escala` | Escala: caben N piezas | Matemática | lado, factor (2 o 3), dimension (2 área, 3 volumen), anotar (contador, razon). El dibujo **demuestra**: las copias del original entran de a una antes de la fórmula |
 | `oscilador` | Oscilador que se apaga | Física | masa, constante, amplitud, amortiguamiento, duracion, anotar |
 | `pendulo_doble` | Péndulo doble | Física | masa_1, masa_2, longitud_1, longitud_2, angulo_1, angulo_2, duracion, anotar |
 | `polea` | Polea con dos masas | Física | masa_a, masa_b, anotar |
-| `solido_3d` | Sólido en 3D | Ingeniería | figura, lado, radio, altura, vista, corte, despiece, anotar |
+| `solido_3d` | Sólido en 3D (cono, cilindro, cubo, esfera) | Matemática / PAES / Ingeniería | figura, lado, radio, altura, vista, corte, despiece, agua, anotar |
 | `tanque` | Tanque con llave y fisura | Ingeniería | capacidad, entrada, salida, anotar |
 | `viga` | Viga apoyada | Ingeniería | longitud, carga, repartida, anotar |
 | `cercha` | Cercha | Ingeniería | base, altura, carga, anotar |
@@ -197,9 +255,9 @@ uno están en `src/tpi_videos/visuales.py` (`VISUALES`), y el panel los muestra 
 La materia de la tabla es solo de dónde viene el dibujo: cualquier guion puede usar cualquiera. Los dibujos de
 circuito y de piezas industriales también influyen en el estilo que se sugiere (ver arriba, `tema`).
 
-### Dibujos que se mueven y álgebra viva (todo opcional)
+### Dibujos Dinámicos y Álgebra Viva (Estándar Obligatorio del Canal)
 
-Si no escribes ninguno de estos campos, el video sale igual que siempre.
+En el canal Tu Profe Industrial, **el dinamismo visual NO es opcional**: es el estándar obligado para capturar y retener la atención en TikTok, Reels y Shorts. Todo guion de Matemática, Física e Ingeniería debe incluir movimiento visual continuo, encuadres dinámicos y transformaciones de álgebra viva:
 
 ```yaml
     visual:
@@ -315,6 +373,15 @@ Ejemplo con todo: `guiones/ejemplos/motor_vivo.yaml`.
 - **Lo concreto antes que lo abstracto:** primero la piedra que cae, después la fórmula.
 - **Un paso = un cambio.** Si en un paso pasan dos cosas (despejar *y* reemplazar), divídelo en dos.
   Máximo ~6 pasos; si son más, haz "Parte 1" y "Parte 2".
+- **Resolución vertical hacia abajo (Regla #13):** Las ecuaciones se resuelven renglón por renglón hacia abajo, manteniendo el signo igual ($=$) como eje. **Prohibido encadenar igualdades o implicancias horizontales** como `A = B = C \rightarrow D` o `0,8P = 16.000 \rightarrow P = 20.000`.
+- **Título en dos líneas:** Cuando el título lleva prefijo PAES, divídelo siempre en dos líneas:
+  ```yaml
+  titulo: |-
+    PAES M1:
+    ¿Pregunta o reto?
+  ```
+- **Consistencia en portadas:** El campo `portada.estilo` debe coincidir exactamente con el color del `tema:` del video (cian para pasos, rojo para error, morado para mito, verde para reto, ambar/azul para pizarra).
+- **Anclaje cartesiano en funciones:** Al graficar puntos $(x, y)$ sobre curvas, siempre deben conectarse con líneas punteadas hacia los ejes para mostrar con claridad de dónde nacen.
 - **Muestra el cambio, no lo narres:** escribe cada paso como fórmula completa; el motor mueve los términos
   que se repiten de una a otra.
 - **Verifica:** una frase de "¿tiene sentido?" ayuda a pensar, no solo a calcular.

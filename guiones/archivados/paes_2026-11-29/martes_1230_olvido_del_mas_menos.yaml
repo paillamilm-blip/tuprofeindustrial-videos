@@ -1,0 +1,118 @@
+titulo: |-
+  PAES M1:
+  ¿x² = 25 tiene una o dos soluciones?
+materia: matematica
+nivel: "PAES M1"
+tema: consola_error
+molde: mito_realidad
+camara: quieta
+
+gancho:
+  texto: "¿x² = 25 tiene una sola solución?"
+  voz: "Si dices que equis al cuadrado igual a veinticinco solo da cinco, ¡te equivocas en la PAES!"
+  tex: 'x^2 = 25 \implies x = ?'
+  emoji: "❌"
+
+enunciado:
+  texto: "Encuentra todas las soluciones reales de la ecuación cuadrática x² = 25."
+  voz: "Típica trampa de admisión: encuentra todas las soluciones reales de equis al cuadrado igual a veinticinco."
+  destacar:
+    - "x² = 25"
+
+pasos:
+  - nota: "El error común: olvidar el signo"
+    tex: 'x = \sqrt{25} = 5'
+    voz: "Casi todos aplican raíz cuadrada directa y dicen cinco. ¡Pero olvidaron la mitad de la respuesta!"
+    error: true
+    emoji: "🚨"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 25"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-6.0, 6.0]
+      marcar: [5.0]
+
+  - nota: "La regla rigurosa: valor absoluto"
+    tex: '\sqrt{x^2} = |x| = 5'
+    voz: "La raíz de equis al cuadrado es el valor absoluto de equis. Por eso aparecen dos signos."
+    destacar:
+      - "|x| = 5"
+    emoji: "💡"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 25"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-6.0, 6.0]
+      marcar: [-5.0, 5.0]
+
+  - nota: "Las dos soluciones reales"
+    tex: 'x_1 = 5 \quad \text{y} \quad x_2 = -5'
+    voz: "Tanto cinco positivo como cinco negativo al cuadrado dan veinticinco exactos."
+    destacar:
+      - "x_1 = 5"
+      - "x_2 = -5"
+    emoji: "✅"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 25"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-6.0, 6.0]
+      marcar: [-5.0, 5.0]
+
+resultado:
+  tex: 'x = \pm 5'
+  texto: "Tiene dos soluciones: x = +5 y x = -5."
+  voz: "La ecuación tiene dos soluciones reales: más cinco y menos cinco. ¡No pierdas ese punto!"
+  emoji: "🏆"
+
+verificacion:
+  texto: "Comprobación: (5)² = 25 y (-5)² = 25. Ambos satisfacen la igualdad."
+  voz: "Cinco al cuadrado es veinticinco, y menos cinco al cuadrado también es veinticinco positivo."
+
+reto:
+  texto: "¿Cuánto es √(-5)²? ¿Da 5 o da -5?"
+  voz: "Ahora tú: ¿cuánto da la raíz cuadrada de menos cinco al cuadrado? ¿Cinco o menos cinco? Coméntalo abajo."
+  emoji: "🤔"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso y compártelo con tu compa que siempre olvida el signo."
+  emoji: logo
+
+portada:
+  estilo: rojo
+  badge: "PAES M1 · TRAMPA DE ÁLGEBRA"
+  emoji_badge: fuego.png
+  titular: |-
+    ¿x² = 25 DA SOLO 5?
+    ¡CUIDADO CON EL SIGNO!
+  pregunta: "¿TIENE 1 O 2 SOLUCIONES?"
+  alerta: "¡HAY DOS SOLUCIONES! x = ±5"
+  emoji_alerta: cerebro.png
+  detalle: "x₁ = +5  y  x₂ = -5 (Ambas al cuadrado dan 25)"
+  pie: "Al sacar raíz cuadrada en una ecuación siempre va ±"
+
+historias:
+  encuesta:
+    badge: "RETO ADMISIÓN 2027"
+    titulo: |-
+      ¿CUÁNTAS SOLUCIONES
+      TIENE x² = 25?
+    pregunta: |-
+      Al resolver x² = 25
+      en los números reales:
+    opcion_a: "Solo x = 5"
+    opcion_b: "Dos: x = 5 y x = -5"
+
+metadatos:
+  titulo: '¿x² = 25 da solo 5? ⚠️ La trampa del signo en PAES M1'
+  descripcion: 'El error más repetido en álgebra PAES M1: olvidar el signo ± al despejar una incógnita al cuadrado. Te mostramos la gráfica y las dos soluciones reales.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#paesm1'
+    - '#algebra'
+    - '#ecuaciones'
+    - '#demre'

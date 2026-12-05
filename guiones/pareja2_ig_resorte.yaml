@@ -1,0 +1,100 @@
+titulo: |-
+  3 errores con
+  la ley de Hooke
+materia: fisica
+nivel: "Enseñanza media"
+camara: quieta
+tema: consola_error
+molde: tres_errores
+
+contenido:
+  intenciones: [error, ejercicio]
+  objetivo: "Distinguir extensión de longitud, convertir a metros y respetar el límite elástico."
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: rojo
+  badge: "FÍSICA · RESORTES"
+  titular: |-
+    3 ERRORES CON
+    LA LEY DE HOOKE
+  pregunta: "¿Usaste metros, extensión y límite?"
+  alerta: "NO ES SOLO MULTIPLICAR"
+  detalle: "Unidades · Extensión · Límite elástico"
+  pie: "El mismo resorte que ponemos a prueba en TikTok"
+
+gancho:
+  texto: "Multiplicar bien no basta para usar la ley de Hooke"
+  voz: "Estos tres errores arruinan una cuenta correcta con Hooke."
+  tex: 'F = k\,x'
+  visual:
+    tipo: resorte
+    constante: "200 N/m"
+    extension: "5 cm"
+    anotar: [fuerza]
+
+enunciado:
+  texto: "Un resorte de k = 200 N/m mide 20 cm en reposo y 25 cm estirado. Su límite elástico es 10 cm de extensión. Calcula la fuerza aplicada."
+  voz: "El resorte pasa de veinte a veinticinco centímetros de largo. Su constante es doscientos newtons por metro y su límite, diez centímetros de extensión."
+  destacar: ["200 N/m", "20 cm", "25 cm", "10 cm"]
+
+pasos:
+  - nota: "Error 1: centímetros como metros"
+    tex: 'F = 200\cdot 5 = 1000\ \text{N}'
+    voz: "Primer error: meter cinco centímetros como si fueran cinco metros. Cinco centímetros son cero coma cero cinco metros, no cinco."
+    error: true
+    visual:
+      tipo: resorte
+      constante: "200 N/m"
+      extension: "5 cm"
+      anotar: [fuerza]
+
+  - nota: "Error 2: usar el largo total"
+    tex: 'F = 200\cdot 0{,}25 = 50\ \text{N}'
+    voz: "Segundo error: usar el largo total. La equis mide cuánto se estiró: veinticinco menos veinte. Son cinco centímetros de extensión."
+    error: true
+    visual:
+      tipo: resorte
+      constante: "200 N/m"
+      extension: "5 cm"
+      anotar: [fuerza]
+
+  - nota: "Error 3: ignorar el límite"
+    tex: 'F(15\ \text{cm}) = 200\cdot 0{,}15 = 30\ \text{N}'
+    voz: "Tercer error: seguir usando Hooke después del límite. En nuestro modelo ideal, al estirar hasta quince centímetros, la fuerza no supera veinte newtons. Al descargar, quedarán cinco centímetros permanentes."
+    error: true
+    visual:
+      tipo: resorte
+      constante: "200 N/m"
+      extension: "15 cm"
+      limite_elastico: "10 cm"
+      duracion: 8
+      anotar: [fuerza]
+
+  - nota: "Correcto: extensión en metros"
+    tex: 'F = 200\,(0{,}25-0{,}20) = 10\ \text{N}'
+    voz: "Volvamos al resorte sano del enunciado. Restamos los largos en metros: cero coma veinticinco menos cero coma veinte. La extensión es cero coma cero cinco metros. Multiplicamos por doscientos: diez newtons, dentro del límite."
+    destacar: ['10\ \text{N}']
+    visual:
+      tipo: resorte
+      constante: "200 N/m"
+      extension: "5 cm"
+      anotar: [fuerza]
+
+resultado:
+  tex: 'x=0{,}05\ \text{m}\quad\Rightarrow\quad F=10\ \text{N}'
+  texto: "Metros, extensión y límite: las tres comprobaciones antes de usar Hooke."
+  voz: "Para el resorte del enunciado, la respuesta es diez newtons. Revisa metros, extensión y límite."
+  destello: true
+
+reto:
+  texto: "Dentro del límite: ¿qué fuerza corresponde a 8 cm de extensión?"
+  voz: "Ahora prueba con ocho centímetros de extensión. ¿Qué fuerza corresponde?"
+
+metadatos:
+  titulo: "3 errores al usar la ley de Hooke"
+  descripcion: "Unidades, extensión y límite elástico con el mismo resorte. La sobrecarga se representa con un modelo elastoplástico ideal, no una predicción de rotura. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#fisica", "#leydehooke", "#resortes"]

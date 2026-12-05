@@ -1,0 +1,112 @@
+titulo: |-
+  Funciones #1:
+  Las 2 Prohibiciones del Dominio
+materia: matematica
+nivel: Universidad
+camara: quieta
+molde: pov
+tema: consola_error
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Analytical Mind.mp3"
+  outro: 2.0
+
+portada:
+  estilo: rojo
+  badge: "FUNCIONES · CÁLCULO"
+  titular: |-
+    LAS 2 PROHIBICIONES
+    DEL DOMINIO REAL
+  pregunta: "f(x) = √(x − 3) / (x − 5)"
+  alerta: "¡NO OLVIDES EXCLUIR EL 5!"
+  detalle: "Dom(f) = [3, +∞[ − {5}"
+  pie: "Análisis preliminar paso a paso"
+
+gancho:
+  texto: "El error que anula tu Dominio"
+  voz: "Este descuido en el paso uno te anula todo el ejercicio de funciones."
+  tex: 'f(x) = \frac{\sqrt{x - 3}}{x - 5}'
+  visual:
+    tipo: grafico_funcion
+    funcion: "sqrt(x - 3)/(x - 5)"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [2.0, 8.0]
+    marcar: [3.0]
+
+enunciado:
+  texto: "Determina el dominio real exacto de f(x) = √(x − 3) / (x − 5) antes de graficar o derivar."
+  voz: "Hallemos el dominio real exacto de raíz de equis menos tres partido en equis menos cinco."
+  destacar:
+    - "dominio real exacto"
+    - "√(x − 3) / (x − 5)"
+
+pasos:
+  - nota: "El error típico: mirar solo la raíz"
+    error: true
+    tex: '\operatorname{Dom}(f) = [3, +\infty['
+    voz: "Muchos exigen solo raíz mayor o igual a cero y anotan desde tres al infinito."
+    destacar:
+      - '[3, +\infty['
+    visual:
+      tipo: recta
+      extremo_a: 3.0
+      incluye_a: true
+      derecha: true
+
+  - nota: "1. Raíz de índice par ≥ 0"
+    tex: 'x - 3 \geq 0 \implies x \geq 3'
+    voz: "Primero: dentro de la raíz par cero o positivo, así equis parte en tres."
+    destacar:
+      - 'x \geq 3'
+    visual:
+      tipo: recta
+      extremo_a: 3.0
+      incluye_a: true
+      derecha: true
+
+  - nota: "2. Denominador ≠ 0"
+    tex: 'x - 5 \neq 0 \implies x \neq 5'
+    voz: "Segundo: prohibido dividir por cero, así que excluimos el cinco de la curva."
+    destacar:
+      - 'x \neq 5'
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x - 3)/(x - 5)"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [2.0, 8.0]
+      marcar: [3.0]
+
+resultado:
+  tex: '\operatorname{Dom}(f) = [3, +\infty[ - \{5\}'
+  voz: "El dominio exacto va desde tres cerrado al más infinito, quitando el cinco."
+  destello: true
+
+resumen:
+  titulo: "2 PROHIBICIONES DEL DOMINIO"
+  voz: "Guarda estas dos reglas sagradas para tu próximo certamen."
+  duracion: 3.2
+  tarjetas:
+    - titulo: "1. RAÍZ DE ÍNDICE PAR"
+      tex: '\sqrt{g(x)} \implies g(x) \geq 0'
+    - titulo: "2. DENOMINADOR"
+      tex: '\frac{1}{h(x)} \implies h(x) \neq 0'
+
+reto:
+  texto: "¿Cuál es el dominio de g(x) = √(x + 2) / (x − 4)?"
+  voz: "¿Cuál es el dominio de raíz de equis más dos partido en equis menos cuatro? Te leo abajo."
+
+historias:
+  encuesta:
+    badge: "DESAFÍO FUNCIONES"
+    titulo: |-
+      ¿CUÁL ES EL DOMINIO
+      EXACTO AQUÍ?
+    pregunta: |-
+      f(x) = √(x − 3) / (x − 5)
+      Elige el conjunto correcto:
+    opcion_a: "[3, +∞[ («Olvida el 5»)"
+    opcion_b: "[3, +∞[ − {5} («Exacto»)"

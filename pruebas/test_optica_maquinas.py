@@ -3,6 +3,7 @@
 import unittest
 
 from pydantic import ValidationError
+from yaml import safe_load
 
 from tpi_videos.guion import Visual, _visual_yaml
 from tpi_videos.redactor import PasoIA, _visual
@@ -83,6 +84,87 @@ class MaquinasTest(unittest.TestCase):
         with self.assertRaises(ValueError) as error:
             analizar_polea("2 kg", "2 kg")
         self.assertIn("iguales", str(error.exception))
+
+
+class ResorteLimiteTest(unittest.TestCase):
+    def test_guardar_el_visual_no_pierde_el_limite_ni_el_tiempo(self):
+        datos = dict(
+            tipo="resorte", constante="200 N/m", extension="15 cm",
+            limite_elastico="10 cm", duracion=12.0, anotar=["fuerza"],
+        )
+        guardado = safe_load("\n".join(_visual_yaml(datos)))
+        self.assertEqual(guardado.get("limite_elastico"), "10 cm")
+        self.assertEqual(guardado.get("duracion"), 12.0)
+        self.assertEqual(Visual(**guardado).model_dump(), Visual(**datos).model_dump())
+
+    def test_la_fuerza_no_extrapola_hooke_despues_de_fluencia(self):
+        figura = analizar_resorte("200 N/m", "15 cm", limite_elastico="10 cm")
+        self.assertAlmostEqual(figura.fuerza, 20.0)
+        self.assertAlmostEqual(figura.permanente, 0.05)
+
+    def test_descargar_conserva_cinco_centimetros_sin_fuerza(self):
+        figura = analizar_resorte("200 N/m", "15 cm", limite_elastico="10 cm")
+        for p, esperado in (
+            (0.0, (0.0, 0.0, 0.0)),
+            (0.25, (0.075, 15.0, 0.0)),
+            (0.5, (0.15, 20.0, 0.05)),
+            (0.675, (0.10, 10.0, 0.05)),
+            (1.0, (0.05, 0.0, 0.05)),
+        ):
+            with self.subTest(progreso=p):
+                for real, valor in zip(figura.estado(p), esperado, strict=True):
+                    self.assertAlmostEqual(real, valor)
+
+    def test_llegar_al_limite_o_quedarse_debajo_no_deforma(self):
+        for extension, fuerza in (("5 cm", 10.0), ("10 cm", 20.0)):
+            with self.subTest(extension=extension):
+                figura = analizar_resorte("200 N/m", extension, limite_elastico="10 cm")
+                self.assertAlmostEqual(figura.fuerza, fuerza)
+                self.assertEqual(figura.permanente, 0.0)
+                self.assertEqual(figura.estado(1.0), (0.0, 0.0, 0.0))
+
+    def test_el_limite_se_convierte_a_metros(self):
+        for limite in ("100 mm", "10 cm", "1 dm", "0,1 m"):
+            with self.subTest(limite=limite):
+                figura = analizar_resorte("200 N/m", "15 cm", limite_elastico=limite)
+                self.assertAlmostEqual(figura.permanente, 0.05)
+
+    def test_rechaza_limites_sin_longitud_y_tiempos_invalidos(self):
+        for limite in ("0 cm", "-1 cm", "10 N", "10", ""):
+            with self.subTest(limite=limite), self.assertRaises(ValueError):
+                analizar_resorte("200 N/m", "15 cm", limite_elastico=limite)
+        for duracion in (0, -1, 21, float("nan"), float("inf")):
+            with self.subTest(duracion=duracion), self.assertRaises(ValueError):
+                analizar_resorte("200 N/m", "15 cm", limite_elastico="10 cm", duracion=duracion)
+
+    def test_el_modelo_con_limite_no_confunde_unidades_de_fuerza_o_velocidad(self):
+        for constante, extension in (("200 N/cm", "15 cm"), ("200", "15 cm"), ("200 N/m", "15 cm/s")):
+            with self.subTest(constante=constante, extension=extension), self.assertRaises(ValueError):
+                analizar_resorte(constante, extension, limite_elastico="10 cm")
+
+    def test_el_editor_ofrece_el_limite_y_el_qc_respeta_su_reloj(self):
+        from tpi_videos.revision import _duracion_de_movimiento
+        from tpi_videos.visuales import VISUALES
+
+        self.assertIn("limite_elastico", VISUALES["resorte"].campos)
+        self.assertIn("duracion", VISUALES["resorte"].campos)
+        visual = Visual(
+            tipo="resorte", constante="200 N/m", extension="15 cm",
+            limite_elastico="10 cm", duracion=12.0,
+        )
+        self.assertEqual(_duracion_de_movimiento(visual), 12.0)
+
+    def test_la_ia_conserva_limite_y_duracion_hasta_el_dibujo(self):
+        paso = PasoIA(
+            nota="Descarga el resorte", tex=r"x_p = 0{,}05\ \mathrm{m}",
+            voz="Quedan cinco centímetros.", dibujo="resorte", constante="200 N/m",
+            extension="15 cm", limite_elastico="10 cm", duracion=12.0,
+        )
+        datos = _visual(paso)
+        self.assertEqual(datos.get("limite_elastico"), "10 cm")
+        figura = Visual(**datos).resorte()
+        self.assertEqual(figura.duracion, 12.0)
+        self.assertAlmostEqual(figura.estado(1.0)[0], 0.05)
 
 
 class GuionOpticaMaquinasTest(unittest.TestCase):

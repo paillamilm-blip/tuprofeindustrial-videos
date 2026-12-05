@@ -1,0 +1,103 @@
+# Pareja 6 · azul plumón. Instagram: «Nadie te enseñó» con el atajo del porcentaje.
+# Reutiliza el guion archivado guiones/archivados/paes_2026-11-29/el_truco_mental_del_porcentaje.yaml
+# (misma matemática y misma voz), adaptado al molde nadie_te_enseno y a la tinta #2563EB de la serie.
+# Cada paso trae su tex: de ahí salen las fichas de la lámina 7 del carrusel.
+titulo: |-
+  NADIE TE ENSEÑÓ:
+  el % se puede invertir
+materia: matematica
+nivel: "1° medio"
+red: instagram
+tema: pizarra_acrilica
+rotulo: "NADIE TE ENSEÑÓ"
+molde: nadie_te_enseno
+camara: quieta
+
+contenido:
+  intenciones: [dato, ejercicio]
+  objetivo: "Que el porcentaje se pueda invertir y la cuenta salga sola: a% de b es igual a b% de a."
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+gancho:
+  texto: "¿Cuánto es el 16% de 50 sin calculadora?"
+  voz: "Nadie te enseñó esto: el porcentaje se puede invertir y la cuenta sale sola."
+  tex: '16\% \cdot 50'
+
+enunciado:
+  texto: "Calcula mentalmente el 16% de 50 invirtiendo el orden del porcentaje."
+  voz: "Calcular esto de frente asusta, pero el porcentaje se puede dar la vuelta."
+  destacar: ["16% de 50"]
+
+pasos:
+  - nota: "Invertimos el orden"
+    tex: '16\% \cdot 50 = 50\% \cdot 16'
+    voz: "Invertimos el orden: ahora buscamos el cincuenta por ciento de dieciséis."
+    destacar: ['50\% \cdot 16']
+
+  - nota: "Cincuenta por ciento es la mitad"
+    tex: '50\% \cdot 16 = \frac{16}{2}'
+    voz: "El cincuenta por ciento de cualquier número es su mitad."
+    destacar: ['\frac{16}{2}']
+
+  - nota: "Dividimos en dos"
+    tex: '\frac{16}{2} = 8'
+    voz: "Dieciséis dividido en dos es ocho."
+    destacar: ['8']
+    visual:
+      tipo: barras
+      categorias: ["16% de 50 8", "50% de 16 8"]
+
+resultado:
+  tex: '16\% \cdot 50 = 8'
+  texto: "Ocho, en tres segundos y sin calculadora."
+  voz: "Ocho. Tres segundos y sin calculadora."
+
+verificacion:
+  texto: "a% de b = b% de a: los dos son (a/100) · b, y multiplicar no cambia de orden."
+  voz: "Funciona porque multiplicar dos números da lo mismo sin importa el orden."
+
+reto:
+  texto: "¿Cuánto es el 18% de 50, mentalmente?"
+  voz: "Ahora tú: ¿cuánto es el dieciocho por ciento de cincuenta?"
+
+cierre:
+  texto: "Guarda este atajo para la PAES"
+  voz: "Guarda este atajo y úsalo en tu próximo simulacro."
+
+llamado: "¿Con qué porcentaje te conviene invertir la cuenta? 👇"
+
+portada:
+  estilo: azul
+  badge: "NADIE TE ENSEÑÓ"
+  titular: |-
+    EL % SE
+    PUEDE INVERTIR
+  pregunta: "16% DE 50 = ¿?"
+  alerta: "50% DE 16 = 8"
+  detalle: "a% de b = b% de a"
+  pie: "Matemática · Tu Profe Industrial"
+
+historias:
+  encuesta:
+    badge: "NADIE TE ENSEÑÓ"
+    titulo: |-
+      EL TRUCO
+      DEL PORCENTAJE
+    pregunta: |-
+      ¿Cuánto es
+      el 16% de 50?
+    opcion_a: "8  («lo invertí»)"
+    opcion_b: "16  («lo calculé»)"
+
+metadatos:
+  titulo: 'Nadie te enseñó que el porcentaje se puede invertir 🧠'
+  descripcion: 'El 16% de 50 se calcula en tres segundos si le das la vuelta: a% de b es lo mismo que b% de a, así que basta con la mitad de 16. El atajo que no enseñan en la sala y que en la PAES ahorra un cálculo por alternativa.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#nadieteenseno'
+    - '#matematicas'
+    - '#paes'
+    - '#calculomental'

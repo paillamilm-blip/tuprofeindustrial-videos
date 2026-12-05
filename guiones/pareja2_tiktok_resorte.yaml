@@ -1,0 +1,76 @@
+titulo: |-
+  Sueltas el resorte
+  ¿y vuelve igual?
+materia: fisica
+nivel: "Enseñanza media"
+camara: quieta
+tema: pizarra_acrilica
+
+contenido:
+  intenciones: [dato, error]
+  objetivo: "Observar la deformación permanente después de superar el límite elástico y contrastarla con un resorte sano."
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: rojo
+  alerta: "LÍMITE ELÁSTICO"
+  pregunta: "¿Recupera su forma al descargar?"
+  pie: "DOS RESORTES · DOS RESULTADOS"
+
+gancho:
+  texto: "Si retiras la fuerza, ¿el resorte siempre vuelve?"
+  voz: "Si retiras la fuerza, ¿el resorte siempre vuelve igual?"
+  tex: 'F=k\,x'
+  visual:
+    tipo: resorte
+    constante: "200 N/m"
+    extension: "5 cm"
+    anotar: [fuerza]
+
+enunciado:
+  texto: "Dos resortes iguales, inicialmente sanos: k = 200 N/m y límite de 10 cm de extensión. Modelo elastoplástico ideal: uno llega a 15 cm; el otro, a 5 cm."
+  voz: "Dos resortes sanos, con la misma constante: doscientos newtons por metro. Límite de extensión: diez centímetros. Usaremos un modelo ideal, sin simular rotura."
+  destacar: ["200 N/m", "10 cm", "15 cm", "5 cm"]
+
+pasos:
+  - nota: "1. Sobrecarga: hasta 15 cm"
+    tex: 'x_{\max}=15\ \text{cm}>10\ \text{cm}'
+    voz: '<break time="0.8s"/> Con el primero probaremos una sobrecarga: lo llevaremos a quince centímetros y después soltaremos. La línea punteada marca diez centímetros. Fíjate en el cambio de verde a rojo y en cómo termina la descarga. <break time="3s"/> Sin fuerza aplicada, quedan cinco centímetros de extensión.'
+    destacar: ['15\ \text{cm}']
+    visual:
+      tipo: resorte
+      constante: "200 N/m"
+      extension: "15 cm"
+      limite_elastico: "10 cm"
+      duracion: 12
+      anotar: [fuerza]
+
+  - nota: "2. Otro resorte sano: hasta 5 cm"
+    tex: 'F_{\max}=200\cdot0{,}05=10\ \text{N}'
+    voz: '<break time="0.8s"/> Con el segundo probaremos una carga segura: lo llevaremos solo a cinco centímetros y soltaremos. Su fuerza máxima será de diez newtons, por debajo del límite. Observa cómo vuelve al inicio sin quedar estirado. <break time="3s"/> Este resorte sigue sano; no reparamos el anterior.'
+    destacar: ['10\ \text{N}']
+    visual:
+      tipo: resorte
+      constante: "200 N/m"
+      extension: "5 cm"
+      limite_elastico: "10 cm"
+      duracion: 12
+      anotar: [fuerza]
+
+resultado:
+  tex: 'F=0\ \text{N}\quad\not\Rightarrow\quad x=0\ \text{cm}'
+  texto: "Sin fuerza no siempre significa sin deformación."
+  voz: "Sin fuerza no siempre significa sin deformación. Eso es lo que la fórmula de Hooke, por sí sola, no te cuenta."
+  destello: true
+
+reto:
+  texto: "En este modelo: si llegamos a 12 cm y descargamos, ¿cuánto queda?"
+  voz: "En este modelo, si llegamos a doce centímetros y descargamos, ¿cuánto queda?"
+
+metadatos:
+  titulo: "Sobrecargamos un resorte y retiramos la fuerza"
+  descripcion: "Medidor y límite elástico en un modelo elastoplástico ideal. Comparamos dos resortes inicialmente sanos: 15 cm y 5 cm de extensión máxima. No predice rotura ni representa todos los resortes reales. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#fisica", "#resortes", "#simulacion"]

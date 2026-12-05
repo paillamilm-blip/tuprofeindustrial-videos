@@ -26,8 +26,10 @@ from ...errores import ErrorMotor
 from ...guion import Guion, cargar_guion
 from ...niveles import NIVELES
 from .. import biblioteca, didactica_ui, estudio, miniaturas, qc
-from ..comun import cabecera, piel_de_la_pagina, url_medio
+from ..comun import abrir_en_mac, cabecera, piel_de_la_pagina, url_medio
+from ..etapas import etapas_de
 from ..tareas import TAREAS, consultar
+from .tablero import _etapas
 
 NIVEL_IA = "Que lo decida la IA"
 _PAUSA = re.compile(r"<break[^>]*/?>")
@@ -642,9 +644,15 @@ class Estudio:
                         ui.label("Listo ✓").classes("tpi-verde font-semibold")
                         video = t.resultado.get("video")
                         if video and Path(str(video)).exists():
-                            _boton(
-                                "Ver", icon="play_arrow", on_click=lambda v=str(video): self._ver_ruta(v)
-                            ).props("flat dense no-caps").classes("tpi-verde")
+                            with ui.row().classes("gap-1"):
+                                _boton(
+                                    "Ver", icon="play_arrow", on_click=lambda v=str(video): self._ver_ruta(v)
+                                ).props("flat dense no-caps").classes("tpi-verde")
+                                _boton(
+                                    "Carpeta",
+                                    icon="folder_open",
+                                    on_click=lambda v=str(video): abrir_en_mac(Path(v), True),
+                                ).props("flat dense no-caps").classes("tpi-sobrio").tooltip("Mostrar en Finder")
                     if t.resultado.get("kit_aviso"):
                         ui.label(str(t.resultado["kit_aviso"])).classes("tpi-ambar text-xs")
                 elif t.cancelada:
@@ -661,6 +669,7 @@ class Estudio:
                         ).props("flat no-caps dense").classes("tpi-ambar -ml-2")
                 return
             ui.linear_progress(value=t.avance, show_value=False).props("rounded size=8px").classes("w-full")
+            _etapas(etapas_de(t.etapa, t.avance))
             ui.label(f"{t.texto_etapa} · {round(t.avance * 100)} %").classes("tpi-sobrio text-sm")
 
     def _reintentar(self, nombre: str, args: list[str]) -> None:
@@ -719,15 +728,47 @@ class Estudio:
                 ui.label(video.titulo).classes("font-semibold leading-tight line-clamp-2")
                 calidad = "Final" if video.final else "Borrador"
                 ui.label(f"{calidad} · {video.duracion:.0f} s").classes("tpi-sobrio text-xs")
-                with ui.row().classes("gap-0 -ml-2"):
+                with ui.row().classes("gap-0 -ml-2 items-center wrap"):
                     _boton("Ver", icon="play_arrow", on_click=lambda _e=None, v=video: self._ver(v)).props(
                         "flat dense no-caps"
                     ).classes("tpi-verde")
+                    if video.guion is not None and Path(str(video.guion)).exists():
+                        _boton(
+                            "Producir",
+                            icon="movie",
+                            on_click=lambda _e=None, v=video: self._producir_video(v),
+                        ).props("flat dense no-caps").classes("tpi-celeste").tooltip(
+                            "Producir en calidad final (1080p con kit)"
+                            if not video.final
+                            else "Volver a producir en calidad final (1080p)"
+                        )
                     self._menu_textos(video)
+                    _boton(
+                        "Carpeta",
+                        icon="folder_open",
+                        on_click=lambda _e=None, v=video: abrir_en_mac(v.principal, True),
+                    ).props("flat dense no-caps").classes("tpi-sobrio").tooltip("Mostrar en Finder")
                     if video.guion is not None:
                         _boton(
                             "Guion", icon="edit_note", on_click=lambda _e=None, v=video: self._abrir_guion(v)
                         ).props("flat dense no-caps").classes("tpi-sobrio").tooltip("Revisarlo arriba")
+
+    def _producir_video(self, video: biblioteca.Video) -> None:
+        if video.guion is None or not Path(str(video.guion)).exists():
+            ui.notify("No se encontró el archivo de guion para este video.", type="warning")
+            return
+        if TAREAS.ocupado():
+            ui.notify("Ya hay un video creándose: espera a que termine.", type="warning")
+            return
+        nombre = f"Video · {video.titulo}"
+        try:
+            TAREAS.lanzar(nombre, estudio.args_video(video.guion, borrador=False))
+        except ErrorMotor as e:
+            ui.notify(e.mensaje, type="warning")
+            return
+        ui.notify(f"¡Manos a la obra! Produciendo «{video.titulo}» en calidad final.", type="positive")
+        self.en_curso.refresh()
+        ui.run_javascript("window.scrollTo({top: 0, behavior: 'smooth'})")
 
     @staticmethod
     def _ver_ruta(ruta: str) -> None:

@@ -1,0 +1,100 @@
+titulo: |-
+  PAES M1:
+  La regla de los 45 segundos
+materia: matematica
+nivel: PAES M1
+camara: suave
+molde: pov
+tema: consola_pasos
+
+portada:
+  estilo: cian
+  titular: |-
+    LA REGLA DE LOS
+    45 SEGUNDOS
+
+gancho:
+  texto: "¿Cómo administrar tus 140 minutos?"
+  voz: "La regla de ingeniería de los cuarenta y cinco segundos para dominar tus ciento cuarenta minutos en la PAES."
+  tex: '\text{Promedio} = \frac{140\text{ min}}{65\text{ preguntas}} \approx 2\text{m } 09\text{s}'
+  emoji: ⏱️
+  visual:
+    tipo: barras
+    categorias:
+      - "Pasada 1 60"
+      - "Pasada 2 50"
+      - "Descarte 30"
+
+enunciado:
+  texto: "Tienes 65 preguntas en 140 minutos. Aplicamos el método de tres etapas para asegurar sobre 800 puntos."
+  voz: "Tienes sesenta y cinco preguntas en dos horas veinte. Así aplicamos ingeniería de tiempos en tres etapas."
+  destacar:
+    - "65 preguntas"
+    - "140 minutos"
+
+datos:
+  - tex: '\text{Diagnóstico máximo} = 45\text{ s}'
+    voz: "Si a los cuarenta y cinco segundos no ves el camino claro, marcas la pregunta y avanzas."
+
+pasos:
+  - nota: "Etapa 1: Diagnóstico en 45s y directas"
+    tex: '0 \le t \le 45\text{ s} \implies 40\text{ directas en } 60\text{ min}'
+    voz: "En la primera pasada evalúas en cuarenta y cinco segundos y aseguras las cuarenta preguntas directas en sesenta minutos."
+    destacar:
+      - '45\text{ s}'
+      - '40\text{ directas}'
+    visual:
+      tipo: recta
+      extremo_a: 0
+      extremo_b: 45
+      incluye_a: true
+      incluye_b: true
+
+  - nota: "Etapa 2: Desarrollo algebraico medio"
+    tex: '40\text{ directas} + 20\text{ medias} = 60\text{ seguras}'
+    voz: "En la segunda pasada inviertes cincuenta minutos en las veinte preguntas medias, acumulando sesenta respuestas seguras."
+    destacar:
+      - '20\text{ medias}'
+      - '60\text{ seguras}'
+    visual:
+      tipo: barras
+      categorias:
+        - "Directas 40"
+        - "Medias 20"
+        - "Difíciles 5"
+
+  - nota: "Etapa 3: Últimos 30 min de descarte"
+    tex: 'P(\text{acierto}) = \frac{1}{4} \longrightarrow \frac{1}{2} = 50\%'
+    voz: "En los últimos treinta minutos eliminas dos distractores en las cinco difíciles, subiendo tu probabilidad al cincuenta por ciento sin descuento."
+    destacar:
+      - '50\%'
+    visual:
+      tipo: probabilidad
+      favorables: 1
+      totales: 2
+      anotar:
+        - "probabilidad"
+
+resultado:
+  tex: '60\text{m} + 50\text{m} + 30\text{m} = 140\text{ min}'
+  voz: "Sesenta más cincuenta más treinta: control total de tus ciento cuarenta minutos."
+
+verificacion:
+  texto: "40 directas + 20 medias + 5 por descarte = 65 respondidas"
+  voz: "Sumas cuarenta directas, veinte medias y cinco por descarte: las sesenta y cinco preguntas cubiertas."
+
+reto:
+  texto: "¿Cuál es tu meta de puntaje para mañana en la PAES?"
+  voz: "¿Cuál es tu meta de puntaje para mañana en la PAES? Escríbela en comentarios para decretarla."
+
+historias:
+  encuesta:
+    badge: "ADMISIÓN PAES 2027"
+    titulo: |-
+      ¿QUÉ HACES SI TE
+      TRABAS EN UNA PREGUNTA?
+    pregunta: |-
+      Si llevas 45 segundos sin ver la ruta:
+      ¿Cuál es la decisión de ingeniería?
+    opcion_a: "Seguir intentando («Pierdes 5 min»)"
+    opcion_b: "Marcar y saltar («Regla de los 45s»)"

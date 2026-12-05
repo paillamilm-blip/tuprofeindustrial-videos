@@ -8,7 +8,7 @@ from tpi_videos.config import cargar_marca
 from tpi_videos.didactica import RECURSOS, componer_tema, recursos_del_guion
 from tpi_videos.guion import Guion
 from tpi_videos.render import subtitulos_de
-from tpi_videos.temas import Tema, cargar_tema
+from tpi_videos.temas import BANDA_PANEL_POR_DEFECTO, Tema, cargar_tema
 
 
 def _decisiones(guion, tema):
@@ -98,7 +98,7 @@ class RecursosTest(unittest.TestCase):
         d = _decisiones(g, tema)
         self.assertFalse(d["micro"].sugerido)
         self.assertIn("puedes activarlo", d["micro"].razon)
-        self.assertEqual(g.camara, "suave")
+        self.assertEqual(g.camara, "quieta")
         self.assertFalse(componer_tema(tema, g).gramatica.micro)
 
     def test_null_hereda_sugerencia(self):
@@ -158,7 +158,7 @@ class ComposicionTest(unittest.TestCase):
         for marco in ("hoja", "pizarra"):
             tema = Tema(nombre="T", marco=marco)
             compuesto = componer_tema(tema, _con_pasos(3, recursos={"panel": True}))
-            self.assertEqual(compuesto.layout.banda_panel, 1.6, marco)
+            self.assertEqual(compuesto.layout.banda_panel, BANDA_PANEL_POR_DEFECTO, marco)
             self.assertEqual(compuesto.layout.y_zona_pasos, -2.2, marco)
             self.assertIsNone(tema.layout.y_zona_pasos)
 
@@ -183,7 +183,10 @@ class ComposicionTest(unittest.TestCase):
                 self.assertGreaterEqual(centro - medio - techo_resumen, SEPARACION - 1e-6)
                 # nunca más arriba de donde estaba sin resumen, salvo lo necesario
                 original = 8.0 - tema.subtitulos.posicion_y * 16.0
-                self.assertAlmostEqual(centro, max(original, techo_resumen + SEPARACION + medio), places=3)
+                # `posicion_y` se guarda redondeada a 4 decimales: 16 × 5e-5 es el paso de esa cuantización.
+                self.assertAlmostEqual(
+                    centro, max(original, techo_resumen + SEPARACION + medio), delta=16 * 5e-5 + 1e-9
+                )
                 self.assertGreaterEqual(compuesto.layout.banda_subtitulo, tema.layout.banda_subtitulo)
                 self.assertGreaterEqual(compuesto.layout.y_zona_pasos, centro + medio + SEPARACION - 1e-6)
 

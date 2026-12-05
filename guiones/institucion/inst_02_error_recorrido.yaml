@@ -1,0 +1,99 @@
+titulo: |-
+  El error clásico
+  al buscar el recorrido
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: consola_error
+rotulo: ERROR
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Analytical Mind.mp3"
+
+portada:
+  estilo: rojo
+  badge: "FUNCIONES · RECORRIDO"
+  titular: |-
+    EL ERROR AL BUSCAR
+    EL RECORRIDO
+  pregunta: "f(x) = x² + 3"
+  alerta: "¡NO SIEMPRE ES TODO ℝ!"
+  detalle: "Rec(f) = [3, +∞["
+  pie: "Análisis preliminar de una función"
+
+gancho:
+  texto: "Cuidado con el recorrido"
+  voz: "Casi todos responden que el recorrido son todos los reales, y ahí pierden el puntaje."
+  tex: 'f(x) = x^2 + 3'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2 + 3"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.0, 3.0]
+    marcar: [0.0]
+
+enunciado:
+  texto: "Determina el recorrido (imagen) de f(x) = x² + 3 en los reales."
+  voz: "Hallemos el recorrido real de equis al cuadrado más tres."
+  destacar:
+    - "recorrido"
+    - "x² + 3"
+
+pasos:
+  - nota: "El error típico: confundir dominio con recorrido"
+    error: true
+    tex: '\operatorname{Rec}(f) = \mathbb{R}'
+    voz: "El error clásico es decir todos los reales, porque la función no tiene raíz ni fracción."
+    destacar:
+      - '\mathbb{R}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 + 3"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+      marcar: [0.0]
+
+  - nota: "1. Todo cuadrado real es ≥ 0"
+    tex: 'x^2 \geq 0 \quad \forall x \in \mathbb{R}'
+    voz: "Pero en los reales, equis al cuadrado nunca es negativo: siempre es mayor o igual a cero."
+    destacar:
+      - 'x^2 \geq 0'
+    visual:
+      tipo: recta
+      extremo_a: 0.0
+      incluye_a: true
+      derecha: true
+
+  - nota: "2. Sumamos 3 a ambos lados"
+    tex: 'x^2 + 3 \geq 3 \implies f(x) \geq 3'
+    voz: "Al sumar tres, la curva nunca baja de tres. El recorrido parte en tres cerrado."
+    destacar:
+      - 'f(x) \geq 3'
+    visual:
+      tipo: recta
+      extremo_a: 3.0
+      incluye_a: true
+      derecha: true
+
+resultado:
+  tex: '\operatorname{Rec}(f) = [3, +\infty['
+  voz: "El recorrido exacto va desde tres cerrado hasta más infinito."
+  destello: true
+
+resumen:
+  titulo: "CLAVE DEL RECORRIDO"
+  voz: "Para el recorrido, busca los valores mínimos y máximos que alcanza y."
+  duracion: 3.2
+  tarjetas:
+    - titulo: "1. DOMINIO (EJE X)"
+      tex: '\operatorname{Dom}(f) = \mathbb{R}'
+    - titulo: "2. RECORRIDO (EJE Y)"
+      tex: 'x^2 \geq 0 \implies y \geq 3'
+
+reto:
+  texto: "¿Cuál es el recorrido de g(x) = x² − 5?"
+  voz: "Ahora tú: ¿cuál es el recorrido de equis al cuadrado menos cinco?"

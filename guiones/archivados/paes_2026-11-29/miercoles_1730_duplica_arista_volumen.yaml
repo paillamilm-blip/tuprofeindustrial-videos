@@ -1,0 +1,121 @@
+titulo: |-
+  PAES M1:
+  Duplica la arista, ¿doble volumen?
+materia: matematica
+nivel: "PAES M1"
+tema: consola_pasos
+molde: mito_realidad
+camara: quieta
+
+gancho:
+  texto: "¿El volumen se duplica o se multiplica por 8?"
+  voz: "Si duplicas la arista de un cubo, ¿su volumen también se duplica? ¡Cuidado!"
+  tex: 'V_2 \stackrel{?}{=} 2 V_1'
+  emoji: "🤔"
+
+enunciado:
+  texto: "Un cubo tiene 4 cm de arista y otro tiene el doble, 8 cm. ¿Cuántas veces más volumen tiene el grande?"
+  voz: "Tenemos un cubo de cuatro centímetros de arista y otro con el doble, ocho centímetros. ¿Cuántas veces crece su volumen?"
+  destacar:
+    - "4 cm"
+    - "8 cm"
+
+pasos:
+  - nota: "El error común: pensar que se duplica"
+    tex: 'V_{\text{grande}} \neq 2 V_{\text{chico}}'
+    voz: "El error típico en geometría es creer que como la arista se duplica, el volumen también."
+    error: true
+    emoji: "🚨"
+    visual:
+      tipo: escala
+      lado: "4 cm"
+      factor: 2
+      dimension: 3
+      anotar:
+        - "contador"
+        - "razon"
+
+  - nota: "Crece en tres direcciones"
+    tex: 'V = a \cdot a \cdot a = a^3'
+    voz: "El volumen se mide en las tres direcciones: largo, ancho y alto. Es arista al cubo."
+    destacar:
+      - "a^3"
+    emoji: "💡"
+    visual:
+      tipo: escala
+      lado: "4 cm"
+      factor: 2
+      dimension: 3
+      anotar:
+        - "contador"
+        - "razon"
+
+  - nota: "El factor dos al cubo"
+    tex: '(2a)^3 = 2^3 \cdot a^3 = 8a^3'
+    voz: "Al duplicar, el dos se multiplica tres veces: dos por dos por dos, que da ocho."
+    destacar:
+      - "8a^3"
+    emoji: "✅"
+    visual:
+      tipo: escala
+      lado: "4 cm"
+      factor: 2
+      dimension: 3
+      anotar:
+        - "contador"
+        - "razon"
+
+resultado:
+  tex: 'V_2 = 8 V_1'
+  texto: "El volumen grande es 8 veces mayor (no el doble)."
+  voz: "El cubo grande tiene ocho veces el volumen del chico. ¡Dos al cubo es ocho!"
+  emoji: "🏆"
+
+verificacion:
+  texto: "Comprobación: 4³ = 64 cm³ y 8³ = 512 cm³. Y 512 dividido en 64 es exactamente 8."
+  voz: "Cuatro al cubo es sesenta y cuatro, y ocho al cubo quinientos doce: exactamente ocho veces."
+
+reto:
+  texto: "Si triplicas la arista, ¿cuántas veces crece el volumen?"
+  voz: "Ahora tú: si triplicas la arista de un cubo, ¿cuántas veces crece su volumen? Coméntalo abajo."
+  emoji: "🤔"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video y compártelo con tu compa que siempre olvida las tres dimensiones."
+  emoji: logo
+
+portada:
+  estilo: cian
+  badge: "PAES M1 · GEOMETRÍA 3D"
+  emoji_badge: rayo.png
+  titular: |-
+    ¿DUPLICAS LA ARISTA?
+    ¡NO ES EL DOBLE!
+  pregunta: "¿CRECE 2, 4 U 8 VECES?"
+  alerta: "¡CRECE 8 VECES! V₂ = 2³ V₁ = 8V₁"
+  emoji_alerta: fuego.png
+  detalle: "El volumen escala al cubo: 2³ = 8"
+  pie: "Pregunta clásica de semejanza y cuerpos 3D en la PAES"
+
+historias:
+  encuesta:
+    badge: "RETO ADMISIÓN 2027"
+    titulo: |-
+      ¿VOLUMEN AL
+      DUPLICAR ARISTA?
+    pregunta: |-
+      Si la arista de un
+      cubo se duplica:
+    opcion_a: "Crece 2 veces"
+    opcion_b: "Crece 8 veces"
+
+metadatos:
+  titulo: '¿Duplicas la arista de un cubo? ⚠️ Crece 8 veces, no el doble (PAES M1)'
+  descripcion: 'La trampa clásica de geometría 3D en la PAES M1. Demostración visual de por qué al duplicar las dimensiones el volumen se multiplica por 2³ = 8.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#paesm1'
+    - '#geometria'
+    - '#cuerposgeometricos'
+    - '#demre'

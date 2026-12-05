@@ -1,0 +1,69 @@
+titulo: |-
+  Trampa del
+  Dominio Real
+materia: matematica
+nivel: Universidad
+camara: quieta
+molde: pov
+tema: pizarra_acrilica
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+portada:
+  estilo: pizarra_acrilica
+  alerta: "¡TRAMPA DE EXAMEN!"
+  pregunta: "f(x) = √(x − 3) / (x − 5)"
+  pie: "¿Cuál es su dominio real exacto?"
+
+gancho:
+  texto: "¡TRAMPA MORTAL!"
+  voz: "¿Por qué casi todos caen en esta trampa de dominio?"
+  tex: 'f(x) = \frac{\sqrt{x - 3}}{x - 5}'
+
+enunciado:
+  texto: "Halla el dominio real de f(x) = √(x − 3) / (x − 5)."
+  voz: "Fíjate bien en las dos partes: arriba una raíz par y abajo una división."
+  destacar:
+    - "√(x − 3) / (x − 5)"
+
+pasos:
+  - nota: "El error: mirar solo la raíz"
+    error: true
+    tex: '\operatorname{Dom}(f) = [3, +\infty['
+    voz: "Muchos revisan solo la raíz y marcan del tres al infinito."
+    destacar:
+      - '[3, +\infty['
+    visual:
+      tipo: recta
+      extremo_a: 3.0
+      incluye_a: true
+      derecha: true
+
+  - nota: "1. Raíz par ≥ 0 y 2. Denominador ≠ 0"
+    tex: 'x \geq 3 \quad \text{pero} \quad x \neq 5'
+    voz: "Equis parte en tres, pero en cinco divides por cero: hay que sacarlo."
+    destacar:
+      - 'x \neq 5'
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x - 3)/(x - 5)"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [2.0, 8.0]
+      marcar: [3.0]
+
+resultado:
+  tex: '\operatorname{Dom}(f) = [3, +\infty[ - \{5\}'
+  voz: "El dominio real va de tres cerrado al más infinito, sin el cinco."
+  destello: true
+
+reto:
+  texto: "¿Cuál es el dominio de √(x + 2) / (x − 4)?"
+  voz: "Ahora tú: ¿cuál es el dominio con equis más dos y equis menos cuatro?"
+
+cierre:
+  texto: "Déjalo en comentarios · Sígueme para aprobar Cálculo"
+  voz: "Déjalo en comentarios y sígueme para más."

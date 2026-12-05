@@ -1,0 +1,106 @@
+titulo: |-
+  PAES M1:
+  Cortes con los ejes en 10s
+materia: matematica
+nivel: PAES M1
+camara: suave
+molde: pov
+tema: consola_pasos
+
+portada:
+  estilo: cian
+  titular: |-
+    CORTES CON LOS EJES
+    EN 10 SEGUNDOS
+
+gancho:
+  texto: "¿Cortes con los ejes en 10 segundos?"
+  voz: "Cómo hallar los cortes con los ejes coordenados en diez segundos en la PAES."
+  tex: 'f(x) = 2x - 6'
+  emoji: ⚡
+  visual:
+    tipo: grafico_funcion
+    funcion: "2*x - 6"
+    variable: "x"
+    rango: [-1.0, 5.0]
+    marcar: [0.0, 3.0]
+    eje_x: "x"
+    eje_y: "y"
+
+enunciado:
+  texto: "Dada la recta f(x) = 2x - 6, encuentra los puntos de corte con los ejes X e Y."
+  voz: "Encuentra en qué puntos corta la recta dos equis menos seis a los ejes coordenados."
+  destacar:
+    - "f(x) = 2x - 6"
+    - "ejes X e Y"
+
+datos:
+  - tex: 'f(x) = mx + n'
+    voz: "La pendiente es dos y el coeficiente de posición es menos seis."
+
+pasos:
+  - nota: "Corte con el eje Y: evaluamos x = 0"
+    tex: 'f(0) = -6 \implies (0, -6)'
+    voz: "El corte con el eje y griega siempre es el término independiente: cero coma menos seis."
+    destacar:
+      - '-6'
+      - '(0, -6)'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 6"
+      variable: "x"
+      rango: [-1.0, 5.0]
+      marcar: [0.0]
+      eje_x: "x"
+      eje_y: "y"
+
+  - nota: "Corte con el eje X: igualamos y = 0"
+    tex: '2x - 6 = 0 \implies 2x = 6 \implies x = 3'
+    voz: "Para el eje equis igualamos a cero, sumamos seis y dividimos por dos, dando tres coma cero."
+    destacar:
+      - 'x = 3'
+      - '3'
+    visual:
+      tipo: grafico_funcion
+      funcion: "2*x - 6"
+      variable: "x"
+      rango: [-1.0, 5.0]
+      marcar: [0.0, 3.0]
+      eje_x: "x"
+      eje_y: "y"
+
+  - nota: "Área del triángulo con los ejes"
+    tex: '\text{Área} = \frac{3 \cdot 6}{2} = 9'
+    voz: "Si te piden el área del triángulo formado con los ejes, es base por altura dividido en dos: nueve."
+    destacar:
+      - '3 \cdot 6'
+      - '9'
+    visual:
+      tipo: triangulo_rectangulo
+      cateto_a: "3 cm"
+      cateto_b: "6 cm"
+      hipotenusa: "6.7 cm"
+      anotar:
+        - "angulo_recto"
+        - "catetos"
+        - "hipotenusa"
+
+resultado:
+  tex: '\text{Eje X: } (3,0), \quad \text{Eje Y: } (0,-6)'
+  voz: "Corta en tres coma cero y en cero coma menos seis."
+
+reto:
+  texto: "En f(x) = 3x - 12, ¿dónde corta al eje X?"
+  voz: "¿En qué punto corta al eje equis la función tres equis menos doce? Pon tu respuesta abajo."
+
+historias:
+  encuesta:
+    badge: "GEOMETRÍA ANALÍTICA"
+    titulo: |-
+      ¿DÓNDE CORTA
+      AL EJE X?
+    pregunta: |-
+      f(x) = 2x - 6
+      ¿Cuál es el corte con el eje X?
+    opcion_a: "(0, -6) («Eje Y»)"
+    opcion_b: "(3, 0) («Eje X correcto»)"

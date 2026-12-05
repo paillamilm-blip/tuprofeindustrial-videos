@@ -44,6 +44,7 @@ from .visuales import (
     MARCAS_PLACA,
     MARCAS_POLEA,
     MARCAS_POLIGONO,
+    MARCAS_TRIANGULO,
     MARCAS_PROBABILIDAD,
     MARCAS_PROYECTIL,
     MARCAS_RESORTE,
@@ -59,6 +60,8 @@ from .visuales import (
     analizar_angulo,
     analizar_barras,
     analizar_bloques,
+    analizar_busqueda,
+    analizar_carrera,
     analizar_cercha,
     analizar_eje,
     analizar_energia,
@@ -75,6 +78,7 @@ from .visuales import (
     analizar_placa,
     analizar_polea,
     analizar_poligono,
+    analizar_triangulo_rectangulo,
     analizar_probabilidad,
     analizar_proyectil,
     analizar_recta,
@@ -208,7 +212,10 @@ class Visual(_Base):
         "diagrama_fuerzas",
         "circuito",
         "poligono_regular",
+        "triangulo_rectangulo",
         "proyectil",
+        "optimizacion_en_vivo",
+        "carrera_ab",
         "circulo_trig",
         "solido",
         "solido_3d",
@@ -238,6 +245,7 @@ class Visual(_Base):
         "eje_3d",
         "gradiente_termico",
         "perfil_flujo",
+        "copo_koch",
     ]
 
     # Todos los tipos: cuánto de su tarjeta ocupa el dibujo. «auto» = lo que decide el motor (solo achica
@@ -252,7 +260,7 @@ class Visual(_Base):
     eje_x: str | None = None  # ej. "tiempo (s)"
     eje_y: str | None = None  # ej. "altura (m)"
     # Matemática viva (opcional): una tangente que recorre la curva o el área que se llena bajo ella
-    movimiento: Literal["", "tangente", "area"] = ""
+    movimiento: Literal["", "tangente", "area", "horizontal"] = ""
     desde: float | None = None  # x donde empieza el recorrido; vacío = el inicio del rango
     hasta: float | None = None  # x donde termina; vacío = el fin del rango
 
@@ -270,10 +278,24 @@ class Visual(_Base):
     # proyectil
     velocidad: str | None = None  # la del lanzamiento, con su unidad: '20 m/s'
 
+    # optimizacion_en_vivo (además de velocidad)
+    blanco: float | None = None  # a dónde hay que llegar, en los metros del tiro
+    primer_angulo: float | None = None  # por dónde empieza a probar
+    paso_grados: float | None = None  # de cuántos grados en cuántos; vacío = de a 1°
+
+    # carrera_ab (la altura es la de «desde dónde se sueltan», con su unidad: '20 m')
+    rivales: list[str] = []  # los dos letreros de la pista, ej. ['5 kg', '2 kg']
+    mito: str | None = None  # la creencia que se prueba, ej. 'llega antes el de 5 kg'
+
     # poligono_regular
     lados: int | None = None  # de 3 a 8
     lado: str | None = None  # la medida de un lado, con su unidad: '12 cm' (también la arista del cubo)
     anotar: list[str] = []  # ej. ['apotema', 'angulo_interior']
+
+    # triangulo_rectangulo
+    cateto_a: str | None = None
+    cateto_b: str | None = None
+    hipotenusa: str | None = None
 
     # solido
     figura: Literal["", "cubo", "cilindro", "cono", "esfera"] = ""
@@ -284,6 +306,7 @@ class Visual(_Base):
     vista: Literal["frente", "piso", "ala", "axonometrica"] = "axonometrica"
     corte: Literal["sin_corte", "mitad"] = "sin_corte"  # mitad solo en cubo: ver el validador
     despiece: StrictBool = False  # las piezas se separan al final de la órbita (caras, tapas o mitades)
+    agua: bool = False  # tinte cian translúcido de agua en el cuerpo 3D
 
     # vector_3d
     componentes: list[float] | None = None  # las tres: [3, 4, 12]
@@ -310,6 +333,9 @@ class Visual(_Base):
     factor: int | None = None  # cuántas veces crece el lado: 2 o 3
     dimension: int | None = None  # 2 = área (cuadrados), 3 = volumen (cubos)
 
+    # copo_koch (fractal de Helge von Koch)
+    iteracion: int = 3  # nivel del fractal: 0 = triángulo, 1 = estrella 12, 2 = 48, 3 = copo 192
+
     # torta / barras: categorías con su valor al final, ej. ['Fútbol 12', 'Básquetbol 8']
     categorias: list[str] = []
 
@@ -329,6 +355,7 @@ class Visual(_Base):
     # resorte
     constante: str | None = None  # '200 N/m'
     extension: str | None = None  # '10 cm' (el motor la pasa a metros él solo)
+    limite_elastico: str | None = None
 
     # polea
     masa_a: str | None = None  # '3 kg'
@@ -362,7 +389,7 @@ class Visual(_Base):
     # oscilador amortiguado y péndulo doble: los dos que se integran con SciPy (simulacion.py)
     masa: str | None = None  # '2 kg' o '500 g'
     amortiguamiento: str | None = None  # '8 N·s/m'; vacío = sin fricción
-    duracion: float | None = None  # segundos simulados (hasta 20); vacío = 6 el resorte, 10 el doble
+    duracion: float | None = None
     masa_1: str | None = None  # la del brazo de arriba: '1 kg'
     masa_2: str | None = None  # la del brazo de abajo: '1 kg'
     longitud_1: str | None = None  # '1 m'
@@ -409,29 +436,31 @@ class Visual(_Base):
             return ""
         if valor is True:
             raise ValueError(
-                'movimiento no es verdadero/falso: di qué se mueve sobre la curva, "tangente" o "area" '
-                "(los dibujos de física ya se mueven solos, sin este campo)"
+                'movimiento no es verdadero/falso: di qué se mueve sobre la curva, "tangente", "area" o '
+                '"horizontal" (los dibujos de física ya se mueven solos, sin este campo)'
             )
         return valor
 
     def _validar_movimiento(self) -> None:
-        """La tangente o el área: un tramo que exista entero y lo que se lee en vivo, coherente."""
+        """La tangente, el área o la recta horizontal: un tramo que exista entero y lo que se lee en vivo, coherente."""
         desconocidas = [m for m in self.anotar if m not in MARCAS_FUNCION]
         if desconocidas:
             raise ValueError(
                 f"«{desconocidas[0]}» no es una marca del gráfico; el motor sabe anotar "
-                f"{', '.join(MARCAS_FUNCION)} (con movimiento: tangente o area)"
+                f"{', '.join(MARCAS_FUNCION)} (con movimiento: tangente, area o horizontal)"
             )
+        pide = {"pendiente": "tangente", "area": "area", "cortes": "horizontal"}
         if not self.movimiento:
             if self.anotar:
                 raise ValueError(
                     f"«{self.anotar[0]}» se lee mientras algo se mueve: agrega movimiento: "
-                    f"{'tangente' if self.anotar[0] == 'pendiente' else 'area'}"
+                    f"{pide.get(self.anotar[0], 'area')}"
                 )
             if self.desde is not None or self.hasta is not None:
-                raise ValueError("desde y hasta marcan el recorrido: agrega movimiento: tangente o area")
+                raise ValueError(
+                    "desde y hasta marcan el recorrido: agrega movimiento: tangente, area o horizontal"
+                )
             return
-        pide = {"pendiente": "tangente", "area": "area"}
         for marca in self.anotar:
             if pide[marca] != self.movimiento:
                 raise ValueError(
@@ -549,10 +578,10 @@ class Visual(_Base):
     @model_validator(mode="after")
     def _campos_del_tipo(self) -> Visual:
         if self.movimiento and self.tipo != "grafico_funcion":
-            raise ValueError("movimiento (tangente o área) solo va en un grafico_funcion")
+            raise ValueError("movimiento (tangente, área o horizontal) solo va en un grafico_funcion")
         if (self.desde is not None or self.hasta is not None) and not self.movimiento:
             raise ValueError(
-                'desde y hasta marcan un recorrido: van con movimiento: "tangente" o "area", en un grafico_funcion'
+                'desde y hasta marcan un recorrido: van con movimiento: "tangente", "area" o "horizontal", en un grafico_funcion'
             )
         if self.despiece:
             if self.tipo not in TIPOS_3D:
@@ -594,6 +623,31 @@ class Visual(_Base):
                     f"«{desconocidas[0]}» no es una marca de un proyectil; "
                     f"el motor sabe anotar {', '.join(MARCAS_PROYECTIL)}"
                 )
+        elif self.tipo == "optimizacion_en_vivo":
+            if not (self.velocidad or "").strip():
+                raise ValueError(
+                    "una optimización en vivo necesita la velocidad de lanzamiento, ej. velocidad: '24 m/s'"
+                )
+            if self.blanco is None:
+                raise ValueError("una optimización en vivo necesita el blanco, ej. blanco: 55")
+            if self.primer_angulo is None:
+                raise ValueError(
+                    "una optimización en vivo necesita el ángulo por donde empieza, ej. primer_angulo: 12"
+                )
+            if not 0 < self.primer_angulo <= 45:
+                raise ValueError(
+                    f"el ángulo por donde empieza va entre 0 y 45 grados (pasado 45 el alcance baja), "
+                    f"y dice {self.primer_angulo}"
+                )
+            if self.paso_grados is not None and not self.paso_grados > 0:
+                raise ValueError(f"paso_grados tiene que ser mayor que cero, y dice {self.paso_grados}")
+            self.busqueda()  # si el blanco no se llega, el aviso dice el techo real antes de renderizar
+        elif self.tipo == "carrera_ab":
+            if not (self.altura or "").strip():
+                raise ValueError("una carrera necesita la altura de la que se sueltan, ej. altura: '20 m'")
+            if not [r for r in self.rivales if r.strip()]:
+                raise ValueError("una carrera necesita dos rivales, ej. rivales: ['5 kg', '2 kg']")
+            self.carrera()  # valida unidad, cantidad de rivales y deja el tiempo real listo
         elif self.tipo == "circulo_trig":
             if self.angulo is None:
                 raise ValueError("un círculo trigonométrico necesita su ángulo en grados, ej. angulo: 30")
@@ -718,13 +772,16 @@ class Visual(_Base):
                 raise ValueError(
                     "el resorte necesita su constante y su extensión, ej. constante: '200 N/m' y extension: '10 cm'"
                 )
-            analizar_resorte(self.constante, self.extension)
+            analizar_resorte(self.constante, self.extension, self.limite_elastico, self.duracion)
             desconocidas = [m for m in self.anotar if m not in MARCAS_RESORTE]
             if desconocidas:
                 raise ValueError(
                     f"«{desconocidas[0]}» no es una marca del resorte; "
                     f"el motor sabe anotar {', '.join(MARCAS_RESORTE)}"
                 )
+        elif self.tipo == "copo_koch":
+            if self.iteracion is not None and not (0 <= int(self.iteracion) <= 4):
+                raise ValueError("la iteración del copo de Koch debe estar entre 0 y 4")
         elif self.tipo == "escala":
             if not (self.lado or "").strip():
                 raise ValueError("la escala necesita el lado original con su unidad, ej. lado: '4 cm'")
@@ -842,6 +899,14 @@ class Visual(_Base):
                     f"«{desconocidas[0]}» no es una marca de un polígono; "
                     f"el motor sabe anotar {', '.join(MARCAS_POLIGONO)}"
                 )
+        elif self.tipo == "triangulo_rectangulo":
+            analizar_triangulo_rectangulo(self.cateto_a, self.cateto_b, self.hipotenusa, self.anotar)
+            desconocidas = [m for m in self.anotar if m not in MARCAS_TRIANGULO]
+            if desconocidas:
+                raise ValueError(
+                    f"«{desconocidas[0]}» no es una marca de un triángulo rectángulo; "
+                    f"el motor sabe anotar {', '.join(MARCAS_TRIANGULO)}"
+                )
         elif self.tipo == "oscilador":
             for etiqueta, valor, ejemplo in (
                 ("masa", self.masa, "masa: '2 kg'"),
@@ -930,6 +995,20 @@ class Visual(_Base):
             raise ValueError(f"«{self.tipo}» no es un proyectil")
         return analizar_proyectil(self.velocidad or "", self.angulo or 0)
 
+    def busqueda(self):
+        """Los intentos ya resueltos de una «optimización en vivo». Sólo en ese dibujo."""
+        if self.tipo != "optimizacion_en_vivo":
+            raise ValueError(f"«{self.tipo}» no es una búsqueda de ángulo")
+        return analizar_busqueda(
+            self.velocidad or "", self.blanco or 0.0, self.primer_angulo or 0.0, self.paso_grados
+        )
+
+    def carrera(self):
+        """La carrera ya resuelta (su tiempo real de caída y sus dos letreros). Sólo en «carrera_ab»."""
+        if self.tipo != "carrera_ab":
+            raise ValueError(f"«{self.tipo}» no es una carrera")
+        return analizar_carrera(self.altura or "", self.rivales, mito=self.mito)
+
     def angulo_trig(self):
         """El ángulo resuelto en el círculo (seno, coseno, tangente y cuadrante)."""
         if self.tipo != "circulo_trig":
@@ -1008,7 +1087,7 @@ class Visual(_Base):
         """La fuerza del resorte con la extensión ya pasada a metros."""
         if self.tipo != "resorte":
             raise ValueError(f"«{self.tipo}» no es un resorte")
-        return analizar_resorte(self.constante or "", self.extension or "")
+        return analizar_resorte(self.constante or "", self.extension or "", self.limite_elastico, self.duracion)
 
     def escala(self):
         """Cuántas piezas del original caben al agrandar el lado (cuadrados o cubos)."""
@@ -1089,6 +1168,12 @@ class Visual(_Base):
         if self.tipo != "poligono_regular":
             raise ValueError(f"«{self.tipo}» no es un polígono")
         return analizar_poligono(self.lados or 0, self.lado)
+
+    def triangulo_rectangulo(self):
+        """El triángulo rectángulo con sus lados, hipotenusa y proporciones de Pitágoras."""
+        if self.tipo != "triangulo_rectangulo":
+            raise ValueError(f"«{self.tipo}» no es un triángulo rectángulo")
+        return analizar_triangulo_rectangulo(self.cateto_a, self.cateto_b, self.hipotenusa, self.anotar)
 
 
 class MapaColor(_Base):
@@ -1175,6 +1260,40 @@ class Resultado(_Base):
     _texto = field_validator("texto")(classmethod(lambda cls, v: v or None))  # «» = sin conclusión
 
 
+class TarjetaResumen(_Base):
+    titulo: str | None = None
+    tex: str = ""
+    texto: str | None = None
+
+    _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
+
+    @model_validator(mode="after")
+    def _con_contenido(self) -> TarjetaResumen:
+        if not (self.tex.strip() or (self.texto or "").strip()):
+            raise ValueError("Cada tarjeta de resumen necesita «tex» o «texto».")
+        return self
+
+
+class Resumen(_Base):
+    """Pantalla final de resumen (1–3 tarjetas con fórmulas clave para guardar / pantallazo)."""
+
+    titulo: str = "RESUMEN"
+    tarjetas: list[TarjetaResumen] = Field(default=[], max_length=3)
+    tex: str = ""
+    texto: str | None = None
+    voz: str | None = None
+    duracion: float = Field(default=3.0, ge=1.5, le=10.0)
+
+    _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
+    _pausas = field_validator("voz")(classmethod(lambda cls, v: validar_pausas(v) if v else None))
+
+    @model_validator(mode="after")
+    def _tiene_algo(self) -> Resumen:
+        if not self.tarjetas and not (self.tex.strip() or (self.texto or "").strip()):
+            raise ValueError("El bloque «resumen:» necesita «tarjetas:» o bien «tex» / «texto».")
+        return self
+
+
 INTENCIONES: dict[str, str] = {
     "dato": "Dato",
     "mito": "Mito",
@@ -1253,15 +1372,77 @@ class Metadatos(_Base):
         return valor
 
 
+class PortadaConfig(_Base):
+    """Configuración opcional para personalizar la portada/miniatura del video."""
+
+    badge: str | None = None
+    titular: str | None = None
+    pregunta: str | None = None
+    alerta: str | None = None
+    detalle: str | None = None
+    pie: str | None = None
+    estilo: str | None = None
+    fondo: str | None = None
+    emoji_badge: str | None = None
+    emoji_alerta: str | None = None
+
+
+class HistoriaEncuestaConfig(_Base):
+    badge: str | None = None
+    titulo: str | None = None
+    pregunta: str | None = None
+    paso1: str | None = None
+    paso2: str | None = None
+    opcion_a: str | None = None
+    opcion_b: str | None = None
+    nota: str | None = None
+
+
+class HistoriasConfig(_Base):
+    encuesta: HistoriaEncuestaConfig | None = None
+
+
+class MusicaGuion(_Base):
+    """Pista propia de ESTE video (p. ej. Google Flow Music); manda sobre la cama de marca.yaml."""
+
+    archivo: str = Field(min_length=1)  # mp3/wav; ruta absoluta, con ~ o relativa al proyecto
+    inicio: float | None = Field(default=None, ge=0.0)  # s; vacío = parte donde ya tiene ritmo
+    volumen: float | None = Field(default=None, ge=0.0, le=1.0)  # vacío = cama.volumen de marca
+    # s de música sola al final, con el último cuadro quieto: la recompensa que ayuda a fijar lo aprendido
+    outro: float = Field(default=2.0, ge=0.0, le=6.0)
+
+
+SEGUNDOS_CUENTA_ATRAS = 5.0
+# Lo que tarda la lupa de ``zoom_continuo`` en entrar y salir. Más rápido marea (Lección 42); más lento
+# le roba tiempo de lectura al paso. El QC lo usa para exigir voz suficiente en el paso lupa.
+SEGUNDOS_ZOOM = 3.0
+
+
+class Reto(Bloque):
+    visual: Visual | None = None
+    pista: str | None = None  # pista opcional para el acertijo de la lámina 8 del carrusel
+    # La trampa que se escribe y se tacha en el mismo acertijo (el lenguaje de «Mito vs realidad»).
+    mito: _ConTexto | None = None
+    respuesta: _ConTexto | None = None
+
+    _pista = field_validator("pista")(classmethod(lambda cls, v: v or None))
+
+
 class Guion(_Base):
     titulo: str = Field(min_length=1)
+    red: Literal["instagram", "tiktok"] | None = None
+    musica: MusicaGuion | None = None  # pista propia de este video (se ajusta sola al largo)
     materia: Literal["matematica", "fisica", "ingenieria"]
     nivel: str | None = None
     # Para la universidad: la carrera de la malla (ver niveles.py). Opcional, también en Ingeniería.
     carrera: Literal["industrial", "electrica", "obras_civiles"] | None = None
     molde: str | None = None  # estructura narrativa (ver moldes.py); opcional
     tema: str | None = None  # estilo visual de este video (ver ./tpi temas)
-    camara: Literal["quieta", "suave", "fuerte"] = "suave"  # cuánto se acerca la cámara en los pasos
+    rotulo: str | None = None  # etiqueta superior derecha en cabecera (ej. GEOMETRÍA, RETO, PAES M1)
+    camara: Literal["quieta", "suave", "fuerte"] = "quieta"  # cuánto se acerca la cámara en los pasos
+    # La lupa del formato «nadie te enseñó»: acerca el dibujo del paso sobre su propio centro. No mueve
+    # ``camera.frame``, así que los subtítulos y el rótulo quedan quietos por construcción (Lección 42).
+    zoom_continuo: bool = False
     voz: str | None = None
     velocidad: str | None = None
     gancho: Gancho
@@ -1271,15 +1452,27 @@ class Guion(_Base):
     pasos: list[Paso] = Field(min_length=1)
     resultado: Resultado
     verificacion: Bloque | None = None
-    reto: Bloque | None = None
+    resumen: Resumen | None = None
+    reto: Reto | None = None
     cierre: Bloque | None = None
     # El llamado a la acción del TEXTO de la publicación (no se dice en el video): «¿Tú también lo
     # creías? Cuéntame 👇». Vacío = el de siempre del kit.
     llamado: str | None = Field(default=None, max_length=150)
     metadatos: Metadatos | None = None  # título, descripción y hashtags para publicar (opcional)
+    portada: PortadaConfig | None = None
+    historias: HistoriasConfig | None = None
     # Qué enseña (dato, mito, error, ejercicio) y con qué herramientas; los dos opcionales.
     contenido: Contenido | None = None
     recursos: RecursosDidacticos | None = None
+
+    @model_validator(mode="after")
+    def _respuesta_del_reto(self) -> Guion:
+        if self.reto is not None:
+            if self.red == "tiktok" and self.reto.respuesta is None:
+                raise ValueError("El reto de TikTok necesita respuesta para revelarla tras la cuenta atrás.")
+            if self.red != "tiktok" and (self.reto.respuesta or self.reto.mito):
+                raise ValueError("El mito y la respuesta del reto requieren red: tiktok.")
+        return self
 
     @model_validator(mode="after")
     def _resultado_visible(self) -> Guion:
@@ -1380,8 +1573,14 @@ class Guion(_Base):
         voces.append(("resultado", self.resultado.voz))
         if self.verificacion:
             voces.append(("verificación", self.verificacion.voz_final))
+        if self.resumen and self.resumen.voz:
+            voces.append(("resumen", self.resumen.voz))
         if self.reto:
             voces.append(("reto", self.reto.voz_final))
+            if self.red == "tiktok" and self.reto.mito:
+                voces.append(("mito del reto", self.reto.mito.voz_final))
+            if self.red == "tiktok" and self.reto.respuesta:
+                voces.append(("respuesta del reto", self.reto.respuesta.voz_final))
         voces.append(("cierre", self.cierre.voz_final if self.cierre else cierre_por_defecto))
         return voces
 
@@ -1555,7 +1754,11 @@ def fijar_tema(ruta: str | Path, clave: str | None) -> Guion:
 
 
 def _dobles(s: str) -> str:
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    # YAML pliega un salto de línea crudo dentro de comillas dobles y lo vuelve espacio:
+    # un título o titular de dos líneas quedaría en una al volver a leerse.
+    escapado = s.replace("\\", "\\\\").replace('"', '\\"')
+    escapado = escapado.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+    return '"' + escapado + '"'
 
 
 def _simples(s: str) -> str:
@@ -1655,6 +1858,15 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
         campos.append(("lado", _simples(v.get("lado") or "")))
         if v.get("anotar"):
             campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
+    elif tipo == "triangulo_rectangulo":
+        if v.get("cateto_a"):
+            campos.append(("cateto_a", _simples(str(v["cateto_a"]))))
+        if v.get("cateto_b"):
+            campos.append(("cateto_b", _simples(str(v["cateto_b"]))))
+        if v.get("hipotenusa"):
+            campos.append(("hipotenusa", _simples(str(v["hipotenusa"]))))
+        if v.get("anotar"):
+            campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
     elif tipo in ("torta", "barras", "energia"):
         campos.append(("categorias", "[" + ", ".join(_simples(c) for c in v.get("categorias") or []) + "]"))
     elif tipo == "onda":
@@ -1675,6 +1887,14 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
     elif tipo == "resorte":
         campos.append(("constante", _simples(v.get("constante") or "")))
         campos.append(("extension", _simples(v.get("extension") or "")))
+        if v.get("limite_elastico") is not None:
+            campos.append(("limite_elastico", _simples(v["limite_elastico"])))
+        if v.get("duracion") is not None:
+            campos.append(("duracion", _numero(v["duracion"])))
+        if v.get("anotar"):
+            campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
+    elif tipo == "copo_koch":
+        campos.append(("iteracion", str(int(v.get("iteracion") if v.get("iteracion") is not None else 3))))
         if v.get("anotar"):
             campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
     elif tipo == "escala":
@@ -1774,6 +1994,17 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
                 campos.append((clave, _simples(v[clave])))
         if v.get("anotar"):
             campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
+    elif tipo == "optimizacion_en_vivo":
+        campos.append(("velocidad", _dobles(v.get("velocidad") or "")))
+        campos.append(("blanco", _numero(v["blanco"])))
+        campos.append(("primer_angulo", _numero(v["primer_angulo"])))
+        if v.get("paso_grados") is not None:
+            campos.append(("paso_grados", _numero(v["paso_grados"])))
+    elif tipo == "carrera_ab":
+        campos.append(("altura", _simples(v["altura"])))
+        campos.append(("rivales", "[" + ", ".join(_simples(r) for r in v["rivales"]) + "]"))
+        if v.get("mito"):
+            campos.append(("mito", _simples(v["mito"])))
     elif tipo == "perfil_flujo":
         campos.append(("flujo", v.get("flujo") or ""))
         for clave in ("velocidad", "separacion"):
@@ -1808,11 +2039,18 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"nivel: {_dobles(guion['nivel'])}")
     if guion.get("carrera"):
         lineas.append(f"carrera: {guion['carrera']}")
+    if guion.get("red"):
+        lineas.append(f"red: {guion['red']}")
     if guion.get("molde"):
         lineas.append(f"molde: {guion['molde']}")
-    if guion.get("camara") not in (None, "suave"):
-        lineas.append(f"camara: {guion['camara']}")
-    for clave in ("tema", "voz", "velocidad"):
+    # Se omite solo cuando coincide con el default declarado: «suave» dejó de ser el default y el
+    # YAML perdía la cámara elegida al guardar (Lección: nunca duplicar un default a mano).
+    camara = guion.get("camara")
+    if camara not in (None, Guion.model_fields["camara"].default):
+        lineas.append(f"camara: {camara}")
+    if guion.get("zoom_continuo"):
+        lineas.append("zoom_continuo: true")
+    for clave in ("tema", "voz", "velocidad", "rotulo"):
         if guion.get(clave):
             lineas.append(f"{clave}: {_dobles(guion[clave])}")
     # Qué enseña y con qué herramientas: solo si vienen. En recursos se omite lo vacío (= sugerido),
@@ -1915,9 +2153,42 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"  emoji: {_dobles(guion['resultado']['emoji'])}")
     if guion["resultado"].get("destello"):
         lineas.append("  destello: true")
-    for nombre in ("verificacion", "reto", "cierre"):
+    if guion.get("verificacion"):
+        bloque("verificacion", guion["verificacion"])
+    if guion.get("resumen"):
+        res = guion["resumen"]
+        lineas += ["", "resumen:"]
+        if res.get("titulo") and res["titulo"] != "RESUMEN":
+            lineas.append(f"  titulo: {_dobles(res['titulo'])}")
+        if res.get("voz"):
+            lineas.append(f"  voz: {_dobles(res['voz'])}")
+        if res.get("tex"):
+            lineas.append(f"  tex: {_simples(res['tex'])}")
+        if res.get("texto"):
+            lineas.append(f"  texto: {_dobles(res['texto'])}")
+        if res.get("tarjetas"):
+            lineas.append("  tarjetas:")
+            for tj in res["tarjetas"]:
+                pref = "    - "
+                if tj.get("titulo"):
+                    lineas.append(f"{pref}titulo: {_dobles(tj['titulo'])}")
+                    pref = "      "
+                if tj.get("tex"):
+                    lineas.append(f"{pref}tex: {_simples(tj['tex'])}")
+                    pref = "      "
+                if tj.get("texto"):
+                    lineas.append(f"{pref}texto: {_dobles(tj['texto'])}")
+    for nombre in ("reto", "cierre"):
         if guion.get(nombre):
             bloque(nombre, guion[nombre])
+            for clave in ("mito", "respuesta"):
+                if nombre != "reto" or not (campo := guion[nombre].get(clave)):
+                    continue
+                if isinstance(campo, str):
+                    campo = {"texto": campo}
+                lineas += [f"  {clave}:", f"    texto: {_dobles(campo['texto'])}"]
+                if campo.get("voz"):
+                    lineas.append(f"    voz: {_dobles(campo['voz'])}")
     if str(guion.get("llamado") or "").strip():
         llamado = _dobles(str(guion["llamado"]).strip())
         lineas += ["", f"llamado: {llamado}  # el cierre del texto de la publicación"]
@@ -1927,9 +2198,33 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
             "",
             "metadatos:",
             f"  titulo: {_dobles(m['titulo'])}",
-            f"  descripcion: {_dobles(m['descripcion']).replace(chr(10), chr(92) + 'n')}",
+            f"  descripcion: {_dobles(m['descripcion'])}",
         ]
         lineas.append(f"  hashtags: [{', '.join(_dobles(h) for h in m.get('hashtags') or [])}]")
+
+    # Lo que el guion declara para la portada, la música y las historias tiene que volver a leerse:
+    # elegir un gancho o pedir un dibujo reescribe el archivo entero con este escritor.
+    def bloque_fiel(nombre: str, datos: dict[str, Any]) -> None:
+        lineas.extend(["", f"{nombre}:"])
+        for clave, valor in datos.items():
+            if valor is None or valor == "":
+                continue
+            if isinstance(valor, dict):
+                lineas.append(f"  {clave}:")
+                for sub, subvalor in valor.items():
+                    if subvalor is None or subvalor == "":
+                        continue
+                    lineas.append(f"    {sub}: {_dobles(str(subvalor))}")
+            elif isinstance(valor, bool):
+                lineas.append(f"  {clave}: {'true' if valor else 'false'}")
+            elif isinstance(valor, (int, float)):
+                lineas.append(f"  {clave}: {valor}")
+            else:
+                lineas.append(f"  {clave}: {_dobles(str(valor))}")
+
+    for nombre in ("musica", "portada", "historias"):
+        if guion.get(nombre):
+            bloque_fiel(nombre, guion[nombre])
     return "\n".join(lineas) + "\n"
 
 

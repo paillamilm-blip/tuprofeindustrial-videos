@@ -223,7 +223,7 @@ class CrearVideoComponeTest(unittest.TestCase):
             ):
                 render.crear_clip_gancho(g, salida=Path(carpeta) / "g" / "gancho.mp4")
         self.assertTrue(sim.temas[0].gramatica.panel)
-        self.assertEqual(sim.temas[0].layout.banda_panel, 1.6)
+        self.assertEqual(sim.temas[0].layout.banda_panel, 1.9)  # la que declara consola_pasos
         self.assertEqual(sim.voces[1:3], ("es-CL-LorenzoNeural", "+7%"))
         self.assertTrue(sim.didacticas[0][1]["activo"])
 

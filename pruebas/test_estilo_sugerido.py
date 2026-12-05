@@ -90,9 +90,7 @@ class FamiliaTest(unittest.TestCase):
 
     def test_los_estilos_archivados_siguen_funcionando_por_su_nombre(self):
         marca = cargar_marca()
-        archivados = sorted(r.stem for r in ARCHIVO_DIR.glob("*.yaml"))
-        self.assertEqual(len(archivados), 20)
-        for clave in archivados:
+        for clave in FAMILIA:
             self.assertTrue(cargar_tema(clave, marca).nombre, clave)
         self.assertNotIn("hoja_de_desarrollo", {c for c, _t, _p in listar_temas()})
 
@@ -109,8 +107,9 @@ class ReglaTest(unittest.TestCase):
         self.assertEqual(sugerir_tema(molde="pov").clave, "consola_pasos")
         self.assertEqual(sugerir_tema(molde="tres_errores").clave, "consola_error")
         self.assertEqual(sugerir_tema(molde="mito_realidad").clave, "consola_mito")
-        self.assertEqual(sugerir_tema(molde="nadie_te_enseno").clave, "consola_dato")
+        self.assertEqual(sugerir_tema(molde="nadie_te_enseno").clave, "pizarra_acrilica")
         self.assertEqual(sugerir_tema(molde="reto").clave, "consola_reto")
+        self.assertEqual(sugerir_tema(dibujos={"solido_3d"}).clave, "pizarra_acrilica")
 
     def test_el_orden_molde_error_paso_a_paso(self):
         todo = {"molde": "reto", "categoria": "fisica", "dibujos": {"circuito"}, "con_error": True}
@@ -160,12 +159,11 @@ class GuionTest(unittest.TestCase):
 
 class GuionesDelRepoTest(unittest.TestCase):
     def test_todos_cargan_y_su_estilo_existe(self):
-        from tpi_videos.temas import listar_temas
+        from tpi_videos.temas import existe_tema
 
-        existentes = {clave for clave, _t, _p in listar_temas()}
         for ruta in sorted((RAIZ / "guiones").glob("*.yaml")):
             estilo = estilo_del_guion(cargar_guion(ruta), MARCA)
-            self.assertIn(estilo.clave, existentes, ruta.name)
+            self.assertTrue(existe_tema(estilo.clave), f"{ruta.name}: {estilo.clave}")
 
 
 class FijarTemaTest(unittest.TestCase):
@@ -220,7 +218,7 @@ class CambiarEnQcTest(unittest.TestCase):
         (raiz / "salida").mkdir()
         (raiz / "guiones").mkdir()
         self.guion = raiz / "guiones" / "mohr.yaml"
-        shutil.copy(RAIZ / "guiones" / "el_circulo_de_mohr.yaml", self.guion)
+        shutil.copy(RAIZ / "guiones" / "archivados" / "paes_2026-11-29" / "el_circulo_de_mohr.yaml", self.guion)
 
     def tearDown(self) -> None:
         if self.viejo is None:

@@ -1,0 +1,64 @@
+titulo: |-
+  ¿Sabías que...?
+  El Mito del Recorrido
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: pizarra_acrilica
+rotulo: DATO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+portada:
+  estilo: morado
+  alerta: "¿SABÍAS QUE...?"
+  pregunta: "f(x) = (x − 2)² + 3"
+  pie: "NO TIENE NEGATIVOS"
+
+gancho:
+  texto: "¿Sabías que esta función prohíbe infinitos números?"
+  voz: "¿Sabías que una función sin raíz ni fracción igual puede prohibir infinitos resultados?"
+  tex: 'f(x) = (x - 2)^2 + 3'
+  visual:
+    tipo: grafico_funcion
+    funcion: "(x - 2)**2 + 3"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-1.0, 5.0]
+    marcar: [2.0]
+
+enunciado:
+  texto: "Mira en el plano dónde rebota la curva:"
+  voz: "En segundos ves dónde rebota esta parábola y nunca baja más."
+  destacar:
+    - "nunca baja más"
+
+pasos:
+  - nota: "1. El punto baja hasta V(2; 3) y sube"
+    tex: '(x - 2)^2 \geq 0 \implies y \geq 3'
+    voz: "Como el cuadrado es cero o positivo, la curva toca su piso en el vértice de altura tres y vuelve a subir."
+    destacar:
+      - 'y \geq 3'
+    visual:
+      tipo: grafico_funcion
+      funcion: "(x - 2)**2 + 3"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-1.0, 5.0]
+      marcar: [2.0]
+      movimiento: tangente
+      desde: -0.5
+      hasta: 4.5
+
+resultado:
+  tex: '\operatorname{Rec}(f) = [3, +\infty['
+  voz: "Por eso su recorrido parte en tres cerrado hasta el infinito."
+  destello: true
+
+reto:
+  texto: "¿Cuál es el recorrido de g(x) = −(x − 1)² + 4?"
+  voz: "Haz la prueba: ¿cuál es el recorrido de menos equis menos uno al cuadrado más cuatro? Te leo."

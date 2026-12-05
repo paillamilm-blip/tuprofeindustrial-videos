@@ -121,6 +121,26 @@ def _fuente_de_marcas(modo: str, bloque: dict[str, Any], whisper_ok: bool) -> st
     return "voz" if bloque.get("palabras") else "estimado"
 
 
+def _marcas_cubren_guion(guion: list[str], reconocidas: list[tuple[str, float, float]]) -> bool:
+    if not guion or not reconocidas:
+        return False
+    a = [_normalizar(p) for p in guion]
+    b = [_normalizar(p) for p, _, _ in reconocidas]
+    iguales = [False] * len(guion)
+    for tipo, i1, i2, _, _ in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
+        if tipo == "equal":
+            iguales[i1:i2] = [True] * (i2 - i1)
+        elif tipo == "delete" and (i2 - i1 > 1 or i1 == 0 or i2 == len(guion)):
+            return False
+    inicio = 0
+    for i, palabra in enumerate(guion, 1):
+        if re.search(r'[.!?]["»”]*$', palabra) or i == len(guion):
+            if sum(iguales[inicio:i]) / (i - inicio) < 0.5:
+                return False
+            inicio = i
+    return True
+
+
 def palabras_de_bloques(
     bloques: list[dict[str, Any]], modo: str = "auto", modelo: str = "base"
 ) -> tuple[list[Palabra], set[str]]:
@@ -138,9 +158,18 @@ def palabras_de_bloques(
         if fuente == "voz":
             reconocidas = [(p["texto"], p["inicio"], p["fin"]) for p in bloque["palabras"]]
         elif fuente == "whisper":
-            reconocidas = whisper_sync.transcribir(
-                Path(bloque["audio"]), modelo=modelo, prompt=bloque["texto"]
-            )
+            audio = Path(bloque["audio"])
+            reconocidas = whisper_sync.transcribir(audio, modelo=modelo, prompt=bloque["texto"])
+            if not _marcas_cubren_guion(guion, reconocidas):
+                reconocidas = whisper_sync.transcribir(
+                    audio, modelo=modelo,
+                    cache=audio.with_name(f"{audio.name}.whisper-{modelo}-sin-prompt.json"),
+                )
+            if not _marcas_cubren_guion(guion, reconocidas):
+                raise ErrorMotor(
+                    f"Whisper omitió parte del guion de «{audio.name}»; no puedo sincronizarlo con seguridad.",
+                    ayuda="Revisa la voz y sus marcas. Usa --sincronizar estimado solo si aceptas tiempos aproximados.",
+                )
         else:
             reconocidas = []
         fuentes.add(fuente)
@@ -343,4 +372,21 @@ def escribir_srt(palabras: list[Palabra], ruta: Path, max_linea: int = 42) -> Pa
             fin = min(fin, bloques[i][0])  # sin superposición con la siguiente
         salida.append(f"{i}\n{_tiempo_srt(ini)} --> {_tiempo_srt(fin)}\n{texto}\n")
     ruta.write_text("\n".join(salida), encoding="utf-8")
+    return ruta
+
+
+def desplazar_srt(ruta: Path, segundos: float) -> Path:
+    """Corre todos los tiempos del .srt (cuando el video gana el cuadro de portada al inicio)."""
+    if not segundos:
+        return ruta
+    patron = re.compile(r"(\d{2}):(\d{2}):(\d{2}),(\d{3})")
+
+    def correr(m: re.Match[str]) -> str:
+        h, mi, s, ms = (int(g) for g in m.groups())
+        total = h * 3600 + mi * 60 + s + ms / 1000 + segundos
+        h, resto = divmod(max(total, 0.0), 3600)
+        mi, resto = divmod(resto, 60)
+        return f"{int(h):02d}:{int(mi):02d}:{int(resto):02d},{int((resto % 1) * 1000):03d}"
+
+    ruta.write_text(patron.sub(correr, ruta.read_text(encoding="utf-8")), encoding="utf-8")
     return ruta

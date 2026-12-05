@@ -40,6 +40,7 @@ from manim import (
     UP,
     UR,
     Animation,
+    Arrow,
     Circumscribe,
     Create,
     Dot,
@@ -54,6 +55,8 @@ from manim import (
     MovingCameraScene,
     Polygon,
     Rotate,
+    Paragraph,
+    Rectangle,
     RoundedRectangle,
     SurroundingRectangle,
     Transform,
@@ -66,18 +69,29 @@ from manim import (
     config,
     rate_functions,
 )
+from manim.animation.transform import FadeTransformPieces
+
+# Parche de seguridad para Manim en Python 3.10+: zip(..., strict=True) en FadeTransformPieces
+# falla si la fórmula fuente y destino tienen cantidad distinta de glifos o partes hijas.
+def _safe_ghost_to(self, source, target):
+    for sm0, sm1 in zip(source.get_family(), target.get_family()):
+        super(FadeTransformPieces, self).ghost_to(sm0, sm1)
+
+FadeTransformPieces.ghost_to = _safe_ghost_to
+
 from manim_voiceover import VoiceoverScene
 from manim_voiceover.helper import remove_bookmarks
 
 from . import componentes as c
 from . import dibujos as d
 from .config import Marca
-from .continuidad import campos_del_visual, emparejar, sigue
+from .continuidad import cambia_de_tipo, campos_del_visual, emparejar, repartir_salida, sigue
 from .errores import ErrorMotor
-from .guion import Bloque, Guion
+from .guion import SEGUNDOS_CUENTA_ATRAS, SEGUNDOS_ZOOM, Bloque, Guion, Reto
 from .pausas import sin_pausas
 from .rodaje import rodaje_de_guion
-from .revision import PISO_LECTURA, espera_de_lectura
+from .revision import PISO_LECTURA, espera_de_lectura, piso_adaptativo
+from .temas import BANDA_PANEL_POR_DEFECTO
 from .voces import RESOLUCION, crear_servicio, precargar_voz
 
 
@@ -89,16 +103,22 @@ def dibuja_el_sticker(elegido: str | None, de_la_marca: bool, tema_emojis: bool)
 # Cuánto acerca la cámara en cada paso y en el resultado (multiplica lo ya acercado).
 # "base" es el encuadre al que vuelve antes de cada golpe: sin ese aire, el golpe no se nota.
 ESCALAS: dict[str, dict[str, float]] = {
-    "suave": {"paso": 0.97, "resultado": 0.94, "minima": 0.86, "base": 0.97},
-    "fuerte": {"paso": 0.93, "resultado": 0.90, "minima": 0.78, "base": 0.93},
+    "suave": {"paso": 0.88, "resultado": 0.78, "minima": 0.62, "base": 0.92},
+    "fuerte": {"paso": 0.80, "resultado": 0.68, "minima": 0.50, "base": 0.86},
 }
+
+# La salida del bloque anterior se apura dentro del mismo play de la entrada: si el dibujo viejo y el
+# nuevo se desvanecen a la vez, el cuadro queda con dos ejes y dos títulos pisándose. Es la fracción
+# del run_time en la que la salida ya terminó; no roba cuadros a la voz, solo reacomoda el fundido.
+SALIDA_ADELANTADA = 0.4
 
 
 HOLGURA_ANCHO = 0.12  # aire entre lo dibujado y el borde del cuadro cuando la cámara se acerca
 
+
 # El golpe: la cámara entra rápido, se pasa un poco del encuadre quieto y vuelve a él.
 # El margen es lo que entra de más que el borde seguro: dura un instante, no se queda.
-GOLPE = {"suave": 0.02, "fuerte": 0.045}
+GOLPE = {"suave": 0.035, "fuerte": 0.06}
 SOBREPASO_MAX = 6.0  # más que esto y el golpe deja de parecer una cámara y parece un error
 
 # El primer plano de un término. El aire es el fondo que queda alrededor de lo destacado; la mínima
@@ -308,6 +328,51 @@ def escala_del_resultado(actual: float, modo: str) -> float:
 def escala_base(modo: str) -> float:
     """El encuadre del que sale cada golpe: al volver a él, la cámara se toma aire para entrar."""
     return ESCALAS.get(modo, ESCALAS["suave"])["base"]
+
+
+# Cuánto agranda la lupa como mucho. Con 1,34 el trazo se nota más grueso sin despegarse del papel.
+ZOOM_MAX = 1.34
+
+
+def escala_de_zoom(centro: float, alto: float, piso: float, techo: float, maximo: float = ZOOM_MAX) -> float:
+    """Cuánto se puede agrandar un dibujo sobre su centro sin salirse de la banda de lectura.
+
+    La banda va de ``piso`` (el ``piso_de_lectura`` del tema: ahí empiezan los subtítulos) a ``techo``.
+    Si el dibujo ya la llena, devuelve ``1.0``: la lupa no se paga con letras cortadas ni invadiendo el
+    subtítulo, que es exactamente lo que Lección 42 le prohibió a la cámara.
+    """
+    if alto <= 0:
+        return 1.0
+    libre = min(techo - centro, centro - piso) * 2.0
+    return max(1.0, min(maximo, libre / alto))
+
+
+# Qué fracción de la mitad del barrido se gasta entrando y saliendo; el resto se sostiene en el detalle.
+LUPA_FLOTA = 0.7
+
+
+def escala_de_lupa(segundos: float, escala_max: float) -> float:
+    """Dónde está la lupa en el segundo ``segundos`` del barrido de ``SEGUNDOS_ZOOM``.
+
+    Entra, se sostiene sobre el detalle y sale sola: el dibujo vuelve a su escala exacta, así el paso
+    siguiente puede heredarlo sin salto (Lección 42: el cuadro no se queda acercado).
+    """
+    if segundos <= 0 or segundos >= SEGUNDOS_ZOOM or escala_max <= 1.0:
+        return 1.0
+    mitad = SEGUNDOS_ZOOM / 2
+    tramo = min(segundos, SEGUNDOS_ZOOM - segundos) / (mitad * LUPA_FLOTA)
+    return 1.0 + (escala_max - 1.0) * rate_functions.smooth(min(1.0, tramo))
+
+
+def _lupa_de(foco: Mobject | None, factor: float, duracion: float) -> list[Animation]:
+    """Un tramo de la lupa sobre el dibujo del paso.
+
+    Se agranda el grupo sobre su propio centro: ``camera.frame`` no se toca, y por eso los subtítulos,
+    el rótulo y el panel quedan quietos sin tener que pegarlos a nada.
+    """
+    if foco is None or abs(factor - 1.0) <= 1e-4 or duracion <= 0:
+        return []
+    return [foco.animate.scale(factor, about_point=foco.get_center()).build()]
 
 
 def pico_del_golpe(paisaje: Paisaje, ancho_cuadro: float, modo: str) -> float:
@@ -562,6 +627,58 @@ def olvida_en_ancla(pila: list[Linea], ultima: Any) -> list[Linea]:
     return [linea for linea in pila if linea.eq is not ultima]
 
 
+def ancla_del_enunciado(pasos: Any, gancho: Any) -> Any:
+    """El objeto visual que ancla la intro: el primer dibujo del desarrollo, o el de la promesa.
+
+    Es el cuerpo que se va a estudiar (un sólido 3D, un circuito, un gráfico), no la matemática:
+    aparece junto al enunciado, antes de los datos y los pasos. Si el ejercicio no tiene ningún
+    dibujo no se inventa un ancla: el enunciado queda solo con su texto, como siempre.
+    """
+    for paso in pasos:
+        visual = getattr(paso, "visual", None)
+        if visual is not None:
+            return visual
+    return getattr(gancho, "visual", None)
+
+
+def ancla_en_arranque(dibujo) -> None:
+    """La miniatura del panel se ve terminada; el ancla de la intro se ve planteada.
+
+    ``dibujar_visual`` deja la pose final a propósito, así la tarjeta del panel muestra el resultado.
+    En el enunciado eso es un spoiler: una carrera aparecería con las dos bolas abajo y el veredicto
+    escrito antes de que alguien la corra. Los dibujos con reloj vuelven al instante cero; los que no lo
+    tienen (un gráfico de barras, un sólido con su área) traen su propio ``arranque``, que es lo único que
+    sabe qué parte es la respuesta. Un circuito no tiene nada que esconder: ``arranque`` es None y no se mueve.
+    """
+    if dibujo.arranque is not None:
+        dibujo.arranque()
+    reloj_plantado = dibujo.vivo is not None and dibujo.fisico
+    if reloj_plantado:
+        dibujo.vivo(0.0)
+    if dibujo.arranque is not None or reloj_plantado:
+        # El recorrido del ancla no corrió. Si ``pose_final`` se queda en 1.0, el primer paso —que toma el
+        # dibujo del enunciado como anterior— cree que la física ya está hecha: la planta y nunca la anima.
+        dibujo.pose_final = 0.0
+
+
+def hereda_el_recorrido(previo, dibujo) -> bool:
+    """El dibujo nuevo es el mismo que sigue en pantalla y su física ya recorrió: no se vuelve a correr.
+
+    Repetir el recorrido haría volver la bola al suelo o vaciar los cubos en cada paso. El ancla de la intro
+    es la excepción: llega planteada (``pose_final`` 0.0), así que el paso 1 no hereda nada —cae la bola
+    recién ahí, con la voz del paso. Un 0,6 es una voz cortada a mitad: se sigue desde ese instante. Un
+    cuerpo 3D sí se mueve aunque haya terminado: va a su vista nueva.
+    """
+    return (
+        dibujo.vivo is not None
+        and bool(dibujo.duracion)
+        and dibujo.vista_final is None
+        and previo is not None
+        and previo.vivo is not None
+        and previo.pose_final > 0.0
+    )
+
+
 def gramatica_de(tema, n_pasos: int) -> tuple[VGroup | None, VGroup | None]:
     g = tema.gramatica
     if not c.gramatica_activa(tema) or not n_pasos:
@@ -575,7 +692,7 @@ def gramatica_de(tema, n_pasos: int) -> tuple[VGroup | None, VGroup | None]:
         panel = (
             c.panel_persistente(
                 n_pasos, [], paleta, c.ancho_util_de(tema), tema.colores.panel, tema.colores.borde,
-                alto_max=tema.layout.banda_panel or 1.6,
+                alto_max=tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO,
             )
             if g.panel else None
         )
@@ -600,6 +717,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # Cuántos segundos esperó el piso de lectura en total: lo que el panel perdona de la promesa.
         self.silencio_de_lectura = 0.0
         self._dibujo_listo_en: float | None = None  # cuándo quedó completo el dibujo del paso en curso
+        # La lupa de ``zoom_continuo``: el grupo del dibujo, hasta dónde llega, dónde está y cuánto va.
+        self._lupa_foco: Mobject | None = None
+        self._lupa_max = 1.0
+        self._lupa_k = 1.0
+        self._lupa_t = 0.0
         self._titulo_oculto = False  # las dos mitades apagan el título mientras la cámara está en un casillero
         self._pendientes: list[Animation] = []  # transiciones para el próximo bloque de voz
         self._total_bloques = len(guion.textos_de_voz(marca.cierre.voz))
@@ -667,20 +789,25 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             }
         )
 
-    def _da_lectura(self, tracker: Any, completa_desde: float, sale_a: float | None = None) -> None:
+    def _da_lectura(
+        self, tracker: Any, completa_desde: float, sale_a: float | None = None, tex: str | None = None
+    ) -> None:
         """Estira el bloque hasta que la fórmula lleve su piso de segundos completa y a la vista.
 
         El reloj llega hasta el fin del audio, no hasta el último movimiento: los énfasis dibujados
         sobre la fórmula ya escrita y los segundos que la voz todavía tarda en terminarse también
-        son lectura. Esperar de más congelaba el cuadro encima de la narración. Con el piso en 0 el
-        video sale exactamente como salía antes, que es lo que muestra el «cambiar» cuando se baja.
+        son lectura. El piso adaptativo permite que las fórmulas simples no frenen el video y las
+        complejas tengan su tiempo de asimilación.
         """
         fin = tracker.start_t + tracker.duration
         if sale_a is not None:
             fin = min(fin, sale_a)
+        piso = piso_adaptativo(tex, self.op.piso_lectura)
         espera = espera_de_lectura(
-            self.op.piso_lectura, completa_desde=completa_desde, fin_de_bloque=max(fin, self.renderer.time)
+            piso, completa_desde=completa_desde, fin_de_bloque=max(fin, self.renderer.time)
         )
+        # Tope de silencio por bloque: nunca más de 1,2 s de pausa muda para no congelar el ritmo
+        espera = min(1.2, espera)
         if espera > 1 / config.frame_rate:
             self.silencio_de_lectura += espera
             self.wait(espera)
@@ -701,9 +828,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
         El deslizamiento dura lo mismo que duraba la pausa, así la cadena de tiempos de la voz queda
         intacta; solo cuesta el redondeo al cuadro siguiente (un frame por pausa). Con la cámara en
-        «quieta» no hay cuadro que mover y se espera como siempre.
+        «quieta» no hay cuadro que mover y se espera como siempre. Con ``zoom_continuo`` la pausa se va
+        en la lupa sobre el dibujo del paso, que manda sobre la deriva y tampoco agrega silencio.
         """
         if stop_condition is None and frozen_frame is None and duration >= PAUSA_MINIMA_DERIVA:
+            lupa = self._lupa_espera(duration)
+            if lupa:
+                self.play(*lupa, run_time=self.validate_run_time(duration, self.wait, "duration"))
+                return
             desliza = self._mover_camara(
                 self._camara_escala, self._deriva_base_x, self._deriva_base_y, duration, pausa=True
             )
@@ -726,6 +858,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         return tracker.duration * idx / max(len(texto), 1)
 
     def _con_pendientes(self, *animaciones: Animation, run_time: float) -> None:
+        saliendo = [a for a in self._pendientes if isinstance(a, FadeOut)]
+        for a in saliendo:
+            a.set_rate_func(lambda t: rate_functions.smooth(min(1.0, t / SALIDA_ADELANTADA)))
         todas = [*self._pendientes, *animaciones]
         self._pendientes = []
         if todas:
@@ -884,17 +1019,21 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         return animaciones
 
     def _acercar_al_paso(self, eq: Mobject) -> list[Animation]:
-        escala = escala_del_paso(self._camara_escala, self.modo_camara)
-        pico = pico_del_golpe(self.paisaje, self.ancho_cuadro, self.modo_camara)
+        # L40: la escena permanece estable; los movimientos viven sutilmente en los componentes (solo "fuerte" acerca la escena)
+        if self.modo_camara in ("quieta", "suave"):
+            return []
+        con_dibujo = self.guion.gancho.visual is not None or any(p.visual is not None for p in self.guion.pasos)
+        if con_dibujo:
+            escala = max(0.95, self._camara_escala * 0.99)
+            centro_y = float(np.clip(eq.get_center()[1] * 0.25, -0.2, 0.8))
+            return self._animaciones_camara(centro_y, escala, run_time=0.45)
+        escala = max(0.86, escala_del_paso(self._camara_escala, self.modo_camara))
+        pico = max(0.86, pico_del_golpe(self.paisaje, self.ancho_cuadro, self.modo_camara))
         return self._animaciones_camara(eq.get_center()[1] + 0.3, escala, run_time=0.45, pico=pico)
 
     def _toma_de_casillero(self, bulto: Mobject, aire: float = 0.25) -> list[Animation]:
-        """Inclina el cuadro hacia la mitad que está hablando (o hacia el dibujo de esa mitad).
-
-        Aquí el límite lo pone el casillero, no la hoja: la cámara entra hasta él y le queda papel
-        libre por arriba y por abajo, que es lo que le permite bajar del mito a la realidad.
-        """
-        if self.modo_camara == "quieta":
+        """Inclina el cuadro hacia la mitad que está hablando solo en modo fuerte; en quieta/suave la escena queda fija."""
+        if self.modo_camara in ("quieta", "suave"):
             return []
         s, centro_x, centro_y = encuadre_de_casillero(
             bulto.width,
@@ -906,17 +1045,23 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         )
         return self._mover_camara(s, centro_x, centro_y, 0.5)
 
-    def _primer_plano_de(self, marcos: Mobject) -> None:
-        """Entra al término recuadrado, lo sostiene y devuelve al paso: el respiro de la receta."""
+    def _primer_plano_de(self, marcos: Mobject, tiempo_sostener: float = 0.55) -> None:
+        """Entra al término recuadrado solo en modo fuerte; en quieta/suave resalta suavemente el componente."""
+        if self.modo_camara in ("quieta", "suave"):
+            self.play(
+                Indicate(marcos, color=self.col.acento, scale_factor=1.06, rate_func=rate_functions.there_and_back),
+                run_time=0.5,
+            )
+            return
         # Se anota el encuadre de reposo, no la posición del cuadro: con la cámara en mano la posición
         # real está corrida por el vaivén y devolver a ella sumaría deriva sobre deriva.
         antes = (self._camara_escala, self._deriva_base_x, self._deriva_base_y)
-        entra = self._primer_plano(marcos)
+        entra = self._primer_plano(marcos, run_time=0.38)
         if not entra:
             return
-        self.play(*entra, run_time=0.45)
-        self.wait(0.25)
-        self.play(*self._mover_camara(*antes, run_time=0.4), run_time=0.4)
+        self.play(*entra, run_time=0.38)
+        self.wait(tiempo_sostener)
+        self.play(*self._mover_camara(*antes, run_time=0.38), run_time=0.38)
 
     def _destello(self, caja: Mobject) -> list[Animation]:
         """La confirmación: un aro del recuadro que se expande y se apaga, y rayos cortos alrededor."""
@@ -953,6 +1098,122 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
     def _volver_al_plano(self) -> list[Animation]:
         return self._animaciones_camara(0.0, 1.0, run_time=0.45)
+
+    def _indicar_partes_del_dibujo(
+        self,
+        dibujo: d.Dibujo | None,
+        tr: Any,
+        texto_voz: str,
+        ya_indicadas: set[str] | None = None,
+        eq: Mobject | None = None,
+        paso: Any = None,
+    ) -> set[str]:
+        """Resalta sincronizadamente las partes del dibujo y el giro dinámico de desigualdades cuando la voz las menciona.
+
+        Universal para cualquier dibujo con ``dibujo.partes`` (triángulos, polígonos,
+        circuitos, gráficos, sólidos 3D...). Si la cámara no está quieta, acompaña con
+        un encuadre sutil hacia la pieza activa. Además, ejecuta el movimiento de giro 3D
+        cuando un paso invierte el signo de una desigualdad.
+        """
+        tiene_dibujo = dibujo is not None and bool(getattr(dibujo, "partes", None))
+        tiene_eq_giro = eq is not None and paso is not None
+        if not tiene_dibujo and not tiene_eq_giro:
+            return ya_indicadas or set()
+
+        indicadas = set(ya_indicadas or ())
+        candidatos: list[tuple[float, str, Mobject]] = []
+        mobs_usados: set[int] = set()
+
+        if tiene_dibujo:
+            claves = sorted(dibujo.partes.keys(), key=lambda k: (-len(k), k))
+            for clave in claves:
+                mob = dibujo.partes[clave]
+                if id(mob) in mobs_usados:
+                    continue
+                t = self.momento(tr, clave)
+                if t is not None and 0.0 <= t <= tr.duration:
+                    candidatos.append((t, clave, mob))
+                    mobs_usados.add(id(mob))
+
+        if tiene_eq_giro:
+            texto_eval = ((getattr(paso, "voz", None) or "") + " " + (getattr(paso, "nota", None) or "")).lower()
+            es_giro = any(k in texto_eval for k in ("invierte", "voltea", "inversión", "inversion", "trampa", "signo"))
+            if es_giro:
+                signo_piezas = []
+                for sym in (r"\leq", r"\geq", r"\le", r"\ge", "<", ">"):
+                    found = c.partes_por_tex(eq, sym)
+                    if found:
+                        signo_piezas = found
+                        break
+                if signo_piezas:
+                    t_giro = (
+                        self.momento(tr, "invierte")
+                        or self.momento(tr, "voltea")
+                        or self.momento(tr, "signo")
+                        or self.momento(tr, "desigualdad")
+                        or self.momento(tr, "trampa")
+                    )
+                    if t_giro is None:
+                        t_giro = tr.duration * 0.45
+                    if 0.0 <= t_giro <= tr.duration:
+                        candidatos.append((t_giro, "__giro_signo__", VGroup(*signo_piezas)))
+
+        if not candidatos:
+            return indicadas
+
+        candidatos.sort(key=lambda item: item[0])
+
+        eventos_filtrados: list[tuple[float, str, Mobject]] = []
+        ultimo_t = -1.0
+        for t, clave, mob in candidatos:
+            if t >= ultimo_t + 0.40:
+                eventos_filtrados.append((t, clave, mob))
+                ultimo_t = t
+
+        for t, clave, mob in eventos_filtrados:
+            momento_actual = self.renderer.time - tr.start_t
+            if t < momento_actual - 0.1:
+                continue
+
+            self.hasta(tr, t)
+            indicadas.add(clave)
+
+            if clave == "__giro_signo__":
+                duracion_giro = min(0.60, max(0.40, tr.duration - t))
+                self.play(
+                    Rotate(mob, angle=2 * PI, axis=UP),
+                    mob.animate.set_color(self.col.acento).scale(1.4),
+                    run_time=duracion_giro,
+                )
+                self.play(
+                    Flash(mob.get_center(), color=self.col.acento, line_length=0.25, num_lines=10, flash_radius=0.35),
+                    mob.animate.set_color(self.col.formulas).scale(1.0 / 1.4),
+                    run_time=0.35,
+                )
+                continue
+
+            # Si mob tiene un parche/caja de fondo como primer elemento, resaltamos el rótulo/contenido
+            # para no teñir de azul el parche de fondo.
+            target = mob
+            if isinstance(mob, (VGroup, Group)) and len(mob) >= 2:
+                if isinstance(mob[0], (Rectangle, RoundedRectangle)):
+                    target = mob[1]
+
+            duracion_resalte = min(0.55, max(0.32, tr.duration - t))
+            # L40: resalte sutil y suave exclusivamente sobre el componente, sin mover la cámara de la escena
+            animaciones: list[Animation] = [
+                Indicate(
+                    target,
+                    color=self.col.acento,
+                    scale_factor=1.08,
+                    rate_func=rate_functions.there_and_back,
+                    run_time=duracion_resalte,
+                )
+            ]
+
+            self.play(*animaciones, run_time=duracion_resalte)
+
+        return indicadas
 
     # --------------------------------------------------------------------------------------
     # Ayudas de estilo
@@ -1018,8 +1279,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self._pasos()
         self._resultado()
         if self.guion.verificacion:
+            self.wait(0.35)
             self._verificacion()
+        if self.guion.resumen:
+            self.wait(0.35)
+            self._resumen()
         if self.guion.reto:
+            self.wait(0.35)
             self._reto()
         self._cierre()
         self._guardar_linea_de_tiempo()
@@ -1038,7 +1304,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.add(objeto)
 
     def _colocar_panel_gramatica(self, panel: VGroup) -> VGroup:
-        banda = self.tema.layout.banda_panel or 1.6
+        banda = self.tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
         if panel.height > banda:
             panel.scale_to_fit_height(banda)
         panel.move_to([0, -self.alto_cuadro / 2 + 0.25 + panel.height / 2, 0])
@@ -1061,16 +1327,24 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
     def _cerrar_paso_gramatica(self, i: int, paso: Any) -> None:
         animaciones: list[Animation] = []
-        if self.panel_gram is not None:
+        nuevo: VGroup | None = None
+        if self.tema.gramatica.panel:
             if paso.tex and not paso.error:
                 self.cerrados_gram.append(paso.tex)
             nuevo = c.panel_persistente(
                 len(self.guion.pasos), self.cerrados_gram, self.tema.gramatica.paleta(self.col),
                 c.ancho_util_de(self.tema), self.col.panel, self.col.borde, completados=i,
-                alto_max=self.tema.layout.banda_panel or 1.6,
+                alto_max=self.tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO,
             )
-            self._colocar_panel_gramatica(nuevo)
-            animaciones.append(Transform(self.panel_gram, nuevo))
+            if nuevo is not None:
+                self._colocar_panel_gramatica(nuevo)
+                if self.panel_gram is None:
+                    # Primera fórmula cerrada: el panel nace ahora, no en el gancho vacío.
+                    self.panel_gram = nuevo
+                    self._fijar_gramatica(nuevo)
+                    animaciones.append(FadeIn(nuevo))
+                else:
+                    animaciones.append(Transform(self.panel_gram, nuevo))
         if self.tabs_gram is not None and self.tema.gramatica.micro:
             animacion = c.micro_movimiento("tick", self.tabs_gram[i - 1])
             marca = animacion.mobject.set_z_index(31)
@@ -1078,7 +1352,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             animaciones.append(animacion)
         if animaciones:
             self.play(*animaciones, run_time=0.3)
-        if self.panel_gram is not None:
+        if nuevo is not None and nuevo is not self.panel_gram:
             # Transform conserva los tipos de origen: el panel vacío deja puntos en vez de MathTex.
             self.panel_gram.remove(*list(self.panel_gram))
             self.panel_gram.add(*nuevo)
@@ -1099,8 +1373,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # Group, no VGroup: el logo es una imagen y un VGroup solo admite trazos.
         izquierda = Group(icono, nombre).arrange(RIGHT, buff=0.16)
         izquierda.move_to([0, c.Y_CABECERA, 0]).to_edge(LEFT, buff=0.6)
-        # El rótulo del tema («DATO», «MITO»…) dice qué tipo de video es; sin rótulo, la materia.
-        rotulo = str(getattr(self.tema, "rotulo", "") or "").strip()
+        # El rótulo del guion o tema («GEOMETRÍA», «DATO», «MITO»…) dice qué tipo de video es; sin rótulo, la materia.
+        rotulo = str(getattr(self.guion, "rotulo", "") or getattr(self.tema, "rotulo", "") or "").strip()
         materia = c.chip(rotulo or self.guion.etiqueta_materia, self.color_materia)
         materia.move_to([0, c.Y_CABECERA, 0]).to_edge(RIGHT, buff=0.6)
         return Group(izquierda, materia)
@@ -1123,6 +1397,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         )
         emoji = None if g.visual is not None else self._emoji(g.emoji, 1.7 * k)
         formula = c.ecuacion(g.tex, c.TAM_ECUACION, self.col.formulas).set_z_index(1) if g.tex else None
+        if p.width > c.ANCHO_UTIL - 0.3:
+            p.scale_to_fit_width(c.ANCHO_UTIL - 0.3)
+        if formula is not None and formula.width > c.ANCHO_UTIL - 0.4:
+            formula.scale_to_fit_width(c.ANCHO_UTIL - 0.4)
         suelto = emoji is None and formula is None
         y = Y_GANCHO_LLENO if lleno else c.CENTRO_ZONA + (0.9 if suelto else 0.6)
         if suelto:
@@ -1175,13 +1453,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     self.play(Indicate(letras, color=self.col.acento, scale_factor=1.18), run_time=0.5)
             if g.visual is not None and alto_dibujo > 0:
                 dibujo = self._trazar_dibujo(g, centro_dibujo, alto_dibujo, tr, mover_camara=False)
+                if dibujo is not None:
+                    self._indicar_partes_del_dibujo(dibujo, tr, g.voz_final)
                 # El gancho no sostiene su dibujo (se va con la pregunta): que su «listo» no lo herede
                 # el primer paso, que esperaría en silencio por un dibujo que ya no está.
                 self._dibujo_listo_en = None
+                self._soltar_lupa()  # y tampoco la lupa: se iría con la pregunta a mitad de barrido
             if emoji is not None and self._restante(tr) > 1.0:
                 self.play(Wiggle(emoji, scale_value=1.08, rotation_angle=0.05 * TAU), run_time=0.8)
             if formula is not None:
-                self._da_lectura(tr, completa_desde)
+                self._da_lectura(tr, completa_desde, tex=self.guion.gancho.tex)
         salen = [m for m in (p, emoji, formula) if m is not None]
         if dibujo is not None:
             salen.append(dibujo.mobs)
@@ -1198,6 +1479,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             max_lineas=2,
             mayus=self.mayus,
         )
+        if self.titulo.width > c.ANCHO_UTIL - 0.4:
+            self.titulo.scale_to_fit_width(c.ANCHO_UTIL - 0.4)
         if self.titulo.height > 0.95:
             self.titulo.scale_to_fit_height(0.95)
         self.titulo.move_to([0, c.Y_TITULO, 0])
@@ -1214,35 +1497,132 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             color_destacado=self.col.acento,
         )
         contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde)
-        if tarjeta.height > c.ALTO_ZONA - 0.4:
-            tarjeta.scale_to_fit_height(c.ALTO_ZONA - 0.4)
-        tarjeta.move_to([0, c.CENTRO_ZONA + 0.5, 0])
+        # Ancla visual de la intro: el objeto del ejercicio (sólido 3D, circuito, gráfico…) aparece
+        # junto al enunciado, antes de la matemática. Si no hay dibujo, el texto usa toda la zona.
+        ancla = ancla_del_enunciado(self.guion.pasos, self.guion.gancho)
+        ancla_mobs = None
+        if ancla is not None:
+            (centro_t, alto_t), (centro_a, alto_a) = c.reparto_de_intro(
+                y_superior=c.Y_ZONA_SUPERIOR, y_inferior=c.Y_ZONA_INFERIOR,
+                con_ancla=True, aire=c.AIRE_DIBUJO,
+            )
+            margen_v = 0.35
+            if contenido.height > alto_t - 2 * margen_v:
+                contenido.scale_to_fit_height(alto_t - 2 * margen_v)
+            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.4, alto_fijo=alto_t)
+            tarjeta.move_to([0, centro_t, 0])
+            hoja = self.tema.marco == "hoja"
+            papel = self.tema.hoja.color if hoja else self.col.panel
+            dibujo = d.dibujar_visual(ancla, self.col, c.ANCHO_UTIL, alto_a, papel)
+            ancla_en_arranque(dibujo)
+            dibujo.place(0, centro_a)
+            c.ajustar_a_zona(dibujo.mobs, alto=alto_a, ancho=c.ANCHO_UTIL, centro_y=centro_a)
+            ancla_mobs = dibujo.mobs
+            if not hoja:
+                caja = (
+                    RoundedRectangle(corner_radius=0.28, width=c.ANCHO_UTIL, height=alto_a)
+                    .set_fill(papel, 0.94)
+                    .set_stroke(self.col.borde, 2.5)
+                    .set_z_index(c.CAPA_CAJA)
+                    .move_to([0, centro_a, 0])
+                )
+                ancla_mobs.add_to_back(caja)
+        else:
+            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde)
+            if tarjeta.height > c.ALTO_ZONA - 0.4:
+                tarjeta.scale_to_fit_height(c.ALTO_ZONA - 0.4)
+            tarjeta.move_to([0, c.CENTRO_ZONA + 0.5, 0])
         subrayados = VGroup()
 
         with self.hablar(e.voz_final, "enunciado") as tr:
-            self._con_pendientes(
+            entrada = [
                 self._aparecer_titulo(self.titulo, shift=DOWN * 0.15),
                 FadeIn(tarjeta[0], scale=0.97),
                 FadeIn(etiqueta),
-                run_time=0.5,
-            )
+            ]
+            if ancla_mobs is not None:
+                entrada.append(FadeIn(ancla_mobs, scale=0.97))
+            self._con_pendientes(*entrada, run_time=0.5)
             self.play(
                 LaggedStart(*[FadeIn(linea, shift=RIGHT * 0.12) for linea in cuerpo], lag_ratio=0.25),
                 run_time=min(1.6, 0.3 * len(cuerpo) + 0.4),
             )
-            eventos = sorted((t, frase) for frase in e.destacar if (t := self.momento(tr, frase)) is not None)
-            for t, frase in eventos:
-                letras = c.frase_en_parrafo(cuerpo, frase)
-                if not len(letras):
+            eventos_texto = [
+                (t, "texto", frase, c.frase_en_parrafo(cuerpo, frase), None)
+                for frase in e.destacar
+                if (t := self.momento(tr, frase)) is not None
+            ]
+            eventos_dibujo = []
+            if ancla is not None and dibujo is not None and getattr(dibujo, "partes", None):
+                mobs_usados = set()
+                claves = sorted(dibujo.partes.keys(), key=lambda k: (-len(k), k))
+                for clave in claves:
+                    mob = dibujo.partes[clave]
+                    if id(mob) in mobs_usados:
+                        continue
+                    t = self.momento(tr, clave)
+                    if t is not None and 0.0 <= t <= tr.duration:
+                        eventos_dibujo.append((t, "dibujo", clave, None, mob))
+                        mobs_usados.add(id(mob))
+
+            todos = sorted(
+                [ev for ev in eventos_texto if len(ev[3])] + eventos_dibujo,
+                key=lambda x: x[0],
+            )
+            agrupados: list[list] = []
+            for ev in todos:
+                if agrupados and abs(ev[0] - agrupados[-1][0][0]) < 0.35:
+                    agrupados[-1].append(ev)
+                else:
+                    agrupados.append([ev])
+
+            for grupo in agrupados:
+                t_grupo = min(ev[0] for ev in grupo)
+                momento_actual = self.renderer.time - tr.start_t
+                if t_grupo < momento_actual - 0.1:
                     continue
-                self.hasta(tr, t)
-                lineas = VGroup(*[c.subrayado(m, self.col.acento, 5, 0.08) for m in letras])
-                subrayados.add(lineas)
-                self.play(
-                    Create(lineas), Indicate(letras, color=self.col.acento, scale_factor=1.06), run_time=0.45
-                )
-        self._pendientes.append(FadeOut(VGroup(tarjeta, subrayados), shift=UP * 0.3))
+                self.hasta(tr, t_grupo)
+
+                anim_grupo: list[Animation] = []
+                for _, tipo, frase, letras, mob in grupo:
+                    if tipo == "texto" and letras is not None:
+                        lineas = VGroup(*[c.subrayado(m, self.col.acento, 5, 0.08) for m in letras])
+                        subrayados.add(lineas)
+                        anim_grupo.extend([Create(lineas), Indicate(letras, color=self.col.acento, scale_factor=1.06)])
+                    elif tipo == "dibujo" and mob is not None:
+                        target = mob
+                        if isinstance(mob, (VGroup, Group)) and len(mob) >= 2:
+                            if isinstance(mob[0], (Rectangle, RoundedRectangle)):
+                                target = mob[1]
+                        anim_grupo.append(Indicate(target, color=self.col.acento, scale_factor=1.22))
+                        if self.modo_camara != "quieta":
+                            anim_grupo.extend(
+                                self._animaciones_camara(
+                                    float(target.get_center()[1]),
+                                    max(escala_base(self.modo_camara), self._camara_escala * 0.94),
+                                    run_time=0.45,
+                                    objetivo_x=float(target.get_center()[0]) * 0.35,
+                                )
+                            )
+
+                if anim_grupo:
+                    self.play(*anim_grupo, run_time=0.45)
+        salida = VGroup(tarjeta, subrayados)
+        primer_paso_visual = getattr(self.guion.pasos[0], "visual", None) if self.guion.pasos else None
+        pasa_a_pasos = (
+            ancla is not None
+            and not self.guion.datos
+            and primer_paso_visual is not None
+            and sigue(campos_del_visual(ancla), campos_del_visual(primer_paso_visual))
+        )
+        if ancla_mobs is not None:
+            if pasa_a_pasos:
+                self.ancla_dibujo = dibujo
+                self.ancla_visual = ancla
+                self.ancla_franja = (round(centro_a, 3), round(alto_a, 3))
+            else:
+                salida.add(ancla_mobs)
+        self._pendientes.append(FadeOut(salida, shift=UP * 0.3))
 
     def _datos(self) -> None:
         etiqueta = c.texto("DATOS", c.TAM_ETIQUETA, ULTRABOLD, self.color_materia)
@@ -1263,7 +1643,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             with self.hablar(dato.voz, f"dato {i}"):
                 if i == 1:
                     self._con_pendientes(FadeIn(tarjeta[0], scale=0.97), FadeIn(etiqueta), run_time=0.4)
-                self.play(FadeIn(fila, shift=RIGHT * 0.2), run_time=0.45)
+                # L36: la cámara acompaña cada dato igual que un paso (encuadre panorámico, sin ahogo)
+                eq = fila[1] if len(fila) > 1 else fila
+                anim_cam = self._acercar_al_paso(eq)
+                if anim_cam:
+                    self.play(*anim_cam, FadeIn(fila, shift=RIGHT * 0.2), run_time=0.45)
+                else:
+                    self.play(FadeIn(fila, shift=RIGHT * 0.2), run_time=0.45)
 
         # Los datos quedan fijos arriba, en pequeño, como referencia durante la solución.
         ancho_franja = c.ANCHO_UTIL - 0.5
@@ -1344,6 +1730,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         restante: float,
         camara: list[Animation],
         previo: d.Dibujo | None = None,
+        sale: list[Animation] | None = None,
     ) -> None:
         """Entra el dibujo con lo justo y después corre su física en el tiempo real.
 
@@ -1358,6 +1745,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # La pose de partida antes de entrar: un dibujo puede construirse en su pose final (la que ve
         # la miniatura) y la escena siempre arranca el movimiento desde el principio.
         dibujo.vivo(0.0)
+        salida = list(sale or [])
         if previo is not None:
             # El mismo dibujo del paso anterior: no se vuelve a trazar, cambian solo sus piezas.
             self._reemplazar_dibujo(previo, dibujo, camara, run_time=entrada)
@@ -1368,9 +1756,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     LaggedStart(*[FadeIn(m, shift=UP * 0.1) for m in dibujo.aparece], lag_ratio=0.12)
                 )
             if animaciones:
-                self.play(*animaciones, *camara, run_time=entrada)
-            elif camara:
-                self.play(*camara, run_time=entrada)
+                self.play(*animaciones, *camara, *salida, run_time=entrada)
+                salida = []
+            elif camara or salida:
+                self.play(*camara, *salida, run_time=entrada)
+                salida = []
         if dibujo.estela is not None:
             self.add(dibujo.estela)
         # El dibujo entero es el que se anima: Manim congela en una imagen fija todo lo que no sea
@@ -1394,11 +1784,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         tr: Any,
         mover_camara: bool = True,
         previo: d.Dibujo | None = None,
+        sale: list[Animation] | None = None,
+        escala: float | None = None,
     ) -> d.Dibujo:
         """Dibuja el visual del paso con lo que queda de su voz: primero el trazo, luego lo escrito.
 
         Con ``previo`` (el mismo dibujo del paso anterior, que sigue en pantalla) no se traza de nuevo:
-        se alinea sobre el anterior y solo cambia lo que muestra (``_reemplazar_dibujo``).
+        se alinea sobre el anterior y solo cambia lo que muestra (``_reemplazar_dibujo``). ``sale`` es el
+        dibujo anterior de otro tipo: se desvanece junto con la entrada del nuevo (fundido cruzado).
+        ``escala`` es el porte que comparte la serie 3D del paso (``_portes_de_las_series``): entra fijo
+        desde el primer paso, aunque todavía no haya dibujo anterior del cual heredarlo.
         """
         hoja = self.tema.marco == "hoja"
         # El color del papel es el de la hoja cuadriculada, o el de la tarjeta en la pizarra oscura.
@@ -1411,12 +1806,26 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if previo is not None and previo.vista_final is not None
             else None
         )
+        if paso.visual is not None:
+            nota_txt = getattr(paso, 'nota', '') or ''
+            voz_txt = getattr(paso, 'voz', '') or ''
+            dest_txt = ' '.join(getattr(paso, 'destacar', []) or [])
+            tex_txt = getattr(paso, 'tex', '') or ''
+            texto_contexto = f"{nota_txt} {voz_txt} {dest_txt} {tex_txt}".lower()
+            setattr(paso.visual, "_contexto_paso", texto_contexto)
+            setattr(paso.visual, "_es_error", getattr(paso, "error", False))
+            setattr(paso.visual, "_molde", getattr(self.guion, "molde", ""))
+        porte = escala if escala is not None else (previo.escala_3d if previo is not None else None)
+        encuadre = (porte, previo.luz_3d if previo is not None else None) if porte is not None else None
         marca = d.desde_vista.set(desde) if desde is not None else None
+        marca_encuadre = d.desde_encuadre.set(encuadre) if encuadre is not None else None
         try:
             dibujo = d.dibujar_visual(paso.visual, self.col, ancho, alto, papel)
         finally:
             if marca is not None:
                 d.desde_vista.reset(marca)
+            if marca_encuadre is not None:
+                d.desde_encuadre.reset(marca_encuadre)
         dibujo.place(0, centro_y)
         if previo is not None and dibujo.trazo and previo.trazo:
             # Una marca nueva (un rótulo abajo) corre el centro del grupo: se alinea por la base de la
@@ -1425,6 +1834,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             delta = previo.trazo[0].get_center() - dibujo.trazo[0].get_center()
             destino = dibujo.mobs.get_center() + delta
             dibujo.place(float(destino[0]), float(destino[1]))
+        # Zona segura: el bulto completo (trazo + rótulos + chips) queda dentro de la banda del
+        # dibujo, aunque el visual interno venga más alto o más ancho de la cuenta.
+        c.ajustar_a_zona(
+            dibujo.mobs, alto=alto, ancho=ancho, centro_y=centro_y,
+            centro_x=float(dibujo.mobs.get_center()[0]),
+        )
         if not hoja:  # en la pizarra el dibujo tiene su propia tarjeta, como los pasos
             caja = (
                 RoundedRectangle(corner_radius=0.28, width=ancho, height=alto)
@@ -1436,18 +1851,26 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             # dibujo.mobs) y una tarjeta al final del grupo se pintaba ENCIMA, tapándolos al 94 %.
             dibujo.mobs.add_to_back(caja)
             if previo is None:  # si el dibujo sigue, la tarjeta de antes ya está (la nueva lo taparía)
-                self.add(caja)
+                if sale:
+                    # Fundido cruzado de otro tipo de dibujo: la tarjeta entra con el nuevo y el viejo
+                    # se desvanece encima, sin dejar la hoja en blanco entre los dos.
+                    sale.append(FadeIn(caja))
+                else:
+                    self.add(caja)
         restante = max(self._restante(tr) - 0.5, 1.0)
         if self.receta.partida == "mitades":
             camara = self._toma_de_casillero(dibujo.mobs, aire=0.0)
-        elif mover_camara:
-            camara = self._animaciones_camara(centro_y, self._camara_escala, run_time=0.55)
+        elif mover_camara and self.modo_camara == "fuerte":
+            escala_vis = max(escala_base(self.modo_camara), self._camara_escala * 0.96)
+            camara = self._animaciones_camara(centro_y, escala_vis, run_time=0.55)
         else:
-            camara = []  # el gancho se mira entero desde el reposo: acá la cámara no se mueve
-        if dibujo.vivo is not None and dibujo.duracion and previo is not None and dibujo.vista_final is None:
+            camara = []  # L40: la escena permanece fija y limpia; se anima el dibujo por dentro
+        if hereda_el_recorrido(previo, dibujo):
             # Su recorrido ya corrió en el paso anterior (la bola cayó, los cubos entraron, la tangente
             # llegó): se queda en ese mismo instante y solo cambia lo escrito. Repetirlo haría volver la
             # bola al suelo o vaciar los cubos en cada paso. (Un cuerpo 3D sí se mueve: va a su vista nueva.)
+            # El ancla de la intro es la excepción que corta el bug: llega con el reloj en cero, así que
+            # el paso 1 no hereda nada —cae la bola recién ahí, con la voz del paso.
             dibujo.pose_final = previo.pose_final
             dibujo.vivo(dibujo.pose_final)
             if dibujo.estela is not None and previo.estela is not None:
@@ -1456,31 +1879,37 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 dibujo.mobs.add(previo.estela)
                 dibujo.estela = previo.estela
             self._reemplazar_dibujo(previo, dibujo, camara, run_time=float(np.clip(restante * 0.3, 0.5, 0.9)))
-            self._dibujo_listo_en = self.renderer.time
+            self._dibujo_terminado(dibujo)
             return dibujo
         if dibujo.vivo is not None and dibujo.duracion:
-            self._mover_dibujo(dibujo, dibujo.duracion, restante, camara, previo=previo)
-            self._dibujo_listo_en = self.renderer.time  # desde acá se ve completo (el proyectil ya cayó)
+            self._mover_dibujo(dibujo, dibujo.duracion, restante, camara, previo=previo, sale=sale)
+            self._dibujo_terminado(dibujo)  # desde acá se ve completo (el proyectil ya cayó)
             return dibujo
         if previo is not None:
             self._reemplazar_dibujo(previo, dibujo, camara, run_time=float(np.clip(restante * 0.3, 0.5, 0.9)))
-            self._dibujo_listo_en = self.renderer.time
+            self._dibujo_terminado(dibujo)
             return dibujo
         # El dibujo termina antes que la voz: lo que queda es el rato que se mira ya completo.
+        salida = list(sale or [])
         if dibujo.trazo:
             self.play(
                 LaggedStart(*[Create(m) for m in dibujo.trazo], lag_ratio=0.1),
                 *camara,
+                *salida,
                 run_time=restante * 0.5,
             )
-            camara = []
+            camara, salida = [], []
         if dibujo.aparece:
             self.play(
                 LaggedStart(*[FadeIn(m, shift=UP * 0.1) for m in dibujo.aparece], lag_ratio=0.12),
                 *camara,
+                *salida,
                 run_time=restante * 0.32,
             )
-        self._dibujo_listo_en = self.renderer.time
+            salida = []
+        if salida:
+            self.play(*salida, run_time=0.5)
+        self._dibujo_terminado(dibujo)
         return dibujo
 
     def _reemplazar_dibujo(
@@ -1525,6 +1954,121 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self.silencio_de_lectura += espera
             self.wait(espera)
 
+    def _dibujo_terminado(self, dibujo: d.Dibujo) -> None:
+        """Anota que el dibujo ya se ve completo: desde acá se mide el rato y la lupa apunta a él."""
+        self._dibujo_listo_en = self.renderer.time
+        self._armar_lupa(dibujo)
+
+    def _armar_lupa(self, dibujo: d.Dibujo) -> None:
+        """Apunta la lupa al dibujo recién terminado; solo existe en el formato con ``zoom_continuo``.
+
+        Cuánto agranda lo decide la banda de lectura del tema (Lección 64) medida en pantalla: si el
+        dibujo ya la llena, la lupa se apaga antes de recortar un trazo o invadir el subtítulo, que es lo
+        que Lección 42 le prohibió a la cámara. Cuando el mismo dibujo pasa al paso siguiente no se
+        reinicia el barrido: se le traspasa la escala al grupo nuevo, que aparece entre dos cuadros y con
+        la lupa encima daría un salto.
+        """
+        if not self.guion.zoom_continuo or self._con_conclusion:
+            return  # la lupa es del ejercicio: el cierre se escribe sobre la hoja quieta
+        from .didactica import SEPARACION, piso_de_lectura
+
+        foco = dibujo.mobs
+        margen = 0.1  # el mismo aire de ``_encajar_conclusion``: nada roza el borde de la banda
+        quadro = self.camera.frame.width / self.ancho_cuadro
+        camara = 1.0 / max(quadro, 1e-6)  # lo que ve el celular, no lo que mide el lienzo
+        centro = float(foco.get_center()[1]) * camara
+        piso = piso_de_lectura(self.tema) + margen
+        techo = (7.52 if self.tabs_gram is not None else 8.0) - SEPARACION - margen
+        self._lupa_max = escala_de_zoom(centro, float(foco.height) * camara, piso, techo)
+        if foco is self._lupa_foco:
+            return
+        if self._lupa_k > 1.0 + 1e-4:
+            foco.scale(self._lupa_k, about_point=foco.get_center())
+        else:
+            self._lupa_k = 1.0
+            self._lupa_t = 0.0
+        self._lupa_foco = foco
+
+    def _lupa_espera(self, duracion: float) -> list[Animation]:
+        """La pausa del dibujo no congela el cuadro: se acerca al detalle lo que dure la pausa.
+
+        Dura lo que duraba la espera, así la cadena de tiempos de la voz queda intacta (el mismo trato de
+        la deriva: el barrido se financia con el silencio que ya había, no con aire nuevo). Cada tramo
+        avanza como mucho media vuelta, para que una pausa larga no se gaste el ida y vuelta entero y no
+        deje el dibujo acercado hacia el paso siguiente.
+        """
+        foco = self._lupa_foco
+        if foco is None:
+            return []
+        if self._lupa_t < SEGUNDOS_ZOOM:
+            self._lupa_t = min(SEGUNDOS_ZOOM, self._lupa_t + min(duracion, SEGUNDOS_ZOOM / 2))
+        objetivo = escala_de_lupa(self._lupa_t, self._lupa_max)
+        anims = _lupa_de(foco, objetivo / self._lupa_k, duracion)
+        self._lupa_k = objetivo
+        return anims
+
+    def _soltar_lupa(self) -> None:
+        """Apaga la lupa sin devolver nada a su medida: se usa cuando el dibujo ya no está en pantalla.
+
+        No es lo mismo que ``_desarmar_lupa``: ahí la hoja se queda quieta para el cierre y hay que
+        desagrande la para que el rótulo no salga encima de un detalle acercado. Aquí el grupo se va con
+        su paso, y encogerlo un instante antes de fundirse sería un salto a la vista.
+        """
+        self._lupa_foco = None
+        self._lupa_k = 1.0
+        self._lupa_t = 0.0
+        self._lupa_max = 1.0
+
+    def _desarmar_lupa(self) -> None:
+        """Devuelve el dibujo a su medida y apaga la lupa: el cierre se escribe sobre la hoja quieta."""
+        foco = self._lupa_foco
+        if foco is not None and self._lupa_k > 1.0 + 1e-4:
+            foco.scale(1.0 / self._lupa_k, about_point=foco.get_center())
+        self._soltar_lupa()
+
+    def _portes_de_las_series(self, tope: float) -> dict[int, float]:
+        """El porte que comparten los pasos de una serie 3D: el de la vista que deja menos hueco.
+
+        Se mide armando cada dibujo una vez, antes de dibujar el primero: así el cuerpo entra ya con el
+        porte que va a conservar y no se reencuadra al pasar a otra vista ni al despiezar. Un cuerpo que
+        aparece en un solo paso no se toca. Devuelve ``{paso: escala}`` (el paso empieza en 1).
+        """
+        if self.receta.partida == "mitades":
+            return {}  # en el tablero partido cada dibujo vive en su casillero: no hay serie
+        hoja = self.tema.marco == "hoja"
+        papel = self.tema.hoja.color if hoja else self.col.panel
+        ancho = c.ANCHO_UTIL
+        grupos: list[list[tuple[int, Any, float]]] = []
+        actual: list[tuple[int, Any, float]] = []
+        previo, franja_previa = None, None
+        for i, paso in enumerate(self.guion.pasos, 1):
+            visual = paso.visual
+            if visual is None or getattr(visual, "tipo", None) not in d.TIPOS_DE_CUERPO_3D:
+                if len(actual) > 1:
+                    grupos.append(actual)
+                actual, previo, franja_previa = [], None, None
+                continue
+            _, centro, alto = self._franja_del_dibujo(paso, tope)
+            campos = campos_del_visual(visual)
+            franja = (round(centro, 3), round(alto, 3))
+            if alto <= 0 or franja != franja_previa or not sigue(previo, campos):
+                if len(actual) > 1:
+                    grupos.append(actual)
+                actual = []
+            previo, franja_previa = campos, franja
+            if alto <= 0:
+                continue
+            actual.append((i, visual, alto))
+        if len(actual) > 1:
+            grupos.append(actual)
+        portes: dict[int, float] = {}
+        for grupo in grupos:
+            escalas = [d.dibujar_visual(v, self.col, ancho, alto, papel).escala_3d for _, v, alto in grupo]
+            fija = min(escala for escala in escalas if escala is not None)
+            for i, _, _ in grupo:
+                portes[i] = fija
+        return portes
+
     def _pasos(self) -> None:
         """La cadena de pasos, como diga la receta de rodaje del molde.
 
@@ -1543,6 +2087,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         errores_vistos = 0
         tope = getattr(self, "y_inicio_pasos", c.Y_ZONA_SUPERIOR - 0.2)
         self.tope_pasos = tope
+        portes = self._portes_de_las_series(tope)
         mitades = receta.partida == "mitades"
         con_dibujo = any(p.visual is not None for p in self.guion.pasos)
         reserva = d.ALTO_DIBUJO + aire_dibujo() if con_dibujo else 0.0
@@ -1555,9 +2100,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         resaltes: list[VGroup] = []
         halos_vivos: list[VGroup] = []  # el resplandor del paso anterior: se va de golpe, no se desvanece
         extras_vivos: list[Mobject] = []  # emojis del paso anterior (salen en el siguiente)
-        dibujo_vivo: d.Dibujo | None = None  # el dibujo del paso anterior (sale en el siguiente)
-        campos_vivos: dict[str, Any] | None = None  # sus campos: si el paso siguiente es igual, se queda
-        franja_viva: tuple[float, float] | None = None
+        dibujo_vivo: d.Dibujo | None = getattr(self, "ancla_dibujo", None)  # el dibujo del paso anterior (o del ancla)
+        campos_vivos: dict[str, Any] | None = (
+            campos_del_visual(getattr(self, "ancla_visual", None)) if dibujo_vivo is not None else None
+        )
+        franja_viva: tuple[float, float] | None = getattr(self, "ancla_franja", None)
         ultima: Any = None  # última ecuación CORRECTA (origen de la transformación)
 
         for i, paso in enumerate(self.guion.pasos, 1):
@@ -1573,24 +2120,46 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 # El mismo dibujo que el paso anterior, en la misma franja: se queda y cambia lo que muestra.
                 campos = campos_del_visual(paso.visual)
                 franja = (round(centro_dibujo, 3), round(alto_dibujo, 3))
+                misma_franja = franja == franja_viva or (
+                    franja_viva is not None
+                    and abs(centro_dibujo - franja_viva[0]) < 0.6
+                    and abs(alto_dibujo - franja_viva[1]) < 0.6
+                )
                 continua = (
                     dibujo_vivo is not None
                     and not mitades
                     and alto_dibujo > 0
-                    and franja == franja_viva
+                    and misma_franja
                     and sigue(campos_vivos, campos)
                 )
                 previo = dibujo_vivo if continua else None
-                sale_dibujo = [FadeOut(dibujo_vivo.mobs)] if dibujo_vivo and not continua else []
+                # Si el paso trae un dibujo de otro tipo, el anterior se va junto con su entrada (fundido
+                # cruzado); si es el mismo tipo con otros números, sale antes para no verse doble.
+                salida_antes, salida_con_dibujo = repartir_salida(
+                    [FadeOut(dibujo_vivo.mobs)] if dibujo_vivo and not continua else [],
+                    cambia_de_tipo(campos_vivos, campos) and alto_dibujo > 0,
+                )
                 dibujo_vivo = None
+                if previo is None:
+                    self._soltar_lupa()  # el dibujo se va con su paso: la lupa no se queda apuntando a la nada
                 campos_vivos, franja_viva = campos, franja
                 if paso.tex is None:  # paso solo hablado
-                    self._con_pendientes(*[FadeOut(x) for x in extras_vivos], *sale_dibujo, run_time=0.5)
+                    self._con_pendientes(*[FadeOut(x) for x in extras_vivos], *salida_antes, run_time=0.5)
                     extras_vivos = []
                     if paso.visual is not None and alto_dibujo > 0:
-                        dibujo_vivo = self._trazar_dibujo(paso, centro_dibujo, alto_dibujo, tr, previo=previo)
+                        dibujo_vivo = self._trazar_dibujo(
+                            paso,
+                            centro_dibujo,
+                            alto_dibujo,
+                            tr,
+                            previo=previo,
+                            sale=salida_con_dibujo,
+                            escala=portes.get(i),
+                        )
                     elif ultima is not None:
                         self.play(Indicate(ultima, color=self.col.acento, scale_factor=1.04), run_time=0.6)
+                    if dibujo_vivo is not None or (eq is not None and paso is not None):
+                        self._indicar_partes_del_dibujo(dibujo_vivo, tr, paso.voz, eq=eq, paso=paso)
                     if c.gramatica_activa(self.tema):
                         self.hasta(tr, max(0.0, tr.duration - 0.6))
                         self._cerrar_paso_gramatica(i, paso)
@@ -1598,8 +2167,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     continue
 
                 terminos_mapa = [m.termino for m in paso.mapa] if self.tema.gramatica.mapa_color else []
+                terminos_aislar = list(dict.fromkeys(terminos_mapa + [d for d in paso.destacar if d]))
                 eq = c.ecuacion(paso.tex, c.TAM_ECUACION, self.col.formulas,
-                                aislar=terminos_mapa).set_z_index(1)
+                                aislar=terminos_aislar).set_z_index(1)
                 if eq.height > c.ALTO_MAX_ECUACION:
                     eq.scale_to_fit_height(c.ALTO_MAX_ECUACION)
                 nota = self._nota(paso)
@@ -1607,11 +2177,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 # la nota sola, un emoji más alto que ella se montaba sobre la fórmula de abajo y tapaba
                 # sus números («30·000», «= 15000 pesos»). Se le hace espacio a las dos líneas.
                 emoji = self._emoji(paso.emoji or ("alerta" if paso.error else None), 0.78)
-                hueco = emoji.width + 0.2 if emoji is not None else 0.0
-                # (la fórmula sola ya viene ajustada al ancho por c.ecuacion)
-                for linea_de_texto in (nota, eq if emoji is not None else None):
-                    if linea_de_texto is not None and linea_de_texto.width > c.ANCHO_UTIL - hueco + 1e-6:
-                        linea_de_texto.scale_to_fit_width(c.ANCHO_UTIL - hueco)  # nada se sale de la hoja
+                ancho_emoji = emoji.width if emoji is not None else 0.0
+                hueco = ancho_emoji + c.BUFF_EMOJI if emoji is not None else 0.0
+                # El halo (+0.26/lado) y el recuadro van por fuera de la fórmula: se descuentan del
+                # ancho útil para que no asomen por el borde (y el emoji quede fuera del resplandor).
+                ancho_fila = c.ancho_para_fila(c.ANCHO_UTIL, ancho_emoji)
+                for linea_de_texto in (nota, eq):
+                    if linea_de_texto is not None and linea_de_texto.width > ancho_fila + 1e-6:
+                        linea_de_texto.scale_to_fit_width(ancho_fila)  # nada se sale de la hoja
                 nueva = VGroup(*[m for m in (nota, eq) if m is not None]).arrange(DOWN, buff=0.16)
 
                 # —— Dónde cae cada línea ——————————————————————————————————————————
@@ -1624,8 +2197,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     y_rotulo, y_linea, alto_max = casilleros[mitad]
                     # El emoji va al lado: la fila entera (fórmula + emoji) tiene que caber en el casillero,
                     # porque la toma de la mitad se cierra a su ancho y cortaría lo que sobre.
-                    if nueva.width > ANCHO_CASILLERO - hueco:
-                        nueva.scale_to_fit_width(ANCHO_CASILLERO - hueco)
+                    ancho_casillero = c.ancho_para_fila(ANCHO_CASILLERO, ancho_emoji)
+                    if nueva.width > ancho_casillero:
+                        nueva.scale_to_fit_width(ancho_casillero)
                     if nueva.height > alto_max:
                         nueva.scale_to_fit_height(alto_max)
                     nueva.move_to([0, y_linea, 0])
@@ -1644,10 +2218,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     while True:
                         destinos = []
                         for linea in pila:
-                            copia = VGroup(*[m.copy() for m in linea.mobs])
-                            if id(linea.eq) not in en_historial:
-                                copia.scale(c.ESCALA_HISTORIAL)
-                            destinos.append(copia.set_fill(opacity=0.35))
+                            destinos.append(
+                                c.linea_de_historial(linea.mobs, ya_reducida=id(linea.eq) in en_historial)
+                            )
                         columna = VGroup(*destinos, nueva).arrange(DOWN, buff=0.34)
                         if columna.height <= alto_zona or not pila:
                             break
@@ -1657,7 +2230,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     columna.move_to([0, (tope + fondo) / 2, 0])  # pizarra centrada
                 if emoji is not None:  # la fila [nota o fórmula + emoji] queda centrada
                     nueva.shift(LEFT * hueco / 2)
-                    emoji.next_to(nueva, RIGHT, buff=0.2)
+                    emoji.next_to(nueva, RIGHT, buff=c.BUFF_EMOJI)  # fuera del resplandor, no encima
 
                 # El halo se apaga de golpe: la línea a la que pertenece sube y se achica en esta misma
                 # animación, y un halo que se desvanece se quedaría flotando en el sitio viejo.
@@ -1665,7 +2238,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     self.remove(*halos_vivos)
                     halos_vivos = []
                 previas: list[Animation] = (
-                    [FadeOut(r) for r in resaltes] + [FadeOut(x) for x in extras_vivos] + sale_dibujo
+                    [FadeOut(r) for r in resaltes] + [FadeOut(x) for x in extras_vivos] + salida_antes
                 )
                 resaltes, extras_vivos = [], []
                 if mitades and datos_vivos is not None:
@@ -1737,7 +2310,15 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if demuestra_primero:
                     if nota is not None:
                         self.play(aparecer.pop(0), run_time=0.6)
-                    dibujo_vivo = self._trazar_dibujo(paso, centro_dibujo, alto_dibujo, tr, previo=previo)
+                    dibujo_vivo = self._trazar_dibujo(
+                        paso,
+                        centro_dibujo,
+                        alto_dibujo,
+                        tr,
+                        previo=previo,
+                        sale=salida_con_dibujo,
+                        escala=portes.get(i),
+                    )
                 self.play(*aparecer, run_time=float(np.clip(tr.duration * 0.45, 0.8, 1.6)))
                 completa_desde = self.renderer.time  # desde acá la fórmula ya está completa en pantalla
                 if self.tema.gramatica.mapa_color and paso.mapa:
@@ -1749,7 +2330,15 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     self.play(FadeIn(halos, scale=1.08), run_time=0.4)
                     halos_vivos.append(halos)
                 if paso.visual is not None and alto_dibujo > 0 and not demuestra_primero:
-                    dibujo_vivo = self._trazar_dibujo(paso, centro_dibujo, alto_dibujo, tr, previo=previo)
+                    dibujo_vivo = self._trazar_dibujo(
+                        paso,
+                        centro_dibujo,
+                        alto_dibujo,
+                        tr,
+                        previo=previo,
+                        sale=salida_con_dibujo,
+                        escala=portes.get(i),
+                    )
 
                 linea_nueva = Linea(mobs=list(nueva), eq=eq)
                 if emoji is not None:
@@ -1771,7 +2360,6 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     if (
                         receta.primer_plano == "destacar"
                         and paso.visual is None
-                        and self._restante(tr) >= 1.3
                     ):
                         self._primer_plano_de(marcos)
                         hizo_toma = True
@@ -1780,10 +2368,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     self.hasta(tr, tr.duration * 0.45)
                     cruz = c.tachado(eq, self.col.error)
                     self.play(Create(cruz), run_time=0.45)
+                    if not hizo_toma and receta.primer_plano == "destacar" and paso.visual is None:
+                        self._primer_plano_de(cruz, tiempo_sostener=0.45)
+                        hizo_toma = True
                     if not hizo_toma:
-                        # La fórmula y su ✗ tiemblan juntas (mismo centro, mismo movimiento).
-                        # Si la cámara ya entró al término, ese empujón fue el énfasis y sobra el temblor.
-                        temblor = {"scale_value": 1.06, "rotation_angle": 0.02 * TAU}
+                        # L40: vibración muy sutil solo en el componente tachado, sin sacudir la escena
+                        temblor = {"scale_value": 1.025, "rotation_angle": 0.006 * TAU}
                         animaciones: list[Animation] = [Wiggle(eq, **temblor), Wiggle(cruz, **temblor)]
                         if emoji is not None:
                             animaciones.append(self._rebote(emoji))
@@ -1797,12 +2387,15 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     if emoji is not None:
                         self.play(self._rebote(emoji))
 
+                if dibujo_vivo is not None or (eq is not None and paso is not None):
+                    self._indicar_partes_del_dibujo(dibujo_vivo, tr, paso.voz, eq=eq, paso=paso)
+
                 error_sale = bool(paso.error and receta.error == "sale" and not mitades)
                 # El recuadro, la ✗ y el temblor se dibujan sobre la fórmula ya escrita: no reinician
                 # la lectura. Si además la línea tachada sale antes de que termine la voz, leer termina ahí.
                 sale_antes = tr.start_t + max(0.0, tr.duration - 0.7) if error_sale else None
                 if paso.tex:
-                    self._da_lectura(tr, completa_desde, sale_antes)
+                    self._da_lectura(tr, completa_desde, sale_antes, tex=paso.tex)
                 if error_sale:
                     # Un error ya mostrado y tachado no tiene por qué seguir estorbando el video. En
                     # las dos mitades el mito se queda: sin él a la vista no hay con qué comparar.
@@ -1858,6 +2451,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
     def _conclusion(self) -> None:
         """Resultado con conclusión en texto (dato, mito, error): la fórmula, si la hay, va arriba."""
+        self._desarmar_lupa()  # el cierre se escribe sobre la hoja quieta, no sobre un detalle acercado
         self._con_conclusion = True
         r = self.guion.resultado
         cabeza, caja, eq, parrafo, cuerpo = _partes_resultado(r, self.tema)
@@ -1867,6 +2461,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if emoji is not None:
             self._pegar_en_esquina(emoji, caja, giro=-0.2)
         salen: list[Mobject] = [*self.resaltes]
+        if hasattr(self, "datos_fijos") and self.datos_fijos is not None:
+            salen.append(self.datos_fijos)
         for linea in self.pila:
             salen += [m for m in linea.mobs if m is not self.ultima]
         with self.hablar(r.voz, "resultado") as tr:
@@ -1907,7 +2503,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.play(*self._destello(caja), run_time=0.7)
             if emoji is not None:
                 self.play(self._rebote(emoji))
-            self._da_lectura(tr, completa_desde)
+            self._da_lectura(tr, completa_desde, tex=r.tex)
         self.bloque_resultado = (
             VGroup(cabeza, caja, cuerpo) if emoji is None else Group(cabeza, caja, cuerpo, emoji)
         )
@@ -1976,21 +2572,23 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         )
 
         salen: list[Mobject] = [*self.resaltes]
+        if hasattr(self, "datos_fijos") and self.datos_fijos is not None:
+            salen.append(self.datos_fijos)
         for linea in self.pila:
-            salen += [m for m in linea.mobs if m is not self.ultima]
+            salen += [m for m in linea.mobs]
+        if self.ultima is not None and self.ultima not in salen:
+            salen.append(self.ultima)
         with self.hablar(r.voz, "resultado") as tr:
-            mapa = c.coincidencias(self.ultima, eq) if self.ultima is not None else None
-            if mapa is not None:
-                aparecer = [TransformMatchingTex(self.ultima, eq, key_map=mapa)]
-            else:
-                aparecer = [Write(eq)] + ([FadeOut(self.ultima)] if self.ultima is not None else [])
+            if salen:
+                self._con_pendientes(*[FadeOut(m) for m in salen], *self._tomar_aire(), run_time=0.35)
+            aparecer = [FadeIn(caja), Write(eq)]
             if barra is not None:
                 self.add(barra)
                 aparecer.append(barra.animate.move_to(caja))
             if self._titulo_oculto:  # las mitades lo apagaron: el resultado se lee con su título
                 aparecer.append(FadeIn(self.titulo))
                 self._titulo_oculto = False
-            self._con_pendientes(*[FadeOut(m) for m in salen], *self._tomar_aire(), *aparecer, run_time=0.9)
+            self.play(*aparecer, run_time=0.6)
             # La cámara entra al resultado, pero nunca tanto como para cortar el recuadro ni su sticker.
             visible = Group(caja, *([emoji] if emoji is not None else []))
             entero = (2 * max(abs(visible.get_left()[0]), abs(visible.get_right()[0])) + 2 * HOLGURA_ANCHO)
@@ -2002,11 +2600,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 pico=max(entero, pico_del_golpe(self.paisaje, self.ancho_cuadro, self.modo_camara)),
             )
             self.play(
-                FadeIn(caja),
                 Create(cabeza[0]),
                 FadeIn(cabeza[1], shift=UP * 0.1),
                 *golpe,
-                run_time=0.5,
+                run_time=0.45,
             )
             if barra is not None:
                 self.hasta(tr, momento_del_destape(tr.duration))
@@ -2020,7 +2617,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.play(*self._destello(caja), run_time=0.7)
             if emoji is not None:
                 self.play(self._rebote(emoji))
-            self._da_lectura(tr, completa_desde)
+            self._da_lectura(tr, completa_desde, tex=r.tex)
         # Sin emoji, el mismo grupo vectorial de siempre (idéntico al estilo original)
         self.bloque_resultado = VGroup(cabeza, caja, eq) if emoji is None else Group(cabeza, caja, eq, emoji)
 
@@ -2065,6 +2662,68 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 emoji.next_to(etiqueta, RIGHT, buff=0.15)
                 self.play(self._rebote(emoji))
 
+    def _resumen(self) -> None:
+        """Pantalla limpia de resumen final (1–3 tarjetas con fórmulas clave para guardar/pantallazo)."""
+        res = self.guion.resumen
+        salen = self._limpiar_tablero()
+        cam_reset = [self.camera.frame.animate.move_to([0, 0, 0]).set(width=self.ancho_cuadro)]
+        if salen:
+            self.play(*salen, *cam_reset, run_time=0.4)
+        else:
+            self.play(*cam_reset, run_time=0.35)
+
+        items_tarjetas = res.tarjetas or [
+            type("T", (), {"titulo": None, "tex": res.tex, "texto": res.texto})()
+        ]
+        cabeza = c.texto(res.titulo.upper(), c.TAM_TITULO - 4, ULTRABOLD, self.col.acento)
+        tarjetas_vg: list[Mobject] = []
+
+        for tj in items_tarjetas:
+            contenido: list[Mobject] = []
+            if tj.titulo:
+                pill_txt = c.texto(tj.titulo.upper(), c.TAM_ETIQUETA - 4, ULTRABOLD, self.col.fondo)
+                pill_bg = RoundedRectangle(
+                    corner_radius=0.14,
+                    width=min(c.ANCHO_UTIL - 0.8, pill_txt.width + 0.45),
+                    height=pill_txt.height + 0.22,
+                ).set_fill(self.col.acento, 1.0).set_stroke(width=0)
+                pill_txt.move_to(pill_bg)
+                contenido.append(VGroup(pill_bg, pill_txt))
+            if tj.tex:
+                contenido.append(c.ecuacion(tj.tex, c.TAM_RESULTADO - 4, self.col.formulas, ancho_max=c.ANCHO_UTIL - 0.9))
+            if tj.texto:
+                contenido.append(c.parrafo(tj.texto, 26, MEDIUM, self.col.tenue, ancho_max=c.ANCHO_UTIL - 0.9))
+
+            cuerpo = VGroup(*contenido).arrange(DOWN, buff=0.22)
+            caja = RoundedRectangle(
+                corner_radius=0.24,
+                width=c.ANCHO_UTIL,
+                height=max(1.5, cuerpo.height + 0.55),
+            ).set_fill(self.col.panel, 0.96).set_stroke(self.col.borde, 2.5)
+            cuerpo.move_to(caja)
+            tarjetas_vg.append(VGroup(caja, cuerpo))
+
+        grupo = VGroup(cabeza, *tarjetas_vg).arrange(DOWN, buff=0.32)
+        techo = self.tope_pasos if hasattr(self, "tope_pasos") else 4.2
+        hueco = max(2.0, techo - Y_SOBRE_SUBTITULOS)
+        if grupo.height > hueco:
+            grupo.scale(hueco / grupo.height)
+        grupo.move_to([0, (techo + Y_SOBRE_SUBTITULOS) / 2, 0])
+
+        if res.voz:
+            with self.hablar(res.voz, "resumen") as tr:
+                self.play(FadeIn(cabeza, shift=UP * 0.12), run_time=0.35)
+                for card in tarjetas_vg:
+                    self.play(FadeIn(card, shift=UP * 0.15), run_time=0.4)
+                restante = max(0.0, res.duracion - tr.duration)
+                if restante > 0.1:
+                    self.wait(restante)
+        else:
+            self.play(FadeIn(cabeza, shift=UP * 0.12), run_time=0.35)
+            for card in tarjetas_vg:
+                self.play(FadeIn(card, shift=UP * 0.15), run_time=0.4)
+            self.wait(res.duracion)
+
     def _limpiar_tablero(self) -> list[Animation]:
         """FadeOut de todo menos el fondo y la cabecera.
 
@@ -2075,8 +2734,157 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         salen = [m for m in self.mobjects if id(m) not in quedan]
         return [FadeOut(Group(*salen))] if salen else []  # Group: la escena puede tener no-vectoriales
 
-    def _reto(self) -> None:
+    def _reto_tiktok(self) -> None:
         reto = self.guion.reto
+        if reto.mito is not None:
+            self._reto_con_mito(reto)
+            return
+        etiqueta = c.texto("AHORA TÚ", 22, HEAVY, self.col.acento)
+        pregunta = c.parrafo(reto.texto, 34, SEMIBOLD, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.8)
+        contenido = VGroup(etiqueta, pregunta).arrange(DOWN, buff=0.18)
+        c.ajustar_a_zona(contenido, alto=0.95, ancho=c.ANCHO_UTIL - 0.8, centro_y=0)
+        tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.acento, alto_fijo=1.6)
+        tarjeta.move_to([0, c.Y_TITULO - tarjeta.height / 2, 0])
+
+        signo = c.texto("?", 90, HEAVY, self.col.acento)
+        flecha = Arrow(LEFT * 1.3, RIGHT * 0.1, color=self.col.acento, buff=0)
+        tapa = VGroup(flecha, signo).arrange(RIGHT, buff=0.3)
+        c.ajustar_a_zona(tapa, alto=0.8, ancho=c.ANCHO_UTIL - 0.8, centro_y=0)
+        caja = c.tarjeta(tapa, c.ANCHO_UTIL, self.col.panel, self.col.acento, alto_fijo=1.1)
+        caja.move_to([0, 0.25, 0])
+        tapa.move_to(caja[0][1].get_center())
+
+        dibujo = None
+        if reto.visual is not None:
+            techo = tarjeta.get_bottom()[1] - 0.2
+            piso = caja.get_top()[1] + 0.2
+            alto = techo - piso
+            papel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+            dibujo = d.dibujar_visual(reto.visual, self.col, c.ANCHO_UTIL, alto, papel)
+            dibujo.place(0, (techo + piso) / 2)
+            c.ajustar_a_zona(dibujo.mobs, alto=alto, ancho=c.ANCHO_UTIL, centro_y=(techo + piso) / 2)
+
+        with self.hablar(reto.voz_final, "reto"):
+            self.play(*self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35)
+            self.play(FadeIn(tarjeta), FadeIn(caja[0]), FadeIn(tapa),
+                      *([FadeIn(dibujo.mobs)] if dibujo else []), run_time=0.45)
+
+        base, reloj = self._barra_de_cuenta()
+
+        respuesta = c.parrafo(reto.respuesta.texto, 36, HEAVY, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.8)
+        c.ajustar_a_zona(respuesta, alto=0.8, ancho=c.ANCHO_UTIL - 0.8, centro_y=caja[0][1].get_y())
+        self.reto_simple = {"signo": signo, "tapa": tapa, "respuesta": respuesta,
+                            "barra": base, "reloj": reloj}
+        with self.hablar(reto.respuesta.voz_final, "respuesta del reto"):
+            self.play(FadeOut(tapa), run_time=0.25)
+            self.play(FadeOut(base), FadeOut(reloj), FadeIn(respuesta), run_time=0.35)
+        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"])
+        if espera > 0:
+            self.wait(espera)
+
+    def _barra_de_cuenta(self) -> tuple[Rectangle, VGroup]:
+        """El reloj de cinco segundos que corre solo, sin voz, encima de los subtítulos."""
+        ancho = c.ANCHO_UTIL - 1.3
+        base = Rectangle(width=ancho, height=0.16).set_fill(self.col.acento, 0.2).set_stroke(width=0)
+        base.move_to([-0.65, Y_SOBRE_SUBTITULOS + 0.38, 0])
+        barra = base.copy().set_fill(self.col.acento, 1)
+        numeros = [c.texto(f"{i} s", 28, HEAVY, self.col.acento) for i in range(6)]
+        for numero in numeros:
+            numero.move_to([c.ANCHO_UTIL / 2 - 0.4, base.get_y(), 0])
+        numero = numeros[5].copy()
+        reloj = VGroup(barra, numero)
+        self.add(base, reloj)
+
+        def contar(mob: VGroup, alpha: float) -> None:
+            restante = max(0.0, 1.0 - alpha)
+            mob[0].become(base.copy().set_fill(self.col.acento, 1 if restante else 0)
+                          .stretch_to_fit_width(max(0.0001, ancho * restante)).align_to(base, LEFT))
+            mob[1].become(numeros[math.ceil(SEGUNDOS_CUENTA_ATRAS * restante)])
+
+        inicio = self.renderer.time
+        self.play(UpdateFromAlphaFunc(reloj, contar), run_time=SEGUNDOS_CUENTA_ATRAS,
+                  rate_func=rate_functions.linear)
+        self.cuenta_atras = {"inicio": round(inicio, 3), "fin": round(self.renderer.time, 3)}
+        return base, reloj
+
+    def _casillero_del_reto(self, rotulo: str, color: str, cuerpo: Paragraph) -> VGroup:
+        """Un casillero del tablero MITO/REALIDAD: su rótulo arriba y la fórmula escrita debajo.
+
+        Va quieto en el plano: el acertijo de TikTok no acerca la cámara, la gente tiene que ver
+        el dibujo entero mientras cuenta."""
+        etiqueta = c.texto(rotulo, c.TAM_ETIQUETA + 2, ULTRABOLD, color)
+        c.ajustar_a_zona(cuerpo, alto=0.62, ancho=c.ANCHO_UTIL - 1.2, centro_y=0)
+        contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.14)
+        return c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, color, alto_fijo=1.2)
+
+    def _reto_con_mito(self, reto: Reto) -> None:
+        """El acertijo de TikTok con su trampa delante: MITO tachado arriba, REALIDAD revelada abajo.
+
+        Es el mismo tablero de «Mito vs realidad», pero quieto en el plano: la cuenta atrás ya mueve
+        la pantalla. Todo se ancla desde la barra del reloj hacia arriba (lo que no se puede tapar),
+        y el dibujo se come lo que queda entre la pregunta y el casillero del mito."""
+        pregunta = c.parrafo(reto.texto, 34, HEAVY, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.6)
+        c.ajustar_a_zona(pregunta, alto=1.15, ancho=c.ANCHO_UTIL - 0.6, centro_y=0)
+        pregunta.move_to([0, c.Y_TITULO - pregunta.height / 2 - 0.05, 0])
+
+        trampa = c.parrafo(reto.mito.texto, 34, HEAVY, self.col.error, ancho_max=c.ANCHO_UTIL - 1.2)
+        respuesta = c.parrafo(reto.respuesta.texto, 34, HEAVY, self.col.exito, ancho_max=c.ANCHO_UTIL - 1.2)
+        casillero_mito = self._casillero_del_reto("MITO", self.col.error, trampa)
+        casillero_real = self._casillero_del_reto("REALIDAD", self.col.exito, respuesta)
+        etiqueta_mito = casillero_mito[1][0]
+        etiqueta_real = casillero_real[1][0]
+        pila = VGroup(casillero_mito, casillero_real).arrange(DOWN, buff=0.18)
+        piso_pila = Y_SOBRE_SUBTITULOS + 0.38 + 0.08 + 0.14  # encima de la barra, con su aire
+        pila.move_to([0, piso_pila + pila.height / 2, 0])
+
+        # El hueco de la realidad aguanta con su interrogante hasta que la cuenta llega a cero.
+        signo = c.texto("?", 72, HEAVY, self.col.exito)
+        c.ajustar_a_zona(signo, alto=0.52, ancho=c.ANCHO_UTIL - 1.0, centro_y=respuesta.get_y())
+        casillero_real[1].remove(respuesta)  # no se agrega a la escena todavía
+        casillero_real[1].add(signo)
+
+        techo = pregunta.get_bottom()[1] - 0.2
+        dibujo = None
+        if reto.visual is not None:
+            piso = casillero_mito.get_top()[1] + 0.15
+            alto = techo - piso
+            papel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+            dibujo = d.dibujar_visual(reto.visual, self.col, c.ANCHO_UTIL, alto, papel)
+            dibujo.place(0, (techo + piso) / 2)
+            c.ajustar_a_zona(dibujo.mobs, alto=alto, ancho=c.ANCHO_UTIL, centro_y=(techo + piso) / 2)
+
+        with self.hablar(reto.voz_final, "reto"):
+            self.play(*self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35)
+            self.play(FadeIn(pregunta), FadeIn(casillero_mito[0]), FadeIn(etiqueta_mito),
+                      FadeIn(casillero_real), *([FadeIn(dibujo.mobs)] if dibujo else []), run_time=0.45)
+
+        with self.hablar(reto.mito.voz_final, "mito del reto"):
+            self.play(FadeIn(trampa, shift=DOWN * 0.08), run_time=0.4)
+
+        base, reloj = self._barra_de_cuenta()
+        tacha = c.tacha_de(trampa, self.col.error)
+        self.mito_realidad = {
+            "pregunta": pregunta, "mito": casillero_mito, "realidad": casillero_real,
+            "barra": base, "reloj": reloj, "tacha": tacha, "etiqueta_mito": etiqueta_mito,
+            "etiqueta_real": etiqueta_real, "respuesta": respuesta, "signo": signo,
+        }
+        # La cuenta ya se cumplió: la pista y su «0 s» estorban abajo, y el ? se apaga antes de que
+        # entre la respuesta para que el casillero de la realidad muestre un solo texto a la vez.
+        self.play(FadeOut(signo), FadeOut(base), FadeOut(reloj), run_time=0.3)
+        with self.hablar(reto.respuesta.voz_final, "respuesta del reto"):
+            self.play(Create(tacha), FadeIn(respuesta), run_time=0.4)
+        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"])
+        if espera > 0:
+            self.wait(espera)
+
+    def _reto(self) -> None:
+        if self.guion.red == "tiktok":
+            self._reto_tiktok()
+            return
+        reto = self.guion.reto
+        if reto.visual is not None:
+            self._reto_con_diagrama(reto)
+            return
         etiqueta = c.texto("AHORA TÚ", 26, HEAVY, self.col.acento)
         cuerpo = c.parrafo(
             reto.texto,
@@ -2099,6 +2907,49 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self.play(FadeIn(tarjeta, shift=UP * 0.2), run_time=0.45)
             if emoji is not None:
                 self.play(self._rebote(emoji))
+            if getattr(self, "modo_camara", "suave") != "quieta":
+                acercamiento = self._animaciones_camara(tarjeta.get_center()[1], 0.82, run_time=0.55)
+                if acercamiento:
+                    self.play(*acercamiento)
+
+    def _reto_con_diagrama(self, reto: Reto) -> None:
+        """El reto del reel: primero el planteamiento (pregunta + diagrama) y la tarjeta al cierre.
+
+        Es el orden de una pizarra real: el profe escribe el ejercicio, señala el dibujo y recién
+        dice «ahora tú». La banda baja hasta el piso de lectura del tema —lo que el subtítulo quemado
+        ocupa en este video—, no hasta la constante genérica: con la constante quedaba un franja muerta
+        de más de un unidad sobre los subtítulos y el diagrama chico. Cámara quieta: el diagrama tiene
+        que leerse entero sin que nadie tenga que acercar."""
+        from .didactica import piso_de_lectura
+
+        pregunta = c.parrafo(reto.texto, 34, HEAVY, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.6)
+        c.ajustar_a_zona(pregunta, alto=1.15, ancho=c.ANCHO_UTIL - 0.6, centro_y=0)
+        pregunta.move_to([0, c.Y_TITULO - pregunta.height / 2 - 0.05, 0])
+
+        lectura = piso_de_lectura(self.tema)
+        etiqueta = c.texto("AHORA TÚ", 26, HEAVY, self.col.acento)
+        tarjeta = c.tarjeta(etiqueta, c.ANCHO_UTIL, self.col.panel, self.color_materia, alto_fijo=0.9)
+        # Entra subiendo 0,2 al aparecer: por eso el aire extra, si no la tarjeta pisa el subtítulo.
+        tarjeta.move_to([0, lectura + 0.25 + tarjeta.height / 2, 0])
+        emoji = self._emoji(reto.emoji, 0.72)
+        if emoji is not None:  # dentro de la tarjeta, a la derecha del rótulo: el diagrama ocupa lo demás
+            emoji.move_to([tarjeta.get_right()[0] - 0.6, tarjeta.get_center()[1], 0]).rotate(0.18)
+
+        techo = pregunta.get_bottom()[1] - 0.2
+        bajo = tarjeta.get_top()[1] + 0.15
+        papel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+        dibujo = d.dibujar_visual(reto.visual, self.col, c.ANCHO_UTIL, techo - bajo, papel)
+        dibujo.place(0, (techo + bajo) / 2)  # registra el desplazamiento para las partes del dibujo
+        c.ajustar_a_zona(dibujo.mobs, alto=techo - bajo, ancho=c.ANCHO_UTIL, centro_y=(techo + bajo) / 2)
+        # Anclaje para las pruebas: sin saber dónde cayó cada pieza no se puede medir la banda.
+        self.reto_ig = {"pregunta": pregunta, "dibujo": dibujo.mobs, "tarjeta": tarjeta, "sticker": emoji}
+
+        with self.hablar(reto.voz_final, "reto"):
+            self.play(*self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35)
+            self.play(FadeIn(pregunta), FadeIn(dibujo.mobs), run_time=0.45)
+            self.play(FadeIn(tarjeta, shift=UP * 0.2), run_time=0.45)
+            if emoji is not None:
+                self.play(self._rebote(emoji))
 
     def _cierre(self) -> None:
         cierre = self.guion.cierre or Bloque(texto=self.marca.cierre.texto, voz=self.marca.cierre.voz)
@@ -2115,9 +2966,15 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         icono = (
             sticker if sticker is not None else c.engranaje(0.85, self.col.acento, self.col.fondo, dientes=12)
         )
-        nombre = c.texto(self.marca.nombre.upper(), 40, HEAVY, self.col.titulos)
+        # El cierre se escribe encima de la hoja, no de la página oscura que asoma alrededor: medir ahí
+        # evita el blanco que desaparecía en los temas de papel claro.
+        superficie = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.fondo
+        fondo_oscuro = c._luminancia(superficie) < 0.25
+        color_nombre = "#F8FAFC" if (fondo_oscuro and c._luminancia(self.col.titulos) < 0.45) else self.col.titulos
+        color_llamado = "#E2E8F0" if (fondo_oscuro and c._luminancia(self.col.texto) < 0.45) else self.col.texto
+        nombre = c.texto(self.marca.nombre.upper(), 40, HEAVY, color_nombre)
         usuario = c.texto(self.marca.usuario, 28, SEMIBOLD, self.col.acento)
-        llamado = c.parrafo(cierre.texto, 30, SEMIBOLD, self.col.texto)
+        llamado = c.parrafo(cierre.texto, 30, SEMIBOLD, color_llamado)
         Group(icono, nombre, usuario, llamado).arrange(DOWN, buff=0.38).move_to([0, c.CENTRO_ZONA + 0.7, 0])
         with self.hablar(cierre.voz_final, "cierre") as tr:
             self.play(*self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35)
@@ -2130,8 +2987,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     run_time=0.8,
                 )
                 resto = self._restante(tr)
-                if resto > 0.3:
-                    self.play(Wiggle(sticker, scale_value=1.06, rotation_angle=0.04 * TAU), run_time=resto)
+                if resto > 0.1:
+                    self.wait(resto)
             else:
                 self.play(FadeIn(icono, scale=0.5), run_time=0.4)
                 self.play(
@@ -2158,6 +3015,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             "silencio_de_lectura": round(float(self.silencio_de_lectura), 2),
         }
         # Solo para guiones que deciden algo propio: los renders heredados no reciben campos vacíos.
+        if getattr(self, "cuenta_atras", None) is not None:
+            datos["cuenta_atras"] = self.cuenta_atras
         if self.guion.contenido is not None:
             datos["contenido"] = self.guion.contenido.model_dump()
         if self.op.didactica is not None:

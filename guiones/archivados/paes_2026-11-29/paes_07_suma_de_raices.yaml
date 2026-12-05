@@ -1,0 +1,137 @@
+titulo: |-
+  PAES M1:
+  ¿Por qué √9 + √16 NO es √25?
+materia: matematica
+nivel: "PAES M1"
+tema: consola_reto
+molde: reto
+camara: quieta
+
+gancho:
+  texto: "¿Por qué √9 + √16 NO es √25?"
+  voz: "¿Por qué raíz de nueve más raíz de dieciséis nunca da veinticinco? ¡Cuidado con esta trampa!"
+  tex: '\sqrt{9} + \sqrt{16} \stackrel{?}{=} \sqrt{25}'
+  emoji: "⚡"
+
+enunciado:
+  texto: "En la PAES aparece la expresión: √9 + √16. ¿Cuál es su valor numérico real?"
+  voz: "Típica pregunta filtro: calcula el valor real de raíz de nueve más raíz de dieciséis."
+  destacar:
+    - "√9"
+    - "√16"
+
+pasos:
+  - nota: "La trampa típica"
+    tex: '\sqrt{9 + 16} = \sqrt{25} = 5'
+    voz: "El error clásico es juntar todo bajo una raíz y marcar cinco. ¡Eso está prohibido!"
+    error: true
+    emoji: "❌"
+    visual:
+      tipo: barras
+      categorias:
+        - "Raiz 9 3"
+        - "Raiz 16 4"
+        - "Real 7"
+        - "Trampa 5"
+
+  - nota: "Regla sagrada"
+    tex: '\sqrt{a + b} \neq \sqrt{a} + \sqrt{b}'
+    voz: "Regla sagrada: las raíces se pueden juntar al multiplicar, pero jamás al sumar."
+    emoji: "💡"
+    visual:
+      tipo: barras
+      categorias:
+        - "Raiz 9 3"
+        - "Raiz 16 4"
+        - "Real 7"
+        - "Trampa 5"
+
+  - nota: "Paso 1: Resolver por separado"
+    tex: '\sqrt{9} + \sqrt{16} = 3 + 4'
+    voz: "Calculamos por separado: raíz de nueve es tres, y raíz de dieciséis es cuatro."
+    destacar:
+      - "3 + 4"
+    emoji: "⚙️"
+    visual:
+      tipo: barras
+      categorias:
+        - "Raiz 9 3"
+        - "Raiz 16 4"
+        - "Real 7"
+        - "Trampa 5"
+
+  - nota: "Paso 2: Sumar los valores"
+    tex: '3 + 4 = 7'
+    voz: "Y tres más cuatro nos da el resultado verdadero, exactamente siete."
+    destacar:
+      - "7"
+    emoji: "✅"
+    visual:
+      tipo: barras
+      categorias:
+        - "Raiz 9 3"
+        - "Raiz 16 4"
+        - "Real 7"
+        - "Trampa 5"
+
+resultado:
+  tex: '\sqrt{9} + \sqrt{16} = 7 \neq 5'
+  texto: "El valor real es 7 (no 5)."
+  voz: "La respuesta correcta es siete. El cinco es solo el distractor del DEMRE."
+  emoji: "🏆"
+
+verificacion:
+  texto: "Comprobación: 7² = 49, mientras que (√25)² = 25. Son números totalmente distintos."
+  voz: "Comprobémoslo: siete al cuadrado es cuarenta y nueve, no veinticinco. Jamás se suman hacia adentro."
+
+reto:
+  texto: "¿Cuánto es √100 - √64? ¿Da 2 o da 6?"
+  voz: "Ahora tú: ¿cuánto da raíz de cien menos raíz de sesenta y cuatro? ¿Da dos o da seis? Coméntalo abajo y compárteselo a tu compa PAES."
+  emoji: "🤔"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso y no regales estos puntos en la prueba."
+  emoji: logo
+
+portada:
+  estilo: verde
+  badge: "PAES M1 · RETO ALGORÍTMICO"
+  emoji_badge: rayo.png
+  titular: |-
+    ¿√9 + √16 = √25?
+    ¡LA TRAMPA CLÁSICA!
+  pregunta: "¿DA 5 O DA 7 EN LA PRUEBA?"
+  alerta: "¡NO SE JUNTAN! DA 7, NO 5"
+  emoji_alerta: cerebro.png
+  detalle: "√9 + √16 = 3 + 4 -> Resultado = 7"
+  pie: "Las raíces jamás se suman bajo un radical"
+
+historias:
+  encuesta:
+    badge: "RETO ADMISIÓN 2027"
+    titulo: |-
+      ¿CAERÍAS EN LA TRAMPA
+      DE LAS RAÍCES?
+    pregunta: |-
+      Al resolver:
+      √9 + √16
+      ¿Cuál es el valor real?
+    opcion_a: "5  («Juntar en √25»)"
+    opcion_b: "7  («3 + 4 = 7»)"
+
+metadatos:
+  titulo: '¿Por qué √9 + √16 NO es √25? ⚠️ Trampa clásica PAES M1'
+  descripcion: 'El error más típico en números y raíces de la PAES M1. Demostramos con barras animadas por qué da 7 y no 5.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#paes'
+    - '#paesm1'
+    - '#admision2027'
+    - '#demre'
+    - '#raices'
+    - '#matematica'
+    - '#estudiantes'
+    - '#aprendeentiktok'
+    - '#chile'
+    - '#clasesparticulares'

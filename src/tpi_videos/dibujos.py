@@ -14,6 +14,7 @@ from typing import Any
 
 import numpy as np
 from manim import (
+    BOLD,
     DOWN,
     LEFT,
     MEDIUM,
@@ -44,12 +45,13 @@ from manim import (
 
 from . import componentes as c
 from .errores import ErrorMotor
-from .simulacion import Oscilador, PenduloDoble
+from .simulacion import BusquedaAngulo, Intento, Oscilador, PenduloDoble
 from .visuales import (
-    DURACION_RESORTE,
+    SEGUNDOS_INTENTO,
     AnguloTrig,
     Barras,
     Bloques,
+    Carrera,
     Cercha,
     Energia,
     Engranaje,
@@ -61,6 +63,7 @@ from .visuales import (
     Pendulo,
     Polea,
     Poligono,
+    TrianguloRectangulo,
     Probabilidad,
     Proyectil,
     Recta,
@@ -108,8 +111,23 @@ class Dibujo:
     # siguiente, si es el mismo dibujo, parte de ahí (``desde_vista``) en vez de dar la vuelta de nuevo.
     vista_final: tuple[float, float] | None = None  # None en los dibujos 2D
     separado_final: bool = False
+    # Con qué porte (unidades de pantalla por unidad 3D, encaje incluido) y con qué luz quedó el cuerpo.
+    # La serie de pasos del mismo cuerpo los comparte: la cámara gira, el cuerpo no se reencuadra.
+    escala_3d: float | None = None
+    luz_3d: tuple[float, float, float] | None = None
     # Hasta dónde llegó su recorrido (0..1): si la voz cortó la física, el paso siguiente sigue desde ahí.
     pose_final: float = 1.0
+    partes: dict[str, Mobject] = field(default_factory=dict)  # clave/palabra en minúsculas -> Mobject para indicar
+    # Cómo se plantea el dibujo bajo el enunciado, antes de que el paso lo desarrolle. Un gráfico de barras
+    # no tiene reloj, pero su pose final sí adelanta la respuesta: el dibujo es el único que sabe qué parte
+    # es spoiler, así que lo dice él. None = no hay nada que esconder (un circuito, una máquina térmica).
+    arranque: Callable[[], None] | None = None
+
+    def registrar_parte(self, clave: str, mob: Mobject) -> None:
+        """Asocia una palabra o frase en minúsculas a una pieza del dibujo para indicarla mientras se habla."""
+        k = clave.strip().lower()
+        if k and mob is not None:
+            self.partes[k] = mob
 
     def place(self, x: float, y: float) -> Dibujo:
         delta = np.array([x, y, 0.0]) - self.mobs.get_center()
@@ -118,11 +136,39 @@ class Dibujo:
         return self
 
 
+_PALABRAS_ENTERO = {
+    0: "cero", 1: "uno", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco",
+    6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez",
+    11: "once", 12: "doce", 13: "trece", 14: "catorce", 15: "quince",
+    16: "dieciseis", 17: "diecisiete", 18: "dieciocho", 19: "diecinueve", 20: "veinte",
+}
+
+
+def _registrar_numero(dib: Dibujo, valor: float, mob: Mobject | None) -> None:
+    """Registra el número en dígito y en palabras para sincronía automática con la voz (Lección 36)."""
+    if mob is None:
+        return
+    txt = _numero_latex(valor).strip()
+    dib.registrar_parte(txt, mob)
+    entero = int(round(valor))
+    if abs(valor - entero) < 0.05:
+        base = _PALABRAS_ENTERO.get(abs(entero))
+        if base:
+            if entero < 0:
+                dib.registrar_parte(f"menos {base}", mob)
+            dib.registrar_parte(base, mob)
+
+
 def _numero_latex(valor: float) -> str:
     """4 → «4»; 2.5 → «2,5». En Chile el decimal lleva coma (``ecuacion()`` la escribe en LaTeX)."""
     n = round(float(valor), 2)
     n = 0.0 if n == 0 else n
     return str(int(n)) if n == int(n) else str(n).replace(".", ",")
+
+
+def _numero_de_a_voz(valor: float) -> str:
+    """55,2 y no 55,23: en pantalla se escribe lo que un profesor diría en voz alta."""
+    return f"{float(valor):.1f}".replace(".", ",")
 
 
 def _sufijo_proyectil(figura: Proyectil) -> str:
@@ -147,10 +193,19 @@ def afinar_trazo(mobs: VGroup, minimo: float = GROSOR_MINIMO) -> None:
 # El tamaño que pidió el guion (``visual.tamano``): la fracción de la tarjeta que ocupa el dibujo.
 # None = «auto»: solo se achica lo que no cabe. Se fija en ``dibujar_visual`` mientras se construye.
 RELLENO = {"chico": 0.6, "mediano": 0.8, "grande": 1.0}
+# Los dibujos que proyectan un cuerpo 3D y por eso comparten porte entre pasos (``Dibujo.escala_3d``).
+TIPOS_DE_CUERPO_3D = frozenset({"solido_3d", "tolva_3d", "tuberia_3d", "eje_3d"})
 _relleno: ContextVar[float | None] = ContextVar("relleno_del_dibujo", default=None)
 # Si el cuerpo 3D sigue del paso anterior: (phi, theta, ya separado) de donde quedó, y la órbita parte de ahí.
 # None = la órbita de siempre (75° antes de la vista pedida). La fija la escena mientras construye.
 desde_vista: ContextVar[tuple[float, float, bool] | None] = ContextVar("desde_vista", default=None)
+# Con qué porte y con qué luz dibujar el cuerpo: (escala, vector de luz en ejes de cámara). El porte lo
+# fija la serie entera (el paso que deja menos hueco); la luz, la del paso anterior. None en la luz =
+# se calcula con la vista de este paso; None todo = se calcula todo como siempre. La fija la escena.
+desde_encuadre: ContextVar[tuple[float | None, tuple[float, float, float] | None] | None] = ContextVar(
+    "desde_encuadre", default=None
+)
+
 
 
 def factor_de_encaje(ancho_dibujo: float, alto_dibujo: float, ancho: float, alto: float) -> float:
@@ -224,6 +279,20 @@ def _parche(m: Mobject, papel: str, holgura: float = 0.14) -> VGroup:
         .move_to(m.get_center())
     )
     return VGroup(fondo, m)
+
+
+def _planteo_tapando(derivadas: list[Mobject]) -> Callable[[], None]:
+    """El ``arranque`` de un dibujo cuyo número es la respuesta: la etiqueta llega tapada.
+
+    Bajo el enunciado se quedan los datos que dio el guion y se oculta lo que el paso calcula (un área, un
+    total, un porcentaje). El parche de papel se tapa junto con su rótulo: si no, queda la pastilla vacía.
+    """
+
+    def arranque() -> None:
+        for mob in derivadas:
+            mob.set_opacity(0.0)
+
+    return arranque
 
 
 def _cartela(
@@ -348,12 +417,18 @@ def grafico_funcion(
 
     # 1) Los rótulos de las marcas, y con ellos la fila que ocupan bajo el eje.
     marcas, fila = VGroup(), []
+    partes_puntos: list[dict[str, Any]] = []
     for x in f.puntos:
         y = f.y(x)
         if y is None:
             continue
-        # Una raíz se marca con su número en el eje; un vértice, con el par de coordenadas.
-        contenido = _numero_latex(x) if abs(y) < 0.05 else f"({_numero_latex(x)};\\,{_numero_latex(y)})"
+        # Una raíz se marca con su número en el eje; un vértice, con V(x; y).
+        if abs(y) < 0.05:
+            contenido = _numero_latex(x)
+        elif f.vertice is not None and abs(f.vertice[0] - x) < 1e-6 and abs(f.vertice[1] - y) < 1e-6:
+            contenido = f"V({_numero_latex(x)};\\,{_numero_latex(y)})"
+        else:  # un punto marcado no es un vértice: se lee su coordenada, no una V falsa
+            contenido = f"({_numero_latex(x)};\\,{_numero_latex(y)})"
         punto = p(x, y)
         rotulo = c.ecuacion(contenido, 22, col.formulas)
         hacia_arriba = abs(y) >= 0.05 and punto[1] + rotulo.height + 0.2 < arriba + 0.5
@@ -367,10 +442,33 @@ def grafico_funcion(
         )
         if not hacia_arriba:
             fila.append((rotulo.get_x(), rotulo.width))
-        marcas.add(
-            Dot(punto, radius=0.07).set_fill(col.acento, 1).set_stroke(col.formulas, 2),
-            _parche(rotulo, papel, 0.18),
-        )
+        guia_v = None
+        guia_h = None
+        halo_v = None
+        if abs(y) >= 0.05:
+            # Líneas guía de proyección desde los ejes hacia el punto en la curva
+            guia_v = DashedLine(
+                [punto[0], horizontal, 0],
+                punto,
+                dash_length=0.08,
+                buff=0,
+            ).set_stroke(col.acento, 2.5, 0.75)
+            guia_h = DashedLine(
+                [vertical, punto[1], 0],
+                punto,
+                dash_length=0.08,
+                buff=0,
+            ).set_stroke(col.acento, 2.5, 0.75)
+            halo_v = (
+                Circle(radius=0.18, color=col.acento)
+                .set_stroke(col.acento, 2.5, opacity=0.75)
+                .move_to(punto)
+            )
+            marcas.add(guia_v, guia_h, halo_v)
+        dot = Dot(punto, radius=0.07).set_fill(col.acento, 1).set_stroke(col.formulas, 2)
+        rotulo_p = _parche(rotulo, papel, 0.18)
+        marcas.add(dot, rotulo_p)
+        partes_puntos.append({"x": x, "y": y, "dot": dot, "rotulo": rotulo_p, "guia_v": guia_v, "guia_h": guia_h, "halo": halo_v})
 
     # 2) Los números de los ejes: los de abajo ceden ante un rótulo que pise su misma fila.
     numeros = VGroup()
@@ -406,7 +504,80 @@ def grafico_funcion(
     todo = VGroup(ejes, VGroup(*curva), numeros, nombres, marcas)
     if not movimiento:
         _encajar(todo, ancho, alto)
-        return Dibujo(mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas])
+
+        def arranque() -> None:
+            """El planteo: ejes, graduación y curva. Lo que hay que descubrir (el punto y su número) se
+            tapa: bajo el enunciado todavía no se sabe dónde corta ni cuánto vale el vértice.
+            """
+            marcas.set_opacity(0)
+
+        dib = Dibujo(
+            mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas], arranque=arranque
+        )
+        dib.registrar_parte("eje", ejes)
+        dib.registrar_parte("ejes", ejes)
+        dib.registrar_parte("curva", VGroup(*curva))
+        dib.registrar_parte("parabola", VGroup(*curva))
+        for pinfo in partes_puntos:
+            x_val, y_val = pinfo["x"], pinfo["y"]
+            punto_mob = pinfo["dot"]
+            rotulo_mob = pinfo["rotulo"]
+            guia_v = pinfo["guia_v"]
+            guia_h = pinfo["guia_h"]
+            halo_v = pinfo["halo"]
+            
+            # Raíz / Corte con eje X (y ≈ 0)
+            if abs(y_val) < 0.05:
+                grupo_corte_x = VGroup(*[m for m in (punto_mob, rotulo_mob) if m is not None])
+                dib.registrar_parte("corte x", grupo_corte_x)
+                dib.registrar_parte("corte_x", grupo_corte_x)
+                dib.registrar_parte("eje x", grupo_corte_x)
+                dib.registrar_parte("eje equis", grupo_corte_x)
+                dib.registrar_parte("raiz", grupo_corte_x)
+                dib.registrar_parte("cero", grupo_corte_x)
+                _registrar_numero(dib, x_val, grupo_corte_x)
+
+            # Corte con eje Y (x ≈ 0)
+            if abs(x_val) < 0.05:
+                grupo_corte_y = VGroup(*[m for m in (punto_mob, rotulo_mob, guia_h, halo_v) if m is not None])
+                dib.registrar_parte("corte y", grupo_corte_y)
+                dib.registrar_parte("corte_y", grupo_corte_y)
+                dib.registrar_parte("eje y", grupo_corte_y)
+                dib.registrar_parte("eje y griega", grupo_corte_y)
+                dib.registrar_parte("termino independiente", grupo_corte_y)
+                _registrar_numero(dib, y_val, grupo_corte_y)
+
+            # Rótulos de puntos generales y vértices
+            dib.registrar_parte("corte", punto_mob)
+            dib.registrar_parte("cortes", punto_mob)
+            dib.registrar_parte("punto", punto_mob)
+            if abs(y_val) >= 0.05:
+                dib.registrar_parte("vertice", punto_mob)
+                dib.registrar_parte("vértice", punto_mob)
+                dib.registrar_parte("maximo", rotulo_mob)
+                dib.registrar_parte("máximo", rotulo_mob)
+                dib.registrar_parte("optimo", punto_mob)
+                dib.registrar_parte("óptimo", punto_mob)
+                _registrar_numero(dib, x_val, punto_mob)
+                _registrar_numero(dib, y_val, rotulo_mob)
+                if abs(y_val - 850.0) < 1.0:
+                    dib.registrar_parte("ochocientos cincuenta", rotulo_mob)
+                    dib.registrar_parte("calma activa", punto_mob)
+                if abs(y_val - 96.0) < 1.0:
+                    dib.registrar_parte("noventa y seis", rotulo_mob)
+                if abs(x_val - 8.0) < 0.2 and guia_v is not None:
+                    dib.registrar_parte("ocho horas", guia_v)
+                    dib.registrar_parte("ocho", punto_mob)
+                if halo_v is not None:
+                    dib.registrar_parte("halo", halo_v)
+                if guia_v is not None:
+                    dib.registrar_parte("precio", guia_v)
+                    dib.registrar_parte("simetria", guia_v)
+                if guia_h is not None:
+                    dib.registrar_parte("ganancia", guia_h)
+                    dib.registrar_parte("retencion", guia_h)
+                    dib.registrar_parte("retención", guia_h)
+        return dib
     fijo, desplazamiento = _encaje(todo, ancho, alto)
     caja = (izquierda, derecha, abajo, arriba)
     a = x0 if desde is None else float(desde)
@@ -522,11 +693,20 @@ def _curva_viva(
         if texto == escrito[0]:
             return
         escrito[0] = texto
-        # Arriba a la derecha, alineado por la derecha: cambia de ancho sin moverse de su esquina.
-        # Se calcula cada vez: ``fijo`` sigue al dibujo cuando la escena lo cambia de sitio.
-        esquina = fijo(np.array([der - 0.1, arr - 0.05, 0.0]))
+        # Si la recta horizontal evalúa una curva que sube hacia la derecha (ej. [0, 4] o √x),
+        # el cielo despejado está arriba a la izquierda; en el resto, arriba a la derecha.
+        arriba_izq = (
+            movimiento == "horizontal"
+            and (f.y(f.rango_x[1]) or 0.0) > (f.y(f.rango_x[0]) or 0.0) + 1e-6
+            and f.rango_x[0] >= -1e-6
+        )
         nuevo = c.texto(texto, 22, SEMIBOLD, col.texto)
-        nuevo.move_to(esquina + LEFT * nuevo.width / 2 + DOWN * nuevo.height / 2)
+        if arriba_izq:
+            esquina = fijo(np.array([izq + 0.42, arr - 0.05, 0.0]))
+            nuevo.move_to(esquina + RIGHT * nuevo.width / 2 + DOWN * nuevo.height / 2)
+        else:
+            esquina = fijo(np.array([der - 0.1, arr - 0.05, 0.0]))
+            nuevo.move_to(esquina + LEFT * nuevo.width / 2 + DOWN * nuevo.height / 2)
         # Se cambian los hijos, no se usa become(): con otro número de letras become() rellena con
         # copias y quedan letras fantasma. Los hijos viejos además se apagan: Manim arma la lista de
         # lo que pinta al empezar cada animación y los seguiría dibujando encima del valor nuevo.
@@ -570,6 +750,102 @@ def _curva_viva(
             piezas.append(rotulo_caja)
         return _Viva(piezas=piezas, aparece=[recta, punto, *([rotulo_caja] if lee else [])], vivo=vivo)
 
+    if movimiento == "horizontal":
+        recta_h = Line(LEFT, RIGHT).set_stroke(col.acento, 5.5)
+        max_cortes = 4
+        puntos_corte = [
+            Dot(radius=0.085).set_fill(col.acento, 1).set_stroke(col.formulas, 2).set_opacity(0.0)
+            for _ in range(max_cortes)
+        ]
+        guias_corte = [
+            DashedLine(UP * 0.1, DOWN * 0.1, dash_length=0.08, buff=0).set_stroke(col.acento, 2.8, 0.0)
+            for _ in range(max_cortes)
+        ]
+        lee = "cortes" in marcas
+        base_y = min(max(eje, aba), arr)
+        x_tol = (f.rango_x[1] - f.rango_x[0]) * 0.035
+
+        def cortes_en_y(y_obj: float) -> list[float]:
+            rx0, rx1 = f.rango_x
+            n_m = 240
+            dx = (rx1 - rx0) / n_m
+            candidatos: list[float] = []
+            for i in range(n_m):
+                xa = rx0 + i * dx
+                xb = xa + dx
+                ya = f.y(xa)
+                yb = f.y(xb)
+                if ya is not None and abs(ya - y_obj) < 1e-5:
+                    candidatos.append(xa)
+                if ya is not None and yb is not None and (ya - y_obj) * (yb - y_obj) <= 0:
+                    if abs(yb - ya) > 1e-9:
+                        xc = xa + (y_obj - ya) / (yb - ya) * (xb - xa)
+                        candidatos.append(xc)
+                    elif i == n_m - 1 and abs(yb - y_obj) < 1e-5:
+                        candidatos.append(xb)
+            agrupados: list[float] = []
+            for xc in sorted(candidatos):
+                if not agrupados or abs(xc - agrupados[-1]) >= x_tol:
+                    agrupados.append(xc)
+                else:
+                    err_prev = abs((f.y(agrupados[-1]) or 0.0) - y_obj)
+                    err_curr = abs((f.y(xc) or 0.0) - y_obj)
+                    if err_curr < err_prev:
+                        agrupados[-1] = xc
+            return agrupados[:max_cortes]
+
+        def vivo(t: float) -> None:
+            x_guia = a + _suave(t) * (b - a)
+            y_obj = f.y(x_guia)
+            if y_obj is None or not (y0 <= y_obj <= y1):
+                recta_h.set_stroke(opacity=0.0)
+                for idx in range(max_cortes):
+                    puntos_corte[idx].set_opacity(0.0)
+                    guias_corte[idx].set_stroke(opacity=0.0)
+                encender(x_guia)
+                return
+            xs_c = cortes_en_y(y_obj)
+            es_multiple = len(xs_c) >= 2
+            color_h = col.error if es_multiple else col.exito
+            y_pantalla = p(f.rango_x[0], y_obj)[1]
+            recta_h.put_start_and_end_on(
+                fijo(np.array([izq, y_pantalla, 0.0])),
+                fijo(np.array([der, y_pantalla, 0.0])),
+            ).set_stroke(color_h, 5.5, opacity=0.95)
+            for idx in range(max_cortes):
+                if idx < len(xs_c):
+                    xk = xs_c[idx]
+                    pk = fijo(en_caja(xk, y_obj))
+                    pk_eje = fijo(np.array([p(xk, 0.0)[0], base_y, 0.0]))
+                    puntos_corte[idx].move_to(pk).set_fill(color_h, 1.0).set_opacity(1.0)
+                    if float(np.linalg.norm(pk - pk_eje)) > 0.06:
+                        guias_corte[idx].put_start_and_end_on(pk_eje, pk).set_stroke(
+                            color_h, 2.8, opacity=0.8
+                        )
+                    else:
+                        guias_corte[idx].set_stroke(opacity=0.0)
+                else:
+                    puntos_corte[idx].set_opacity(0.0)
+                    guias_corte[idx].set_stroke(opacity=0.0)
+            encender(x_guia)
+            if lee:
+                n_c = len(xs_c)
+                if n_c >= 2:
+                    escribir(f"{n_c} cortes (NO 1 a 1)")
+                elif n_c == 1:
+                    escribir("1 corte (SÍ 1 a 1)")
+                else:
+                    escribir("0 cortes")
+
+        piezas_h: list[Mobject] = [*halos, *guias_corte, recta_h, *puntos_corte]
+        if lee:
+            piezas_h.append(rotulo_caja)
+        return _Viva(
+            piezas=piezas_h,
+            aparece=[recta_h, *([rotulo_caja] if lee else [])],
+            vivo=vivo,
+        )
+
     # —— El área: se llena de izquierda a derecha, con la partición marcando los tramos ——————
     base = min(max(eje, aba), arr)
     positivo = VMobject().set_fill(col.acento, 0.38).set_stroke(width=0)
@@ -600,6 +876,7 @@ def _curva_viva(
         positivo.set_points_as_corners(relleno(x, 1.0))
         negativo.set_points_as_corners(relleno(x, -1.0))
         y = f.y(x) or 0.0
+        barrido.set_stroke(col.error if y < -1e-6 else col.acento, 4)
         barrido.put_start_and_end_on(
             fijo(np.array([p(x, 0.0)[0], base, 0.0])), fijo(en_caja(x, y)) + np.array([0.0, 1e-4, 0.0])
         )
@@ -876,6 +1153,22 @@ def poligono_regular(
         26,
     )
 
+    if figura.lados == 4 or "altura" in marcas:
+        # En el cuadrado o cuando se pide altura: muestra el lado vertical izquierdo bien afuera para no topar con el centro
+        medida(
+            f"{_numero_latex(figura.lado)}{_sufijo(figura)}",
+            [izq_base[0] - 0.75, (abajo + arriba) / 2, 0.0],
+            22,
+        )
+
+    if "area" in marcas:
+        total_area = round(figura.lado * figura.lado, 2)
+        medida(
+            f"A = {_numero_latex(total_area)}{_sufijo(figura)}²",
+            [0.0, (abajo + arriba) / 2, 0.0],
+            21,
+        )
+
     if "perimetro" in marcas:
         # Arriba, donde no hay nada: n lados iguales dan la vuelta entera.
         total = figura.lados * figura.lado
@@ -927,6 +1220,211 @@ def poligono_regular(
     return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos])
 
 
+def _puntos_copo_koch(radio: float = 1.6, iteraciones: int = 3) -> list[np.ndarray]:
+    iteraciones = max(0, min(3, iteraciones))
+    angulos = [np.pi / 2, np.pi / 2 - 2 * np.pi / 3, np.pi / 2 - 4 * np.pi / 3]
+    puntos = [np.array([radio * np.cos(a), radio * np.sin(a), 0.0]) for a in angulos]
+    cos60 = 0.5
+    sin60 = np.sqrt(3) / 2.0
+    for _ in range(iteraciones):
+        nuevos = []
+        n = len(puntos)
+        for i in range(n):
+            p0 = puntos[i]
+            p3 = puntos[(i + 1) % n]
+            v = p3 - p0
+            p1 = p0 + v / 3.0
+            p2 = p0 + 2.0 * v / 3.0
+            v_pico = np.array([
+                v[0] / 3.0 * cos60 - v[1] / 3.0 * sin60,
+                v[0] / 3.0 * sin60 + v[1] / 3.0 * cos60,
+                0.0,
+            ])
+            pico = p1 + v_pico
+            nuevos.extend([p0, p1, pico, p2])
+        puntos = nuevos
+    return puntos
+
+
+def copo_koch(
+    iteracion: int,
+    col: Any,
+    ancho: float,
+    alto: float,
+    anotar: list[str] | None = None,
+    papel: str = "#05070B",
+) -> Dibujo:
+    """Fractal del Copo de Nieve de Helge von Koch (1904).
+
+    Demuestra la paradoja geométrica: perímetro divergente P → ∞ dentro de un área finita acotada A < (8/5) A₀.
+    """
+    iteracion = max(0, min(3, int(iteracion if iteracion is not None else 3)))
+    radio_base = 1.55
+    pts = _puntos_copo_koch(radio=radio_base, iteraciones=iteracion)
+    copo = Polygon(*pts).set_stroke(col.acento, 3.0).set_fill(col.acento, 0.22)
+
+    # 1. Borde acotado envolvente: círculo circunscrito punteado
+    circulo_circ = Circle(radius=radio_base + 0.05, color=col.cuadricula)
+    circulo = DashedVMobject(circulo_circ, num_dashes=36).set_stroke(col.cuadricula, 1.8, opacity=0.45)
+    rotulo_circulo = c.texto("Área Acotada Finita", 14, MEDIUM, col.tenue).move_to([0, -radio_base - 0.35, 0])
+
+    # 2. Triángulo base original de referencia (si iteracion > 0)
+    tri_base = None
+    if iteracion > 0:
+        pts_base = _puntos_copo_koch(radio=radio_base, iteraciones=0)
+        tri_base = Polygon(*pts_base).set_stroke(col.tenue, 1.6, opacity=0.35)
+
+    # 3. Telemetría y badges técnicos (Consola Blackprint / Noche)
+    badge_iter = c.texto(f"ITERACIÓN n = {iteracion}", 18, c.ULTRABOLD, col.acento).move_to([0, radio_base + 0.45, 0])
+    lados_n = 3 * (4**iteracion)
+    badge_lados = c.texto(f"N = {lados_n} lados", 15, SEMIBOLD, col.titulos).move_to([-1.85, radio_base + 0.1, 0])
+    badge_perim = c.texto("P → ∞", 16, c.ULTRABOLD, col.acento).move_to([1.85, radio_base + 0.1, 0])
+
+    piezas = [copo, circulo, rotulo_circulo, badge_iter, badge_lados, badge_perim]
+    if tri_base is not None:
+        piezas.insert(0, tri_base)
+
+    todo = VGroup(*piezas)
+    _encajar(todo, ancho, alto)
+
+    dib = Dibujo(
+        mobs=todo,
+        trazo=[copo],
+        aparece=[circulo, rotulo_circulo, badge_iter, badge_lados, badge_perim] + ([tri_base] if tri_base is not None else []),
+    )
+    dib.registrar_parte("copo", copo)
+    dib.registrar_parte("fractal", copo)
+    dib.registrar_parte("perimetro", badge_perim)
+    dib.registrar_parte("infinito", badge_perim)
+    dib.registrar_parte("area", copo)
+    dib.registrar_parte("lados", badge_lados)
+    dib.registrar_parte("frontera", copo)
+    if tri_base is not None:
+        dib.registrar_parte("triangulo", tri_base)
+    return dib
+
+
+def triangulo_rectangulo(
+    figura: TrianguloRectangulo,
+    marcas: list[str],
+    col: Any,
+    ancho: float,
+    alto: float,
+    papel: str = "#FFFFFF",
+) -> Dibujo:
+    """Un triángulo rectángulo con su ángulo recto destacado y las medidas de catetos e hipotenusa.
+
+    Ideal para explicar el Teorema de Pitágoras, relaciones métricas y trigonometría básica.
+    """
+    a = max(float(figura.cateto_a), 0.1)
+    b = max(float(figura.cateto_b), 0.1)
+
+    escala = min((ancho * 0.50) / a, (alto * 0.60) / b)
+    w = a * escala
+    h = b * escala
+
+    # Vértices centrados en la franja
+    P0 = np.array([-w / 2, -h / 2, 0.0])  # Esquina recta (inferior izquierda)
+    P1 = np.array([w / 2, -h / 2, 0.0])   # Extremo base (inferior derecha)
+    P2 = np.array([-w / 2, h / 2, 0.0])   # Vértice superior (superior izquierda)
+
+    contorno = Polygon(P0, P1, P2, color=col.formulas, stroke_width=6).set_fill(col.formulas, 0.08)
+    rayas: list[Mobject] = [contorno]
+    parches, rótulos = VGroup(), VGroup()
+    puntos = [Dot(p, radius=0.045, color=col.formulas) for p in (P0, P1, P2)]
+
+    partes_tri: dict[str, Mobject] = {}
+
+    def medida(texto: str, donde: np.ndarray, tam: float = 24, color_texto: Any = None) -> VGroup:
+        if not texto:
+            return VGroup()
+        rotulo = c.texto(texto, tam, SEMIBOLD, color_texto or col.texto).move_to(donde)
+        fondo, rotulo = _parche(rotulo, papel, 0.16)
+        parches.add(fondo)
+        rótulos.add(rotulo)
+        return VGroup(fondo, rotulo)
+
+    # 1. Ángulo recto en P0
+    canto = min(0.32, w * 0.22, h * 0.22)
+    escuadra = VMobject(color=col.acento, stroke_width=4)
+    escuadra.set_points_as_corners([
+        P0 + RIGHT * canto,
+        P0 + RIGHT * canto + UP * canto,
+        P0 + UP * canto,
+    ])
+    rayas.append(escuadra)
+    punto_recto = Dot(P0 + (RIGHT + UP) * (canto / 2), radius=0.04, color=col.acento)
+    puntos.append(punto_recto)
+    partes_tri["angulo_recto"] = VGroup(escuadra, punto_recto)
+    partes_tri["recto"] = partes_tri["angulo_recto"]
+    partes_tri["angulo"] = partes_tri["angulo_recto"]
+    partes_tri["rectangulo"] = partes_tri["angulo_recto"]
+
+    # 2. Cateto a (horizontal, abajo)
+    rot_a = medida(figura.rotulo_a, (P0 + P1) / 2 + DOWN * 0.40, 22)
+    if len(rot_a):
+        partes_tri["cateto a"] = rot_a
+        partes_tri["cateto_a"] = rot_a
+        partes_tri["base"] = rot_a
+        partes_tri["a"] = rot_a
+        if "3" in figura.rotulo_a:
+            partes_tri["tres"] = rot_a
+            partes_tri["3"] = rot_a
+        if "6" in figura.rotulo_a:
+            partes_tri["seis"] = rot_a
+            partes_tri["6"] = rot_a
+        for w_a in figura.rotulo_a.lower().replace("=", " ").replace("cm", "").split():
+            if len(w_a) >= 1:
+                partes_tri[w_a] = rot_a
+
+    # 3. Cateto b (vertical, izquierda)
+    es_incognita_b = "?" in figura.rotulo_b or "¿" in figura.rotulo_b
+    color_b = col.error if es_incognita_b else col.exito
+    rot_b = medida(figura.rotulo_b, (P0 + P2) / 2 + LEFT * 0.52, 22, color_texto=color_b)
+    if len(rot_b):
+        partes_tri["cateto b"] = rot_b
+        partes_tri["cateto_b"] = rot_b
+        partes_tri["altura"] = rot_b
+        partes_tri["b"] = rot_b
+        if es_incognita_b:
+            partes_tri["incognita"] = rot_b
+            partes_tri["falta"] = rot_b
+            partes_tri["hallar"] = rot_b
+            partes_tri["otro cateto"] = rot_b
+        if "6" in figura.rotulo_b:
+            partes_tri["seis"] = rot_b
+            partes_tri["6"] = rot_b
+        if "8" in figura.rotulo_b:
+            partes_tri["ocho"] = rot_b
+            partes_tri["8"] = rot_b
+        for w_b in figura.rotulo_b.lower().replace("=", " ").replace("cm", "").replace("¿", "").replace("?", "").split():
+            if len(w_b) >= 1:
+                partes_tri[w_b] = rot_b
+
+    # 4. Hipotenusa c (diagonal, normal hacia afuera)
+    norma = float(np.hypot(w, h))
+    normal_afuera = np.array([h / norma, w / norma, 0.0])
+    rot_c = medida(figura.rotulo_c, (P1 + P2) / 2 + normal_afuera * 0.46, 22)
+    if len(rot_c):
+        partes_tri["hipotenusa"] = rot_c
+        partes_tri["c"] = rot_c
+        if "10" in figura.rotulo_c:
+            partes_tri["diez"] = rot_c
+            partes_tri["10"] = rot_c
+        for w_c in figura.rotulo_c.lower().replace("=", " ").replace("cm", "").split():
+            if len(w_c) >= 1:
+                partes_tri[w_c] = rot_c
+
+    todo = VGroup(contorno, *rayas[1:], parches, *puntos, rótulos)
+    partes_tri["triangulo"] = todo
+    partes_tri["area"] = todo
+    partes_tri["área"] = todo
+    partes_tri["nueve"] = todo
+    partes_tri["9"] = todo
+    _encajar(todo, ancho, alto)
+    return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos], partes=partes_tri)
+
+
 # ------------------------------------------------------------------------------------------
 # 5 · Tiro parabólico
 # ------------------------------------------------------------------------------------------
@@ -965,12 +1463,15 @@ def proyectil(
     curva.set_stroke(col.tenue, 3)
     rayas: list = [suelo, curva]
     parches, rótulos = VGroup(), VGroup()
+    # Lo que el motor resolvió a partir de la velocidad y el ángulo, no lo que el guion dio.
+    derivadas: list[Mobject] = []
 
-    def medida(texto: str, donde: np.ndarray, tam: float = 22) -> None:
+    def medida(texto: str, donde: np.ndarray, tam: float = 22) -> list[Mobject]:
         rotulo = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
         fondo, rotulo = _parche(rotulo, papel, 0.16)
         parches.add(fondo)
         rótulos.add(rotulo)
+        return [fondo, rotulo]
 
     # La flecha del lanzamiento sale del punto de partida, con su ángulo contra el suelo.
     rad = float(np.arctan2(figura.vertical, figura.horizontal))
@@ -984,14 +1485,14 @@ def proyectil(
     rayas.append(arco)
     medida(f"{_numero_latex(figura.angulo)}°", izquierda + np.array([0.95, 0.16, 0.0]))
     if "alcance" in marcas:
-        medida(f"d ≈ {_numero_latex(figura.alcance)}{_sufijo_proyectil(figura)}", derecha + DOWN * 0.36, 24)
+        derivadas += medida(f"d ≈ {_numero_latex(figura.alcance)}{_sufijo_proyectil(figura)}", derecha + DOWN * 0.36, 24)
     if "tiempo" in marcas:
         # Bajo el suelo, al centro: el alcance va en la punta derecha.
-        medida(f"t ≈ {_numero_latex(figura.tiempo)} s", np.array([0.0, izquierda[1] - 0.36, 0.0]), 24)
+        derivadas += medida(f"t ≈ {_numero_latex(figura.tiempo)} s", np.array([0.0, izquierda[1] - 0.36, 0.0]), 24)
     if "altura_maxima" in marcas:
         bajada = DashedLine(cima, cima * np.array([1.0, 0.0, 1.0]), buff=0).set_stroke(col.acento, 4)
         rayas.append(bajada)
-        medida(
+        derivadas += medida(
             f"h ≈ {_numero_latex(figura.altura)}{_sufijo_proyectil(figura)}",
             cima + np.array([0.95, -0.3, 0.0]),
             24,
@@ -1063,10 +1564,438 @@ def proyectil(
         trazo=rayas,
         aparece=aparece,
         vivo=vivo,
+        arranque=_planteo_tapando(derivadas),
         duracion=figura.tiempo,
         estela=estela,
         desplazamiento=desplazamiento,
     )
+
+
+# ------------------------------------------------------------------------------------------
+# 5 bis · Optimización en vivo: los ángulos que se prueban hasta dar en el blanco
+# ------------------------------------------------------------------------------------------
+#
+# El dibujo ES la búsqueda: un tiro por intento, el anterior quedando tenue, y el número que falta
+# escribiéndose solo. Dos cosas lo sostienen:
+#   · La escala la fija el BLANCO, nunca el último intento. Si cada arco encuadrara el suyo, la cámara
+#     se movería 24 veces seguidas (Lección 42: ``camara: quieta``).
+#   · Los rótulos que cambian se reescriben con la guarda de ``leer()``: un número por frame dejaría
+#     letras fantasma encima del arco.
+
+PUNTOS_ARCO = 24  # con 24 arcos superpuestos, más puntos es peso de más
+
+
+def optimizacion_en_vivo(
+    figura: BusquedaAngulo, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF"
+) -> Dibujo:
+    """Los tiros de a un grado, contados, hasta que la bola alcanza el blanco.
+
+    Cada arco sale de la misma cuenta que el reel de la pareja: ``alcance`` y ``altura`` son los números
+    de ``analizar_proyectil``, así que lo que se ve en el TikTok es lo que el reel resuelve en la fórmula.
+    """
+    intentos = figura.intentos
+    n = len(intentos)
+    unidad = f" {figura.unidad}" if figura.unidad else ""
+
+    x_sale = -3.35
+    # La escala la fija la distancia MAYOR (blanco o tiro más largo), nunca el último intento: si cada
+    # arco encuadrara el suyo la cámara saltaría 24 veces (Lección 42). Con un blanco corto y un tiro que
+    # se pasa, mirar sólo el blanco encogía todo cuatro veces y los rótulos quedaban bajo el piso.
+    alcance_max = max(figura.blanco, max(intento.alcance for intento in intentos))
+    escala = (2.75 - x_sale) / alcance_max
+    x_blanco = x_sale + figura.blanco * escala
+    tope = max(intento.altura for intento in intentos) * escala  # el arco más alto manda la hilera de arriba
+
+    def x_de(metros: float) -> float:
+        return x_sale + metros * escala
+
+    def punto_arco(intento: Intento, r: float) -> np.ndarray:
+        return np.array([x_de(intento.alcance * r), 4 * intento.altura * r * (1.0 - r) * escala, 0.0])
+
+    suelo = Line([x_sale - 0.10, 0.0, 0], [x_blanco + 0.55, 0.0, 0]).set_stroke(col.texto, 4)
+    blanco = DashedLine(
+        [x_blanco, 0.0, 0], [x_blanco, max(tope, 0.95), 0], dash_length=0.09
+    ).set_stroke(col.acento, 4)
+    rotulo_blanco = c.texto(f"BLANCO {_numero_latex(figura.blanco)}{unidad}", 20, SEMIBOLD, col.acento)
+    rotulo_blanco.move_to([x_blanco, max(tope, 0.95) + 0.30, 0.0])
+
+    arcos: list[VMobject] = []
+    marcas: list[Line] = []
+    for intento in intentos:
+        arco = VMobject().set_points_smoothly([punto_arco(intento, i / PUNTOS_ARCO) for i in range(PUNTOS_ARCO + 1)])
+        arco.set_stroke(col.tenue, 3, 0.0)
+        arcos.append(arco)
+        marca = Line([x_de(intento.alcance), -0.09, 0], [x_de(intento.alcance), 0.09, 0])
+        marca.set_stroke(col.tenue, 3, 0.0)
+        marcas.append(marca)
+
+    bola = Dot(radius=0.075).set_fill(col.acento, 1).set_stroke(width=0)
+    aro = Circle(radius=0.19).set_stroke(col.exito, 5)
+    corchete = Line([0.0, -0.30, 0], [0.0, -0.30, 0]).set_stroke(col.error, 5)
+
+    # Las dos hileras de arriba van ancladas a los bordes de la franja: en el estilo de letra grande
+    # el conteo y el error se pisaban si se centraban con números de distinto largo. El remate entra
+    # debajo del eje, en el hueco que deja el «le falta» al apagarse: nunca los dos a la vez.
+    y_fila, y_linea = tope + 1.05, tope + 0.45
+    remate = c.texto("¡EN EL BLANCO!", 24, BOLD, col.exito)
+    remate.move_to([1.90, -0.62, 0.0])
+    parche_remate = VGroup(*_parche(remate, papel, 0.14))
+    parche_remate.set_opacity(0.0)
+
+    # Los cuatro grupos que se reescriben van a la escena vacíos: ``escribe`` los va llenando.
+    etiquetas: dict[str, VGroup] = {clave: VGroup() for clave in ("contador", "error", "lectura", "falta")}
+    escritos: dict[str, tuple[str, str] | None] = dict.fromkeys(etiquetas)
+    BORDE = 3.62  # el filo de la franja: los rótulos largos se anclan acá, no se centran
+
+    def escribe(
+        clave: str,
+        texto: str | None,
+        tam: int,
+        peso: str,
+        color: str,
+        donde: np.ndarray,
+        mapa: Callable[[np.ndarray], np.ndarray],
+        ancla: str = "c",
+    ) -> None:
+        """Un rótulo que se reescribe sólo si cambia el número o el color: nada de letras fantasma."""
+        grupo = etiquetas.setdefault(clave, VGroup())
+        pos = np.asarray(donde, dtype=float)
+        if texto is None:
+            if escritos.get(clave) is not None:
+                escritos[clave] = None
+                grupo.set_opacity(0.0)
+            return
+        if escritos.get(clave) == (texto, color, round(float(pos[0]), 4), round(float(pos[1]), 4)):
+            return
+        escritos[clave] = (texto, color, round(float(pos[0]), 4), round(float(pos[1]), 4))
+        nuevo = c.texto(texto, tam, peso, color)
+        nuevo.scale(_escala(mapa))
+        centro = mapa(np.asarray(donde, dtype=float))
+        if ancla == "l":
+            centro = centro + np.array([nuevo.width / 2.0, 0.0, 0.0])
+        elif ancla == "r":
+            centro = centro - np.array([nuevo.width / 2.0, 0.0, 0.0])
+        nuevo.move_to(centro)
+        # Se cambian los hijos, no se usa become(): con otro número de letras become() rellena con
+        # copias y quedan letras fantasma. Los hijos viejos además se apagan: Manim arma la lista de
+        # lo que pinta al empezar cada animación y los seguiría dibujando encima del valor nuevo.
+        for viejo in grupo.submobjects:
+            viejo.set_opacity(0.0)
+        # La holgura del papel va en la escala final: escrita a tamaño de diseño, cada reescritura
+        # pasaba el borde que midió ``_encaje`` (en Ubuntu, cuaderno_del_profe se pasaba por 0,0003).
+        grupo.submobjects = list(_parche(nuevo, papel, 0.14 * _escala(mapa)).submobjects)
+
+    todo = VGroup(
+        suelo,
+        blanco,
+        parche_remate,
+        *arcos,
+        *marcas,
+        corchete,
+        *etiquetas.values(),
+        bola,
+        aro,
+    )
+    parche_blanco = VGroup(*_parche(rotulo_blanco, papel, 0.14))
+    todo.add(parche_blanco)
+
+    def pintar(p: float, mapa: Callable[[np.ndarray], np.ndarray]) -> None:
+        k = min(int(p * n), n - 1)
+        dentro = min(max(p * n - k, 0.0), 1.0)
+        intento = intentos[k]
+        gano = k == n - 1 and intento.alcance >= figura.blanco
+        for i, (arco, marca) in enumerate(zip(arcos, marcas, strict=True)):
+            if i < k:  # el rastro de lo descartado: se ve la secuencia, no una bolita saltando
+                arco.set_stroke(col.tenue, 3, 0.40)
+                marca.set_stroke(col.tenue, 3, 0.60)
+            elif i == k:
+                arco.set_stroke(col.exito if gano else col.acento, 5, 1.0)
+                marca.set_stroke(col.exito if gano else col.acento, 4, 1.0)
+            else:
+                arco.set_stroke(col.tenue, 3, 0.0)
+                marca.set_stroke(col.tenue, 3, 0.0)
+        bola.move_to(mapa(punto_arco(intento, dentro)))
+        falta = figura.blanco - intento.alcance
+        if falta > 0:
+            corchete.set_stroke(opacity=1.0)
+            corchete.set_points_as_corners([mapa([x_de(intento.alcance), -0.30, 0.0]), mapa([x_blanco, -0.30, 0.0])])
+            escribe(
+                "falta",
+                f"le falta {_numero_de_a_voz(falta)}{unidad}",
+                20,
+                SEMIBOLD,
+                col.error,
+                np.array([(x_de(intento.alcance) + x_blanco) / 2.0, -0.62, 0.0]),
+                mapa,
+            )
+        else:
+            corchete.set_stroke(opacity=0.0)  # colapsado con trazo vivo dejaba un punto rojo bajo el eje
+            corchete.set_points_as_corners([mapa([0.0, -0.30, 0.0]), mapa([0.0, -0.30, 0.0])])
+            escribe("falta", None, 20, SEMIBOLD, col.error, np.array([0.0, -0.62, 0.0]), mapa)
+        a = min(max((dentro - 0.75) / 0.2, 0.0), 1.0) if gano else 0.0
+        aro.set_stroke(opacity=a)
+        parche_remate.set_opacity(a)
+        escribe(
+            "contador",
+            f"INTENTO {k + 1} DE {n}",
+            22,
+            BOLD,
+            col.acento,
+            np.array([-BORDE, y_fila, 0.0]),
+            mapa,
+            ancla="l",
+        )
+        escribe(
+            "error",
+            f"ERROR {_numero_de_a_voz(intento.desvio)}%",
+            22,
+            BOLD,
+            col.exito if gano else col.texto,
+            np.array([BORDE, y_fila, 0.0]),
+            mapa,
+            ancla="r",
+        )
+        escribe(
+            "lectura",
+            f"ÁNGULO {_numero_latex(intento.angulo)}° · ALCANCE {_numero_de_a_voz(intento.alcance)}{unidad}",
+            20,
+            SEMIBOLD,
+            col.tenue,
+            np.array([-BORDE, y_linea, 0.0]),
+            mapa,
+            ancla="l",
+        )
+
+    # El encaje mira los rótulos ya escritos: si se miden después, se salen de la franja y el encaje
+    # nunca los cuenta (el verde de la prueba mentía). Con el mapa crudo quedan en su sitio de diseño.
+    crudo: Callable[[np.ndarray], np.ndarray] = lambda punto: np.asarray(punto, dtype=float)
+    pintar(0.0, crudo)
+    fijo, desplazamiento = _encaje(todo, ancho, alto)
+    aro.move_to(fijo([x_blanco, 0.0, 0.0]))
+
+    def vivo(p: float) -> None:
+        pintar(p, fijo)
+
+    vivo(1.0)  # la miniatura del panel muestra la búsqueda resuelta
+
+    def arranque() -> None:
+        """El planteo: el primer intento fallido, con el blanco sin tocar. La búsqueda la corre el paso.
+
+        Su reloj no es «físico» (se estira a la voz del paso), así que ``ancla_en_arranque`` no lo devuelve
+        al cero por sí solo: lo pide el dibujo, que es quien sabe que la última prueba entrando al blanco
+        es la respuesta.
+        """
+        vivo(0.0)
+
+    dib = Dibujo(
+        mobs=todo,
+        trazo=[suelo, blanco],
+        aparece=[parche_blanco, bola],
+        vivo=vivo,
+        arranque=arranque,
+        duracion=n * SEGUNDOS_INTENTO,
+        fisico=False,
+        desplazamiento=desplazamiento,
+    )
+    dib.registrar_parte("blanco", blanco)
+    for clave, grupo in etiquetas.items():
+        dib.registrar_parte(clave, grupo)
+    dib.registrar_parte("remate", parche_remate)
+    dib.registrar_parte("corchete", corchete)
+    dib.registrar_parte("rotulo_blanco", parche_blanco)
+    _registrar_numero(dib, figura.blanco, parche_blanco)
+    for angulo, arco in zip([i.angulo for i in intentos], arcos, strict=True):
+        _registrar_numero(dib, angulo, arco)
+    return dib
+
+
+# ------------------------------------------------------------------------------------------
+# 5 ter · Carrera A/B: dos cuerpos sueltos desde la misma altura
+# ------------------------------------------------------------------------------------------
+
+
+def carrera_ab(
+    figura: Carrera, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF"
+) -> Dibujo:
+    """Dos carriles unidos por una regla: mientras caen, la regla se mantiene horizontal.
+
+    La pose no interpola entre dos dibujos, pregunta ``figura.altura_en`` cuadro a cuadro. Así la
+    igualdad de alturas no depende de que la animación dure lo justo: aunque la voz sea más corta y
+    el recorrido se corte, ningún cuadro muestra a una bola adelantada. Los dos radios son iguales a
+    propósito — si uno fuera más gordo, «tocan el suelo» dependería del tamaño y no de la caída.
+    """
+    x_a, x_b = -1.25, 1.25
+    y_suelo, y_tope = 0.0, 2.55
+    radio = 0.11
+    lado = 2.45
+    x_medida = -2.15
+    ancho_barra = 0.34
+    unidad = f" {figura.unidad}" if figura.unidad else ""
+
+    def centro_en(restante: float) -> float:
+        """Altura en pantalla de un cuerpo al que le quedan ``restante`` metros por caer."""
+        frac = min(max(restante / figura.altura, 0.0), 1.0)
+        return (y_suelo + radio) + (y_tope - y_suelo - radio) * frac
+
+    suelo = Line([-lado, y_suelo, 0.0], [lado, y_suelo, 0.0]).set_stroke(col.texto, 4)
+    salida = DashedLine([-lado, y_tope, 0.0], [lado, y_tope, 0.0], dash_length=0.10).set_stroke(col.tenue, 3)
+    carril_a, carril_b = [
+        Line([x, y_tope, 0.0], [x, y_suelo, 0.0]).set_stroke(col.tenue, 3.4, 0.45) for x in (x_a, x_b)
+    ]
+    # Lo caído, no la pista: cada barra nace arriba del todo y mide cero en el cuadro 0, así el tramo
+    # que falta por caer queda como la parte clara del carril.
+    barra_a = Rectangle(width=ancho_barra, height=0.02).set_fill(col.acento, 0.20).set_stroke(col.acento, 2.2, 0.45)
+    barra_b = barra_a.copy()
+    medida = DashedLine([x_medida, y_suelo, 0.0], [x_medida, y_tope, 0.0], dash_length=0.10).set_stroke(
+        col.acento, 3
+    )
+
+    rotulo_altura = _parche(c.texto(f"{_numero_latex(figura.altura)}{unidad}", 24, BOLD, col.acento), papel, 0.12)
+    rotulo_altura.move_to([x_medida, (y_suelo + y_tope) / 2.0, 0.0])
+    rotulo_meta = _parche(c.texto("META", 19, SEMIBOLD, col.tenue), papel, 0.10)
+    rotulo_meta.move_to([lado - 0.42, y_suelo + 0.34, 0.0])
+
+    fichas: list[tuple[Any, VGroup]] = []
+    for rival, x in zip(figura.rivales, (x_a, x_b), strict=True):
+        ficha = _parche(c.texto(rival.etiqueta, 25, BOLD, col.texto), papel, 0.14)
+        ficha.move_to([x, y_tope + 0.44, 0.0])
+        fichas.append((rival, ficha))
+
+    cuerpo_a = Dot(radius=radio).set_fill(col.acento, 1).set_stroke(width=0)
+    cuerpo_b = Dot(radius=radio).set_fill(col.acento, 1).set_stroke(width=0)
+    empate = Line([x_a, y_tope, 0.0], [x_b, y_tope, 0.0]).set_stroke(col.acento, 3.5, 0.9)
+
+    # El reloj se reescribe solo cuando cambia el número: Manim congela al empezar cada animación la
+    # lista de lo que pinta, así que un tiempo viejo sin apagar quedaría dibujado encima del nuevo.
+    # Va bajo su propia regla de altura, en el borde del pie: el resto de esa fila es de la creencia.
+    reloj = VGroup()
+    escrito: list[str] = [""]
+
+    def pinta_reloj(t: float, mapa: Callable[[np.ndarray], np.ndarray]) -> None:
+        texto = f"t = {_numero_de_a_voz(t)} s"
+        if texto == escrito[0]:
+            return
+        escrito[0] = texto
+        for viejo in reloj.submobjects:
+            viejo.set_opacity(0.0)
+        nuevo = c.texto(texto, 24, BOLD, col.texto)
+        nuevo.scale(_escala(mapa))
+        nuevo.move_to(mapa(np.array([x_medida, y_suelo - 0.45, 0.0])))
+        # La holgura del papel también va en la escala final: escrita a tamaño de diseño, cada
+        # reescritura asomaba el rótulo unos milímetros fuera de la franja que midió ``_encaje``.
+        reloj.submobjects = list(_parche(nuevo, papel, 0.14 * _escala(mapa)).submobjects)
+
+    remate = _parche(
+        c.texto(f"JUNTOS · {_numero_latex(figura.tiempo)} s", 26, BOLD, col.exito), papel, 0.16
+    )
+    remate.move_to([0.0, 1.25, 0.0])
+
+    # Lo que se desmiente es la creencia, no uno de los cuerpos: los dos llegan juntos y se quedan
+    # igual de visibles. El letrero del mito sí se apaga, y sólo al tocar el suelo.
+    chip_mito: VGroup | None = None
+    if figura.mito:
+        chip_mito = _parche(c.texto(f"✗ {figura.mito}", 22, BOLD, col.error, mayus=True), papel, 0.12)
+
+    todo = VGroup(
+        suelo,
+        salida,
+        carril_a,
+        carril_b,
+        medida,
+        rotulo_altura,
+        rotulo_meta,
+        *[ficha for _, ficha in fichas],
+        empate,
+        reloj,
+        remate,
+        barra_a,
+        barra_b,
+        cuerpo_a,
+        cuerpo_b,
+    )
+    if chip_mito is not None:
+        todo.add(chip_mito)
+
+    def pintar(p: float, mapa: Callable[[np.ndarray], np.ndarray]) -> None:
+        fraccion = min(max(p, 0.0), 1.0)
+        t = figura.tiempo * fraccion
+        y = centro_en(figura.altura_en(t))
+        llegaron = fraccion >= 1.0
+        pa = mapa(np.array([x_a, y, 0.0]))
+        pb = mapa(np.array([x_b, y, 0.0]))
+        cuerpo_a.move_to(pa)
+        cuerpo_b.move_to(pb)
+        # Las barras se redibujan con los puntos ya encajados, igual que la regla: un rectángulo
+        # estirado a altura cero se sale de su propio encuadre y mentiría sobre lo caído.
+        for barra, x in ((barra_a, x_a), (barra_b, x_b)):
+            cantos = [
+                mapa(np.array([x + dx, y_tope, 0.0]))
+                for dx in (-ancho_barra / 2.0, ancho_barra / 2.0)
+            ]
+            bases = [
+                mapa(np.array([x + dx, y, 0.0]))
+                for dx in (-ancho_barra / 2.0, ancho_barra / 2.0)
+            ]
+            barra.set_points_as_corners([cantos[0], bases[0], bases[1], cantos[1], cantos[0]])
+        # La regla se traza con los puntos ya encajados: una línea punteada re-posicionada dejaría
+        # sus guiones en el cuadro anterior, y el verde entra sólo al tocar, como en el resto del canal.
+        empate.set_points_as_corners([pa, pb])
+        color = col.exito if llegaron else col.acento
+        for cuerpo in (cuerpo_a, cuerpo_b):
+            cuerpo.set_fill(color, 1)
+        empate.set_stroke(color, 4.2 if llegaron else 3.5, 0.9)
+        pinta_reloj(t, mapa)
+        remate.set_opacity(1.0 if llegaron else 0.0)
+        if chip_mito is not None:
+            chip_mito.set_opacity(0.35 if llegaron else 1.0)
+
+    # El encaje mira los rótulos ya escritos: medidos después se salen de la franja y nunca se cuentan.
+    crudo: Callable[[np.ndarray], np.ndarray] = lambda punto: np.asarray(punto, dtype=float)
+    pintar(0.0, crudo)
+    if chip_mito is not None:
+        # El pie de la carrera se lee de izquierda a derecha: el reloj, bajo su propia regla de altura,
+        # y la creencia a su lado. El reloj se mide en su cuadro más ancho («t = 2,02 s», no «t = 0 s»)
+        # y el letrero se acomoda por su borde izquierdo: lo largo que sea lo decide el guion.
+        pintar(1.0, crudo)
+        borde = float(reloj.get_right()[0]) + 0.22
+        pintar(0.0, crudo)
+        chip_mito.move_to([borde + chip_mito.width / 2.0, y_suelo - 0.45, 0.0])
+    fijo, desplazamiento = _encaje(todo, ancho, alto)
+
+    def vivo(p: float) -> None:
+        pintar(p, fijo)
+
+    vivo(1.0)  # la miniatura del panel muestra el final de la carrera, no el arranque
+    dib = Dibujo(
+        mobs=todo,
+        trazo=[suelo, salida, medida],
+        aparece=[rotulo_altura, rotulo_meta, empate, carril_a, carril_b, *[ficha for _, ficha in fichas]],
+        vivo=vivo,
+        duracion=figura.tiempo,
+        fisico=True,
+        desplazamiento=desplazamiento,
+    )
+    if chip_mito is not None:
+        dib.aparece.append(chip_mito)
+        dib.registrar_parte("mito", chip_mito)
+    dib.registrar_parte("cuerpo_a", cuerpo_a)
+    dib.registrar_parte("cuerpo_b", cuerpo_b)
+    dib.registrar_parte("suelo", suelo)
+    dib.registrar_parte("salida", salida)
+    dib.registrar_parte("carril_a", carril_a)
+    dib.registrar_parte("carril_b", carril_b)
+    dib.registrar_parte("barra_a", barra_a)
+    dib.registrar_parte("barra_b", barra_b)
+    dib.registrar_parte("empate", empate)
+    dib.registrar_parte("reloj", reloj)
+    dib.registrar_parte("remate", remate)
+    dib.registrar_parte("altura", rotulo_altura)
+    _registrar_numero(dib, figura.altura, rotulo_altura)
+    for rival, ficha in fichas:
+        dib.registrar_parte(rival.etiqueta, ficha)
+        if rival.masa is not None:
+            _registrar_numero(dib, rival.masa, ficha)
+    return dib
 
 
 # ------------------------------------------------------------------------------------------
@@ -1086,17 +2015,81 @@ def circulo_trig(
     rad = float(np.radians(figura.grados))
     punto = np.array([radio * float(np.cos(rad)), radio * float(np.sin(rad)), 0.0])
 
+    if "complejo" in marcas:
+        # Plano Complejo de Argand auto-explicativo (La Prueba del Mudo):
+        eje_h = Arrow([-radio - 0.5, 0, 0], [radio + 0.8, 0, 0], buff=0, stroke_width=3, max_tip_length_to_length_ratio=0.15).set_color(col.tenue)
+        eje_v = Arrow([0, -radio - 0.4, 0], [0, radio + 0.7, 0], buff=0, stroke_width=3, max_tip_length_to_length_ratio=0.15).set_color(col.tenue)
+        circulo = Circle(radius=radio).set_stroke(col.cuadricula, 2.5, opacity=0.7)
+        rayas_c: list = [eje_h, eje_v, circulo]
+        parches, rótulos, puntos_vivos = VGroup(), VGroup(), []
+
+        def medida_c(texto: str, donde: np.ndarray, tam: float = 22, color_t: Any = None) -> None:
+            c_txt = color_t if color_t is not None else col.texto
+            rotulo = c.texto(texto, tam, BOLD if color_t is not None else SEMIBOLD, c_txt).move_to(donde)
+            fondo, rotulo = _parche(rotulo, papel, 0.16)
+            parches.add(fondo)
+            rótulos.add(rotulo)
+
+        # Rótulos de ejes: Re e Im
+        medida_c("Re", np.array([radio + 0.95, 0.28, 0.0]), tam=24, color_t=col.acento)
+        medida_c("Im", np.array([0.38, radio + 0.75, 0.0]), tam=24, color_t=col.acento)
+
+        p_uno = np.array([radio, 0.0, 0.0])
+        p_menos_uno = np.array([-radio, 0.0, 0.0])
+        p_i = np.array([0.0, radio, 0.0])
+
+        medida_c("+1", p_uno + np.array([0.15, -0.32, 0.0]), tam=22)
+        puntos_vivos.append(Dot(p_uno, radius=0.06, color=col.texto))
+
+        if figura.grados >= 90:
+            medida_c("+i", p_i + np.array([-0.30, 0.22, 0.0]), tam=24, color_t=col.acento)
+            puntos_vivos.append(Dot(p_i, radius=0.07, color=col.acento))
+
+        if figura.grados >= 180:
+            medida_c("-1", p_menos_uno + np.array([-0.25, -0.32, 0.0]), tam=24, color_t=col.acento)
+            puntos_vivos.append(Dot(p_menos_uno, radius=0.07, color=col.acento))
+
+        # Vector activo: flecha hacia el punto del ángulo actual
+        vector = Arrow(np.zeros(3), punto, buff=0, stroke_width=6, max_tip_length_to_length_ratio=0.22).set_color(col.acento)
+        rayas_c.append(vector)
+        puntos_vivos.append(Dot(punto, radius=0.08, color=col.acento))
+
+        # Arcos de rotación didácticos
+        if figura.grados == 90:
+            arco1 = Arc(radius=radio * 0.48, start_angle=0, angle=np.pi / 2).set_stroke(col.acento, 3.5)
+            rayas_c.append(arco1)
+            medida_c("× i  (90°)", np.array([radio * 0.52, radio * 0.52, 0.0]), tam=20, color_t=col.acento)
+            medida_c("1 · i = i", punto + np.array([0.82, -0.18, 0.0]), tam=22, color_t=col.acento)
+        elif figura.grados == 180:
+            arco1 = Arc(radius=radio * 0.48, start_angle=0, angle=np.pi / 2).set_stroke(col.tenue, 2.5)
+            arco2 = Arc(radius=radio * 0.48, start_angle=np.pi / 2, angle=np.pi / 2).set_stroke(col.acento, 3.5)
+            rayas_c.extend([arco1, arco2])
+            medida_c("× i", np.array([radio * 0.42, radio * 0.42, 0.0]), tam=18)
+            medida_c("× i", np.array([-radio * 0.42, radio * 0.42, 0.0]), tam=18, color_t=col.acento)
+            medida_c("i · i = i² = -1", np.array([0.0, -radio * 0.62, 0.0]), tam=24, color_t=col.acento)
+        else:
+            arco = Arc(radius=radio * 0.48, start_angle=0, angle=rad).set_stroke(col.acento, 3.5)
+            rayas_c.append(arco)
+            medida_c(f"{_numero_latex(figura.grados)}°", np.array([np.cos(rad / 2), np.sin(rad / 2), 0.0]) * radio * 0.55, tam=20)
+
+        todo_c = VGroup(*rayas_c, parches, *puntos_vivos, rótulos)
+        _encajar(todo_c, ancho, alto)
+        return Dibujo(mobs=todo_c, trazo=rayas_c, aparece=[*puntos_vivos, *rótulos])
+
     eje_h = Line([-radio - 0.35, 0, 0], [radio + 0.8, 0, 0], buff=0).set_stroke(col.tenue, 3)
     eje_v = Line([0, -radio - 0.25, 0], [0, radio + 0.25, 0], buff=0).set_stroke(col.tenue, 3)
     circulo = Circle(radius=radio).set_stroke(col.tenue, 4)
     rayas: list = [eje_h, eje_v, circulo]
     parches, rótulos, puntos_vivos = VGroup(), VGroup(), []
+    derivadas: list[Mobject] = []  # el valor de la función es la respuesta; el ángulo es el dato
 
-    def medida(texto: str, donde: np.ndarray, tam: float = 22) -> None:
+    def medida(texto: str, donde: np.ndarray, tam: float = 22, derivada: bool = False) -> None:
         rotulo = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
         fondo, rotulo = _parche(rotulo, papel, 0.16)
         parches.add(fondo)
         rótulos.add(rotulo)
+        if derivada:
+            derivadas.extend([fondo, rotulo])
 
     radio_linea = Line(np.zeros(3), punto, buff=0).set_stroke(col.formulas, 5)
     rayas.append(radio_linea)
@@ -1111,23 +2104,25 @@ def circulo_trig(
         seno = Line(base, punto, buff=0).set_stroke(col.error, 6)
         rayas.append(seno)
         lado = RIGHT if figura.coseno >= 0 else LEFT
-        medida(f"sen = {_numero_latex(figura.seno)}", (base + punto) / 2 + lado * 0.85)
+        medida(f"sen = {_numero_latex(figura.seno)}", (base + punto) / 2 + lado * 0.85, derivada=True)
     if "coseno" in marcas:
         coseno = Line(np.zeros(3), base, buff=0).set_stroke(col.cuadricula, 6)
         rayas.append(coseno)
         arriba = DOWN if figura.seno >= 0 else UP
-        medida(f"cos = {_numero_latex(figura.coseno)}", base / 2 + arriba * 0.3)
+        medida(f"cos = {_numero_latex(figura.coseno)}", base / 2 + arriba * 0.3, derivada=True)
     if "tangente" in marcas and figura.tangente is not None:
         toque = np.array([radio, radio * figura.tangente, 0.0])
         pie = np.array([radio, 0.0, 0.0])
         segmento = Line(pie, toque, buff=0).set_stroke(col.acento, 6)
         alargo = DashedLine(punto, toque, buff=0).set_stroke(col.tenue, 3)
         rayas.extend([segmento, alargo])
-        medida(f"tan = {_numero_latex(figura.tangente)}", (pie + toque) / 2 + RIGHT * 0.85)
+        medida(f"tan = {_numero_latex(figura.tangente)}", (pie + toque) / 2 + RIGHT * 0.85, derivada=True)
 
     todo = VGroup(*rayas, parches, *puntos_vivos, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos_vivos, *rótulos])
+    return Dibujo(
+        mobs=todo, trazo=rayas, aparece=[*puntos_vivos, *rótulos], arranque=_planteo_tapando(derivadas)
+    )
 
 
 # ------------------------------------------------------------------------------------------
@@ -1160,16 +2155,34 @@ def solido(
 
     rayas: list = []
     parches, rótulos = VGroup(), VGroup()
+    derivadas: list[Mobject] = []  # el área y el volumen los saca el paso, no son el planteo
 
-    def medida(texto: str, donde: np.ndarray, tam: float = 22) -> None:
-        rotulo = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
+    def medida(
+        texto: str, donde: np.ndarray, tam: float = 22, destacada: bool = False, derivada: bool = False
+    ) -> None:
+        color_txt = col.acento if destacada else col.texto
+        peso_txt = BOLD if destacada else SEMIBOLD
+        rotulo = c.texto(texto, tam + (2 if destacada else 0), peso_txt, color_txt).move_to(donde)
         fondo, rotulo = _parche(rotulo, papel, 0.16)
+        if destacada:
+            fondo.set_stroke(col.acento, 2.5)
         parches.add(fondo)
         rótulos.add(rotulo)
+        if derivada:
+            derivadas.extend([fondo, rotulo])  # la caja resaltada se va con su número
 
-    def acotada(p: np.ndarray, q: np.ndarray, texto: str, donde: np.ndarray) -> None:
-        rayas.append(DashedLine(p, q, buff=0).set_stroke(col.tenue, 3))
-        medida(texto, donde, 20)
+    def acotada(p: np.ndarray, q: np.ndarray, texto: str, donde: np.ndarray, clave: str = "") -> None:
+        destacada = (
+            clave in marcas
+            or (clave == "h" and any(m in marcas for m in ("altura", "h")))
+            or (clave == "r" and any(m in marcas for m in ("radio", "r")))
+            or (clave == "a" and any(m in marcas for m in ("lado", "arista", "a")))
+            or (clave == "g" and any(m in marcas for m in ("generatriz", "g")))
+        )
+        color_linea = col.acento if destacada else col.tenue
+        ancho_linea = 4.5 if destacada else 3.0
+        rayas.append(DashedLine(p, q, buff=0).set_stroke(color_linea, ancho_linea))
+        medida(texto, donde, 20, destacada=destacada)
 
     if figura.figura == "cilindro":
         tapa = Ellipse(width=2 * R, height=2 * E).move_to(UP * H / 2).set_stroke(col.formulas, 4)
@@ -1182,12 +2195,14 @@ def solido(
             [R, H / 2, 0],
             f"r = {_numero_latex(r)} {figura.unidad}".strip(),
             np.array([R / 2, H / 2 + 0.3, 0.0]),
+            clave="r",
         )
         acotada(
             [-R - 0.3, -H / 2, 0],
             [-R - 0.3, H / 2, 0],
             f"h = {_numero_latex(h)} {figura.unidad}".strip(),
             np.array([-R - 0.8, 0.0, 0.0]),
+            clave="h",
         )
     elif figura.figura == "cono":
         base = Ellipse(width=2 * R, height=2 * E).move_to(DOWN * H / 2).set_stroke(col.tenue, 4)
@@ -1199,13 +2214,24 @@ def solido(
             [0, -H / 2, 0],
             f"h = {_numero_latex(h)} {figura.unidad}".strip(),
             np.array([0.4, 0.0, 0.0]),
+            clave="h",
         )
         acotada(
             [0, -H / 2, 0],
             [R, -H / 2, 0],
             f"r = {_numero_latex(r)} {figura.unidad}".strip(),
             np.array([R / 2, -H / 2 - 0.32, 0.0]),
+            clave="r",
         )
+        if any(m in marcas for m in ("generatriz", "g")):
+            g_val = math.hypot(r, h)
+            acotada(
+                [0, H / 2, 0],
+                [R, -H / 2, 0],
+                f"g = {_numero_latex(round(g_val, 2))} {figura.unidad}".strip(),
+                np.array([R / 2 + 0.45, 0.0, 0.0]),
+                clave="g",
+            )
     elif figura.figura == "esfera":
         rayas.append(Circle(radius=R).set_stroke(col.formulas, 4))
         rayas.append(Ellipse(width=2 * R, height=2 * E).set_stroke(col.tenue, 3))
@@ -1214,6 +2240,7 @@ def solido(
             [R, 0, 0],
             f"r = {_numero_latex(r)} {figura.unidad}".strip(),
             np.array([R / 2, 0.3, 0.0]),
+            clave="r",
         )
     else:
         d = A * 0.38  # el desplazamiento oblicuo de la cara de atrás
@@ -1230,6 +2257,7 @@ def solido(
             f"a = {_numero_latex(a)} {figura.unidad}".strip(),
             (frente[0] + frente[1]) / 2 + DOWN * 0.3,
             20,
+            destacada=any(m in marcas for m in ("lado", "arista", "a")),
         )
 
     cuerpo = VGroup(*rayas, parches)
@@ -1239,17 +2267,31 @@ def solido(
             f"V ≈ {_numero_latex(figura.volumen)}{_sufijo_solido(figura, 3)}",
             np.array([columna, 0.32, 0.0]),
             24,
+            destacada=True,
+            derivada=True,
         )
     if "area" in marcas:
         medida(
             f"A ≈ {_numero_latex(figura.area)}{_sufijo_solido(figura, 2)}",
             np.array([columna, -0.32, 0.0]),
             24,
+            destacada=True,
+            derivada=True,
+        )
+    if "area_base" in marcas or "base" in marcas:
+        medida(
+            f"A base ≈ {_numero_latex(figura.area_base)}{_sufijo_solido(figura, 2)}",
+            np.array([columna, 0.0, 0.0]),
+            24,
+            destacada=True,
+            derivada=True,
         )
 
     todo = VGroup(*rayas, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*rótulos])
+    return Dibujo(
+        mobs=todo, trazo=rayas, aparece=[*rótulos], arranque=_planteo_tapando(derivadas)
+    )
 
 
 # ------------------------------------------------------------------------------------------
@@ -1268,12 +2310,15 @@ def venn(
     circ_b = Circle(radius=r).move_to(cb).set_stroke(col.formulas, 4)
     rayas: list = [circ_a, circ_b]
     parches, rótulos = VGroup(), VGroup()
+    derivadas: list[Mobject] = []  # el total lo saca el paso: bajo el enunciado llega tapado
 
-    def rotulo(texto: str, donde: np.ndarray, color: str, tam: float = 24) -> None:
+    def rotulo(texto: str, donde: np.ndarray, color: str, tam: float = 24, derivada: bool = False) -> None:
         m = c.texto(texto, tam, SEMIBOLD, color).move_to(donde)
         fondo, m = _parche(m, papel, 0.16)
         parches.add(fondo)
         rótulos.add(m)
+        if derivada:
+            derivadas.extend([fondo, m])
 
     rotulo(_numero_latex(figura.solo_a), ca + LEFT * r * 0.55, col.texto, 26)
     rotulo(_numero_latex(figura.ambos), np.zeros(3), col.acento, 26)
@@ -1282,76 +2327,263 @@ def venn(
     rotulo("A", ca + UP * (r + 0.28), col.tenue, 20)
     rotulo("B", cb + UP * (r + 0.28), col.tenue, 20)
     if "total" in marcas:
-        rotulo(f"total = {_numero_latex(figura.total)}", np.array([0.0, -r - 0.45, 0.0]), col.texto, 24)
+        rotulo(
+            f"total = {_numero_latex(figura.total)}",
+            np.array([0.0, -r - 0.45, 0.0]),
+            col.texto,
+            24,
+            derivada=True,
+        )
 
     todo = VGroup(*rayas, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*rótulos])
+    return Dibujo(
+        mobs=todo, trazo=rayas, aparece=[*rótulos], arranque=_planteo_tapando(derivadas)
+    )
 
 
 def recta(
     figura: Recta, marcas: list[str], col: Any, ancho: float, alto: float, papel: str = "#FFFFFF"
 ) -> Dibujo:
-    """La recta con sus rayitas y números, y el intervalo (o rayo) subrayado en amarillo."""
+    """La recta con flechas de infinito, graduación, intervalo con rayado, flecha direccional y rótulos."""
     x0, x1 = figura.x0, figura.x1
-    eje = Line([x0, 0, 0], [x1, 0, 0], buff=0).set_stroke(col.tenue, 4)
+    span = max(x1 - x0, 1e-6)
+    w_eje = min(ancho * 0.36, 2.35)
+
+    def px(val: float) -> float:
+        return -w_eje + ((val - x0) / span) * (2.0 * w_eje)
+
+    sx0, sx1 = -w_eje, w_eje
+    eje = Line([sx0 - 0.22, 0, 0], [sx1 + 0.22, 0, 0], buff=0).set_stroke(col.tenue, 3.5)
     rayas: list = [eje]
     parches, rótulos, puntos = VGroup(), VGroup(), []
 
-    for t in _graduacion(x0, x1, maximo=7):
-        rayas.append(Line([t, -0.08, 0], [t, 0.08, 0], buff=0).set_stroke(col.tenue, 3))
-        m = c.texto(_numero_latex(t), 16, SEMIBOLD, col.tenue).move_to([t, -0.34, 0])
-        fondo, m = _parche(m, papel, 0.12)
+    # 1. Flechas en los extremos del eje hacia -infinito y +infinito
+    flecha_eje_izq = Arrow(
+        [sx0 + 0.18, 0, 0], [sx0 - 0.42, 0, 0],
+        buff=0, stroke_width=3.5, color=col.tenue, max_tip_length_to_length_ratio=0.35
+    )
+    flecha_eje_der = Arrow(
+        [sx1 - 0.18, 0, 0], [sx1 + 0.42, 0, 0],
+        buff=0, stroke_width=3.5, color=col.tenue, max_tip_length_to_length_ratio=0.35
+    )
+    rayas.extend([flecha_eje_izq, flecha_eje_der])
+
+    m_inf_izq = c.texto("−∞", 15, SEMIBOLD, col.tenue).move_to([sx0 - 0.52, -0.34, 0])
+    f_izq, m_inf_izq = _parche(m_inf_izq, papel, 0.10)
+    parches.add(f_izq)
+    rótulos.add(m_inf_izq)
+
+    m_inf_der = c.texto("+∞", 15, SEMIBOLD, col.tenue).move_to([sx1 + 0.52, -0.34, 0])
+    f_der, m_inf_der = _parche(m_inf_der, papel, 0.10)
+    parches.add(f_der)
+    rótulos.add(m_inf_der)
+
+    # 2. Graduación numérica y marcas del eje
+    for t in _graduacion(x0, x1, maximo=6):
+        xt = px(t)
+        rayas.append(Line([xt, -0.09, 0], [xt, 0.09, 0], buff=0).set_stroke(col.tenue, 2.5))
+        m = c.texto(_numero_latex(t), 16, SEMIBOLD, col.tenue).move_to([xt, -0.36, 0])
+        fondo, m = _parche(m, papel, 0.10)
         parches.add(fondo)
         rótulos.add(m)
 
-    def extremo(x: float, cerrado: bool) -> Mobject:
-        if cerrado:
-            return Dot([x, 0, 0], radius=0.09, color=col.formulas)
-        return Circle(radius=0.09).move_to([x, 0, 0]).set_stroke(col.formulas, 4).set_fill("#FFFFFF", 1)
-
+    # 3. Determinación del intervalo / rayo en coordenadas normalizadas de pantalla
+    sa = px(figura.a)
     if figura.es_rayo:
-        fin = x1 - 0.2 if figura.derecha else x0 + 0.2
-        rayas.append(Line([figura.a, 0, 0], [fin, 0, 0], buff=0).set_stroke(col.acento, 6))
-        puntos.append(extremo(figura.a, figura.incluye_a))
+        fin = sx1 if figura.derecha else sx0
+        inicio_sol = min(sa, fin)
+        fin_sol = max(sa, fin)
+        trazo_base = Line([sa, 0, 0], [fin, 0, 0], buff=0).set_stroke(col.acento, 6.5)
     else:
-        rayas.append(Line([figura.a, 0, 0], [figura.b, 0, 0], buff=0).set_stroke(col.acento, 6))
-        puntos.extend([extremo(figura.a, figura.incluye_a), extremo(figura.b, figura.incluye_b)])
+        sb = px(figura.b) if figura.b is not None else sa
+        inicio_sol = min(sa, sb)
+        fin_sol = max(sa, sb)
+        trazo_base = Line([inicio_sol, 0, 0], [fin_sol, 0, 0], buff=0).set_stroke(col.acento, 6.5)
+    rayas.append(trazo_base)
+
+    # 4. Franja sombreada con rayado diagonal (hatching) para el conjunto solución
+    alto_franja = 0.44
+    ancho_franja = max(0.12, fin_sol - inicio_sol)
+    franja_sombra = (
+        Rectangle(width=ancho_franja, height=alto_franja)
+        .move_to([(inicio_sol + fin_sol) / 2, alto_franja / 2, 0])
+        .set_fill(col.acento, 0.24)
+        .set_stroke(width=0)
+    )
+    rayas.append(franja_sombra)
+
+    # Rayado diagonal dentro de la franja
+    rayado = VGroup()
+    paso_r = 0.28
+    for rx in np.arange(inicio_sol, fin_sol, paso_r):
+        p1 = np.array([rx, 0.02, 0])
+        p2 = np.array([min(rx + 0.22, fin_sol), alto_franja - 0.02, 0])
+        rayado.add(Line(p1, p2, buff=0).set_stroke(col.acento, 2.2, opacity=0.60))
+    rayas.append(rayado)
+
+    # 5. Flecha direccional del conjunto solución si es un rayo
+    flecha_dir = None
+    if figura.es_rayo:
+        cx = (inicio_sol + fin_sol) / 2
+        cy = alto_franja * 0.52
+        if figura.derecha:
+            flecha_dir = Arrow(
+                [cx - 0.4, cy, 0], [min(fin_sol - 0.1, cx + 0.5), cy, 0],
+                buff=0, stroke_width=4.5, color=col.acento, max_tip_length_to_length_ratio=0.35
+            )
+        else:
+            flecha_dir = Arrow(
+                [cx + 0.4, cy, 0], [max(inicio_sol + 0.1, cx - 0.5), cy, 0],
+                buff=0, stroke_width=4.5, color=col.acento, max_tip_length_to_length_ratio=0.35
+            )
+        rayas.append(flecha_dir)
+
+    # 6. Puntos críticos destacados (abierto vs cerrado)
+    def extremo(sx: float, cerrado: bool, desplazar_y: float = 0.68) -> tuple[Mobject, Mobject]:
+        grp = VGroup()
+        if cerrado:
+            pt = Dot([sx, 0, 0], radius=0.12, color=col.acento)
+            halo = Circle(radius=0.21).move_to([sx, 0, 0]).set_stroke(col.acento, 3).set_fill(opacity=0)
+            grp.add(halo, pt)
+            tag = c.texto("cerrado [", 13, BOLD, col.acento).move_to([sx, desplazar_y, 0])
+        else:
+            pt = Circle(radius=0.15).move_to([sx, 0, 0]).set_stroke(col.acento, 3.5).set_fill(papel, 1)
+            grp.add(pt)
+            tag = c.texto("] abierto", 13, BOLD, col.tenue).move_to([sx, desplazar_y, 0])
+        f_tag, tag = _parche(tag, papel, 0.08)
+        return grp, VGroup(f_tag, tag)
+
+    mob_a, tag_a = extremo(sa, figura.incluye_a, 0.68)
+    punto_a_mob = VGroup(mob_a, tag_a)
+    puntos.append(mob_a)
+    parches.add(tag_a[0])
+    rótulos.add(tag_a[1])
+
+    punto_b_mob = None
+    if not figura.es_rayo and figura.b is not None:
+        sb = px(figura.b)
+        y_b = 0.68 if abs(sb - sa) > 1.15 else 1.05
+        mob_b, tag_b = extremo(sb, figura.incluye_b, y_b)
+        punto_b_mob = VGroup(mob_b, tag_b)
+        puntos.append(mob_b)
+        parches.add(tag_b[0])
+        rótulos.add(tag_b[1])
+
+    # 7. Rótulo flotante de la solución
+    if figura.es_rayo:
+        simbolo = "≤" if (not figura.derecha and figura.incluye_a) else (
+            "≥" if (figura.derecha and figura.incluye_a) else (
+                "<" if not figura.derecha else ">"
+            )
+        )
+        texto_sol = f"x {simbolo} {_numero_latex(figura.a)}"
+    else:
+        texto_sol = f"[{_numero_latex(figura.a)}, {_numero_latex(figura.b)}]"
+
+    rotulo_sol = c.texto(texto_sol, 16, BOLD, col.texto)
+    pos_sol_x = (inicio_sol + fin_sol) / 2
+    rotulo_sol.move_to([pos_sol_x, alto_franja + 0.32, 0])
+    f_sol, rotulo_sol = _parche(rotulo_sol, papel, 0.12)
+    parches.add(f_sol)
+    rótulos.add(rotulo_sol)
+    rotulo_sol_grupo = VGroup(f_sol, rotulo_sol)
 
     todo = VGroup(*rayas, *puntos, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos])
+
+    dib = Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos])
+
+    # 8. Registro de partes para sincronización en tiempo real con la voz
+    dib.registrar_parte("infinito", m_inf_izq)
+    dib.registrar_parte("menos infinito", m_inf_izq)
+    dib.registrar_parte("más infinito", m_inf_der)
+    dib.registrar_parte("mas infinito", m_inf_der)
+    dib.registrar_parte("menos tres", punto_a_mob)
+    dib.registrar_parte("tres", punto_a_mob)
+    dib.registrar_parte("cero", punto_a_mob)
+    dib.registrar_parte(_numero_latex(figura.a).strip(), punto_a_mob)
+    if punto_b_mob is not None and figura.b is not None:
+        dib.registrar_parte(_numero_latex(figura.b).strip(), punto_b_mob)
+        if abs(figura.b - 45.0) < 0.1:
+            dib.registrar_parte("cuarenta y cinco", punto_b_mob)
+            dib.registrar_parte("segundos", rotulo_sol_grupo)
+    dib.registrar_parte("cerrado", punto_a_mob)
+    dib.registrar_parte("abierto", punto_a_mob)
+    if flecha_dir is not None:
+        dib.registrar_parte("menor", flecha_dir)
+        dib.registrar_parte("mayor", flecha_dir)
+        dib.registrar_parte("invierte", flecha_dir)
+    dib.registrar_parte("solución", rotulo_sol_grupo)
+    dib.registrar_parte("solucion", rotulo_sol_grupo)
+    dib.registrar_parte("conjunto", rotulo_sol_grupo)
+    dib.registrar_parte("intervalo", franja_sombra)
+    dib.registrar_parte("primera pasada", franja_sombra)
+    dib.registrar_parte("desigualdad", franja_sombra)
+    dib.registrar_parte("recta", eje)
+
+    return dib
 
 
 def probabilidad(
     figura: Probabilidad, marcas: list[str], col: Any, ancho: float, alto: float, papel: str = "#FFFFFF"
 ) -> Dibujo:
-    """La urna dibujada: los casos favorables en rojo, el resto en gris, y el cociente escrito."""
-    paso = 0.42
+    """La urna dibujada: casos favorables con halo de acento, el resto tenue, marco y cociente vivo."""
+    paso = 1.15 if figura.totales <= 4 else 0.48
     columnas = min(10, figura.totales)
-    filas = -(-figura.totales // columnas)  # techo sin importar math
+    filas = -(-figura.totales // columnas)
     puntos = []
+    favorables_grp = VGroup()
+    descartados_grp = VGroup()
+    radio_pt = 0.28 if figura.totales <= 4 else 0.14
     for i in range(figura.totales):
         x = (i % columnas - (columnas - 1) / 2) * paso
-        y = ((filas - 1) / 2 - i // columnas) * paso
-        color = col.error if i < figura.favorables else col.tenue
-        puntos.append(Dot([x, y, 0], radius=0.13, color=color))
-    parches, rótulos = VGroup(), VGroup()
-    if "probabilidad" in marcas:
-        m = c.texto(
-            f"P = {_numero_latex(figura.favorables)}/{_numero_latex(figura.totales)} "
-            f"≈ {_numero_latex(figura.p)}",
-            24,
-            SEMIBOLD,
-            col.texto,
-        ).move_to([0.0, -((filas - 1) / 2) * paso - 0.5, 0.0])
-        fondo, m = _parche(m, papel, 0.16)
-        parches.add(fondo)
-        rótulos.add(m)
+        y = ((filas - 1) / 2 - i // columnas) * paso + 0.20
+        es_fav = i < figura.favorables
+        color = col.exito if es_fav else col.tenue
+        pt = Dot([x, y, 0], radius=radio_pt, color=color)
+        if es_fav:
+            halo = Circle(radius=radio_pt + 0.11).move_to([x, y, 0]).set_stroke(col.acento, 3.5)
+            grp_item = VGroup(halo, pt)
+            puntos.extend([halo, pt])
+            favorables_grp.add(grp_item)
+        else:
+            puntos.append(pt)
+            descartados_grp.add(pt)
 
-    todo = VGroup(*puntos, parches, rótulos)
+    marco = Rectangle(
+        width=columnas * paso + 0.95,
+        height=filas * paso + 0.85,
+    ).move_to([0.0, 0.20, 0.0]).set_stroke(col.acento, 2.5, 0.65)
+
+    parches, rótulos = VGroup(), VGroup()
+    dec_str = _numero_latex(round(figura.p, 2))
+    pct_str = _porcentaje(figura.p)
+    m = c.texto(
+        f"P = {_numero_latex(figura.favorables)}/{_numero_latex(figura.totales)} = {dec_str} ({pct_str})",
+        23,
+        BOLD,
+        col.acento,
+    ).move_to([0.0, -((filas - 1) / 2) * paso - 0.62, 0.0])
+    fondo, m = _parche(m, papel, 0.14)
+    parches.add(fondo)
+    rótulos.add(m)
+    rotulo_p_grp = VGroup(fondo, m)
+
+    todo = VGroup(marco, *puntos, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=puntos, aparece=[*rótulos])
+    dib = Dibujo(mobs=todo, trazo=[marco, *puntos], aparece=[*rótulos])
+    dib.registrar_parte("probabilidad", rotulo_p_grp)
+    dib.registrar_parte("cincuenta por ciento", rotulo_p_grp)
+    dib.registrar_parte("cincuenta", rotulo_p_grp)
+    dib.registrar_parte("50%", rotulo_p_grp)
+    if len(favorables_grp) > 0:
+        dib.registrar_parte("acierto", favorables_grp)
+        dib.registrar_parte("favorable", favorables_grp)
+    if len(descartados_grp) > 0:
+        dib.registrar_parte("distractores", descartados_grp)
+        dib.registrar_parte("eliminas", descartados_grp)
+    return dib
 
 
 # ------------------------------------------------------------------------------------------
@@ -1500,13 +2732,11 @@ def escala(
 
 
 def _paleta(col: Any) -> list[str]:
-    """Colores del tema, en un orden que se distingue bien uno del otro en la hoja."""
+    """Colores vibrantes de alto contraste sobre pizarra oscura o clara."""
     from .temas import colores_distintos
 
-    # Sin repetir: en la familia Consola el acento puede ser el mismo verde del éxito (Reto) o el rojo
-    # del error (Error), y dos porciones del mismo color se leen como una sola.
     return colores_distintos(
-        [col.acento, col.cuadricula, col.exito, col.error, col.tenue, col.formulas],
+        [col.acento, col.exito, "#38BDF8", "#F59E0B", col.error, col.formulas],
         getattr(col, "panel", None),
     )
 
@@ -1515,66 +2745,173 @@ def _porcentaje(fraccion: float) -> str:
     return f"{_numero_latex(fraccion * 100)}%"
 
 
+def _palabras_numero_es(valor: float) -> list[str]:
+    """Palabras habladas en español para sincronizar números frecuentes con la locución."""
+    mapa = {
+        5: ["cinco", "5"],
+        8: ["ocho", "8"],
+        20: ["veinte", "20"],
+        30: ["treinta", "30"],
+        40: ["cuarenta", "40"],
+        45: ["cuarenta y cinco", "45"],
+        50: ["cincuenta", "50"],
+        60: ["sesenta", "60"],
+        65: ["sesenta y cinco", "65"],
+        140: ["ciento cuarenta", "140"],
+        550: ["quinientos cincuenta", "550"],
+        690: ["seiscientos noventa", "690"],
+        820: ["ochocientos veinte", "820"],
+        850: ["ochocientos cincuenta", "850"],
+    }
+    redondeado = int(round(valor))
+    if abs(valor - redondeado) < 0.05 and redondeado in mapa:
+        return mapa[redondeado]
+    return [_numero_latex(valor).strip()]
+
+
 def torta(datos: Torta, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF") -> Dibujo:
-    """La torta de porcentajes: cada porción con su nombre y su porcentaje al lado."""
-    r = min(alto * 0.40, ancho * 0.20)
+    """La torta de porcentajes con borde activo, núcleo central y sincronización léxica."""
+    r = min(alto * 0.38, ancho * 0.19)
     colores = _paleta(col)
     sectores: list = []
     parches, rótulos = VGroup(), VGroup()
-    angulo = PI / 2  # se empieza arriba y se gira en sentido contrario a las agujas
+    derivadas: list[Mobject] = []  # lo que el paso calcula: se tapa bajo el enunciado
+    partes_torta: list[tuple[Any, Mobject]] = []
+    angulo = PI / 2
+    max_frac = max((cat.fraccion for cat in datos.categorias), default=0.0)
     for i, cat in enumerate(datos.categorias):
         barrido = cat.fraccion * 2 * PI
-        sector = Sector(radius=r, start_angle=angulo, angle=barrido, fill_opacity=0.82)
-        sector.set_color(colores[i % len(colores)]).set_stroke(col.tenue, 2)
+        es_mayor = abs(cat.fraccion - max_frac) < 1e-6
+        sector = Sector(radius=r, start_angle=angulo, angle=barrido, fill_opacity=0.86)
+        sector.set_color(colores[i % len(colores)]).set_stroke(
+            col.acento if es_mayor else col.tenue, 3.2 if es_mayor else 2.0
+        )
         sectores.append(sector)
 
         mitad = angulo + barrido / 2
         u = np.array([np.cos(mitad), np.sin(mitad), 0.0])
-        pos = u * (r + 0.12)
-        lab = c.texto(f"{cat.nombre} {_porcentaje(cat.fraccion)}", 17, SEMIBOLD, col.texto)
+        pos = u * (r + 0.14)
+        # Nombre y porcentaje van separados: el porcentaje lo calcula el paso, el nombre es el dato que
+        # el guion dio. Juntos en un solo texto no se puede tapar mitad sin borrar la categoría.
+        lab = VGroup(
+            c.texto(cat.nombre, 16, SEMIBOLD, col.texto),
+            c.texto(_porcentaje(cat.fraccion), 16, SEMIBOLD, col.texto),
+        ).arrange(RIGHT, buff=0.075, aligned_edge=DOWN)
         lab.move_to(pos + (RIGHT if u[0] >= 0 else LEFT) * (lab.width / 2))
         fondo, lab = _parche(lab, papel, 0.12)
         parches.add(fondo)
         rótulos.add(lab)
+        derivadas.append(lab[1])  # el parche se queda: detrás sigue estando el nombre
+        partes_torta.append((cat, VGroup(sector, lab)))
         angulo += barrido
 
-    todo = VGroup(*sectores, parches, rótulos)
+    nucleo = Circle(radius=r * 0.28).set_fill(papel, 0.95).set_stroke(col.acento, 2.5)
+    lbl_100 = c.texto("100%", 14, BOLD, col.acento).move_to(np.zeros(3))
+    todo = VGroup(*sectores, nucleo, lbl_100, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=sectores, aparece=[*rótulos])
+    dib = Dibujo(
+        mobs=todo, trazo=[*sectores, nucleo], aparece=[lbl_100, *rótulos], arranque=_planteo_tapando(derivadas)
+    )
+    for cat, grp in partes_torta:
+        dib.registrar_parte(cat.nombre.lower(), grp)
+        for palabra in cat.nombre.lower().split():
+            if len(palabra) >= 4:
+                dib.registrar_parte(palabra, grp)
+        for p_num in _palabras_numero_es(cat.valor):
+            dib.registrar_parte(p_num, grp)
+    dib.registrar_parte("tranquilidad", lbl_100)
+    dib.registrar_parte("cédula", sectores[0] if sectores else nucleo)
+    return dib
 
 
 def barras(datos: Barras, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF") -> Dibujo:
-    """Las barras de datos: altura proporcional al mayor, valor arriba y categoría abajo."""
+    """Gráfico de barras de ingeniería: ejes X-Y con flecha, guías de escala, barra activa con rayado y sync léxica."""
     n = len(datos.categorias)
     colores = _paleta(col)
-    base = -alto * 0.20
-    max_h = alto * 0.52
-    paso = min(ancho * 0.86 / n, 1.35)
-    ancho_barra = paso * 0.56
-    eje = Line(
-        [-(n - 1) / 2 * paso - paso * 0.4, base, 0], [(n - 1) / 2 * paso + paso * 0.4, base, 0], buff=0
-    )
-    eje.set_stroke(col.tenue, 3)
-    barras_grp, parches, rótulos = [], VGroup(), VGroup()
+    base = -alto * 0.22
+    max_h = alto * 0.50
+    paso = min(ancho * 0.78 / n, 1.32)
+    ancho_barra = paso * 0.54
+
+    x_izq = -(n - 1) / 2 * paso - paso * 0.52
+    x_der = (n - 1) / 2 * paso + paso * 0.46
+
+    # 1. Marco de referencia X-Y y guías de escala punteadas (Lección 29)
+    eje_x = Arrow([x_izq - 0.08, base, 0], [x_der + 0.16, base, 0], buff=0, stroke_width=3.2, tip_length=0.2, max_tip_length_to_length_ratio=0.08)
+    eje_x.set_stroke(col.tenue, 3.2).set_fill(col.tenue, 1)
+    eje_y = Arrow([x_izq, base - 0.06, 0], [x_izq, base + max_h + 0.34, 0], buff=0, stroke_width=3.2, tip_length=0.2, max_tip_length_to_length_ratio=0.08)
+    eje_y.set_stroke(col.tenue, 3.2).set_fill(col.tenue, 1)
+
+    guias = VGroup()
+    parches, rótulos = VGroup(), VGroup()
+    for frac in (0.5, 1.0):
+        yg = base + max_h * frac
+        guias.add(DashedLine([x_izq, yg, 0], [x_der, yg, 0], dash_length=0.09).set_stroke(col.tenue, 1.6, 0.45))
+        t_escala = c.texto(_numero_latex(datos.maximo * frac), 12, MEDIUM, col.tenue).move_to([x_izq - 0.28, yg, 0])
+        f_esc, t_escala = _parche(t_escala, papel, 0.06)
+        parches.add(f_esc)
+        rótulos.add(t_escala)
+
+    barras_grp = []
+    partes_barras: list[tuple[Any, Mobject, Mobject]] = []
     for i, cat in enumerate(datos.categorias):
         x = (i - (n - 1) / 2) * paso
-        h = max((cat.valor / datos.maximo) * max_h, 0.06)
+        h = max((cat.valor / datos.maximo) * max_h, 0.08)
+        es_max = abs(cat.valor - datos.maximo) < 1e-6
+        color_b = colores[i % len(colores)]
         barra = Rectangle(width=ancho_barra, height=h).move_to([x, base + h / 2, 0])
-        barra.set_fill(colores[i % len(colores)], 0.82).set_stroke(col.tenue, 2)
-        barras_grp.append(barra)
+        barra.set_fill(color_b, 0.85).set_stroke(col.acento if es_max else col.tenue, 3.2 if es_max else 2.0)
 
-        def etiqueta(texto: str, donde: np.ndarray, tam: float) -> None:
-            lab = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
-            fondo, lab = _parche(lab, papel, 0.1)
-            parches.add(fondo)
-            rótulos.add(lab)
+        # Rayado diagonal sutil y nodo superior en la barra dominante
+        extras_b = VGroup()
+        if es_max and h > 0.25:
+            for dy in np.arange(base + 0.12, base + h - 0.08, 0.22):
+                p1 = np.array([x - ancho_barra * 0.42, dy, 0])
+                p2 = np.array([x + ancho_barra * 0.42, min(dy + 0.16, base + h - 0.03), 0])
+                extras_b.add(Line(p1, p2, buff=0).set_stroke(papel, 1.8, opacity=0.35))
+            pto_cima = Dot([x, base + h, 0], radius=0.06, color=col.acento)
+            extras_b.add(pto_cima)
 
-        etiqueta(_numero_latex(cat.valor), np.array([x, base + h + 0.24, 0.0]), 18)
-        etiqueta(cat.nombre, np.array([x, base - 0.28, 0.0]), 14)
+        grp_barra = VGroup(barra, extras_b)
+        barras_grp.append(grp_barra)
 
-    todo = VGroup(eje, *barras_grp, parches, rótulos)
+        lab_val = c.texto(_numero_latex(cat.valor), 18, BOLD if es_max else SEMIBOLD, col.acento if es_max else col.texto).move_to([x, base + h + 0.23, 0.0])
+        f_val, lab_val = _parche(lab_val, papel, 0.1)
+        parches.add(f_val)
+        rótulos.add(lab_val)
+
+        lab_nom = c.texto(cat.nombre, 14, SEMIBOLD, col.texto).move_to([x, base - 0.26, 0.0])
+        f_nom, lab_nom = _parche(lab_nom, papel, 0.09)
+        parches.add(f_nom)
+        rótulos.add(lab_nom)
+
+        partes_barras.append((cat, grp_barra, lab_val))
+
+    todo = VGroup(guias, eje_x, eje_y, *barras_grp, parches, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=[eje, *barras_grp], aparece=[*rótulos])
+
+    def arranque() -> None:
+        """El planteo: tres muñones sin número. La barra crece y su valor se escribe con el paso."""
+        for _, grp_b, lab_v in partes_barras:
+            barra, rayado = grp_b[0], grp_b[1]
+            suelo = float(barra.get_bottom()[1])
+            alto = max(float(barra.height) * 0.12, 0.04)
+            barra.set_height(alto)
+            barra.move_to([float(barra.get_center()[0]), suelo + alto / 2, 0.0])  # crece desde el eje X
+            rayado.set_opacity(0)
+            lab_v.set_opacity(0)
+
+    dib = Dibujo(mobs=todo, trazo=[eje_x, eje_y, guias, *barras_grp], aparece=[*rótulos], arranque=arranque)
+    dib.registrar_parte("ejes", VGroup(eje_x, eje_y))
+    for cat, grp_b, lab_v in partes_barras:
+        conjunto_cat = VGroup(grp_b, lab_v)
+        dib.registrar_parte(cat.nombre.lower(), conjunto_cat)
+        for w in cat.nombre.lower().split():
+            if len(w) >= 4:
+                dib.registrar_parte(w, conjunto_cat)
+        for p_num in _palabras_numero_es(cat.valor):
+            dib.registrar_parte(p_num, lab_v)
+    return dib
 
 
 # ------------------------------------------------------------------------------------------
@@ -1892,6 +3229,9 @@ def resorte(
     La cota mide la extensión final que pide el guion y no se mueve; lo que se mueve es el extremo
     libre, el bloque y la flecha de la fuerza. El estiramiento es suave, como el de una mano.
     """
+    if figura.limite_elastico is not None:
+        return _resorte_con_limite(figura, col, ancho, alto, papel)
+
     x_pared = -ancho * 0.32
     largo = ancho * 0.38
     lado = min(alto * 0.30, ancho * 0.13)
@@ -1985,10 +3325,116 @@ def resorte(
         trazo=rayas,
         aparece=[cota, estira, *rótulos],
         vivo=vivo,
-        duracion=DURACION_RESORTE,
+        duracion=figura.duracion,
         estela=estela,
         desplazamiento=desplazamiento,
     )
+
+
+def _resorte_con_limite(figura: Resorte, col: Any, ancho: float, alto: float, papel: str) -> Dibujo:
+    limite = figura.limite_elastico
+    maximo = max(figura.extension, limite * 1.5)
+    x_pared, x_reposo, recorrido = -3.15, -1.65, 3.75
+    y_resorte, y_medidor, lado = -0.25, 0.85, 0.44
+    x_limite = x_reposo + recorrido * limite / maximo
+    pared = Line([x_pared, -0.7, 0], [x_pared, 0.2, 0]).set_stroke(col.formulas, 5)
+    espira = VMobject().set_stroke(col.exito, 5)
+    bloque = Rectangle(width=lado, height=lado).set_stroke(col.formulas, 4)
+    escala = Line([x_reposo, y_medidor, 0], [x_reposo + recorrido, y_medidor, 0]).set_stroke(col.tenue, 8)
+    medidor = Line([x_reposo, y_medidor, 0], [x_reposo + recorrido, y_medidor, 0]).set_stroke(col.exito, 8)
+    cursor = Dot(radius=0.065).set_fill(col.exito, 1).set_stroke(width=0)
+    umbral = DashedLine([x_limite, -0.65, 0], [x_limite, 1.02, 0], dash_length=0.09).set_stroke(col.error, 3.5)
+    estira = Arrow([0, 0, 0], [0.55, 0, 0], buff=0, stroke_width=4, max_tip_length_to_length_ratio=0.25)
+    etiquetas = {k: VGroup() for k in ("extension", "fuerza", "estado")}
+    escritos = {}
+
+    def escribe(clave, texto, color, mapa):
+        if escritos.get(clave) == (texto, color):
+            return
+        escritos[clave] = (texto, color)
+        # El estado lleva su propia fila: compartirla con «k = … N/m» dejaba 0,17 de holgura y en
+        # Ubuntu (otras métricas de Pango) el texto largo se montaba encima del parámetro.
+        x, y, ancla = {
+            "extension": (-3.15, 1.36, 1),
+            "fuerza": (3.15, 1.36, -1),
+            "estado": (3.15, -0.68, -1),
+        }[clave]
+        nuevo = c.texto(texto, 21, SEMIBOLD, color).scale(_escala(mapa))
+        nuevo.move_to(mapa([x, y, 0]) + np.array([ancla * nuevo.width / 2, 0, 0]))
+        grupo = etiquetas[clave]
+        # Manim conserva referencias a los hijos durante la animación: hay que apagarlos antes de sustituirlos.
+        for viejo in grupo.submobjects:
+            viejo.set_opacity(0.0)
+        grupo.submobjects = list(_parche(nuevo, papel, 0.10).submobjects)
+
+    rotulo_limite = c.texto(f"LÍMITE {_numero_latex(limite * 100)} cm", 19, SEMIBOLD, col.error)
+    rotulo_limite.move_to([x_limite, 0.48, 0])
+    constante = c.texto(f"k = {_numero_latex(figura.constante)} N/m", 19, SEMIBOLD, col.texto)
+    constante.move_to([-3.15 + constante.width / 2, -0.96, 0])
+    modelo = c.texto("MODELO ELASTOPLÁSTICO IDEAL", 18, MEDIUM, col.tenue).move_to([0, -1.42, 0])
+    cero = c.texto("0", 18, MEDIUM, col.tenue).move_to([x_reposo, 0.48, 0])
+    fijos = VGroup(*[_parche(m, papel, 0.10) for m in (rotulo_limite, constante, modelo, cero)])
+    todo = VGroup(pared, umbral, escala, medidor, cursor, espira, bloque, estira, fijos, *etiquetas.values())
+
+    def pintar(p, mapa):
+        x, fuerza, plastica = figura.estado(p)
+        fallo = plastica > 1e-10
+        color = col.error if fallo else col.exito
+        x_t = x_reposo + recorrido * x / maximo
+        temblor = 0.0
+        if figura.permanente > 0:
+            desde_limite = (p - 0.5 * limite / figura.extension) * figura.duracion
+            if 0 < desde_limite < 0.6:
+                temblor = 0.055 * np.sin(TAU * 8 * desde_limite) * (1 - desde_limite / 0.6)
+        puntos = _puntos_espira(x_pared, x_t, 7)
+        espira.set_points_as_corners([
+            mapa(q + np.array([0, y_resorte + temblor * (q[0] - x_pared) / (x_t - x_pared), 0]))
+            for q in puntos
+        ])
+        espira.set_color(color)
+        bloque.move_to(mapa([x_t + lado / 2, y_resorte + temblor, 0]))
+        bloque.set_fill(color, 0.22).set_stroke(color, 4)
+        medidor.set_points_as_corners([mapa([x_reposo, y_medidor, 0]), mapa([x_t, y_medidor, 0])])
+        medidor.set_color(color)
+        cursor.move_to(mapa([x_t, y_medidor, 0])).set_color(color)
+        largo_fuerza = max(0.04, 0.55 * fuerza / (figura.constante * limite))
+        estira.put_start_and_end_on(
+            mapa([x_t + lado, y_resorte + temblor, 0]),
+            mapa([x_t + lado + largo_fuerza, y_resorte + temblor, 0]),
+        )
+        estira.set_color(color).set_opacity(1.0 if fuerza > 1e-8 else 0.0)
+        if p >= 0.85:
+            estado = f"QUEDAN {_numero_latex(plastica * 100)} cm" if fallo else "RECUPERA SU FORMA"
+        elif fallo:
+            estado = "DEFORMACIÓN PERMANENTE"
+        elif p > 0.5:
+            estado = "DESCARGANDO"
+        else:
+            estado = "DENTRO DEL LÍMITE"
+        escribe("extension", f"x = {_numero_latex(x * 100)} cm", color, mapa)
+        escribe("fuerza", f"F = {_numero_latex(fuerza)} N", color, mapa)
+        escribe("estado", estado, color, mapa)
+
+    pintar(0.5, lambda punto: np.asarray(punto, dtype=float))
+    fijo, desplazamiento = _encaje(todo, ancho, alto)
+
+    def vivo(p):
+        pintar(p, fijo)
+
+    vivo(0.0)
+    estela = _estela(bloque, col.acento, 4)
+    todo.add(estela)
+    dib = Dibujo(
+        mobs=todo, trazo=[pared, escala, espira, umbral],
+        aparece=[bloque, estira, medidor, cursor, fijos, *etiquetas.values()],
+        vivo=vivo, duracion=figura.duracion, estela=estela, desplazamiento=desplazamiento,
+    )
+    for clave, mob in {
+        "pared": pared, "espira": espira, "bloque": bloque, "medidor": medidor,
+        "limite": umbral, "límite": umbral, "constante": constante, **etiquetas,
+    }.items():
+        dib.registrar_parte(clave, mob)
+    return dib
 
 
 def polea(
@@ -3267,6 +4713,15 @@ def dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str 
         _relleno.reset(marca)
     tecnico = visual.tipo == "tolva_3d" or (visual.tipo == "solido_3d" and visual.figura == "cubo")
     afinar_trazo(dibujo.mobs, minimo=1.5 if tecnico else GROSOR_MINIMO)
+    if not dibujo.partes:
+        from manim import MathTex, Text
+        for m in dibujo.mobs.get_family():
+            txt = getattr(m, "text", None) or getattr(m, "tex_string", None)
+            if txt and isinstance(txt, str):
+                limpio = txt.lower().replace("=", " ").replace("¿", "").replace("?", "").replace("\\", " ")
+                for palabra in limpio.split():
+                    if len(palabra) >= 2 or palabra in ("a", "b", "c", "x", "y", "r", "h"):
+                        dibujo.registrar_parte(palabra, m)
     return dibujo
 
 
@@ -3292,8 +4747,14 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         )
     if visual.tipo == "poligono_regular":
         return poligono_regular(visual.poligono(), visual.anotar, col, ancho, alto, papel)
+    if visual.tipo == "triangulo_rectangulo":
+        return triangulo_rectangulo(visual.triangulo_rectangulo(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "proyectil":
         return proyectil(visual.proyectil(), visual.anotar, col, ancho, alto, papel)
+    if visual.tipo == "optimizacion_en_vivo":
+        return optimizacion_en_vivo(visual.busqueda(), col, ancho, alto, papel)
+    if visual.tipo == "carrera_ab":
+        return carrera_ab(visual.carrera(), col, ancho, alto, papel)
     if visual.tipo == "circulo_trig":
         return circulo_trig(visual.angulo_trig(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "solido":
@@ -3328,6 +4789,8 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         return resorte(visual.resorte(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "escala":
         return escala(visual.escala(), visual.anotar, col, ancho, alto, papel)
+    if visual.tipo == "copo_koch":
+        return copo_koch(getattr(visual, "iteracion", 3), col, ancho, alto, visual.anotar, papel)
     if visual.tipo == "polea":
         return polea(visual.polea(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "tanque":

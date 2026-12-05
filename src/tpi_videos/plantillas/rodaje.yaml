@@ -88,3 +88,13 @@ nadie_te_enseno:
   deriva: fija
   partida: seguida
   tapar_resultado: tapada
+
+dato_nocturno:
+  pasos: ancla
+  error: sale
+  contador: ninguno
+  primer_plano: destacar
+  gancho: lleno
+  deriva: fija
+  partida: seguida
+  tapar_resultado: tapada

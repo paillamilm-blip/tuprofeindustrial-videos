@@ -1,0 +1,92 @@
+titulo: |-
+  DATO NOCTURNO:
+  ¿Por qué i² = -1?
+materia: matematica
+nivel: "Dato Nocturno"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+gancho:
+  texto: "i² = -1 no es un invento raro: es un giro de 90°"
+  voz: "Dato Nocturno: ¿por qué i al cuadrado da menos uno? No es un artificio, es un giro geométrico."
+  tex: 'i^2 = -1'
+
+enunciado:
+  texto: "Multiplicar por i equivale a rotar noventa grados en el plano complejo."
+  voz: "En el plano complejo, multiplicar por i significa exactamente rotar un cuarto de vuelta."
+  destacar:
+    - "i^2 = -1"
+
+pasos:
+  - nota: "Paso 1: Punto de partida en la recta real"
+    tex: '1 \cdot i = i \quad (90^\circ)'
+    voz: "Partimos en el uno real. Multiplicar por i lo rota noventa grados hacia arriba: llegamos a i."
+    destacar:
+      - '1 \cdot i = i'
+    visual:
+      tipo: circulo_trig
+      angulo: 90
+      anotar:
+        - complejo
+
+  - nota: "Paso 2: Segundo giro de noventa grados"
+    tex: 'i \cdot i = i^2 = -1 \quad (180^\circ)'
+    voz: "Multiplicamos por i otra vez: rotamos otros noventa grados. El vector apunta exactamente al menos uno."
+    destacar:
+      - 'i^2 = -1'
+    visual:
+      tipo: circulo_trig
+      angulo: 180
+      anotar:
+        - complejo
+
+  - nota: "La identidad más bella de Euler"
+    tex: 'e^{i\pi} + 1 = 0'
+    voz: "Euler unió crecimiento y giro en una sola línea: e a la i pi más uno igual a cero."
+    destacar:
+      - 'e^{i\pi} + 1 = 0'
+    visual:
+      tipo: circulo_trig
+      angulo: 180
+      anotar:
+        - complejo
+
+resultado:
+  tex: 'i^2 = -1 \iff \text{Giro de } 180^\circ'
+  voz: "Por eso en ingeniería y física eléctrica, i no es magia: es la matemática de las ondas que giran."
+
+verificacion:
+  texto: "Dos giros de 90° suman 180°, invirtiendo el sentido en la recta real."
+  voz: "Dos cuartos de vuelta completan media vuelta. El sentido se invierte por completo."
+
+cierre:
+  texto: "Guarda este video para tu próximo certamen."
+  voz: "Guarda este video para no olvidar nunca el origen de los números complejos."
+
+reto:
+  texto: "¿Cuánto vale i³? ¿A dónde apunta?"
+  voz: "Reto nocturno: si rotamos noventa grados más, ¿cuánto vale i al cubo? Coméntalo antes de dormir."
+
+portada:
+  estilo: noche
+  badge: "DATO NOCTURNO · NÚMEROS COMPLEJOS"
+  emoji_badge: "cerebro.png"
+  titular: |-
+    ¿POR QUÉ i² = -1?
+    ¡NO ES UN INVENTO!
+  pregunta: "¿CÓMO SURGIÓ LA UNIDAD IMAGINARIA?"
+  alerta: "¡ES UN GIRO DE 180° EN EL PLANO!"
+  emoji_alerta: "rayo.png"
+  detalle: "i × i = Rotación 90° + 90° = -1"
+  pie: "Blackprint Nocturno · Geometría de los números complejos"
+
+metadatos:
+  titulo: "¿Por qué i² = -1? El secreto del plano complejo 🌙"
+  descripcion: "¿Por qué i al cuadrado da menos uno? No es un truco inventado, es una rotación exacta de 180 grados en el plano complejo. ¿Pudiste resolver el reto?"
+  hashtags:
+    - "#tuprofeindustrial"
+    - "#matematicas"
+    - "#numeroscomplejos"
+    - "#ingenieria"
+    - "#cienciachile"

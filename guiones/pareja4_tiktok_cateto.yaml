@@ -1,0 +1,63 @@
+titulo: "Reto de cinco segundos: el cateto"
+red: tiktok
+materia: matematica
+nivel: "Enseñanza media"
+molde: reto
+tema: pizarra_acrilica
+camara: quieta
+rotulo: RETO
+
+portada:
+  estilo: verde
+  badge: "GEOMETRÍA · PITÁGORAS"
+  titular: "¿SUMAR O RESTAR?"
+  pregunta: "Hipotenusa: 13 cm · cateto: 5 cm"
+  alerta: "TIENES 5 SEGUNDOS"
+  detalle: "El otro cateto = ?"
+  pie: "Un ejemplo y tu turno"
+
+gancho:
+  texto: "¿Sumar o restar?"
+  voz: "¿Cuánto mide el cateto?"
+
+enunciado:
+  texto: "Ejemplo: hipotenusa 5 cm y cateto 3 cm"
+  voz: "Primero, un ejemplo."
+
+pasos:
+  - nota: "El cateto: restar los cuadrados"
+    tex: 'b = \sqrt{5^2 - 3^2}'
+    voz: "Resta y saca raíz."
+    visual:
+      tipo: triangulo_rectangulo
+      cateto_a: '3 cm'
+      cateto_b: 'b = ?'
+      hipotenusa: '5 cm'
+
+resultado:
+  tex: 'b = 4\,\mathrm{cm}'
+  voz: "Cuatro centímetros."
+
+reto:
+  texto: "¿El otro cateto?"
+  voz: "Ahora tú: cinco y trece."
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: '5 cm'
+    cateto_b: 'b = ?'
+    hipotenusa: '13 cm'
+  mito:
+    texto: "b = 13 − 5 = 8"
+    voz: "El mito dice: ocho."
+  respuesta:
+    texto: "b = √144 = 12 cm"
+    voz: "Se resta: doce centímetros."
+
+cierre:
+  texto: "Guárdalo para practicar"
+  voz: "Guárdalo para practicar."
+
+metadatos:
+  titulo: "¿Cuánto mide el cateto que falta?"
+  descripcion: "Con la hipotenusa conocida, se restan los cuadrados. Tienes cinco segundos para probarlo. Contenido creado con IA; voz sintética."
+  hashtags: ["#Pitagoras", "#Geometria", "#Matematicas", "#TuProfeIndustrial"]

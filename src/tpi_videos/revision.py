@@ -11,10 +11,10 @@ import re
 from dataclasses import dataclass, field
 
 from .acompanar import PasoParaRevisar, faltas_de_acompanamiento
-from .guion import Guion, Visual
+from .guion import SEGUNDOS_CUENTA_ATRAS, SEGUNDOS_ZOOM, Guion, Visual
 from .pausas import segundos_de_pausa, sin_pausas
 from .visuales import (
-    DURACION_RESORTE,
+    SEGUNDOS_INTENTO,
     analizar_circuito,
     analizar_oscilador,
     analizar_pendulo,
@@ -51,6 +51,62 @@ _SIMBOLOS_PROBLEMATICOS = {
     "—": "un guion largo",
     "–": "un guion medio",
 }
+_TERMINOS_SHADOWBAN = ("whatsapp", "link en bio", "link en la bio", "enlace en bio", "enlace en la bio")
+_TERMINOS_LIKE = ("dale like", "deja tu like", "dame un like", "deja un like", "tu me gusta", "deja tu me gusta")
+_HASHTAGS_PROHIBIDOS_2026 = {"fyp", "parati", "viral", "foryou", "paratii", "lentejas", "foryoupage"}
+_PATRON_TARIFA = re.compile(r"\$\s*\d{1,3}(?:\.\d{3}|k\b)|valor\s*:", re.IGNORECASE)
+_PATRON_TELEFONO = re.compile(r"\+56\s*\d")
+_PATRON_ARROBA_EXTERNA = re.compile(r"(?<!\w)@(?!tuprofeindustrial\b)[a-zA-Z0-9_.]{3,}", re.IGNORECASE)
+_TERMINOS_MARCA_PROHIBIDOS = (
+    "clases particulares",
+    "clases 1 a 1",
+    "tutorías 1 a 1",
+    "tutorias 1 a 1",
+    "civil industrial",
+)
+
+
+def _textos_publicos(guion: Guion) -> list[tuple[str, str]]:
+    """Textos visibles (no LaTeX) donde precios, teléfonos o términos prohibidos violan las reglas de marca."""
+    pares: list[tuple[str, str]] = [
+        ("título", guion.titulo),
+        ("gancho", guion.gancho.texto),
+        ("enunciado", guion.enunciado.texto),
+    ]
+    for i, paso in enumerate(guion.pasos, start=1):
+        sec = f"paso {i}"
+        if paso.nota:
+            pares.append((sec, paso.nota))
+        for d in paso.destacar:
+            pares.append((sec, d))
+    if guion.resultado.texto:
+        pares.append(("resultado", guion.resultado.texto))
+    if guion.verificacion and guion.verificacion.texto:
+        pares.append(("verificación", guion.verificacion.texto))
+    if guion.reto and guion.reto.texto:
+        pares.append(("reto", guion.reto.texto))
+        if guion.reto.pista:
+            pares.append(("pista del reto", guion.reto.pista))
+        if guion.reto.mito:
+            pares.append(("mito del reto", guion.reto.mito.texto))
+        if guion.reto.respuesta:
+            pares.append(("respuesta del reto", guion.reto.respuesta.texto))
+    if guion.cierre and guion.cierre.texto:
+        pares.append(("cierre", guion.cierre.texto))
+    if guion.llamado:
+        pares.append(("llamado", guion.llamado))
+    if guion.portada:
+        for campo in ("badge", "titular", "pregunta", "alerta", "detalle", "pie"):
+            val = getattr(guion.portada, campo, None)
+            if val:
+                pares.append((f"portada.{campo}", val))
+    if guion.historias and guion.historias.encuesta:
+        enc = guion.historias.encuesta
+        for campo in ("badge", "titulo", "pregunta", "opcion_a", "opcion_b"):
+            val = getattr(enc, campo, None)
+            if val:
+                pares.append((f"historias.{campo}", val))
+    return pares
 
 
 def estimar_segundos(texto: str) -> float:
@@ -87,7 +143,7 @@ def _duracion_de_movimiento(visual: Visual) -> float | None:
     if visual.tipo == "pendulo":
         return analizar_pendulo(visual.longitud or "", visual.angulo or 0.0).periodo
     if visual.tipo == "resorte":
-        return DURACION_RESORTE
+        return visual.resorte().duracion
     if visual.tipo == "oscilador":
         return analizar_oscilador(
             visual.masa or "",
@@ -107,6 +163,12 @@ def _duracion_de_movimiento(visual: Visual) -> float | None:
             visual.duracion,
         )
         return figura.t[-1] - figura.t[0]
+    if visual.tipo == "optimizacion_en_vivo":
+        # Un intento cada medio segundo: la búsqueda dura lo que duran sus ángulos, no un número suelto.
+        return len(visual.busqueda().intentos) * SEGUNDOS_INTENTO
+    if visual.tipo == "carrera_ab":
+        # La caída corre a su ritmo real (√(2h/g)): la voz del paso tiene que darle esos segundos.
+        return visual.carrera().tiempo
     return None
 
 
@@ -124,13 +186,22 @@ def _avisos_de_visuales(guion: Guion) -> list[Aviso]:
             if fisica > voz:
                 segundos = f"{fisica:.1f}".replace(".", ",")
                 hablado = f"{voz:.1f}".replace(".", ",")
+                if v.tipo == "optimizacion_en_vivo":
+                    detalle = (
+                        "la búsqueda se reparte en la voz de este paso: con una voz más corta los intentos "
+                        "pasan más rápido de medio segundo. Alarga la voz del paso."
+                    )
+                else:
+                    detalle = (
+                        "el motor no comprime la física, así que el recorrido se corta antes de terminar. "
+                        "Alarga la voz del paso o baja la duración del visual."
+                    )
                 avisos.append(
                     Aviso(
                         "advertencia",
                         donde,
                         f"el movimiento dura {segundos} s y la voz de este paso dura unos {hablado} s: "
-                        "el motor no comprime la física, así que el recorrido se corta antes de terminar. "
-                        "Alarga la voz del paso o baja la duración del visual.",
+                        + detalle,
                     )
                 )
         if v.tipo == "circuito":
@@ -212,10 +283,77 @@ def _avisos_de_visuales(guion: Guion) -> list[Aviso]:
     return avisos
 
 
+def _avisos_de_zoom(guion: Guion) -> list[Aviso]:
+    """La lupa de ``zoom_continuo`` solo tiene permiso donde la bandera la enciende (Lección 42).
+
+    Sin la bandera el cuadro sigue teniendo que quedar quieto: la regla es la excepción, no el default.
+    Con ella, el paso necesita voz de sobra, porque la lupa ocupa ``SEGUNDOS_ZOOM`` del bloque entero y
+    el alumno tiene que poder leer la fórmula ya agrandada.
+    """
+    if not guion.zoom_continuo:
+        return []
+    avisos: list[Aviso] = []
+    if guion.camara != "quieta":
+        avisos.append(
+            Aviso(
+                "advertencia",
+                "zoom_continuo",
+                f"`camara: {guion.camara}` ya acerca la cámara en los pasos: la lupa es la excepción de "
+                "la cámara quieta, las dos juntas marean.",
+            )
+        )
+    con_dibujo = [(i, p) for i, p in enumerate(guion.pasos, 1) if p.visual is not None]
+    if not con_dibujo:
+        avisos.append(
+            Aviso(
+                "advertencia",
+                "zoom_continuo",
+                "no hay ningún dibujo que acercar: la bandera va en guiones con `visual:` en algún paso.",
+            )
+        )
+    for i, paso in con_dibujo:
+        hablado = coma(estimar_segundos(paso.voz))
+        falta = PISO_LECTURA + SEGUNDOS_ZOOM - estimar_segundos(paso.voz)
+        if falta > 0:
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    f"paso {i} (zoom)",
+                    f"la lupa se toma {int(SEGUNDOS_ZOOM)} s y la voz del paso dura {hablado} s: "
+                    f"alárgala {coma(falta)} s más o quítale el `visual:` a ese paso.",
+                )
+            )
+    return avisos
+
+
+def _avisos_de_glifos(guion: Guion) -> list[Aviso]:
+    """Lo que la tipografía de las láminas no puede imprimir: el carácter desaparece al dibujar."""
+    from .carrusel import glifos_perdidos
+    from .emojis import PATRON_EMOJI
+
+    avisos: list[Aviso] = []
+    for donde, texto in _textos_publicos(guion):
+        # El emoji ya tiene su propio aviso más arriba, con la solución (el campo «emoji»): no lo duplicamos.
+        perdidos = [c for c in glifos_perdidos(str(texto)) if not PATRON_EMOJI.fullmatch(c)]
+        if perdidos:
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    donde,
+                    f"«{' '.join(perdidos)}» no está en la tipografía de las láminas y el motor no la puede "
+                    "sustituir: desaparece al dibujar. Escríbela en palabras o cámbiala por un símbolo que "
+                    "sí se imprime (→, ↔, ×, ·, °, ²).",
+                )
+            )
+    return avisos
+
+
 def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     avisos: list[Aviso] = []
     voces = guion.textos_de_voz(cierre_por_defecto)
     segundos = sum(estimar_segundos(t) for _, t in voces) + SEGUNDOS_ANIMACION_EXTRA
+    if guion.red == "tiktok" and guion.reto:
+        segundos += SEGUNDOS_CUENTA_ATRAS
     dibujos = [guion.gancho.visual, *(p.visual for p in guion.pasos)]
     segundos += sum(v.segundos for v in dibujos if v)  # el dibujo se mira un rato más
     palabras = sum(len(sin_pausas(t).split()) for _, t in voces)
@@ -237,10 +375,24 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                 "sugerencia", "duración", f"~{segundos:.0f} s está bien, pero bajo 100 s suele retener mejor."
             )
         )
-    elif segundos < 25:
+    elif segundos < (20 if guion.red == "tiktok" else 25):
         avisos.append(Aviso("sugerencia", "duración", f"~{segundos:.0f} s es muy corto; ¿falta algún paso?"))
 
     # El dibujo acompaña la explicación: en un ejercicio, el mismo dibujo en cada paso que se puede ver.
+    tiene_visual = (
+        any(p.visual is not None or p.halo or p.resaltar_cambio for p in guion.pasos)
+        or (guion.gancho.visual is not None)
+    )
+    if not tiene_visual:
+        avisos.append(
+            Aviso(
+                "advertencia",
+                "visual",
+                "Regla #6 (Cero Fórmulas Desnudas): El guion no incluye ningún bloque 'visual:' en sus pasos. "
+                "Todo video oficial requiere apoyo gráfico animado (barras, función, geometría, etc.) para no dejar la pantalla vacía.",
+            )
+        )
+
     intenciones = guion.contenido.intenciones if guion.contenido else ["ejercicio"]
     pasos_a_revisar = [
         PasoParaRevisar(
@@ -296,6 +448,86 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                         "(ej.: 'metros por segundo', 'al cuadrado', 'igual a').",
                     )
                 )
+        texto_bajo = texto.lower()
+        for term in _TERMINOS_SHADOWBAN:
+            if term in texto_bajo:
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Anti-Shadowban (Regla #20): la voz contiene «{term}». "
+                        "Las plataformas detectan desvío de tráfico y restringen el alcance. Toda conversión debe ser inbound.",
+                    )
+                )
+        for term in _TERMINOS_LIKE:
+            if term in texto_bajo:
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Optimización Algorítmica (Regla #22): la voz pide likes («{term}»). "
+                        "Pedir likes reduce un 60% la interacción en TikTok. Usa 'guarda este ejercicio', 'envíaselo a tu compañero' o una pregunta abierta.",
+                    )
+                )
+
+    # Guardián de marca y precios (Lección 41 y Regla #6): revisa voz + textos públicos (nunca tex LaTeX)
+    vistos_marca: set[tuple[str, str, str]] = set()
+    fuentes_marca = [(sec, sin_pausas(v)) for sec, v in voces] + _textos_publicos(guion)
+    for seccion, texto in fuentes_marca:
+        if not texto:
+            continue
+        m_tarifa = _PATRON_TARIFA.search(texto)
+        if m_tarifa:
+            clave = (seccion, "tarifa", m_tarifa.group(0).lower())
+            if clave not in vistos_marca:
+                vistos_marca.add(clave)
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Lección 41 (Cero precios públicos): detectado «{m_tarifa.group(0)}». "
+                        "Mueve tarifas exclusivamente a Capa 2 privada (DM/WhatsApp).",
+                    )
+                )
+        texto_bajo = texto.lower()
+        for term in _TERMINOS_MARCA_PROHIBIDOS:
+            if term in texto_bajo:
+                clave = (seccion, "marca", term)
+                if clave not in vistos_marca:
+                    vistos_marca.add(clave)
+                    avisos.append(
+                        Aviso(
+                            "advertencia",
+                            seccion,
+                            f"Regla de Marca: término prohibido «{term}». "
+                            "Usa únicamente «Tutorías personalizadas» e «Ingeniero Industrial».",
+                        )
+                    )
+        m_tel = _PATRON_TELEFONO.search(texto)
+        if m_tel:
+            clave = (seccion, "telefono", m_tel.group(0))
+            if clave not in vistos_marca:
+                vistos_marca.add(clave)
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        "Anti-Shadowban: detectado teléfono '+56...' en contenido público. "
+                        "Evita derivar tráfico fuera de la plataforma.",
+                    )
+                )
+        m_arroba = _PATRON_ARROBA_EXTERNA.search(texto)
+        if m_arroba:
+            clave = (seccion, "arroba", m_arroba.group(0).lower())
+            if clave not in vistos_marca:
+                vistos_marca.add(clave)
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Anti-Shadowban: mención externa «{m_arroba.group(0)}» distinta a @tuprofeindustrial.",
+                    )
+                )
 
     # Pedagogía
     if len(guion.pasos) > 7:
@@ -348,7 +580,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
 
     # Estilo, emojis y error típico
     con_formula = _bloques_con_formula(guion)
-    estirados = _estirados_de_lectura(voces, con_formula, PISO_LECTURA)
+    estirados = _estirados_de_lectura(voces, con_formula, PISO_LECTURA, _mapa_formulas(guion))
     if estirados:
         avisos.append(
             Aviso(
@@ -380,6 +612,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
         if seccion not in en_voz and PATRON_EMOJI.search(texto):
             avisos.append(Aviso("advertencia", seccion, "hay un emoji dentro del texto y ahí no se dibuja "
                                 "bien: ponlo en el campo «emoji»."))  # fmt: skip
+    avisos.extend(_avisos_de_glifos(guion))
     errores = [i for i, p in enumerate(guion.pasos, 1) if p.error]
     if errores and errores[-1] == len(guion.pasos):
         avisos.append(Aviso("advertencia", f"paso {errores[-1]}", "el último paso es un error típico: agrega "
@@ -393,11 +626,33 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     for problema in problemas_de_molde(guion):
         avisos.append(Aviso("advertencia", "molde", problema))
 
+    if guion.metadatos and guion.metadatos.hashtags:
+        etiquetas_limpias = [h.lstrip("#").lower() for h in guion.metadatos.hashtags]
+        prohibidos = [h for h in etiquetas_limpias if h in _HASHTAGS_PROHIBIDOS_2026]
+        if prohibidos:
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    "metadatos",
+                    f"Hashtags prohibidos (Regla #22): #{', #'.join(prohibidos)}. "
+                    "TikTok e Instagram diluyen la categorización con etiquetas genéricas; usa 3 a 5 temáticas específicas.",
+                )
+            )
+        if len(guion.metadatos.hashtags) > 6:
+            avisos.append(
+                Aviso(
+                    "sugerencia",
+                    "metadatos",
+                    f"Estrategia 2026 (Regla #22): el guion tiene {len(guion.metadatos.hashtags)} hashtags. "
+                    "En Instagram el exceso reduce vistas (-31%) y TikTok premia 1 a 5 temáticos precisos.",
+                )
+            )
+
     return Revision(
         segundos=segundos,
         palabras=palabras,
         bloques=len(voces),
-        avisos=avisos + _avisos_de_visuales(guion),
+        avisos=avisos + _avisos_de_visuales(guion) + _avisos_de_zoom(guion),
         estirados=estirados,
     )
 
@@ -443,6 +698,58 @@ def espera_de_lectura(piso: float, *, completa_desde: float, fin_de_bloque: floa
     return segundos_a_esperar(piso, fin_de_bloque - completa_desde)
 
 
+def piso_adaptativo(tex: str | None, piso_base: float = PISO_LECTURA) -> float:
+    """Calcula el tiempo de lectura que requiere una fórmula según su complejidad visual.
+
+    - Fórmulas simples/cortas (ej: x = 2, a = 5): piso ágil (~1.8 s) para mantener dinamismo.
+    - Fórmulas intermedias: piso estándar (~2.4 - 2.5 s).
+    - Fórmulas complejas (fracciones \\frac, raíces \\sqrt, trinomios): piso extendido (~2.8 - 3.2 s).
+    """
+    if not tex or piso_base <= 0:
+        return piso_base
+    t = tex.strip()
+    tiene_fraccion = r"\frac" in t or "/" in t
+    tiene_raiz = r"\sqrt" in t
+    tiene_matrices_o_sistemas = r"\begin" in t or r"\cases" in t
+    tiene_potencias_o_subindices = "^" in t or "_" in t
+
+    puntos = 0
+    if tiene_fraccion:
+        puntos += 2
+    if tiene_raiz:
+        puntos += 2
+    if tiene_matrices_o_sistemas:
+        puntos += 3
+    if tiene_potencias_o_subindices:
+        puntos += 1
+    if len(t) > 25:
+        puntos += 2
+    elif len(t) > 15:
+        puntos += 1
+
+    if puntos == 0 and len(t) <= 12:
+        return max(1.6, round(piso_base * 0.72, 2))
+    elif puntos >= 3:
+        return round(piso_base * 1.24, 2)
+    return piso_base
+
+
+def _mapa_formulas(guion: Guion) -> dict[str, str]:
+    """Mapea cada bloque con su expresión LaTeX para calibrar el piso de lectura."""
+    m: dict[str, str] = {}
+    if guion.gancho.tex:
+        m["gancho"] = guion.gancho.tex
+    for i, d in enumerate(guion.datos, 1):
+        if d.tex:
+            m[f"dato {i}"] = d.tex
+    for i, p in enumerate(guion.pasos, 1):
+        if p.tex:
+            m[f"paso {i}"] = p.tex
+    if guion.resultado.tex:
+        m["resultado"] = guion.resultado.tex
+    return m
+
+
 def _bloques_con_formula(guion: Guion) -> set[str]:
     """Las secciones que muestran una fórmula en pantalla; ahí es donde hay que leer, no oír."""
     secciones = {"gancho"} if guion.gancho.tex else set()
@@ -452,14 +759,19 @@ def _bloques_con_formula(guion: Guion) -> set[str]:
 
 
 def _estirados_de_lectura(
-    voces: list[tuple[str, str]], con_formula: set[str], piso: float
+    voces: list[tuple[str, str]],
+    con_formula: set[str],
+    piso: float,
+    formulas: dict[str, str] | None = None,
 ) -> list[tuple[str, float]]:
     """(sección, segundos que faltan) por cada bloque con fórmula que no llega al piso de lectura."""
     estirados = []
     for seccion, voz in voces:
         if seccion not in con_formula:
             continue
-        falta = round(segundos_a_esperar(piso, _quieto_estimado(estimar_segundos(voz))), 2)
+        tex = formulas.get(seccion) if formulas is not None else None
+        piso_efectivo = piso_adaptativo(tex, piso)
+        falta = round(segundos_a_esperar(piso_efectivo, _quieto_estimado(estimar_segundos(voz))), 2)
         if falta > 0:
             estirados.append((seccion, falta))
     return estirados
@@ -473,7 +785,7 @@ def necesita_segundos(guion: Guion, cierre_por_defecto: str, piso: float = PISO_
     """
     base = revisar(guion, cierre_por_defecto).segundos
     estirados = _estirados_de_lectura(
-        guion.textos_de_voz(cierre_por_defecto), _bloques_con_formula(guion), piso
+        guion.textos_de_voz(cierre_por_defecto), _bloques_con_formula(guion), piso, _mapa_formulas(guion)
     )
     return Ritmo(base=base, segundos=base + sum(f for _, f in estirados), piso=piso, estirados=estirados)
 
@@ -488,4 +800,8 @@ def _textos_visibles(guion: Guion) -> list[tuple[str, str]]:
         bloque = getattr(guion, campo)
         if bloque is not None:
             textos.append((seccion, bloque.texto))
+    if guion.reto and guion.reto.mito:
+        textos.append(("mito del reto", guion.reto.mito.texto))
+    if guion.reto and guion.reto.respuesta:
+        textos.append(("respuesta del reto", guion.reto.respuesta.texto))
     return textos

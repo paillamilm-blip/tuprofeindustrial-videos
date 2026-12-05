@@ -1,0 +1,47 @@
+# Tema propio (esta carpeta la ignora Git: actualizar el motor no lo toca).
+# Letra a mano "Shadows Into Light Two", títulos escritos trazo a trazo y papel cálido sobre degradado profundo.
+nombre: "Cuaderno del profe"
+descripcion: "Papel cálido con letra a mano, títulos que se escriben con plumón y fondo degradado profundo."
+marco: hoja
+colores:
+  fondo: "#04131F"
+  panel: "#FFFFFF"       # tarjetas sobre el papel
+  borde: "#E2D6BE"
+  titulos: "#12324F"     # tinta azul marino
+  texto: "#3B3A34"
+  formulas: "#1A1A1A"
+  tenue: "#8A8474"
+  acento: "#E03E0F"      # el rojo del plumón
+  exito: "#1E7A3C"
+  cuadricula: "#CBD8E5"
+  error: "#D32F2F"
+materias:
+  matematica: "#E03E0F"
+  fisica: "#E03E0F"
+  ingenieria: "#E03E0F"
+tipografia:
+  titulos: {familia: "Shadows Into Light Two", grosor: NORMAL, mayusculas: false, escala: 1.5}
+  texto: {familia: "Shadows Into Light Two", grosor: NORMAL, mayusculas: false, escala: 1.15}
+nota: {rol: titulos, escala: 1.25, color: acento}
+formulas_negrita: false
+fondo: {tipo: degradado, degradado: ["#0B3B5C", "#04131F"]}
+hoja:
+  encabezado: ""
+  etiqueta: "Clase"
+  fecha: ""
+  color: "#FBF6EA"       # el color del PAPEL
+  lineas: "#CBD8E5"      # cuadrícula azul muy tenue
+  cuadricula: true
+subtitulos:
+  fuente: "Bangers"
+  tamano: 124
+  color: "#FFFFFF"
+  color_activo: "#FFD60A"
+  borde: 8
+  sombra: 4
+  posicion_y: 0.8
+  mayusculas: true
+  max_palabras: 4
+  max_caracteres: 22
+  resaltar: true
+animacion: {titulos: plumon}

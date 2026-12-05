@@ -19,7 +19,10 @@ SEGUNDOS_VISUAL = {
     "diagrama_fuerzas": 2.5,
     "circuito": 3.0,
     "poligono_regular": 3.0,
+    "triangulo_rectangulo": 3.0,
     "proyectil": 3.0,
+    "optimizacion_en_vivo": 3.0,  # el armado es el suelo y el blanco; los arcos los pone el recorrido
+    "carrera_ab": 3.0,  # dos carriles, su meta y el reloj: hay que ver que llegan juntos
     "circulo_trig": 3.0,
     "solido": 3.0,
     "solido_3d": 3.2,  # el relieve se mira un poco más que la lámina
@@ -49,11 +52,12 @@ SEGUNDOS_VISUAL = {
     "eje_3d": 3.2,
     "gradiente_termico": 3.4,  # el calor entra y se asienta: hay que verlo llegar
     "perfil_flujo": 3.2,
+    "copo_koch": 3.0,
 }
 
 # Lo que se mueve sobre un gráfico de función, y lo que se puede leer en vivo mientras se mueve.
-MOVIMIENTOS_FUNCION = ("tangente", "area")
-MARCAS_FUNCION = ("pendiente", "area")
+MOVIMIENTOS_FUNCION = ("tangente", "area", "horizontal")
+MARCAS_FUNCION = ("pendiente", "area", "cortes")
 
 # Las piezas industriales en 3D y lo que se puede leer de cada una.
 TIPOS_3D = ("solido_3d", "tolva_3d", "tuberia_3d", "eje_3d")  # los que orbitan y se despiezan
@@ -65,16 +69,22 @@ MARCAS_PLACA = ("centro", "isotermas")
 MARCAS_FLUJO = ("esfuerzo",)
 
 # Lo que se puede anotar en un polígono regular.
-MARCAS_POLIGONO = ("apotema", "radio", "angulo_central", "angulo_interior", "perimetro")
+MARCAS_POLIGONO = ("apotema", "radio", "angulo_central", "angulo_interior", "perimetro", "area", "altura")
+
+# Lo que se puede anotar en un triángulo rectángulo.
+MARCAS_TRIANGULO = ("angulo_recto", "catetos", "hipotenusa", "pitagoras")
+
+# Lo que se puede anotar en el copo de Koch.
+MARCAS_COPO_KOCH = ("perimetro", "area")
 
 # Lo que se puede anotar en un tiro parabólico.
 MARCAS_PROYECTIL = ("alcance", "altura_maxima", "componentes", "tiempo")
 
 # Lo que se puede anotar en el círculo trigonométrico.
-MARCAS_CIRCULO = ("seno", "coseno", "tangente")
+MARCAS_CIRCULO = ("seno", "coseno", "tangente", "complejo", "giro")
 
 # Lo que se puede anotar en un sólido.
-MARCAS_SOLIDO = ("volumen", "area")
+MARCAS_SOLIDO = ("volumen", "area", "area_base", "altura", "radio", "lado", "generatriz")
 
 # Lo que se puede anotar en un vector del espacio: la sombra apoyada en el piso y el largo real.
 MARCAS_VECTOR_3D = ("ejes", "piso", "norma")
@@ -111,6 +121,7 @@ MARCAS_OSCILADOR = ("regimen", "periodo", "decaimiento")
 MARCAS_PENDULO_DOBLE = ("energia", "angulos")
 HASTA_MAXIMA = 20.0  # segundos de simulación: más que eso, el video se queda esperando
 DURACION_RESORTE = 1.4  # s de estiramiento cuasiestático: el resorte no es un péndulo
+SEGUNDOS_INTENTO = 0.5  # lo que se mira un ángulo probado: la búsqueda dura intentos × esto
 
 # Lo que el motor sabe dibujar como flecha en un diagrama de fuerzas.
 VECTORES: dict[str, str] = {
@@ -166,11 +177,12 @@ CAMPOS: dict[str, CampoVisual] = {
             "movimiento",
             "Lo que se mueve sobre la curva",
             "opcion",
-            "la tangente recorre la curva; el área se llena bajo ella",
+            "la tangente recorre la curva; el área se llena; la recta horizontal prueba inyectividad",
             (
                 ("", "Nada (gráfico quieto)"),
                 ("tangente", "Tangente que recorre"),
                 ("area", "Área que se llena"),
+                ("horizontal", "Recta horizontal (inyectividad)"),
             ),
         ),
         CampoVisual("desde", "Desde x =", "numero", "0"),
@@ -191,6 +203,9 @@ CAMPOS: dict[str, CampoVisual] = {
         CampoVisual(
             "velocidad", "Velocidad (de lanzamiento, de la placa o máxima del flujo)", "texto", "20 m/s"
         ),
+        CampoVisual("blanco", "A dónde hay que llegar, en los metros del tiro", "numero", "55"),
+        CampoVisual("primer_angulo", "El ángulo por donde se empieza", "numero", "12"),
+        CampoVisual("paso_grados", "De cuántos grados en cuántos", "numero", "1   ·   0,5"),
         CampoVisual(
             "figura",
             "El sólido",
@@ -199,7 +214,9 @@ CAMPOS: dict[str, CampoVisual] = {
             (("cubo", "Cubo"), ("cilindro", "Cilindro"), ("cono", "Cono"), ("esfera", "Esfera")),
         ),
         CampoVisual("radio", "Radio", "texto", "3 cm"),
-        CampoVisual("altura", "Altura", "texto", "5 cm"),
+        CampoVisual("altura", "Altura", "texto", "5 cm   ·   20 m (la carrera)"),
+        CampoVisual("rivales", "Los dos que corren", "lista", "5 kg, 2 kg"),
+        CampoVisual("mito", "La creencia que pierde", "texto", "llega antes el de 5 kg"),
         CampoVisual(
             "vista",
             "La vista",
@@ -266,6 +283,7 @@ CAMPOS: dict[str, CampoVisual] = {
         CampoVisual("factor", "Cuántas veces crece el lado (2 o 3)", "numero", "2"),
         CampoVisual("dimension", "Qué se compara: 2 = área (cuadrados), 3 = volumen (cubos)", "numero", "3"),
         CampoVisual("extension", "Extensión", "texto", "10 cm"),
+        CampoVisual("limite_elastico", "Límite elástico (extensión de fluencia)", "texto", "10 cm"),
         CampoVisual("masa_a", "Masa A", "texto", "3 kg"),
         CampoVisual("masa_b", "Masa B", "texto", "2 kg"),
         CampoVisual("capacidad", "Capacidad del tanque", "texto", "120 L"),
@@ -294,6 +312,10 @@ CAMPOS: dict[str, CampoVisual] = {
         CampoVisual("longitud_2", "Largo del brazo de abajo", "texto", "1 m"),
         CampoVisual("angulo_1", "Grados del brazo de arriba, desde la vertical", "numero", "170"),
         CampoVisual("angulo_2", "Grados del brazo de abajo, desde la vertical", "numero", "170"),
+        CampoVisual("cateto_a", "Cateto a (base)", "texto", "6"),
+        CampoVisual("cateto_b", "Cateto b (altura)", "texto", "8"),
+        CampoVisual("hipotenusa", "Hipotenusa", "texto", "10"),
+        CampoVisual("iteracion", "Iteración del fractal (0 a 4)", "numero", "3"),
     ]
 }
 
@@ -328,6 +350,15 @@ VISUALES: dict[str, TipoVisual] = {
             ("lados", "lado", "anotar"),
             MARCAS_POLIGONO,
             ejemplo={"lados": 6, "lado": "12 cm", "anotar": ["apotema", "angulo_interior"]},
+        ),
+        TipoVisual(
+            "triangulo_rectangulo",
+            "Triángulo rectángulo",
+            "matematica",
+            "📐",
+            ("cateto_a", "cateto_b", "hipotenusa", "anotar"),
+            MARCAS_TRIANGULO,
+            ejemplo={"cateto_a": "6", "cateto_b": "b = ¿?", "hipotenusa": "10", "anotar": ["angulo_recto"]},
         ),
         TipoVisual(
             "circulo_trig",
@@ -435,6 +466,27 @@ VISUALES: dict[str, TipoVisual] = {
             ejemplo={"velocidad": "20 m/s", "angulo": 30, "anotar": ["alcance"]},
         ),
         TipoVisual(
+            # Los intentos que se corrigen solos: el dibujo no ilustra la fórmula, muestra la búsqueda.
+            "optimizacion_en_vivo",
+            "Optimización en vivo",
+            "fisica",
+            "🔁",
+            ("velocidad", "blanco", "primer_angulo", "paso_grados"),
+            (),
+            ejemplo={"velocidad": "24 m/s", "blanco": 55, "primer_angulo": 12},
+        ),
+        TipoVisual(
+            # Dos cuerpos sueltos desde la misma altura: el dibujo no ilustra la fórmula, es la prueba
+            # de que llegan juntos. La carrera es el argumento.
+            "carrera_ab",
+            "Carrera A/B",
+            "fisica",
+            "🏁",
+            ("altura", "rivales", "mito"),
+            (),
+            ejemplo={"altura": "20 m", "rivales": ["5 kg", "2 kg"]},
+        ),
+        TipoVisual(
             "circuito",
             "Circuito",
             "fisica",
@@ -484,7 +536,7 @@ VISUALES: dict[str, TipoVisual] = {
             "Resorte",
             "fisica",
             "🌀",
-            ("constante", "extension", "anotar"),
+            ("constante", "extension", "limite_elastico", "duracion", "anotar"),
             MARCAS_RESORTE,
             ejemplo={"constante": "200 N/m", "extension": "10 cm", "anotar": ["fuerza"]},
         ),
@@ -666,6 +718,15 @@ VISUALES: dict[str, TipoVisual] = {
             MARCAS_FLUJO,
             ejemplo={"flujo": "poiseuille", "velocidad": "2 m/s", "separacion": "1 cm"},
         ),
+        TipoVisual(
+            "copo_koch",
+            "Copo de Koch (fractal)",
+            "matematica",
+            "❄️",
+            ("iteracion", "anotar"),
+            MARCAS_COPO_KOCH,
+            ejemplo={"iteracion": 3, "anotar": ["perimetro"]},
+        ),
     ]
 }
 
@@ -778,6 +839,20 @@ class Poligono:
     angulo_interior: float
     angulo_central: float
     vertices: list[tuple[float, float]] = field(default_factory=list)
+
+
+@dataclass
+class TrianguloRectangulo:
+    """Un triángulo rectángulo con sus catetos, hipotenusa y rótulos de lados."""
+
+    cateto_a: float
+    cateto_b: float
+    hipotenusa: float
+    rotulo_a: str
+    rotulo_b: str
+    rotulo_c: str
+    unidad: str = ""
+    marcas: list[str] = field(default_factory=list)
 
 
 def _bonito(valor: float) -> float:
@@ -1062,6 +1137,75 @@ def analizar_poligono(lados: int, lado: str | None) -> Poligono:
     )
 
 
+def analizar_triangulo_rectangulo(
+    cateto_a: Any = None,
+    cateto_b: Any = None,
+    hipotenusa: Any = None,
+    anotar: list[str] | None = None,
+) -> TrianguloRectangulo:
+    """Calcula las medidas y rótulos de un triángulo rectángulo según el Teorema de Pitágoras.
+
+    Permite que dos lados sean conocidos y el tercero incógnita (ej. '¿?', 'b = ¿?'),
+    calculando geométricamente la proporción correcta para el dibujo en pantalla.
+    """
+    def parse_lado(val: Any) -> tuple[float | None, str, str]:
+        if val is None:
+            return None, "", ""
+        s = str(val).strip()
+        if not s:
+            return None, "", ""
+        if "?" in s or "¿" in s:
+            return None, "", s
+        m = re.search(r"\d+(?:[.,]\d+)?", s)
+        if not m:
+            return None, "", s
+        num = float(m.group().replace(",", "."))
+        uni = s[m.end() :].strip().split("/")[0]
+        return num, uni, s
+
+    va, ua, ra = parse_lado(cateto_a)
+    vb, ub, rb = parse_lado(cateto_b)
+    vc, uc, rc = parse_lado(hipotenusa)
+    unidad = ua or ub or uc or ""
+
+    if va is not None and vb is not None:
+        geom_a = va
+        geom_b = vb
+        geom_c = vc if vc is not None else math.hypot(va, vb)
+    elif va is not None and vc is not None:
+        geom_a = va
+        geom_c = vc
+        if vc <= va:
+            raise ValueError(f"la hipotenusa ({vc}) debe ser mayor que el cateto ({va})")
+        geom_b = vb if vb is not None else math.sqrt(vc**2 - va**2)
+    elif vb is not None and vc is not None:
+        geom_b = vb
+        geom_c = vc
+        if vc <= vb:
+            raise ValueError(f"la hipotenusa ({vc}) debe ser mayor que el cateto ({vb})")
+        geom_a = va if va is not None else math.sqrt(vc**2 - vb**2)
+    else:
+        geom_a, geom_b, geom_c = 3.0, 4.0, 5.0
+
+    def _num_str(v: float) -> str:
+        return str(int(v)) if v == int(v) else str(round(v, 2))
+
+    rot_a = ra or f"{_num_str(geom_a)}{unidad}".strip()
+    rot_b = rb or f"{_num_str(geom_b)}{unidad}".strip()
+    rot_c = rc or f"{_num_str(geom_c)}{unidad}".strip()
+
+    return TrianguloRectangulo(
+        cateto_a=geom_a,
+        cateto_b=geom_b,
+        hipotenusa=geom_c,
+        rotulo_a=rot_a,
+        rotulo_b=rot_b,
+        rotulo_c=rot_c,
+        unidad=unidad,
+        marcas=list(anotar or []),
+    )
+
+
 @dataclass
 class Proyectil:
     """Un lanzamiento sin roce: el vuelo completo resuelto desde la velocidad inicial."""
@@ -1104,6 +1248,86 @@ def analizar_proyectil(velocidad: str | None, angulo: float, gravedad: float = 9
 
 
 @dataclass
+class Rival:
+    """Un cuerpo de la carrera: el letrero que se ve en pantalla y la masa que ese letrero nombra."""
+
+    etiqueta: str
+    masa: float | None  # None si el letrero no dice un número («pluma», «martillo»)
+
+
+@dataclass
+class Carrera:
+    """Dos cuerpos soltados desde la misma altura: la masa no entra en su tiempo de caída."""
+
+    altura: float  # en la unidad del guion, lo que se escribe en pantalla
+    unidad: str  # "m", "cm"…
+    tiempo: float  # s reales de caída
+    gravedad: float  # m/s²
+    rivales: list[Rival]
+    mito: str | None = None  # la creencia que se desmiente, ej. «el de 5 kg llega antes»
+
+    def altura_en(self, t: float) -> float:
+        """La altura que les queda a LOS DOS a los ``t`` segundos, en la unidad del guion."""
+        if t <= 0.0:
+            return self.altura
+        if t >= self.tiempo:
+            return 0.0
+        return self.altura * (1.0 - (t / self.tiempo) ** 2)
+
+
+def _masa_del_letrero(etiqueta: str) -> float | None:
+    """El número que el letrero nombra («5 kg» → 5,0); None si el nombre no dice ninguno."""
+    m = re.search(r"\d+(?:[.,]\d+)?", etiqueta)
+    return float(m.group().replace(",", ".")) if m else None
+
+
+def analizar_carrera(
+    altura: str | None, rivales: list[str], gravedad: float = 9.8, mito: str | None = None
+) -> Carrera:
+    """La caída libre del reel, resuelta: ``t = √(2h/g)``, sin masa en la fórmula.
+
+    La unidad del guion es la que se dibuja; los segundos salen de pasarla a metros, así «120 cm»
+    tarda lo que tarda 1,2 m y no 120 segundos.
+    """
+    valor, unidad = _medida_solido(altura, "altura de la carrera")
+    clave = unidad.strip().lower()
+    if clave not in _LONGITUD_EN_METROS:
+        raise ValueError(
+            f"la altura de la carrera tiene que ser una distancia, ej. «20 m», y leí «{altura}»"
+        )
+    metros = valor * _LONGITUD_EN_METROS[clave]
+    nombres = [str(r).strip() for r in rivales if str(r).strip()]
+    if len(nombres) != 2:
+        raise ValueError(
+            f"una carrera necesita exactamente dos rivales, ej. ['5 kg', '2 kg'], y leí {len(nombres)}"
+        )
+    rivales_resueltos = [Rival(etiqueta=n, masa=_masa_del_letrero(n)) for n in nombres]
+    return Carrera(
+        altura=valor,
+        unidad=unidad.strip(),
+        tiempo=math.sqrt(2.0 * metros / gravedad),
+        gravedad=gravedad,
+        rivales=rivales_resueltos,
+        mito=(mito or "").strip() or None,
+    )
+
+
+def analizar_busqueda(
+    velocidad: str, blanco: float, primer_angulo: float, paso_grados: float | None = None
+) -> "simulacion.BusquedaAngulo":
+    """Los ángulos que se prueban uno por uno hasta que la bola llega al blanco (``simulacion.py``).
+
+    Cada alcance lo calcula ``analizar_proyectil``, la misma cuenta del reel: lo que cae en el TikTok es
+    exactamente lo que el reel resuelve con la fórmula.
+    """
+    from . import simulacion
+
+    return simulacion.buscar_angulo(
+        velocidad, blanco, primer_angulo, 1.0 if paso_grados is None else paso_grados
+    )
+
+
+@dataclass
 class AnguloTrig:
     """Un ángulo en el círculo: el punto donde cae el radio y las tres razones que se ven ahí."""
 
@@ -1137,9 +1361,31 @@ class Solido:
     unidad: str  # la de las medidas: de «3 cm» sale «cm»
     volumen: float
     area: float  # el área total de su superficie
+    area_base: float = 0.0  # la cara que se ve de piso: la que multiplica la altura en V = A_b·h
     radio: float | None = None
     altura: float | None = None
     lado: float | None = None
+
+    def nota(self, marca: str, vista: str = "") -> tuple[str, float, str]:
+        """(rótulo, valor, sufijo) de una anotación del cuerpo.
+
+        De piso la cámara mira la base, así que el área que se anota es la basal; mirando el cuerpo
+        entero sigue siendo la de toda la superficie (la lata y el cubo partido la piden así).
+        """
+        if marca == "volumen":
+            return "V", self.volumen, "³"
+        if marca in ("altura", "h"):
+            return "h", self.altura or 0.0, ""
+        if marca in ("radio", "r"):
+            return "r", self.radio or 0.0, ""
+        if marca in ("lado", "a"):
+            return "a", self.lado or 0.0, ""
+        if marca in ("generatriz", "g"):
+            g = math.hypot(self.radio or 0.0, self.altura or 0.0) if self.figura == "cono" else 0.0
+            return "g", round(g, 2), ""
+        if vista == "piso" or marca in ("area_base", "base"):
+            return "A base", self.area_base, "²"
+        return "A", self.area, "²"
 
 
 def _medida_solido(texto: str | None, nombre: str, hasta_barra: bool = False) -> tuple[float, str]:
@@ -1189,24 +1435,25 @@ def analizar_solido(
     if figura == "cubo":
         exigir("lado")
         a = medidas["lado"]
-        volumen, area = a**3, 6 * a * a
+        volumen, area, base = a**3, 6 * a * a, a * a
     elif figura == "esfera":
         exigir("radio")
         r = medidas["radio"]
-        volumen, area = 4 * math.pi * r**3 / 3, 4 * math.pi * r * r
+        volumen, area, base = 4 * math.pi * r**3 / 3, 4 * math.pi * r * r, math.pi * r * r
     elif figura == "cilindro":
         exigir("radio", "altura")
         r, h = medidas["radio"], medidas["altura"]
-        volumen, area = math.pi * r * r * h, 2 * math.pi * r * (r + h)
+        volumen, area, base = math.pi * r * r * h, 2 * math.pi * r * (r + h), math.pi * r * r
     else:
         exigir("radio", "altura")
         r, h = medidas["radio"], medidas["altura"]
-        volumen, area = math.pi * r * r * h / 3, math.pi * r * (r + math.hypot(r, h))
+        volumen, area, base = math.pi * r * r * h / 3, math.pi * r * (r + math.hypot(r, h)), math.pi * r * r
     return Solido(
         figura=figura,
         unidad=unidad,
         volumen=volumen,
         area=area,
+        area_base=base,
         radio=medidas.get("radio"),
         altura=medidas.get("altura"),
         lado=medidas.get("lado"),
@@ -1475,6 +1722,27 @@ class Resorte:
     constante: float  # N/m
     extension: float  # ya en metros
     fuerza: float
+    limite_elastico: float | None = None
+    duracion: float = DURACION_RESORTE
+
+    @property
+    def permanente(self) -> float:
+        return max(0.0, self.extension - self.limite_elastico) if self.limite_elastico is not None else 0.0
+
+    def estado(self, progreso: float) -> tuple[float, float, float]:
+        """Extensión, fuerza y extensión plástica de un ciclo cuasiestático ideal."""
+        p = min(max(progreso, 0.0), 1.0)
+        if self.limite_elastico is None:
+            x = self.extension * p * p * (3.0 - 2.0 * p)
+            return x, self.constante * x, 0.0
+        if p <= 0.5:
+            x = self.extension * p / 0.5
+            plastica = max(0.0, x - self.limite_elastico)
+        else:
+            plastica = self.permanente
+            descarga = min((p - 0.5) / 0.35, 1.0)
+            x = plastica + (self.extension - plastica) * (1.0 - descarga)
+        return x, self.constante * (x - plastica), plastica
 
 
 def _a_metros(valor: float, unidad: str) -> float:
@@ -1487,11 +1755,28 @@ def _a_metros(valor: float, unidad: str) -> float:
     return valor
 
 
-def analizar_resorte(constante: str, extension: str) -> Resorte:
-    k, _ = _medida_solido(constante, "constante")
-    x, uni_x = _medida_solido(extension, "extensión")
+def analizar_resorte(
+    constante: str, extension: str, limite_elastico: str | None = None, duracion: float | None = None
+) -> Resorte:
+    k, uni_k = _medida_solido(constante, "constante", hasta_barra=True)
+    x, uni_x = _medida_solido(extension, "extensión", hasta_barra=True)
     x_m = _a_metros(x, uni_x)
-    return Resorte(k, x_m, k * x_m)
+    limite = None
+    if limite_elastico is not None:
+        if uni_k != "N/m":
+            raise ValueError("la constante del modelo con límite debe expresarse en N/m")
+        valor, unidad = _medida_solido(limite_elastico, "límite elástico", hasta_barra=True)
+        if unidad not in _LONGITUD_EN_METROS:
+            raise ValueError("el límite elástico necesita una longitud con unidad: mm, cm, dm, m o km")
+        if uni_x not in _LONGITUD_EN_METROS:
+            raise ValueError("la extensión necesita una longitud con unidad: mm, cm, dm, m o km")
+        limite = valor * _LONGITUD_EN_METROS[unidad]
+        x_m = x * _LONGITUD_EN_METROS[uni_x]
+    segundos = (12.0 if limite is not None else DURACION_RESORTE) if duracion is None else duracion
+    if not math.isfinite(segundos) or not 0 < segundos <= HASTA_MAXIMA:
+        raise ValueError("la duración del resorte debe ser mayor que 0 y hasta 20 segundos")
+    fuerza = k * (min(x_m, limite) if limite is not None else x_m)
+    return Resorte(k, x_m, fuerza, limite, segundos)
 
 
 @dataclass

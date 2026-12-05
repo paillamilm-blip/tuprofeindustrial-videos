@@ -1,0 +1,78 @@
+# Estándar de Animación Visual y Prueba del Mudo — @tuprofeindustrial
+
+Este archivo define las reglas obligatorias e inquebrantables de pedagogía visual, diseño y producción para todo contenido generado en este repositorio.
+
+---
+
+## 1. Principio Rector: Superar la «Prueba del Mudo»
+- **La animación es el profesor visual (demuestra, no decora):** Si un estudiante mira el video en **silencio absoluto (sin audio)**, debe entender visualmente el 100% de la explicación: qué problema se plantea, qué propiedad se aplica, cómo se transforma cada paso y cuál es el resultado final.
+- **Prohibidas las fórmulas desnudas:** Ninguna ecuación puede quedar flotando sola en la pizarra sin su modelo visual completo y dinámico.
+
+---
+
+## 2. Los 6 Componentes Obligatorios de TODA Animación (Universal)
+
+Sin importar la materia (álgebra, cálculo, geometría, física, ingeniería o estadística), toda animación debe portar sus 6 componentes explicativos:
+
+1. **Marco de Referencia y Escala Real:** Ejes graduados con unidades ($X-Y$, tiempo, altura), límites de escala (`−∞`, `+∞`), orígenes y planos de referencia explícitos.
+2. **Diferenciación Visual Dato vs Incógnita:** Lo conocido en color base; lo que se busca (incógnita) en color de alerta o con etiqueta explícita (`¿?`); el valor resuelto en color de éxito (`col.exito`).
+3. **Zona o Estado Activo Delimitado:** La región matemática de interés debe estar físicamente resaltada (franja con rayado diagonal *hatching* en intervalos, área sombreada bajo la curva en integrales, caras activas en 3D).
+4. **Guías Direccionales y de Sentido:** Flechas vectoriales de sentido, vectores de velocidad/fuerza rotulados o flechas sobre el eje que indiquen explícitamente hacia dónde fluye o se proyecta la solución.
+5. **Puntos Críticos y Singularidades con Tratamiento Especial:** Vértices, raíces, puntos cerrados `[` vs abiertos `]`, apoyos o singularidades destacados con **halos concéntricos y etiquetas semánticas claras** (ej: `cerrado [`, `vértice (h, k)`).
+6. **Rótulo Dinámico Flotante (Ecuación Viva):** Cartela matemática limpia con el valor o expresión formal de lo que se muestra (ej: `x ≤ -3`, `V = 8 m³`), que muta visualmente con cada paso.
+
+---
+
+## 3. Cinemática y Física del Movimiento en Toda Transformación
+Los cambios de regla, signo o estado nunca deben ocurrir como un corte estático:
+- **Inversión de signo o polaridad (ej: dividir por negativo):** Giro físico 3D de $360^\circ$ sobre el eje vertical (`Rotate(mob, angle=2*PI, axis=UP)`), escala al $140\%$ en color cian y destello radial brillante (`Flash`).
+- **Errores y trampas:** Tacha cruzada en rojo + temblor sísmico (`Wiggle`).
+- **Derivadas e integrales:** Tangente que se desliza mostrando la pendiente en vivo; área que se llena progresivamente.
+- **Cuerpos 3D e ingeniería:** Rotación suave axonométrica, cotas y despiece rotativo (*exploded view*).
+- **Vectores y fuerzas:** Descomposición proyectada viva sobre los ejes del plano.
+
+---
+
+## 4. Sincronización Léxica Dinámica Universal (`registrar_parte`)
+- Toda función de dibujo debe asociar sus piezas a palabras clave del lenguaje mediante `dib.registrar_parte("palabra", mob)`.
+- El motor (`_indicar_partes_del_dibujo`) detecta los *timestamps* de audio de la locución y resalta automáticamente (`Indicate` / pulso suave sobre la pieza, sin paneo de cámara — Lección 42) la pieza visual exacta en el milisegundo en que se pronuncia.
+
+---
+
+## 5. Estándar de Tipografía y Glifos Matemáticos
+- **Prohibido el LaTeX crudo en textos:** Nunca imprimir textos literales como `\leq`, `\geq`, `\infty` o `\le`.
+- **Usar siempre glifos limpios:** `≤`, `≥`, `−∞`, `+∞`, `≠`, `≈`, `∈`, `√`.
+
+---
+
+## 6. Posicionamiento Oficial de Marca y Regla de Precios (Embudo en 2 Capas)
+- El término comercial único, obligatorio e invariable en historias, carruseles, web y copys es **«Tutorías personalizadas»** y **«Programa Intensivo de Ingeniería»**.
+- Queda estrictamente prohibido utilizar expresiones genéricas como «clases particulares», «clases 1 a 1» o «tutorías 1 a 1».
+- **Cero Precios Públicos en Redes (Lección 41 / Lección 7):** Queda terminantemente prohibido mostrar precios (`$20.000`, `$100.000`, `$600.000`, signo `$` + monto o `Valor:`) en videos, audio, subtítulos, portadas, láminas de carrusel, historias o comentarios fijados de TikTok e Instagram (evita penalización OCR/NLP por contenido comercial y protege la conversión por DM). Los valores se entregan exclusivamente en **Capa 2 privada** (mensajes DM/WhatsApp y sitio web oficial).
+- **Cierre Hablado 100% Orgánico:** El cierre de `marca.yaml` y de los videos jamás vende ni menciona links/redes externas; usa gatillos algorítmicos puros (*Guardar para el examen + Compartir*).
+- Foco académico activo post-PAES: **Matemática, Física e Ingeniería** (exámenes universitarios, nivelación «Cálculo Cero» y refuerzo de media).
+
+---
+
+---
+
+## 7. Estrategia Dual de Canales (TikTok Blanco Limpio vs Instagram Consola)
+El motor separa el **molde narrativo** del **tema visual** para maximizar el algoritmo de cada red social:
+
+### A. TikTok (Top of Funnel — Alcance Masivo y Curiosidad en 20–30 s)
+- **Contenido ligado al reel del día:** el video de TikTok es un *«¿Sabías que…?»* del **mismo tema** del reel de Instagram, no un tema aparte. La idea se reconoce entre canales; lo que cambia es la profundidad (20–30 s, sin el desarrollo paso a paso).
+- **Temas obligatorios (fondo claro siempre):** `pizarra_acrilica` (datos, física/ingeniería real, molde `nadie_te_enseno`) o `cuaderno_del_profe` (hoja cuadriculada tipo apuntes, para moldes `mito_realidad`, `tres_errores` y `reto`; todavía no existe en `plantillas/temas/`, así que mientras no esté esos moldes salen con `pizarra_acrilica`).
+- **El color se hereda del reel de Instagram:** se pide en `portada: estilo:` con la familia del par (`ambar`, `morado`, `rojo`, `verde`, `cian`) y el motor lo aplica al **video y a la portada** a la vez (acento, materias y resaltado del subtítulo). Nunca se copian los hex de la Consola sobre blanco: el oro `#F59E0B` da 2,05:1 y desaparece. `ACENTO_CLARO` en `temas.py` guarda la versión legible de cada familia (todas ≥4,5:1 sobre `#F8FAFC`, medido en `pruebas/test_acento_heredado.py`). Sin `estilo:` pedido, la pieza sigue el color de su propio tema.
+- **Regla de los primeros 0.5 s:** Portada limpia en fondo claro con tres bloques grandes y legibles de lejos: pastilla de alerta, foco (la ecuación o el dibujo de la función) y **remate gigante**. Todo dentro del recorte 3:4 del perfil (filas 240 a 1680 de 1920): nada esencial por encima de la línea de corte y el `@` por debajo. Cero flyers oscuros, cero cajas recargadas.
+- **Línea editorial:** Errores algebraicos universales (estilo 13k vistas) y cápsulas rápidas de *«¿Sabías que...?»* aplicadas a la vida real (matemática, física e ingeniería cotidiana).
+- **Bio/Copy TikTok:** Prohibido poner números de WhatsApp o `@` de otras redes en la bio mientras la cuenta esté bajo 1.000 seguidores.
+
+### B. Instagram Reels (Autoridad, Guardados y Conversión a Tutorías)
+- **Temas obligatorios:** Familia `consola_*` (`consola_pasos`, `consola_error`, `consola_mito`, `consola_reto`, `consola_noche` Blackprint).
+- **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 9 láminas con Slide 7 Formulario de Bolsillo, Slide 8 Acertijo y Slide 9 CTA por DM con palabra clave hacia **Tutorías Personalizadas** y **Programas de Nivelación e Intensivo de Ingeniería**.
+
+---
+
+## 8. Estándar Canónico de Animación y Paso a Paso (Lecciones 38 y 39)
+- **Marco TPI Intacto (Lección 38):** Mantener siempre tarjetas, bordes y marca (`ANCHO_UTIL = 7.6` en pizarra; `7.0` en hoja); animar internamente con código de color sincronizado (ecuación ↔ dibujo), piezas físicas móviles y prueba-error visual.
+- **Paso a Paso Canónico (Lección 39):** En ejercicios de desarrollo (`consola_pasos` / `pizarra_acrilica`), mostrar fórmulas en **cascada vertical** (fórmula → reemplazo en color → resultado en caja verde), mantener el **diagrama fijo en la franja inferior estampando resultados parciales**, usar etiqueta compacta de etapa y cerrar con **tarjeta de RESUMEN** para maximizar guardados.

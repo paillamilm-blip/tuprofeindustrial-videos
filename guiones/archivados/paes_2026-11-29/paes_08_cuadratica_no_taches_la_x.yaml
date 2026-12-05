@@ -1,0 +1,132 @@
+titulo: |-
+  PAES M1:
+  ¡Nunca taches la equis en la ecuación!
+materia: matematica
+nivel: "PAES M1"
+tema: consola_pasos
+camara: quieta
+
+gancho:
+  texto: "¡Nunca taches la equis en esta ecuación!"
+  voz: "¡Nunca taches la equis en una ecuación! Si lo haces, pierdes la mitad de tus puntos."
+  tex: 'x^2 = 5x'
+  emoji: "🚨"
+
+enunciado:
+  texto: "Resuelve la ecuación x² = 5x encontrando todas sus soluciones en los números reales."
+  voz: "Trampa DEMRE: resuelve equis al cuadrado igual a cinco equis en los reales."
+  destacar:
+    - "x^2 = 5x"
+
+pasos:
+  - nota: "Error típico al simplificar"
+    tex: 'x = 5 \quad \text{(¡Falta el cero!)}'
+    voz: "El error clásico es dividir por equis y decir que solo vale cinco. ¡Eso borra una solución!"
+    error: true
+    emoji: "❌"
+
+  - nota: "Paso 1: Igualar a cero"
+    tex: 'x^2 - 5x = 0'
+    voz: "En una cuadrática, siempre pasamos todo a un lado e igualamos a cero."
+    destacar:
+      - 'x^2 - 5x = 0'
+    emoji: "💡"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 5*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 6.0]
+      marcar: [0.0, 5.0]
+
+  - nota: "Paso 2: Factorizar por factor común"
+    tex: 'x(x - 5) = 0'
+    voz: "Factorizamos por equis: equis factor de equis menos cinco es igual a cero."
+    destacar:
+      - 'x(x - 5)'
+    emoji: "💡"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 5*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 6.0]
+      marcar: [0.0, 5.0]
+
+  - nota: "Paso 3: Obtener las dos soluciones"
+    tex: 'x_1 = 0 \quad \text{o} \quad x_2 = 5'
+    voz: "Por producto cero: o equis vale cero, o equis vale cinco. ¡Dos soluciones reales!"
+    destacar:
+      - 'x_1 = 0'
+      - 'x_2 = 5'
+    emoji: "✅"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 5*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 6.0]
+      marcar: [0.0, 5.0]
+
+resultado:
+  tex: 'x_1 = 0 \quad \text{y} \quad x_2 = 5'
+  texto: "La ecuación tiene dos soluciones reales: x = 0 y x = 5."
+  voz: "La ecuación tiene dos soluciones reales: cero y cinco. ¡Aseguraste tu puntaje!"
+  emoji: "🏆"
+
+verificacion:
+  texto: "Comprueba con x = 0: 0² = 5(0) da 0 = 0. El cero es solución válida."
+  voz: "Comprobémoslo: cero al cuadrado es cinco por cero. La igualdad se cumple perfecta."
+
+reto:
+  texto: "¿Cuáles son las soluciones de x² = 7x? ¿Es solo 7 o son dos?"
+  voz: "Ahora tú: en equis al cuadrado igual a siete equis, ¿cuáles son las soluciones? Coméntalo abajo."
+  emoji: "✍️"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso y compárteselo a tu compa PAES."
+  emoji: logo
+
+portada:
+  estilo: cian
+  badge: "PAES M1 · MÉTODO ALGORÍTMICO"
+  emoji_badge: cronometro.png
+  titular: |-
+    ¡NUNCA TACHES
+    LA EQUIS!
+  pregunta: "¿x² = 5x TIENE UNA O DOS SOLUCIONES?"
+  alerta: "¡NO OLVIDES EL CERO! FALLA EL 85%"
+  emoji_alerta: cerebro.png
+  detalle: "x(x - 5) = 0  ->  x₁ = 0   y   x₂ = 5"
+  pie: "Al dividir por x eliminas la solución cero"
+
+historias:
+  encuesta:
+    badge: "ÁLGEBRA PAES M1"
+    titulo: |-
+      ¿CUÁNTAS SOLUCIONES
+      TIENE ESTA ECUACIÓN?
+    pregunta: |-
+      Al resolver:
+      x² = 5x
+      ¿Cuáles son los valores de x?
+    opcion_a: "Solo x = 5  («Dividí por x»)"
+    opcion_b: "x = 0 y x = 5  («Factoricé»)"
+
+metadatos:
+  titulo: '¡Nunca taches la equis en una ecuación! ⚠️ Trampa PAES M1'
+  descripcion: 'El error que resta 50 puntos en álgebra PAES: resolver x² = 5x dividiendo por x. Te mostramos cómo factorizar para no perder la solución x = 0.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#paes'
+    - '#paesm1'
+    - '#algebra'
+    - '#ecuaciones'
+    - '#admision2027'
+    - '#demre'
+    - '#matematica'
+    - '#estudiantes'
+    - '#aprendeentiktok'
+    - '#chile'
+    - '#clasesparticulares'

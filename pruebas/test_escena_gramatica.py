@@ -21,11 +21,11 @@ class EscenaGramaticaTest(unittest.TestCase):
         self.assertIsNone(tabs)
         self.assertIsNone(panel)
 
-    def test_tema_con_gramatica_construye_tabs_y_panel(self):
+    def test_tema_con_gramatica_construye_tabs_y_deja_el_panel_en_blanco(self):
         t = Tema(nombre="g", gramatica={"tabs": True, "panel": True})
         tabs, panel = escena.gramatica_de(t, 3)
         self.assertEqual(len(tabs), 3)
-        self.assertIsNotNone(panel)
+        self.assertIsNone(panel)  # sin fórmula cerrada no hay nada que mostrar todavía
 
     def test_consola_paso_a_paso_se_lista_y_activa_gramatica(self):
         t = cargar_tema("consola_pasos", Marca())
@@ -87,17 +87,32 @@ class PersistenciaEnEscenaTest(unittest.TestCase):
         self.config.__exit__(None, None, None)
         self.carpeta.cleanup()
 
+    def test_el_panel_nace_con_la_primera_formula_cerrada(self):
+        """El gancho ya no paga una tarjeta vacía: el panel aparece cuando tiene algo que mostrar."""
+        self.video._iniciar_gramatica()
+        self.assertIsNone(self.video.panel_gram)
+        self.video._cerrar_paso_gramatica(1, self.video.guion.pasos[0])
+        self.assertIsNotNone(self.video.panel_gram)
+        self.assertIn(self.video.panel_gram, self.video.mobjects)
+
+    def test_un_paso_sin_formula_no_corta_la_acumulacion(self):
+        self.video._iniciar_gramatica()
+        for i, paso in enumerate(self.video.guion.pasos, 1):
+            self.video._cerrar_paso_gramatica(i, paso)
+        self.assertEqual(self.video.cerrados_gram, ["x=1", "x=2"])
+
     def test_panel_permanece_en_escena_tras_varios_pasos(self):
         self.video._iniciar_gramatica()
+        self.video._cerrar_paso_gramatica(1, self.video.guion.pasos[0])
         panel = self.video.panel_gram
-        for i, paso in enumerate(self.video.guion.pasos, 1):
+        for i, paso in enumerate(self.video.guion.pasos[1:], 2):
             self.video._cerrar_paso_gramatica(i, paso)
             self.assertIs(self.video.panel_gram, panel)
             self.assertIn(panel, self.video.mobjects)
         self.assertEqual(self.video.cerrados_gram, ["x=1", "x=2"])
         # en la banda de 1,6 entra la recién cerrada: el panel no crece (antes se achicaba entero)
         self.assertGreaterEqual(len(panel[1][2]), 1)
-        self.assertEqual(panel[1][2][-1].tex_string, "x=2")
+        self.assertEqual(panel[1][2][-1].tex_string.replace(" ", ""), "x=2")
         self.assertLessEqual(panel.height, 1.6 + 1e-6)
         self.assertTrue(all(getattr(formula, "tex_string", None) for formula in panel[1][2]))
         self.assertAlmostEqual(panel[1][1][0].width, panel[1][1][1].width)
@@ -127,6 +142,7 @@ class PersistenciaEnEscenaTest(unittest.TestCase):
 
     def test_componentes_siguen_fijos_al_mover_la_camara(self):
         self.video._iniciar_gramatica()
+        self.video._cerrar_paso_gramatica(1, self.video.guion.pasos[0])  # el panel nace con su primera fórmula
         frame = self.video.camera.frame
         panel = self.video.panel_gram
         antes = (panel.get_center() - frame.get_center()) / frame.width

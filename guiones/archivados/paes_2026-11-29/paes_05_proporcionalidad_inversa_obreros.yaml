@@ -1,0 +1,131 @@
+titulo: |-
+  PAES M1:
+  ¿Cuánto tardan 8 obreros?
+materia: matematica
+nivel: "PAES M1"
+tema: consola_pasos
+camara: quieta
+
+gancho:
+  texto: "¿4 obreros en 6 días? ¿Cuánto tardan 8?"
+  voz: "Si cuatro obreros tardan seis días, ¿cuánto tardan ocho? ¡Cuidado con esta trampa!"
+  tex: '4\ \text{obreros} \rightarrow 6\ \text{días} \quad | \quad 8\ \text{obreros} \rightarrow \text{¿?}'
+  emoji: "⚡"
+
+enunciado:
+  texto: "Calcula el tiempo de 8 obreros si 4 obreros demoran 6 días en la misma obra."
+  voz: "Con el doble de personas trabajando, el tiempo disminuye, no aumenta."
+  destacar:
+    - "4 obreros"
+    - "6 días"
+
+datos:
+  - tex: '4\ \text{obreros} \rightarrow 6\ \text{días}'
+    voz: "Partimos del dato inicial: cuatro obreros tardan seis días."
+
+pasos:
+  - nota: "Paso 1: Calcular la constante de obra"
+    tex: 'k = 4 \cdot 6 = 24'
+    voz: "En proporción inversa el producto es constante: cuatro por seis nos da veinticuatro."
+    destacar:
+      - '24'
+    emoji: "💡"
+    visual:
+      tipo: grafico_funcion
+      funcion: "24 / x"
+      variable: "x"
+      rango: [2, 10]
+      marcar: [4]
+      eje_x: "obreros"
+      eje_y: "días"
+
+  - nota: "Paso 2: Plantear con los 8 obreros"
+    tex: '8 \cdot d = 24'
+    voz: "Ahora con ocho obreros: ocho por los nuevos días debe mantener el total de veinticuatro."
+    destacar:
+      - '8 \cdot d = 24'
+    emoji: "💡"
+    visual:
+      tipo: grafico_funcion
+      funcion: "24 / x"
+      variable: "x"
+      rango: [2, 10]
+      marcar: [4, 8]
+      eje_x: "obreros"
+      eje_y: "días"
+
+  - nota: "Paso 3: Despejar y verificar en la gráfica"
+    tex: 'd = \frac{24}{8} = 3\ \text{días}'
+    voz: "Despejamos de dividiendo veinticuatro entre ocho y obtenemos tres días exactos."
+    destacar:
+      - '3\ \text{días}'
+    emoji: "✅"
+    visual:
+      tipo: grafico_funcion
+      funcion: "24 / x"
+      variable: "x"
+      rango: [2, 10]
+      marcar: [4, 8]
+      eje_x: "obreros"
+      eje_y: "días"
+
+resultado:
+  tex: 'd = 3\ \text{días} \quad (\neq 12\ \text{días})'
+  texto: "¡A más obreros, menos días!"
+  voz: "La respuesta real son tres días: si duplicas la gente, los días se cortan a la mitad."
+  destello: true
+  emoji: "🏆"
+
+verificacion:
+  texto: "En proporción inversa: el doble de obreros (×2) reduce el tiempo a la mitad (÷2)."
+  voz: "Proporción inversa: si multiplicas por dos a la izquierda, divides por dos a la derecha."
+
+reto:
+  texto: "¿Y si fueran 12 obreros? ¿Cuántos días tardan? Comenta abajo."
+  voz: "Ahora tú: en la misma obra con doce obreros, ¿cuántos días tardan? Déjamelo en comentarios y compárteselo a tu compa PAES."
+  emoji: "✍️"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso de proporciones y no regales estos puntos en la prueba."
+  emoji: logo
+
+portada:
+  estilo: cian
+  badge: "PAES M1 · MÉTODO ALGORÍTMICO"
+  emoji_badge: objetivo.png
+  titular: |-
+    ¿DUPLICAS OBREROS
+    O DUPLICAS DÍAS?
+  pregunta: "¿4 OBREROS EN 6 DÍAS? ¿CUÁNTO TARDAN 8?"
+  alerta: "¡MÉTODO DE PROPORCIÓN INVERSA!"
+  emoji_alerta: rayo.png
+  detalle: "4 · 6 = 24  ->  24 / 8 = 3 días"
+  pie: "A más trabajadores, menos días de trabajo"
+
+historias:
+  encuesta:
+    badge: "MÉTODO ADMISIÓN 2027"
+    titulo: |-
+      PROPORCIÓN INVERSA
+      OBREROS VS DÍAS
+    pregunta: |-
+      4 personas demoran 6 días.
+      Si trabajan 8 personas:
+      ¿Cuántos días tardarán?
+    opcion_a: "3 días  («Inversa: k = 24»)"
+    opcion_b: "12 días  («Error de regla de 3»)"
+
+metadatos:
+  titulo: '¿4 obreros en 6 días? ¿Cuánto tardan 8 obreros? · Método PAES M1'
+  descripcion: 'El método definitivo para resolver proporcionalidad inversa en la PAES M1: gráfica de hipérbola y constante de obra paso a paso.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#paes'
+    - '#paesm1'
+    - '#proporciones'
+    - '#matematica'
+    - '#estudiantes'
+    - '#aprendeentiktok'
+    - '#chile'
+    - '#clasesparticulares'

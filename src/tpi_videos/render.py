@@ -14,7 +14,7 @@ from .config import CALIDADES, Marca, cargar_marca
 from .didactica import componer_tema, decisiones_para_registro
 from .errores import ErrorMotor
 from .guion import Guion, cargar_guion, sin_tildes
-from .temas import Tema, cargar_tema, resolver_tema
+from .temas import BANDA_PANEL_POR_DEFECTO, Tema, cargar_tema, heredar_acento, resolver_tema
 
 # progreso(etapa, avance 0–1, detalle): para barras de progreso (panel y --progreso-json)
 Progreso = Callable[[str, float, str], None]
@@ -131,7 +131,7 @@ def renderizar_manim(
     didactica: list[dict] | None = None,
 ) -> tuple[Path, dict]:
     entorno.preparar()
-    entorno.registrar_fuentes()
+    entorno.exigir_fuentes()
     from manim import tempconfig
 
     from .escena import OpcionesEscena, VideoEjercicio
@@ -182,7 +182,7 @@ def renderizar_manim(
 def subtitulos_de(tema: Tema):
     estilo = tema.subtitulos
     if tema.gramatica.panel:
-        banda = tema.layout.banda_panel or 1.6
+        banda = tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
         return estilo.model_copy(update={"posicion_y": max(0.3, estilo.posicion_y - banda / 16.0)})
     return estilo
 
@@ -217,9 +217,10 @@ def crear_video(
     guion = cargar_guion(ruta_guion)
     marca = cargar_marca()
     tema_usado = resolver_tema(tema, guion, marca)
-    # Una sola composición: el tema del estilo + las herramientas de este guion. La usan la escena,
-    # los subtítulos y la recodificación; el tema cargado no se modifica.
-    estilo_base = cargar_tema(tema_usado, marca)
+    # Una sola composición: el tema del estilo (con el color que el guion pide prestado a su pareja de
+    # Instagram, §7.A) + las herramientas de este guion. La usan la escena, los subtítulos y la
+    # recodificación; el tema cargado desde el archivo no se modifica.
+    estilo_base = heredar_acento(cargar_tema(tema_usado, marca), guion, tema_usado)
     estilo_video = componer_tema(estilo_base, guion)
     didactica = decisiones_para_registro(guion, estilo_base)
     verificar_requisitos(subtitulos)
@@ -234,9 +235,12 @@ def crear_video(
     carpeta = (carpeta_salida or entorno.raiz_proyecto() / "salida") / nombre
     carpeta.mkdir(parents=True, exist_ok=True)
     cama = None
+    # La pista propia del estilo manda: se prepara después del render, cuando ya se sabe la duración.
+    pista_tema = (estilo_video.musica.archivo or "").strip()
+    usa_pista_tema = bool(pista_tema) and musica is None and guion.musica is None
     if musica == "sin":
         pass  # sin música de fondo en este video
-    elif marca.cama.activa or musica:
+    elif (marca.cama.activa or musica) and not usa_pista_tema:
         if marca.cama.archivo and not musica:
             cama = Path(marca.cama.archivo).expanduser()
             if not cama.is_absolute():
@@ -253,6 +257,43 @@ def crear_video(
         guion, marca, estilo_video, calidad, proveedor, voz, velocidad, carpeta,
         progreso=por_bloque if progreso else None, piso=piso, tono=tono, didactica=didactica,
     )  # fmt: skip
+    volumen_cama = marca.cama.volumen
+    outro = 0.0
+    if usa_pista_tema:
+        from . import musica as musica_
+
+        pista = Path(pista_tema).expanduser()
+        if not pista.is_absolute():
+            pista = entorno.raiz_proyecto() / pista
+        if pista.exists():
+            cama = musica_.preparar_pista(pista, carpeta / "cama.wav", duracion(video_manim))
+            if estilo_video.musica.volumen is not None:
+                volumen_cama = estilo_video.musica.volumen
+        else:
+            # Nunca romper el render por una pista que falta: se avisa y suena la cama de la marca.
+            import sys
+
+            print(
+                f"⚠️  No encuentro la música del estilo «{estilo_video.nombre}» ({pista}); "
+                "uso la cama de la marca.",
+                file=sys.stderr,
+            )
+            cama = musica_.bucle_cama(carpeta / "cama.wav", estilo=musica or marca.cama.estilo)
+    if guion.musica and musica != "sin":
+        # Pista propia: se recorta al largo exacto del video, se empareja el volumen y entra/sale suave
+        from . import musica as musica_
+
+        pista = Path(guion.musica.archivo).expanduser()
+        if not pista.is_absolute():
+            pista = entorno.raiz_proyecto() / pista
+        if not pista.exists():
+            raise ErrorMotor(f"No encuentro la música «{pista}».", ayuda="Revisa musica.archivo en el guion.")
+        outro = guion.musica.outro
+        cama = musica_.preparar_pista(
+            pista, carpeta / "cama.wav", duracion(video_manim) + outro, guion.musica.inicio, outro=outro
+        )
+        if guion.musica.volumen is not None:
+            volumen_cama = guion.musica.volumen
     final = carpeta / (f"{nombre}.mp4" if calidad == "final" else f"{nombre}_{calidad}.mp4")
     # Para «Mis videos» del panel (rehacer con otro estilo) y para el kit de publicación
     linea |= {
@@ -282,18 +323,48 @@ def crear_video(
         avisar("video final", 0.9, "uniendo animación, voz y subtítulos")
         quemar_subtitulos(
             video_manim, ass, final, CALIDADES[calidad], estilo_video.resplandor,
-            cama=cama, volumen_cama=marca.cama.volumen,
+            cama=cama, volumen_cama=volumen_cama, outro=outro,
         )
     else:
         avisar("video final", 0.9, "uniendo animación y voz")
         recodificar(
             video_manim, final, CALIDADES[calidad], estilo_video.resplandor,
-            cama=cama, volumen_cama=marca.cama.volumen,
+            cama=cama, volumen_cama=volumen_cama, outro=outro,
         )
 
     resultado.duracion = duracion(final)
     avisar("portada", 0.97, NOMBRE_PORTADA)
     resultado.portada = crear_miniatura(carpeta, linea, resultado.duracion)
+    if guion.portada is not None:
+        try:
+            from .portada import crear_portada as _crear_portada_disenada
+
+            _crear_portada_disenada(carpeta, linea, guion)
+            if (carpeta / NOMBRE_PORTADA).exists():
+                resultado.portada = carpeta / NOMBRE_PORTADA
+        except Exception:
+            pass
+    # Lección 25: la portada queda como cuadro 0 (sirve para las miniaturas al compartir).
+    from .postproduccion import emparejar_audio
+
+    emparejar_audio(final)
+    if calidad == "final" and resultado.portada is not None and resultado.portada.exists():
+        from .postproduccion import hornear_portada
+
+        antes = resultado.duracion
+        hornear_portada(final, resultado.portada, CALIDADES[calidad])
+        resultado.duracion = duracion(final)
+        if resultado.srt is not None and resultado.duracion > antes + 0.01:
+            from .subtitulos import desplazar_srt
+
+            desplazar_srt(resultado.srt, resultado.duracion - antes)
+    # Hoja de contactos 3×3 automática para auditar la Prueba del Mudo sin ver todo el video (#7).
+    try:
+        from .postproduccion import crear_hoja_contactos
+
+        crear_hoja_contactos(final, carpeta / "hoja-contactos.jpg", duracion_s=resultado.duracion)
+    except Exception:
+        pass
     # Lo que el piso de lectura esperó, medido en la escena (0 en renders antiguos sin la clave).
     resultado.lectura = float(linea.get("silencio_de_lectura") or 0.0)
     resultado.segundos_proceso = time.time() - inicio
@@ -374,7 +445,8 @@ def crear_clip_gancho(
     import shutil
 
     marca = cargar_marca()
-    estilo_base = cargar_tema(resolver_tema(None, guion, marca), marca)
+    clave = resolver_tema(None, guion, marca)
+    estilo_base = heredar_acento(cargar_tema(clave, marca), guion, clave)
     estilo = componer_tema(estilo_base, guion)
     verificar_requisitos(subtitulos=False)
     if proveedor == "silencio" or voz == "silencio":

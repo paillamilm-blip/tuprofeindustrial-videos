@@ -1,0 +1,56 @@
+# Familia Consola · BLACKPRINT (Ingeniería & Datos Nocturnos).
+# Versión Blackprint CAD: Negro obsidiana mate (#05070B a #020305),
+# blanco titanio puro (#FFFFFF) y cotas de telemetría en oro industrial (#F59E0B) y cian (#38BDF8).
+nombre: Consola · Blackprint
+descripcion: 'Plano técnico de ingeniería en negro obsidiana mate, blanco titanio y cotas de telemetría en oro.'
+rotulo: DATO NOCTURNO
+marco: pizarra
+resplandor: false
+colores:
+  fondo: '#05070B'
+  panel: '#0B0F17'
+  borde: '#1E293B'
+  titulos: '#FFFFFF'
+  texto: '#F8FAFC'
+  formulas: '#FFFFFF'
+  tenue: '#64748B'
+  acento: '#F59E0B'
+  exito: '#10B981'
+  cuadricula: '#38BDF8'
+  error: '#EF4444'
+materias: {matematica: '#F59E0B', fisica: '#F59E0B', ingenieria: '#F59E0B'}
+tipografia:
+  titulos: {familia: Montserrat, grosor: HEAVY, mayusculas: true}
+  texto: {familia: Montserrat, grosor: SEMIBOLD}
+nota: {rol: texto, escala: 0.95, color: acento}
+formulas_negrita: true
+fondo: {tipo: degradado, degradado: ['#05070B', '#020305']}
+subtitulos:
+  fuente: Montserrat Black
+  tamano: 80
+  color: '#FFFFFF'
+  color_activo: '#F59E0B'
+  color_borde: '#05070B'
+  borde: 6
+  sombra: 2
+  posicion_y: 0.82
+  mayusculas: true
+  max_palabras: 3
+  max_caracteres: 18
+  resaltar: true
+animacion: {titulos: plumon}
+emojis: false
+layout:
+  banda_subtitulo: 0.28
+  banda_panel: 0.0
+  y_zona_pasos: -2.2
+gramatica:
+  tabs: false
+  panel: false
+  mapa_color: true
+  micro: true
+  paleta_pasos: ['#F59E0B', '#38BDF8', '#FFFFFF', '#10B981', '#FCD34D']
+
+musica:
+  archivo: mis_ajustes/musica/scientific_thought.mp3
+  volumen: 0.1

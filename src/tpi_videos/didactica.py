@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from .guion import Guion
-from .temas import Tema
+from .temas import BANDA_PANEL_POR_DEFECTO, Tema
 
 RECURSOS: tuple[str, ...] = ("tabs", "panel", "mapa_color", "micro")
 
@@ -28,7 +28,6 @@ NOMBRES: dict[str, str] = {
 # Pisos del marco (los mismos de componentes._ZONAS) y el piso que deja aire al resumen fijo.
 _PISO_DEL_MARCO = {"pizarra": -2.4, "hoja": -3.55}
 _PISO_CON_PANEL = -2.2
-_BANDA_PANEL = 1.6
 # Aire mínimo (unidades de pantalla) entre lo escrito, el subtítulo y el resumen.
 SEPARACION = 0.3
 
@@ -161,7 +160,7 @@ def _reservar_resumen(tema: Tema, copia: Tema) -> None:
     estilos con subtítulo bajo). Acá se sube solo lo justo para dejar ``SEPARACION`` sobre el resumen:
     una hoja con el subtítulo ya alto no pierde zona de trabajo. Solo afecta a esta copia.
     """
-    banda = tema.layout.banda_panel or _BANDA_PANEL
+    banda = tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
     techo_resumen = -8.0 + 0.25 + banda
     medio = alto_subtitulo(tema.subtitulos.tamano) / 2
     centro = max(8.0 - tema.subtitulos.posicion_y * 16.0, techo_resumen + SEPARACION + medio)

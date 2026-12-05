@@ -1,0 +1,73 @@
+# Pareja 3 (morado) · mitad TikTok: la carrera A/B en la pizarra acrílica.
+# Mismo lanzamiento que el reel de IG (guiones/pareja3_ig_mito_caida.yaml): 5 kg y 2 kg desde 20 m.
+# Acá no se resuelve nada: se VE la regla horizontal bajar pareja y el reloj llegar a 2,02 s.
+# El tiempo lo fija el motor (√(2h/g) = 2,0203 s) y corre en tiempo real, no se apura para la voz.
+# Tema propio «pizarra_cuadriculada»: el dibujo va sobre hoja cuadriculada #F4F4F0 con el morado
+# de la serie ya adentro (#7E22CE), así portada: estilo: morado no tiene nada que prestar (§7.A).
+
+titulo: |-
+  5 kg y 2 kg
+  caen igual
+materia: fisica
+nivel: "1° medio"
+red: tiktok
+molde: mito_realidad
+camara: quieta
+tema: pizarra_cuadriculada
+
+contenido:
+  intenciones: [mito]
+  objetivo: "Ver que los dos cuerpos bajan nivelados y tocan la meta juntos: la masa no entra en el tiempo de caída."
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+portada:
+  estilo: morado
+  badge: "FÍSICA · CAÍDA LIBRE"
+  titular: |-
+    ¿EL PESADO
+    LLEGA ANTES?
+  pregunta: "5 kg y 2 kg desde 20 m"
+  alerta: "MIRA LA REGLA"
+  pie: "TOCAN JUNTOS · 2,02 s"
+
+gancho:
+  texto: "¿El pesado llega antes?"
+  voz: "¿Llega antes el de cinco kilos?"
+
+enunciado:
+  texto: "Los dos caen desde 20 m, a la vez y sin empujarlos."
+  voz: "Los soltamos desde veinte metros, a la vez."
+  destacar:
+    - "20 m"
+
+pasos:
+  - nota: "El mito"
+    error: true
+    tex: 'm \uparrow \quad \Rightarrow \quad t \downarrow'
+    voz: "Casi todos apuestan por el pesado."
+
+  - nota: "La carrera"
+    voz: "Mira la regla que los une: bajan nivelados y tocan juntos."
+    visual:
+      tipo: carrera_ab
+      altura: "20 m"
+      rivales: ["5 kg", "2 kg"]
+      mito: "el de 5 kg llega antes"
+
+resultado:
+  tex: 't = \sqrt{\frac{2h}{g}} = 2{,}02\ \mathrm{s}'
+  texto: "En la caída no hay masa."
+  voz: "Los dos, en dos coma cero dos segundos."
+  destello: true
+
+cierre:
+  texto: "La cuenta completa, en el reel"
+  voz: "La cuenta completa, en el reel."
+
+metadatos:
+  titulo: "¿El más pesado llega primero?"
+  descripcion: "Soltamos 5 kg y 2 kg desde 20 m y se ve la carrera: tocan juntos a los 2,02 s. En el vacío manda g, no la masa; con aire manda la forma. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#fisica", "#caidalibre", "#mitoorealidad"]

@@ -83,7 +83,8 @@ class ReglaBTest(unittest.TestCase):
     def test_movimiento_true_se_explica(self):
         with self.assertRaises(ValidationError) as error:
             Visual.model_validate({**GRAFICO, "movimiento": True})
-        self.assertIn('"tangente" o "area"', str(error.exception))
+        for opcion in ('"tangente"', '"area"', '"horizontal"'):
+            self.assertIn(opcion, str(error.exception))
         self.assertEqual(Visual.model_validate({**GRAFICO, "movimiento": False}).movimiento, "")
 
 

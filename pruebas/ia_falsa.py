@@ -95,7 +95,7 @@ TUBERIA = GuionIA(
     gancho_emoji="💧",
     enunciado_texto=(
         "Por una tubería de radio exterior 10 cm y pared de 1 cm circula agua a 2 m/s "
-        "(ρ = 1000 kg/m³, μ = 0,001 Pa·s). ¿El flujo es laminar o turbulento?"
+        "(densidad 1000 kg/m³, μ = 0,001 Pa·s). ¿El flujo es laminar o turbulento?"
     ),
     enunciado_voz="Circula agua a dos metros por segundo por una tubería. ¿Va ordenada o turbulenta?",
     enunciado_destacar=["2 m/s"],
@@ -146,7 +146,7 @@ TUBERIA = GuionIA(
     resultado_destello=True,
     verificacion_texto="Sobre 4000 el flujo en tuberías es turbulento; bajo 2300, laminar.",
     verificacion_voz="Sobre cuatro mil siempre es turbulento. Con trescientos sesenta mil no hay duda.",
-    reto_texto="¿Y si fuera aceite con μ = 0,3 Pa·s y ρ = 900 kg/m³?",
+    reto_texto="¿Y si fuera aceite con μ = 0,3 Pa·s y densidad 900 kg/m³?",
     reto_voz="Ahora tú. ¿Qué pasa si por la tubería circula aceite, mucho más viscoso?",
     reto_emoji="✍️",
     supuestos=["Se usa el diámetro interior: el fluido no pasa por la pared."],

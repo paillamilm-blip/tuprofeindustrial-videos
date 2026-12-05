@@ -1,0 +1,87 @@
+titulo: |-
+  Reto: las 2 asíntotas
+  en 30 segundos
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: consola_reto
+rotulo: RETO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Clockwork Teaser.mp3"
+
+portada:
+  estilo: verde
+  badge: "FUNCIONES · ASÍNTOTAS"
+  titular: |-
+    ENCUENTRA LAS
+    2 ASÍNTOTAS
+  pregunta: "f(x) = (2x + 1) / (x − 3)"
+  alerta: "VERTICAL Y HORIZONTAL"
+  detalle: "x = 3  |  y = 2"
+  pie: "Análisis preliminar de una función"
+
+gancho:
+  texto: "Reto de asíntotas"
+  voz: "¿Puedes hallar la asíntota vertical y la horizontal de esta función racional antes que termine?"
+  tex: 'f(x) = \frac{2x + 1}{x - 3}'
+  visual:
+    tipo: grafico_funcion
+    funcion: "(2*x + 1)/(x - 3)"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-1.0, 7.0]
+    marcar: [3.0]
+
+enunciado:
+  texto: "Identifica la asíntota vertical y horizontal de f(x) = (2x + 1) / (x − 3)."
+  voz: "Determina ambas asíntotas de dos equis más uno partido en equis menos tres."
+  destacar:
+    - "vertical"
+    - "horizontal"
+
+pasos:
+  - nota: "1. Asíntota vertical: denominador = 0"
+    tex: 'x - 3 = 0 \implies x = 3'
+    voz: "Vertical: igualamos el denominador a cero. Equis igual tres es la recta prohibida que la curva nunca toca."
+    destacar:
+      - 'x = 3'
+    visual:
+      tipo: recta
+      extremo_a: 3.0
+      incluye_a: false
+      derecha: true
+
+  - nota: "2. Asíntota horizontal: coeficientes principales"
+    tex: 'y = \lim_{x \to \infty} \frac{2x + 1}{x - 3} = \frac{2}{1} = 2'
+    voz: "Horizontal: como arriba y abajo tienen grado uno, dividimos los coeficientes principales: dos entre uno da dos."
+    destacar:
+      - '2'
+    visual:
+      tipo: grafico_funcion
+      funcion: "(2*x + 1)/(x - 3)"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-1.0, 7.0]
+      marcar: [3.0]
+
+resultado:
+  tex: '\text{AV: }x = 3 \quad\text{AH: }y = 2'
+  voz: "Asíntota vertical en equis igual tres y horizontal en ye igual dos."
+  destello: true
+
+resumen:
+  titulo: "FÓRMULA RÁPIDA"
+  voz: "Vertical donde se anula abajo; horizontal dividiendo grados iguales."
+  duracion: 3.2
+  tarjetas:
+    - titulo: "VERTICAL"
+      tex: 'h(x) = 0 \implies x = a'
+    - titulo: "HORIZONTAL (IGUAL GRADO)"
+      tex: 'y = \frac{a_n}{b_n}'
+
+reto:
+  texto: "¿Cuáles son las asíntotas de g(x) = (4x − 1) / (x + 2)?"
+  voz: "Tu turno: ¿cuáles son las asíntotas de cuatro equis menos uno partido en equis más dos?"

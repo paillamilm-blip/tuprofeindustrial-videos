@@ -26,7 +26,7 @@ from tpi_videos.temas import DISTANCIA_MINIMA, _distancia, colores_distintos
 from tpi_videos.tex import corregir_decimales
 
 RAIZ = Path(__file__).resolve().parents[1]
-GUION = RAIZ / "guiones" / "caben_ocho_cubos.yaml"
+GUION = RAIZ / "guiones" / "archivados" / "paes_2026-11-29" / "caben_ocho_cubos.yaml"
 TEMAS = ("consola_pasos", "consola_error", "consola_mito", "consola_dato", "consola_reto")
 
 try:
@@ -166,6 +166,10 @@ class RedibujarSinPerderCambiosTest(unittest.TestCase):
         (raiz / "guiones").mkdir()
         self.ruta = raiz / "guiones" / "cubos.yaml"
         shutil.copy(GUION, self.ruta)
+        # El guion del repo ya dibuja en todos sus pasos; acá se necesita uno sin dibujo para probar el aviso.
+        guion = cargar_guion(self.ruta)
+        guion.pasos[-1].visual = None
+        escribir_atomico(self.ruta, a_yaml(guion.model_dump()))
         entorno = patch.dict(os.environ, {"TPI_RAIZ": str(raiz)})
         entorno.start()
         self.addCleanup(entorno.stop)
@@ -221,13 +225,13 @@ class VozSinClaveTest(unittest.TestCase):
 
 class TikTokConAvisoTest(unittest.TestCase):
     def test_el_texto_con_el_aviso_no_pasa_de_150_y_el_llamado_no_se_repite(self) -> None:
-        from tpi_videos.publicar import _limpiar, aplicar_llamado, textos_de_plantilla
+        from tpi_videos.publicar import LARGO_TIKTOK, _limpiar, aplicar_llamado, textos_de_plantilla
 
         g = cargar_guion(GUION)
         llamado = "¿Tú también lo creías? Cuéntame 👇"
-        largo = textos_de_plantilla(g).model_copy(update={"texto_tiktok": f"{'palabra ' * 30}{llamado}"})
+        largo = textos_de_plantilla(g).model_copy(update={"texto_tiktok": f"{'palabra ' * 350}{llamado}"})
         t = _limpiar(aplicar_llamado(largo, llamado))
-        self.assertLessEqual(len(t.texto_tiktok), 150)
+        self.assertLessEqual(len(t.texto_tiktok), LARGO_TIKTOK)
         self.assertEqual(t.texto_tiktok.count(llamado), 1)
         self.assertIn("Creado con IA.", t.texto_tiktok)
 

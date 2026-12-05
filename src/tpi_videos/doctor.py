@@ -57,26 +57,126 @@ def _probar_voz() -> tuple[bool, str]:
 
 
 def _chequear_estilos() -> Chequeo:
-    """El tema por defecto se puede cargar y están los emojis 3D."""
+    """Audita las 3 capas de temas (oficiales, mis_ajustes y archivo) y los emojis 3D."""
     from .config import cargar_marca
     from .emojis import EMOJIS, EMOJIS_DIR
     from .errores import ErrorMotor
-    from .temas import cargar_tema, listar_temas
+    from .temas import ARCHIVO_DIR, TEMAS_DIR, cargar_tema, temas_usuario_dir
 
-    nombre = "Estilos y emojis"
+    nombre = "Estilos (3 capas) y emojis"
+    marca = cargar_marca()
     try:
-        tema = cargar_tema(None, cargar_marca())
+        tema = cargar_tema(None, marca)
     except ErrorMotor as e:
         return Chequeo(
             nombre, "falla", e.mensaje, e.ayuda or "Revisa «tema:» en marca.yaml (ver ./tpi temas)."
         )
+
+    oficiales = sorted(p.stem for p in TEMAS_DIR.glob("*.yaml")) if TEMAS_DIR.exists() else []
+    propios = sorted(p.stem for p in temas_usuario_dir().glob("*.yaml")) if temas_usuario_dir().exists() else []
+    archivados = sorted(p.stem for p in ARCHIVO_DIR.glob("*.yaml")) if ARCHIVO_DIR.exists() else []
+
+    rotos: list[str] = []
+    for clave in [*oficiales, *propios, *archivados]:
+        try:
+            cargar_tema(clave, marca)
+        except ErrorMotor as e:
+            rotos.append(f"{clave} ({e.mensaje})")
+    if rotos:
+        return Chequeo(nombre, "falla", f"temas dañados: {', '.join(rotos[:3])}", "Revisa el YAML del tema indicado.")
+
     faltan = [n for n in EMOJIS.values() if not (EMOJIS_DIR / f"{n}.png").exists()]
     if faltan:
         return Chequeo(
             nombre, "falla", f"faltan {len(faltan)} emojis", "Vuelve a descargar el repo (git pull)."
         )
+    detalle_propios = f" ({', '.join(propios)})" if propios else ""
     return Chequeo(
-        nombre, "ok", f"estilo «{tema.nombre}» · {len(listar_temas())} temas · {len(EMOJIS)} emojis 3D"
+        nombre,
+        "ok",
+        f"por defecto «{tema.nombre}» · {len(oficiales)} oficiales · "
+        f"{len(propios)} propios{detalle_propios} · {len(archivados)} archivados · {len(EMOJIS)} emojis 3D",
+    )
+
+
+def _chequear_grilla_web() -> Chequeo | None:
+    """Cruza automáticamente los temas y reglas de grilla-data.ts contra las 3 capas del motor."""
+    import os
+    import re
+    from pathlib import Path
+
+    from .config import cargar_marca
+    from .errores import ErrorMotor
+    from .temas import cargar_tema
+
+    raiz_web = Path(os.environ.get("TPI_WEB_DIR") or (entorno.raiz_proyecto().parent / "tuprofeindustrial-web"))
+    ruta_grilla = raiz_web / "app" / "grilla" / "grilla-data.ts"
+    if not ruta_grilla.exists():
+        return None
+
+    texto = ruta_grilla.read_text(encoding="utf-8")
+    crudos = sorted(set(re.findall(r'theme:\s*"([^"]+)"', texto)))
+    claves = sorted({c.split("·")[0].strip() for c in crudos if c.strip()})
+    marca = cargar_marca()
+    faltantes: list[str] = []
+    for clave in claves:
+        try:
+            cargar_tema(clave, marca)
+        except ErrorMotor:
+            faltantes.append(clave)
+    if faltantes:
+        return Chequeo(
+            "Blindaje Grilla ↔ Motor",
+            "falla",
+            f"la grilla pide temas que no existen en ninguna capa: {', '.join(faltantes)}",
+            "Créalos en mis_ajustes/temas/ o corrige el nombre en grilla-data.ts.",
+        )
+
+    prohibidos = [fr for fr in ("clases particulares", "clases 1 a 1", "tutorías 1 a 1") if fr in texto.lower()]
+    if prohibidos:
+        return Chequeo(
+            "Blindaje Grilla ↔ Motor",
+            "falla",
+            f"términos prohibidos en grilla-data.ts: {', '.join(prohibidos)}",
+            "Usa únicamente «Tutorías personalizadas» (Regla #6 GEMINI.md).",
+        )
+
+    # Lección 41: Cero precios públicos en redes (DAYS_DATA, carrusel, historias y cierre de marca)
+    patron_tarifa = r"\$\s*\d{1,3}(?:\.\d{3}|k\b)"
+    seccion_publica = texto.split("export const QUOTES_WA")[0]
+    precios_grilla = re.findall(patron_tarifa, seccion_publica, flags=re.IGNORECASE)
+    if precios_grilla:
+        return Chequeo(
+            "Blindaje Grilla ↔ Motor",
+            "falla",
+            f"precios públicos detectados en grilla-data.ts: {', '.join(sorted(set(precios_grilla)))}",
+            "Mueve los precios exclusivamente a QUOTES_WA / respuestas privadas DM (Lección 41).",
+        )
+
+    for nombre_mod in ("carrusel.py", "historias.py"):
+        cod = (entorno.PAQUETE / nombre_mod).read_text(encoding="utf-8")
+        if re.search(patron_tarifa, cod, flags=re.IGNORECASE) or "Valor:" in cod:
+            return Chequeo(
+                "Blindaje Grilla ↔ Motor",
+                "falla",
+                f"precio público detectado en {nombre_mod}",
+                "Elimina tarifas comerciales ('$' en miles o 'Valor:') de láminas públicas e historias (Lección 41).",
+            )
+
+    cierre_txt = f"{marca.cierre.texto} {marca.cierre.voz}".lower()
+    vetadas_cierre = [w for w in ("$", "valor", "whatsapp", "enlace", "link", "escríbeme", "escribeme") if w in cierre_txt]
+    if vetadas_cierre:
+        return Chequeo(
+            "Blindaje Grilla ↔ Motor",
+            "falla",
+            f"cierre de marca contiene venta directa o link ({', '.join(vetadas_cierre)})",
+            "Deja el cierre hablado 100% orgánico: Guardar + Compartir (Lección 41).",
+        )
+
+    return Chequeo(
+        "Blindaje Grilla ↔ Motor",
+        "ok",
+        f"{len(claves)} temas validados · 0 precios públicos · cierre 100% orgánico",
     )
 
 
@@ -167,6 +267,17 @@ def diagnosticar(probar_red: bool = False) -> list[Chequeo]:
             None if ok_letras else "Vuelve a descargar el repo (git pull).",
         )
     )
+    from . import postproduccion
+
+    ok_fuente, detalle_fuente = postproduccion.fuente_subtitulos_ok()
+    chequeos.append(
+        Chequeo(
+            "Fuente de subtítulos (libass)",
+            "ok" if ok_fuente else "falla",
+            detalle_fuente,
+            None if ok_fuente else "Las letras deben estar en src/tpi_videos/assets/fuentes (git pull).",
+        )
+    )
     chequeos.append(_chequear_estilos())
     version_panel = _version("nicegui")
     chequeos.append(
@@ -241,6 +352,10 @@ def diagnosticar(probar_red: bool = False) -> list[Chequeo]:
                 None if clave else "Guarda tu clave con ./tpi clave, o vuelve a la voz gratis: --voz edge",
             )
         )
+
+    chequeo_grilla = _chequear_grilla_web()
+    if chequeo_grilla is not None:
+        chequeos.append(chequeo_grilla)
 
     if probar_red:
         ok, detalle = _probar_voz()

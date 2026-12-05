@@ -53,7 +53,12 @@ TEXTO = {".txt", ".md"}
 
 class DatoIA(BaseModel):
     tex: str = Field(description="Dato en LaTeX, ej. h = 20\\ \\text{m}")
-    voz: str = Field(description="El dato dicho en palabras, sin cifras ni símbolos")
+    voz: str = Field(
+        description=(
+            "El dato leído en palabras fonéticas, ej. 'la altura es de veinte metros' "
+            "(sin cifras numéricas directas ni símbolos matemáticos crudos)"
+        )
+    )
 
 
 class MapaIA(BaseModel):
@@ -67,7 +72,13 @@ class PasoIA(BaseModel):
         default="",
         description="Ecuación completa del paso en LaTeX, sin $; vacía si el paso es una demostración visual sin cálculo",
     )
-    voz: str = Field(description="Por qué se hace este paso, en palabras, sin cifras ni símbolos")
+    voz: str = Field(
+        description=(
+            "Qué se hace, por qué y cómo se lee la fórmula o cálculo en palabras fonéticas completas "
+            "(ej. 'Despejamos el tiempo: queda la raíz de dos h sobre g'; dicta siempre los términos "
+            "y números en palabras, sin omitir la matemática ni usar símbolos crudos)"
+        )
+    )
     destacar: list[str] = Field(default_factory=list, description="0 o 1 fragmento copiado del tex")
     emoji: str = Field(default="", description="0 o 1 emoji de la lista permitida (vacío = ninguno)")
     error: bool = Field(
@@ -82,6 +93,8 @@ class PasoIA(BaseModel):
         "circuito",
         "poligono",
         "proyectil",
+        "optimizacion_en_vivo",
+        "carrera_ab",
         "circulo",
         "solido",
         "solido3d",
@@ -114,6 +127,7 @@ class PasoIA(BaseModel):
         default="",
         description=(
             'Dibujo de este paso: "", "grafico", "fuerzas", "circuito", "poligono", "proyectil", '
+            '"optimizacion_en_vivo", "carrera_ab", '
             '"circulo", "solido", "solido3d", "venn", "recta", "probabilidad", "torta", "barras", "onda", '
             '"energia", "optica", "pendulo", "resorte", "escala", "polea", "tanque", "viga", "cercha", '
             '"bloques", '
@@ -190,7 +204,22 @@ class PasoIA(BaseModel):
         ),
     )
     velocidad: str = Field(
-        default="", description='Con dibujo="proyectil": la velocidad de lanzamiento, ej. "20 m/s"'
+        default="",
+        description=(
+            'Con "proyectil" u "optimizacion_en_vivo": la velocidad de lanzamiento, ej. "20 m/s"'
+        ),
+    )
+    blanco: float | None = Field(
+        default=None,
+        description='Con "optimizacion_en_vivo": la distancia del blanco en metros, ej. 55',
+    )
+    primer_angulo: float | None = Field(
+        default=None,
+        description='Con "optimizacion_en_vivo": el ángulo del primer intento, en grados (0 a 45)',
+    )
+    paso_grados: float | None = Field(
+        default=None,
+        description='Con "optimizacion_en_vivo": cuánto sube el ángulo por intento; sin pedirlo, 1°',
     )
     figura: str = Field(
         default="",
@@ -200,10 +229,33 @@ class PasoIA(BaseModel):
         default="", description='Con dibujo="solido" o "solido3d": el radio con su unidad, ej. "3 cm"'
     )
     altura: str = Field(
-        default="", description='Con dibujo="solido" o "solido3d": la altura con su unidad, ej. "5 cm"'
+        default="",
+        description=(
+            'Con dibujo="solido" o "solido3d": la altura con su unidad, ej. "5 cm"; '
+            'con dibujo="carrera_ab": desde qué altura se sueltan los dos cuerpos, ej. "20 m"'
+        ),
+    )
+    rivales: list[str] = Field(
+        default_factory=list,
+        description=(
+            'Con dibujo="carrera_ab": LOS DOS que caen, con lo que se lee en pantalla, '
+            'ej. ["5 kg", "2 kg"] o ["pluma", "martillo"]'
+        ),
+    )
+    mito: str = Field(
+        default="",
+        description=(
+            'Con dibujo="carrera_ab": la creencia que el video desmiente, en lo que se lee, '
+            'ej. "el de 5 kg llega antes". Es lo que se atenúa al cerrar, nunca uno de los cuerpos'
+        ),
     )
     vista: Literal["", "frente", "piso", "ala", "axonometrica"] = Field(
-        default="", description='Con dibujo="solido3d": "axonometrica" (relieve), "frente", "ala" o "piso"'
+        default="",
+        description=(
+            'Con dibujo="solido" o "solido3d": usa siempre "axonometrica" en todos los pasos para mantener '
+            'la continuidad del cuerpo 3D y que las anotaciones se acumulen sobre el mismo objeto. '
+            'No cambies de vista entre pasos para evitar saltos de cámara.'
+        ),
     )
     corte: Literal["", "sin_corte", "mitad"] = Field(
         default="",
@@ -310,6 +362,10 @@ class PasoIA(BaseModel):
         default="", description='Con dibujo="resorte": constante con unidad, ej. "200 N/m"'
     )
     extension: str = Field(default="", description='Con dibujo="resorte": cuánto se estira, ej. "10 cm"')
+    limite_elastico: str = Field(
+        default="",
+        description='Con dibujo="resorte": extensión de fluencia, ej. "10 cm". Activa carga y descarga elastoplástica ideal; no predice rotura.',
+    )
     factor: int = Field(default=0, description='Con dibujo="escala": cuántas veces crece el lado, 2 o 3')
     dimension: int = Field(
         default=0,
@@ -361,8 +417,8 @@ class PasoIA(BaseModel):
     duracion: float | None = Field(
         default=None,
         description=(
-            'Con dibujo="oscilador" o "pendulo_doble": segundos a simular (hasta 20); '
-            "vacío = 6 el oscilador y 10 el péndulo"
+            'Con dibujo="resorte", "oscilador" o "pendulo_doble": segundos a simular (hasta 20); '
+            "vacío = 12 el resorte con límite (1,4 sin límite), 6 el oscilador y 10 el péndulo"
         ),
     )
     masa_1: str = Field(
@@ -389,7 +445,7 @@ class PasoIA(BaseModel):
         default_factory=list,
         description=(
             'Hasta 2 marcas: con "poligono", de "apotema", "radio", "angulo_central", "angulo_interior", '
-            '"perimetro"; '
+            '"perimetro", "area", "altura"; '
             'con "proyectil", de "alcance", "altura_maxima", "componentes", "tiempo"; '
             'con "circulo", de "seno", "coseno", "tangente"; '
             'con "solido" o "solido3d", de "volumen", "area"; '
@@ -404,7 +460,7 @@ class PasoIA(BaseModel):
             'con "grafico" y movimiento="tangente", "pendiente"; con movimiento="area", "area"; '
             'con "tolva", "volumen" o "chapa"; con "tuberia", "seccion" o "material"; '
             'con "eje", "volumen" o "largo"; con "calor", "centro" o "isotermas"; con "flujo", "esfuerzo"; '
-            'con "recta", "torta", "barras", "energia" u "optica" va vacío'
+            'con "recta", "torta", "barras", "energia", "optica", "carrera_ab" u "optimizacion_en_vivo" va vacío'
         ),
     )
 
@@ -423,7 +479,10 @@ class GanchoAltIA(BaseModel):
     texto: str = Field(
         description="Otro gancho para el mismo video, máximo 10 palabras, con el número clave"
     )
-    voz: str = Field(default="", description="Cómo se dice, en palabras, sin cifras ni símbolos")
+    voz: str = Field(
+        default="",
+        description="Cómo se dice el gancho en palabras fonéticas naturales (sin cifras ni signos crudos)",
+    )
     emoji: str = Field(default="", description="0 o 1 emoji de la lista permitida")
 
 
@@ -450,7 +509,10 @@ class GuionIA(BaseModel):
     materia: Literal["matematica", "fisica", "ingenieria"]
     nivel: str
     gancho_texto: str
-    gancho_voz: str
+    gancho_voz: str = Field(
+        default="",
+        description="El gancho dicho en palabras fonéticas naturales (sin cifras ni símbolos matemáticos crudos)",
+    )
     gancho_emoji: str = Field(default="", description="1 emoji de la lista permitida (o vacío)")
     gancho_tex: str = Field(default="", description="Opcional: fórmula corta bajo el gancho, sin $")
     ganchos_alternativos: list[GanchoAltIA] = Field(
@@ -460,7 +522,13 @@ class GuionIA(BaseModel):
         ),
     )
     enunciado_texto: str
-    enunciado_voz: str
+    enunciado_voz: str = Field(
+        default="",
+        description=(
+            "El enunciado leído en voz alta, dictando las ecuaciones completas en palabras fonéticas "
+            "(ej. 'Resolvamos equis al cuadrado menos cinco equis más seis igual a cero')"
+        ),
+    )
     enunciado_destacar: list[str]
     datos: list[DatoIA]
     pasos: list[PasoIA]
@@ -471,15 +539,24 @@ class GuionIA(BaseModel):
         default="",
         description="Conclusión en palabras (dato, mito o error), una o dos frases sin fórmulas; vacía si no hace falta",
     )
-    resultado_voz: str
+    resultado_voz: str = Field(
+        default="",
+        description="La respuesta final explicada y leída con sus valores completos en palabras fonéticas",
+    )
     resultado_emoji: str = Field(default="", description="0 o 1 emoji de la lista permitida")
     resultado_destello: bool = Field(
         default=False, description="true para cerrar la respuesta final con un destello de confirmación"
     )
     verificacion_texto: str
-    verificacion_voz: str
+    verificacion_voz: str = Field(
+        default="",
+        description="Comprobación o interpretación del resultado explicada en palabras fonéticas",
+    )
     reto_texto: str
-    reto_voz: str
+    reto_voz: str = Field(
+        default="",
+        description="El ejercicio de reto leído con sus números y datos en palabras fonéticas",
+    )
     reto_emoji: str = Field(default="", description="0 o 1 emoji de la lista permitida")
     supuestos: list[str] = Field(
         description="Supuestos o aclaraciones para el profesor (no salen en el video)"
@@ -909,8 +986,12 @@ _DIBUJOS = {
     "circuito": "circuito",
     "poligono": "poligono_regular",
     "proyectil": "proyectil",
+    "optimizacion_en_vivo": "optimizacion_en_vivo",
+    "carrera_ab": "carrera_ab",
     "circulo": "circulo_trig",
-    "solido": "solido",
+    # Toda figura geométrica sale con volumen: el sólido plano se promociona al cuerpo 3D (caras,
+    # luz y relieve) en vez de dibujarse como un contorno de alambre.
+    "solido": "solido_3d",
     "solido3d": "solido_3d",
     "venn": "venn",
     "recta": "recta",
@@ -1001,6 +1082,21 @@ def _visual(p: PasoIA) -> dict[str, Any] | None:
             visual["angulo"] = float(p.angulo)
         if p.anotar:
             visual["anotar"] = [a.strip() for a in p.anotar if a.strip()]
+    elif tipo == "optimizacion_en_vivo":
+        if p.velocidad:
+            visual["velocidad"] = _texto(p.velocidad)
+        if p.blanco is not None:
+            visual["blanco"] = float(p.blanco)
+        if p.primer_angulo is not None:
+            visual["primer_angulo"] = float(p.primer_angulo)
+        if p.paso_grados is not None:
+            visual["paso_grados"] = float(p.paso_grados)
+    elif tipo == "carrera_ab":
+        if p.altura:
+            visual["altura"] = _texto(p.altura)
+        visual["rivales"] = [r.strip() for r in p.rivales if r.strip()]
+        if p.mito.strip():
+            visual["mito"] = _texto(p.mito)
     elif tipo == "circulo_trig":
         if p.angulo:
             visual["angulo"] = float(p.angulo)
@@ -1074,6 +1170,10 @@ def _visual(p: PasoIA) -> dict[str, Any] | None:
             visual["constante"] = _texto(p.constante)
         if p.extension:
             visual["extension"] = _texto(p.extension)
+        if p.limite_elastico:
+            visual["limite_elastico"] = _texto(p.limite_elastico)
+        if p.duracion is not None:
+            visual["duracion"] = p.duracion
         if p.anotar:
             visual["anotar"] = [a.strip() for a in p.anotar if a.strip()]
     elif tipo == "escala":
@@ -1450,6 +1550,10 @@ def _sistema() -> str:
     )
 
 
+LIMITE_POR_PEDIDO = 180.0  # de reloj por intento: el timeout del SDK es por lectura y un Gemini mudo no lo dispara
+INTENTOS_POR_PEDIDO = 2
+
+
 def pedir_json(
     cliente: Any,
     modelo: str,
@@ -1479,15 +1583,38 @@ def pedir_json(
     errores: list[Exception] = []
     respuesta = None
     for puesto, intento in enumerate(cadena):
-        try:
-            respuesta = cliente.models.generate_content(model=intento, contents=contenido, config=config)
-        except ErrorMotor:
-            raise
-        except Exception as e:
-            if not ia.vale_probar_otro_modelo(e):
-                # Un 400 o una clave rechazada se repetirían en los cuatro modelos: mejor decirlo ya.
-                raise ia.explicar_error(e, intento) from e
-            errores.append(e)
+        for ronda in range(INTENTOS_POR_PEDIDO):
+            try:
+                respuesta = ia.con_limite(
+                    lambda: cliente.models.generate_content(model=intento, contents=contenido, config=config),
+                    LIMITE_POR_PEDIDO,
+                    f"Gemini ({intento}) no respondió en {LIMITE_POR_PEDIDO:.0f} s.",
+                )
+            except ErrorMotor as e:
+                if not getattr(e, "por_reloj", False):
+                    raise
+                if ronda + 1 < INTENTOS_POR_PEDIDO:
+                    if avisar:
+                        avisar(
+                            f"{intento} no respondió en {LIMITE_POR_PEDIDO:.0f} s: "
+                            f"reintento ({ronda + 2} de {INTENTOS_POR_PEDIDO}).",
+                            intento,
+                        )
+                    continue
+                raise ErrorMotor(
+                    f"Gemini no respondió en {LIMITE_POR_PEDIDO:.0f} s "
+                    f"tras {INTENTOS_POR_PEDIDO} intentos con {intento}.",
+                    ayuda="Repite el comando en un rato: a veces Gemini se queda mudo. Si sigue, mira ./tpi cuota.",
+                    transitorio=True,
+                ) from e
+            except Exception as e:
+                if not ia.vale_probar_otro_modelo(e):
+                    # Un 400 o una clave rechazada se repetirían en los cuatro modelos: mejor decirlo ya.
+                    raise ia.explicar_error(e, intento) from e
+                errores.append(e)
+                break
+            break
+        if respuesta is None:
             continue
         if puesto and avisar:
             motivo = "se quedó sin cupo" if ia.es_cuota_agotada(errores[-1]) else "está saturado"

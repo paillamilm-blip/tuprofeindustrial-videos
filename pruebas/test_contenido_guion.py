@@ -153,6 +153,70 @@ class EscrituraFielTest(unittest.TestCase):
         leido = Guion.model_validate(yaml.safe_load(a_yaml(g.model_dump(exclude_none=True))))
         self.assertEqual(g, leido)
 
+    def test_los_saltos_de_linea_del_titulo_y_de_la_portada_sobreviven(self):
+        """Un título o un titular de dos líneas es diseño: al guardar no puede quedar en una sola."""
+        datos = datos_concepto()
+        datos["titulo"] = "El ángulo que\nda en el blanco"
+        datos["portada"] = {"estilo": "cian", "titular": "EL ATAJO f(−x)\nQUE AHORRA MEDIO EXAMEN"}
+        g = Guion.model_validate(datos)
+        leido = Guion.model_validate(yaml.safe_load(a_yaml(g.model_dump(exclude_none=True))))
+        self.assertEqual(g.titulo, leido.titulo)
+        self.assertEqual(g.portada.titular, leido.portada.titular)
+
+    def test_elegir_gancho_conserva_la_portada_y_la_musica(self):
+        """El camino real del panel: elegir variante reescribe el archivo entero."""
+        import tempfile
+        from pathlib import Path
+
+        from tpi_videos.ganchos import elegir_gancho
+        from tpi_videos.guion import cargar_guion
+
+        datos = datos_concepto()
+        datos["portada"] = {"estilo": "cian", "pie": "24 INTENTOS"}
+        datos["musica"] = {"archivo": "~/Musica/x.mp3", "outro": 1.0}
+        datos["gancho_variantes"] = [{"texto": "Otro gancho", "voz": "Otro gancho dicho."}]
+        g = Guion.model_validate(datos)
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "guion.yaml"
+            ruta.write_text(a_yaml(g.model_dump(exclude_none=True)), encoding="utf-8")
+            elegir_gancho(ruta, 2)
+            leido = cargar_guion(ruta)
+        self.assertEqual(g.portada, leido.portada)
+        self.assertEqual(g.musica, leido.musica)
+        self.assertEqual("Otro gancho", leido.gancho.texto)
+
+    def test_el_escritor_conoce_todos_los_campos_del_guion(self):
+        """Un campo que el escritor no nombra se borra en silencio al guardar: la lista se vigila sola."""
+        import inspect
+
+        cuerpo = inspect.getsource(a_yaml)
+        faltan = [clave for clave in Guion.model_fields if clave not in cuerpo]
+        self.assertEqual([], faltan)
+
+    def test_guardar_no_borra_portada_musica_rotulo_ni_historias(self):
+        """Elegir un gancho o pedir un dibujo reescribe el guion: nada de lo demás puede perderse."""
+        datos = datos_concepto()
+        datos["rotulo"] = "PASO A PASO"
+        datos["musica"] = {"archivo": "~/Musica/Scientific Thought.mp3", "outro": 1.0}
+        datos["portada"] = {"estilo": "cian", "alerta": "FÍSICA EN VIVO", "pie": "24 INTENTOS"}
+        datos["historias"] = {
+            "encuesta": {
+                "badge": "ATAJO",
+                "titulo": "¿QUÉ ÁNGULO DA?",
+                "pregunta": "El blanco está a 55 m",
+                "opcion_a": "35°",
+                "opcion_b": "45°",
+            }
+        }
+        datos["metadatos"] = {
+            "titulo": "El ángulo que da en el blanco",
+            "descripcion": "Primera línea.\nSegunda línea.",
+            "hashtags": ["#fisica", "#parabolico", "#tuprofeindustrial"],
+        }
+        g = Guion.model_validate(datos)
+        leido = Guion.model_validate(yaml.safe_load(a_yaml(g.model_dump(exclude_none=True))))
+        self.assertEqual(g, leido)
+
     def test_formulario_de_guion_heredado_no_agrega_campos(self):
         g = Guion.model_validate(datos_base())
         d = desde_formulario(a_formulario(g))

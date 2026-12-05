@@ -1,0 +1,102 @@
+titulo: |-
+  Dato Nocturno #09:
+  Ritual de calma y éxito
+materia: matematica
+nivel: Universidad
+camara: suave
+molde: dato_nocturno
+tema: consola_noche
+
+portada:
+  estilo: noche
+  titular: |-
+    RITUAL DE CALMA
+    NOCHE PRE-PAES
+
+gancho:
+  texto: "¿Por qué a las 21:00 se cierran los cuadernos?"
+  voz: "La ciencia matemática del descanso: por qué esta noche se cierran los cuadernos antes de tu PAES."
+  tex: '\text{Sueño } 8\text{h} + \text{Calma} = \text{Máximo Puntaje}'
+  emoji: 🌙
+  visual:
+    tipo: barras
+    categorias:
+      - "Sueño 8h 820"
+      - "Sueño 6h 690"
+      - "Desvelo 550"
+
+enunciado:
+  texto: "Esta noche tu cerebro necesita consolidar esquemas en el sueño profundo, no estudiar fórmulas nuevas."
+  voz: "Esta noche tu cerebro necesita consolidar esquemas durante el sueño, no estudiar a última hora."
+  destacar:
+    - "consolidar esquemas"
+    - "sueño profundo"
+
+datos:
+  - tex: '\text{Descanso óptimo} = 8\text{ horas completas}'
+    voz: "Dormir ocho horas consolida tu memoria de trabajo y tu velocidad de cálculo para mañana."
+
+pasos:
+  - nota: "Ley de Yerkes-Dodson: Calma Activa"
+    tex: 'R(x) = -25(x - 5)^2 + 850 \implies V(5;\,850)'
+    voz: "Según la curva de Yerkes Dodson, el pánico por trasnochar hunde tu puntaje, mientras la calma activa alcanza el máximo en ochocientos cincuenta."
+    destacar:
+      - 'V(5;\,850)'
+      - '850'
+    visual:
+      tipo: grafico_funcion
+      funcion: "-25*(x - 5)**2 + 850"
+      variable: "x"
+      rango: [1.0, 9.0]
+      marcar: [5.0]
+      eje_x: "Activación"
+      eje_y: "Puntaje"
+
+  - nota: "Consolidación Sináptica Nocturna"
+    tex: 'M(t) = 40 + 7t \implies M(8) = 96\%'
+    voz: "Con ocho horas de sueño continuo, tu hipocampo fija los métodos algebraicos llegando a un noventa y seis por ciento de retención."
+    destacar:
+      - 'M(8) = 96\%'
+      - '96\%'
+    visual:
+      tipo: grafico_funcion
+      funcion: "40 + 7*x"
+      variable: "x"
+      rango: [0.0, 9.0]
+      marcar: [8.0]
+      eje_x: "Horas sueño"
+      eje_y: "Retención %"
+
+  - nota: "Checklist en Mesa: Cero Fricción"
+    tex: '\text{Cédula} + \text{Tarjeta} + 2\text{ Lápices N°2} + \text{Goma}'
+    voz: "Deja lista hoy tu cédula vigente, tarjeta impresa, lápices grafito y goma para despertar con tranquilidad total."
+    destacar:
+      - '\text{Cédula}'
+      - '\text{Tarjeta}'
+    visual:
+      tipo: torta
+      categorias:
+        - "Sueño 8h 50"
+        - "Calma 30"
+        - "Materiales 20"
+
+resultado:
+  tex: '\text{¡Mucho éxito en tu PAES Admisión 2027!}'
+  voz: "Confía en todo lo que entrenaste este año. Respira hondo y mucho éxito mañana en tu PAES Admisión dos mil veintisiete."
+
+reto:
+  texto: "Escribe «ÉXITO» en comentarios para decretar tu puntaje mañana"
+  voz: "Escribe éxito en los comentarios para decretar tu puntaje mañana. ¡Descansa y buenas noches!"
+  emoji: 🎯
+
+historias:
+  encuesta:
+    badge: "ADMISIÓN PAES 2027"
+    titulo: |-
+      ¿TIENES TODO LISTO
+      PARA MAÑANA?
+    pregunta: |-
+      Checklist de víspera PAES:
+      ¿Cédula, tarjeta y lápices en la mesa?
+    opcion_a: "Preparando ahora («Último check»)"
+    opcion_b: "100% Listo («A descansar 8h»)"

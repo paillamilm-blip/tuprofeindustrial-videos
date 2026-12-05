@@ -1,0 +1,76 @@
+titulo: |-
+  Dato Nocturno #07:
+  El Copo de Nieve de Koch
+materia: matematica
+nivel: Universidad
+camara: suave
+molde: dato_nocturno
+tema: consola_noche
+
+gancho:
+  texto: "¿Área finita con perímetro infinito?"
+  voz: "¿Puede una figura tener un área finita pero un perímetro infinito?"
+  tex: 'P_n \to \infty, \quad A_n < \infty'
+  emoji: "🧠"
+  visual:
+    tipo: copo_koch
+    iteracion: 3
+
+enunciado:
+  texto: "En 1904, Helge von Koch descubrió la paradoja matemática que desafió a la geometría euclidiana."
+  voz: "En mil novecientos cuatro, Koch presentó una curva que rompió los esquemas de la geometría."
+  destacar:
+    - "Helge von Koch"
+    - "perímetro infinito"
+
+datos:
+  - tex: 'P_0 = 3L, \quad A_0 = \frac{\sqrt{3}}{4}L^2'
+    voz: "Partimos de un triángulo equilátero de lado ele."
+
+pasos:
+  - nota: "Multiplicación de lados"
+    tex: 'P_n = 3 \cdot \left(\frac{4}{3}\right)^n \to \infty'
+    voz: "En cada iteración el perímetro crece por cuatro tercios, divergiendo hacia el infinito."
+    destacar:
+      - '\infty'
+    visual:
+      tipo: copo_koch
+      iteracion: 1
+
+  - nota: "Convergencia del área"
+    tex: 'A_{\text{final}} = \frac{8}{5} A_0 < \infty'
+    voz: "El área se suma como una serie geométrica convergente a ocho quintos del área inicial."
+    destacar:
+      - '\frac{8}{5} A_0'
+    visual:
+      tipo: copo_koch
+      iteracion: 2
+
+  - nota: "La paradoja geométrica"
+    tex: '\text{Dimensión Fractal} \approx 1.2619'
+    voz: "Una curva que cabe en una hoja de papel, pero cuya frontera es infinitamente larga."
+    destacar:
+      - '1.2619'
+    visual:
+      tipo: copo_koch
+      iteracion: 3
+
+resultado:
+  tex: 'P_n \to \infty \quad \text{con} \quad A_n = \frac{8}{5}A_0'
+  voz: "La belleza de los fractales: el infinito encerrado en un espacio finito."
+
+reto:
+  texto: "¿Sabías que la costa de Chile tiene geometría fractal?"
+  voz: "¿Sabías que la costa de Chile también tiene dimensión fractal? Coméntame si quieres saber por qué."
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO #07 · PAES 2027"
+    titulo: |-
+      ¿EL PERÍMETRO PUEDE
+      SER INFINITO?
+    pregunta: |-
+      En el Copo de Koch:
+      ¿Qué ocurre con su perímetro?
+    opcion_a: "Es finito («Cierra la figura»)"
+    opcion_b: "Es infinito («Diverge 4/3»)"

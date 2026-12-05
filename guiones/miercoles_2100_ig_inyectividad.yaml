@@ -1,0 +1,134 @@
+titulo: |-
+  Dato Nocturno:
+  ¿Tiene Marcha Atrás?
+materia: ingenieria
+nivel: Universidad
+carrera: industrial
+camara: quieta
+tema: consola_noche
+rotulo: DATO NOCTURNO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Analytical Mind.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO"
+  titular: |-
+    ¿POR QUÉ NO TODA FUNCIÓN
+    TIENE MARCHA ATRÁS?
+  pregunta: "f(x) = x² = 9"
+  alerta: "RECTA HORIZONTAL"
+  detalle: "x = −3  ó  x = +3  |  ¿De dónde vino?"
+  pie: "Ingeniería Industrial · Tu Profe Industrial"
+
+gancho:
+  texto: "¿Por qué √9 entrega un solo valor?"
+  voz: "¿Por qué raíz de nueve da tres, si menos tres al cuadrado igual da nueve?"
+  tex: 'x^2 = 9 \implies x = -3 \;\text{ ó }\; x = 3'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-4.0, 4.0]
+    marcar: [-3.0, 3.0]
+
+enunciado:
+  texto: "Aplica la recta horizontal a f(x) = x² para poder invertirla sin ambigüedad."
+  voz: "En sensores y control, dos entradas con igual salida impiden volver atrás."
+  destacar:
+    - "recta horizontal"
+    - "f(x) = x²"
+
+pasos:
+  - nota: "1. En todo ℝ: la recta horizontal corta 2 veces"
+    error: true
+    tex: 'f(-3) = 9 \;\text{ y }\; f(3) = 9 \implies \text{NO inyectiva}'
+    voz: "La recta horizontal choca en menos tres y en tres. Dos cortes impiden invertir."
+    destacar:
+      - "NO inyectiva"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-4.0, 4.0]
+      marcar: [-3.0, 3.0]
+      movimiento: horizontal
+      desde: 0.8
+      hasta: 3.0
+      anotar:
+        - "cortes"
+
+  - nota: "2. Restringimos el dominio a x ≥ 0: 1 solo corte"
+    tex: '\operatorname{Dom} = [0, +\infty[ \implies \text{SÍ es 1 a 1}'
+    voz: "Si restringimos el dominio desde cero, corta solo en tres. Ahora sí es uno a uno."
+    destacar:
+      - '[0, +\infty['
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [0.0, 4.0]
+      marcar: [3.0]
+      movimiento: horizontal
+      desde: 0.8
+      hasta: 3.0
+      anotar:
+        - "cortes"
+
+  - nota: "3. Nace la función inversa única f⁻¹(x) = √x"
+    tex: 'f^{-1}(x) = \sqrt{x} \implies \sqrt{9} = 3'
+    voz: "Recién ahí nace la inversa raíz de equis. Para nueve entrega solo tres."
+    destacar:
+      - '\sqrt{9} = 3'
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x)"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "√x"
+      rango: [0.0, 10.0]
+      marcar: [9.0]
+      movimiento: horizontal
+      desde: 1.0
+      hasta: 9.0
+      anotar:
+        - "cortes"
+
+resultado:
+  tex: 'x \geq 0 \implies f^{-1}(x) = \sqrt{x}'
+  voz: "Sin inyectividad no existe marcha atrás en matemática ni en ingeniería."
+  destello: true
+
+resumen:
+  titulo: "RECTA HORIZONTAL"
+  voz: "Dos cortes prohíben invertir; un solo corte habilita la inversa."
+  duracion: 3.0
+  tarjetas:
+    - titulo: "2+ CORTES EN ℝ"
+      tex: '\text{NO tiene inversa}'
+    - titulo: "1 CORTE (x ≥ 0)"
+      tex: 'f^{-1}(x) = \sqrt{x}'
+
+reto:
+  texto: "¿Pasa h(x) = x³ la recta horizontal en todo ℝ?"
+  voz: "Reto nocturno: ¿equis al cubo pasa la recta horizontal en todos los reales? Te leo abajo."
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO"
+    titulo: |-
+      ¿CUÁNTO VALE √9
+      EXACTAMENTE?
+    pregunta: |-
+      Si (−3)² = 9 y 3² = 9,
+      ¿qué entrega f⁻¹(9) = √9?
+    opcion_a: "Solo +3 (rama x ≥ 0)"
+    opcion_b: "±3 (ambos signos)"

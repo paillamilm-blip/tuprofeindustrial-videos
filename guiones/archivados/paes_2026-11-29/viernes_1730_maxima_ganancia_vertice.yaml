@@ -1,0 +1,96 @@
+titulo: |-
+  PAES M1:
+  Máxima ganancia sin derivar
+materia: matematica
+nivel: PAES M1
+camara: suave
+molde: nadie_te_enseno
+tema: consola_pasos
+
+gancho:
+  texto: "¿Hallar la ganancia máxima sin cálculo?"
+  voz: "¿Cómo hallar la máxima ganancia de una función sin usar derivadas en la PAES?"
+  tex: 'G(x) = -2x^2 + 40x - 50'
+  emoji: 📈
+  visual:
+    tipo: grafico_funcion
+    funcion: "-2*x**2 + 40*x - 50"
+    variable: "x"
+    rango: [0.0, 20.0]
+    marcar: [10.0]
+    eje_x: "Precio x"
+    eje_y: "Ganancia G(x)"
+
+enunciado:
+  texto: "La función G(x) = -2x² + 40x - 50 modela la ganancia en miles. ¿Qué precio x da la máxima ganancia?"
+  voz: "La función modela la ganancia en miles de pesos. ¿Qué precio equis maximiza el beneficio?"
+  destacar:
+    - "G(x) = -2x² + 40x - 50"
+    - "máxima ganancia"
+
+datos:
+  - tex: 'a = -2, \quad b = 40'
+    voz: "Como a es negativo, la parábola tiene un máximo en su vértice."
+
+pasos:
+  - nota: "Fórmula del eje de simetría"
+    tex: 'x_v = -\frac{b}{2a}'
+    voz: "El precio óptimo siempre ocurre en el vértice menos b partido en dos a."
+    destacar:
+      - '-\frac{b}{2a}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "-2*x**2 + 40*x - 50"
+      variable: "x"
+      rango: [0.0, 20.0]
+      marcar: [10.0]
+      eje_x: "Precio x"
+      eje_y: "Ganancia G(x)"
+
+  - nota: "Reemplazamos los coeficientes"
+    tex: 'x_v = -\frac{40}{2(-2)} = \frac{-40}{-4} = 10'
+    voz: "Menos cuarenta dividido en menos cuatro nos da diez exacto."
+    destacar:
+      - '10'
+    visual:
+      tipo: grafico_funcion
+      funcion: "-2*x**2 + 40*x - 50"
+      variable: "x"
+      rango: [0.0, 20.0]
+      marcar: [10.0]
+      eje_x: "Precio x"
+      eje_y: "Ganancia G(x)"
+
+  - nota: "Calculamos la ganancia máxima"
+    tex: 'G(10) = -2(10)^2 + 40(10) - 50 = 150'
+    voz: "Evaluamos diez en la función y obtenemos ciento cincuenta mil pesos de ganancia máxima."
+    destacar:
+      - '150'
+    visual:
+      tipo: grafico_funcion
+      funcion: "-2*x**2 + 40*x - 50"
+      variable: "x"
+      rango: [0.0, 20.0]
+      marcar: [10.0]
+      eje_x: "Precio x"
+      eje_y: "Ganancia G(x)"
+
+resultado:
+  tex: 'x = 10 \implies G_{\max} = 150'
+  voz: "Con precio diez aseguras la ganancia máxima de ciento cincuenta."
+
+reto:
+  texto: "¿Y si la función fuera G(x) = -x² + 20x - 10?"
+  voz: "¿Y si fuera menos equis cuadrado más veinte equis menos diez? ¿Qué precio da el máximo?"
+
+historias:
+  encuesta:
+    badge: "OPTIMIZACIÓN PAES 2027"
+    titulo: |-
+      ¿QUÉ PRECIO DA LA
+      MÁXIMA GANANCIA?
+    pregunta: |-
+      G(x) = -2x² + 40x - 50
+      ¿En qué x está el vértice?
+    opcion_a: "x = 20 («Dividió por a»)"
+    opcion_b: "x = 10 («Correcto -b/2a»)"

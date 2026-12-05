@@ -1,0 +1,89 @@
+titulo: |-
+  DATO:
+  ¿Por qué 1/0 no es infinito?
+materia: matematica
+nivel: "Dato Nocturno"
+red: tiktok
+tema: pizarra_cuadriculada_ambar
+rotulo: "¿SABÍAS QUÉ?"
+molde: dato_nocturno
+camara: quieta
+
+gancho:
+  texto: "1/0 = ∞ ... ¿seguro?"
+  voz: "Uno entre cero no da infinito: no existe."
+  tex: '\frac{1}{0} \stackrel{?}{=} \infty'
+  # El dibujo entra con la pregunta: la demostración se ve mientras la voz la dice, no después.
+  visual:
+    tipo: grafico_funcion
+    funcion: "1/x"
+    eje_x: "x"
+    eje_y: "y"
+    rango: [-4.0, 4.0]
+    marcar: [-1.0, 1.0]
+    tamano: grande
+
+enunciado:
+  texto: "Dividir es multiplicar al revés: 6 entre 2 es 3 porque 2 · 3 da 6."
+  voz: "Dividir es multiplicar al revés: seis entre dos es tres."
+
+pasos:
+  - nota: "La pregunta imposible"
+    tex: '\frac{1}{0} = c'
+    voz: "Si uno entre cero fuera un número, cero por ese número tendría que dar uno."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1/x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-4.0, 4.0]
+      marcar: [-1.0, 1.0]
+
+  - nota: "Y cero entre cero"
+    tex: '0 \cdot c = 0'
+    voz: "Y cero entre cero es peor: cualquier número cumple."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1/x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-4.0, 4.0]
+      marcar: [-1.0, 1.0]
+
+resultado:
+  tex: '\frac{a}{0} \ \text{no está definido}'
+  texto: "No existe el número que deshaga la cuenta."
+  voz: "No está definida: ningún número la deshace."
+
+reto:
+  texto: "¿Y (−1)/0? ¿Se va a −∞ o tampoco existe?"
+  voz: "¿Menos uno entre cero existe o no?"
+  # TikTok tapa la respuesta y la descubre tras la cuenta atrás de 5 s (el motor lo exige).
+  respuesta:
+    texto: "Tampoco existe"
+    voz: "Tampoco existe: cero por cualquier número da cero."
+
+cierre:
+  texto: "Guárdalo y mándaselo a tu compañero"
+  voz: "Guárdalo y mándaselo a tu compañero."
+
+portada:
+  estilo: ambar
+  badge: "¿SABÍAS QUÉ?"
+  titular: |-
+    1/0 NO ES
+    INFINITO
+  pregunta: "¿ENTONCES QUÉ ES?"
+  alerta: "¿SABÍAS QUE...?"
+  detalle: "y = 1/x · Asíntota en x = 0"
+  pie: "Dato Nocturno · Cálculo"
+
+metadatos:
+  titulo: '¿Por qué 1/0 no es infinito? Dato de Cálculo'
+  descripcion: 'Uno entre cero no es infinito: no está definido, porque ningún número multiplicado por cero da uno. La curva y = 1/x se parte en x = 0 y no hay valor que leer.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#calculo'
+    - '#funciones'
+    - '#ingenieria'
+    - '#matematicas'

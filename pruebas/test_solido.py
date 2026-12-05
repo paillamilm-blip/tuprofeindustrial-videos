@@ -49,6 +49,49 @@ class MatematicaSolidoTest(unittest.TestCase):
         self.assertAlmostEqual(figura.volumen, 64, places=6)
         self.assertAlmostEqual(figura.area, 96, places=6)
 
+    def test_marcas_nuevas_nota(self):
+        cono = analizar_solido("cono", radio="3 cm", altura="4 cm")
+        rot, val, suf = cono.nota("altura")
+        self.assertEqual((rot, val, suf), ("h", 4.0, ""))
+        rot, val, suf = cono.nota("radio")
+        self.assertEqual((rot, val, suf), ("r", 3.0, ""))
+        rot, val, suf = cono.nota("generatriz")
+        self.assertEqual((rot, val, suf), ("g", 5.0, ""))
+        rot, val, suf = cono.nota("area_base")
+        self.assertEqual(rot, "A base")
+        self.assertAlmostEqual(val, math.pi * 9, places=2)
+
+    def test_el_area_basal_de_cada_solido(self):
+        casos = (
+            ("cilindro", {"radio": "1,2 m", "altura": "2,5 m"}, math.pi * 1.2**2),
+            ("cono", {"radio": "3 cm", "altura": "4 cm"}, math.pi * 9),
+            ("cubo", {"lado": "4 cm"}, 16.0),
+            ("esfera", {"radio": "3 cm"}, math.pi * 9),
+        )
+        for figura, medidas, esperada in casos:
+            with self.subTest(figura=figura):
+                self.assertAlmostEqual(analizar_solido(figura, **medidas).area_base, esperada, places=6)
+
+    def test_de_piso_se_anota_el_area_basal_no_la_total(self):
+        estanque = analizar_solido("cilindro", radio="1,2 m", altura="2,5 m")
+        rotulo, valor, sufijo = estanque.nota("area", "piso")
+        self.assertEqual(rotulo, "A base")
+        self.assertAlmostEqual(valor, math.pi * 1.2**2, places=6)
+        self.assertEqual(sufijo, "²")
+        # mirando el cuerpo entero el área sigue siendo la de toda la superficie
+        rotulo, valor, _ = estanque.nota("area", "axonometrica")
+        self.assertEqual(rotulo, "A")
+        self.assertAlmostEqual(valor, 2 * math.pi * 1.2 * (1.2 + 2.5), places=6)
+        rotulo, valor, sufijo = estanque.nota("volumen", "piso")
+        self.assertEqual((rotulo, sufijo), ("V", "³"))
+        self.assertAlmostEqual(valor, math.pi * 1.2**2 * 2.5, places=6)
+
+    def test_la_lata_y_el_cubo_partido_siguen_con_su_area_total(self):
+        lata = analizar_solido("cilindro", radio="3 cm", altura="5 cm")
+        self.assertAlmostEqual(lata.nota("area", "axonometrica")[1], 2 * math.pi * 3 * 8, places=2)
+        cubo = analizar_solido("cubo", lado="4 cm")
+        self.assertAlmostEqual(cubo.nota("area", "frente")[1], 96, places=6)
+
     def test_el_cilindro_convierte_todas_las_medidas_a_la_primera_unidad(self):
         casos = (
             ("1 m", "100 cm", "m", 1.0, 1.0, math.pi, 4 * math.pi),
@@ -126,7 +169,7 @@ class GuionSolidoTest(unittest.TestCase):
         self.assertIn("figura: cono", texto)
         self.assertIn("radio: '3 cm'", texto)
 
-    def test_la_ia_puede_pedir_el_solido(self):
+    def test_la_ia_puede_pedir_el_solido_y_sale_con_volumen(self):
         paso = PasoIA(
             nota="Calculo el volumen",
             tex=r"V = \pi r^2 h",
@@ -138,8 +181,15 @@ class GuionSolidoTest(unittest.TestCase):
             anotar=["volumen", "area"],
         )
         visual = Visual(**_visual(paso))
-        self.assertEqual(visual.tipo, "solido")
+        # El generador promociona el sólido plano al cuerpo 3D: relieve y caras, no alambre.
+        self.assertEqual(visual.tipo, "solido_3d")
         self.assertEqual(visual.anotar, ["volumen", "area"])
+
+    def test_marcas_geometricas_validan(self):
+        visual = Visual(tipo="solido_3d", figura="cono", radio="3 cm", altura="4 cm", anotar=["altura", "radio"])
+        self.assertEqual(visual.anotar, ["altura", "radio"])
+        visual_g = Visual(tipo="solido_3d", figura="cono", radio="3 cm", altura="4 cm", anotar=["generatriz"])
+        self.assertEqual(visual_g.anotar, ["generatriz"])
 
 
 @unittest.skipUnless(MANIM, "manim no está instalado")
@@ -174,6 +224,13 @@ class DibujoSolidoTest(unittest.TestCase):
         textos = self._textos(self._dibujar("cubo"))
         self.assertIn("64", textos)
         self.assertIn("96", textos)
+
+    def test_cono_3d_destaca_altura_y_radio(self):
+        from tpi_videos.dibujos_3d import dibujar_solido_3d
+        visual = Visual(tipo="solido_3d", figura="cono", radio="3 cm", altura="4 cm", anotar=["altura"])
+        dib = dibujar_solido_3d(visual, ColoresTema(), ANCHO_HOJA, ALTO_DIBUJO)
+        self.assertIsNotNone(dib)
+        self.assertTrue(len(dib.mobs) > 0)
 
 
 if __name__ == "__main__":

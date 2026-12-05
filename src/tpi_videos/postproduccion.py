@@ -4,7 +4,6 @@ para TikTok / Reels / Shorts (H.264 + AAC, yuv420p, faststart, −14 LUFS)."""
 from __future__ import annotations
 
 import functools
-import os
 import re
 import shutil
 import subprocess
@@ -41,13 +40,14 @@ def _codificacion(ffmpeg: str, calidad: Calidad, con_cama: bool = False) -> list
     ]  # fmt: skip
 
 
-def _argumentos_cama(cama: Path, volumen: float) -> list[str]:
+def _argumentos_cama(cama: Path, volumen: float, outro: float = 0.0) -> list[str]:
     """Entrada en bucle + mezcla: la cama suena bajo la voz durante todo el video, sin aire muerto."""
     # La voz «empuja» la música hacia abajo mientras habla (sidechain) y la deja volver en las pausas:
     # se escucha la música sin que tape ni una palabra.
     formato = "aformat=sample_rates=48000:channel_layouts=stereo"
     cadena = (
-        f"[0:a]{formato},asplit=2[voz][llave];"
+        # outro: la voz se alarga con silencio para que la música cierre sola (ventana de consolidación)
+        f"[0:a]{formato}{f',apad=pad_dur={outro}' if outro else ''},asplit=2[voz][llave];"
         f"[1:a]{formato},volume={volumen}[cama0];"
         # suave: cuando hablas baja unos pocos dB (antes bajaba tanto que desaparecía)
         "[cama0][llave]sidechaincompress=threshold=0.06:ratio=2:attack=60:release=450:makeup=1[cama];"
@@ -68,15 +68,64 @@ def _ejecutar(comando: list[str], cwd: Path, que: str) -> None:
         raise ErrorMotor(f"FFmpeg falló al {que}:\n{detalle}", ayuda="Revisa ./tpi doctor")
 
 
-def _carpeta_fuentes_relativa(desde: Path) -> str:
-    """Ruta relativa y sin caracteres especiales a las fuentes (para el filtro de FFmpeg)."""
-    relativa = Path(os.path.relpath(entorno.FUENTES_DIR, desde)).as_posix()
-    if _RUTA_SEGURA.match(relativa):
-        return relativa
+def _carpeta_fuentes(desde: Path) -> str:
+    """Carpeta de fuentes para el filtro ``ass`` de FFmpeg, usable desde ``desde``.
+
+    Preferimos la ruta absoluta del repo: una relativa con ``../`` que se sale del repo (o que cruza
+    un symlink como /tmp → /private/tmp) no la resuelve libass y sustituye la fuente por la del
+    sistema en silencio. Si la absoluta trae caracteres que rompen el filtro, copiamos las fuentes
+    junto al video y usamos esa copia local.
+    """
+    absoluta = entorno.FUENTES_DIR.as_posix()
+    if _RUTA_SEGURA.match(absoluta):
+        return absoluta
     copia = desde / ".fuentes"
     if not copia.exists():
         shutil.copytree(entorno.FUENTES_DIR, copia)
     return ".fuentes"
+
+
+_ASS_SONDA = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: CapCut,Montserrat Black,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,0,0,0,0,100,100,1,0,1,6.0,2.0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.00,CapCut,,0,0,0,,PRUEBA
+"""
+
+
+def fuente_subtitulos_ok() -> tuple[bool, str]:
+    """Sonda: quema un fotograma desde fuera del repo y confirma que libass usa la fuente incluida
+    (y no la del sistema). Detecta la sustitución silenciosa antes de renderizar minutos."""
+    import tempfile
+
+    ffmpeg = entorno.ffmpeg_con_libass()
+    if ffmpeg is None:
+        return False, "FFmpeg con libass no disponible"
+    with tempfile.TemporaryDirectory() as tmp:
+        carpeta = Path(tmp)
+        (carpeta / "sonda.ass").write_text(_ASS_SONDA, encoding="utf-8")
+        fuentes = _carpeta_fuentes(carpeta)
+        proceso = subprocess.run(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "debug",
+                "-f", "lavfi", "-i", "color=c=black:s=200x200:d=1",
+                "-vf", f"ass=sonda.ass:fontsdir={fuentes}",
+                "-frames:v", "1", "-y", str(carpeta / "sonda.png"),
+            ],
+            cwd=carpeta, capture_output=True, text=True,
+        )
+        seleccion = [l for l in proceso.stderr.splitlines() if "fontselect" in l]
+        if any("Montserrat" in l for l in seleccion):
+            return True, "Montserrat Black (libass la carga)"
+        sustituta = seleccion[0].split("->")[-1].strip() if seleccion else "sin respuesta"
+        return False, f"libass sustituyó la fuente por: {sustituta}"
 
 
 def _cadena_resplandor(ancho: int, alto: int) -> str:
@@ -98,7 +147,7 @@ def _cadena_resplandor(ancho: int, alto: int) -> str:
 
 def quemar_subtitulos(
     video: Path, ass: Path, salida: Path, calidad: Calidad, resplandor: bool = False,
-    cama: Path | None = None, volumen_cama: float = 0.18,
+    cama: Path | None = None, volumen_cama: float = 0.18, outro: float = 0.0,
 ) -> Path:
     ffmpeg = entorno.ffmpeg_con_libass()
     if ffmpeg is None:
@@ -107,13 +156,15 @@ def quemar_subtitulos(
             ayuda="En Mac instala la versión completa: brew install ffmpeg-full   (luego: ./tpi doctor)",
         )
     carpeta = ass.parent
-    fuentes = _carpeta_fuentes_relativa(carpeta)
+    fuentes = _carpeta_fuentes(carpeta)
     filtro = f"ass={ass.name}:fontsdir={fuentes}"
     if resplandor:
         ancho, alto = resolucion(video)
         # el resplandor va antes: los subtítulos se dibujan encima y quedan nítidos
         filtro = f"{_cadena_resplandor(ancho, alto)},{filtro}"
-    extra = _argumentos_cama(cama, volumen_cama) if cama else []
+    if outro and cama:  # el último cuadro se queda quieto mientras suena el outro musical
+        filtro = f"tpad=stop_mode=clone:stop_duration={outro},{filtro}"
+    extra = _argumentos_cama(cama, volumen_cama, outro) if cama else []
     _ejecutar(
         [
             ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
@@ -131,7 +182,7 @@ def quemar_subtitulos(
 
 def recodificar(
     video: Path, salida: Path, calidad: Calidad, resplandor: bool = False,
-    cama: Path | None = None, volumen_cama: float = 0.18,
+    cama: Path | None = None, volumen_cama: float = 0.18, outro: float = 0.0,
 ) -> Path:
     """Sin subtítulos: solo normaliza volumen y deja el formato listo para redes."""
     ffmpeg = entorno.ffmpeg_cualquiera()
@@ -140,10 +191,13 @@ def recodificar(
         return salida
     argumentos = ["-hide_banner", "-loglevel", "error", "-y", "-i", str(video.resolve())]
     if cama:  # la entrada de la cama va antes de cualquier filtro de salida (-vf)
-        argumentos += _argumentos_cama(cama, volumen_cama)
+        argumentos += _argumentos_cama(cama, volumen_cama, outro)
+    filtros = [f"tpad=stop_mode=clone:stop_duration={outro}"] if (outro and cama) else []
     if resplandor:
         ancho, alto = resolucion(video)
-        argumentos += ["-vf", _cadena_resplandor(ancho, alto)]
+        filtros.append(_cadena_resplandor(ancho, alto))
+    if filtros:
+        argumentos += ["-vf", ",".join(filtros)]
     _ejecutar(
         [ffmpeg, *argumentos, *_codificacion(ffmpeg, calidad, con_cama=cama is not None), str(salida.resolve())],
         cwd=salida.parent,
@@ -188,9 +242,153 @@ def extraer_cuadro(video: Path, segundos: float, destino: Path, ancho: int | Non
     return destino
 
 
+def crear_hoja_contactos(
+    video: Path,
+    destino: Path,
+    duracion_s: float | None = None,
+    cuadros: int = 9,
+    ancho_celda: int = 360,
+) -> Path | None:
+    """Genera una hoja de contactos 3×3 (Prueba del Mudo) a partir del MP4 final."""
+    import tempfile
+    from PIL import Image
+
+    if not video.exists() or cuadros <= 0:
+        return None
+    total = float(duracion_s) if duracion_s is not None else duracion(video)
+    if total <= 0.1:
+        return None
+    inicio = min(0.6, total * 0.05)
+    fin = max(inicio + 0.1, total - 0.6)
+    if cuadros == 1:
+        tiempos = [total / 2.0]
+    else:
+        paso = (fin - inicio) / (cuadros - 1)
+        tiempos = [inicio + i * paso for i in range(cuadros)]
+
+    cols = 3
+    rows = (cuadros + cols - 1) // cols
+    imagenes: list[Image.Image] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        for idx, seg in enumerate(tiempos):
+            p_cuadro = tmp_dir / f"c_{idx:02d}.jpg"
+            extraer_cuadro(video, seg, p_cuadro, ancho=ancho_celda)
+            with Image.open(p_cuadro) as im:
+                imagenes.append(im.convert("RGB"))
+    if not imagenes:
+        return None
+    w, h = imagenes[0].size
+    mosaico = Image.new("RGB", (w * cols, h * rows), (15, 23, 42))
+    for idx, im in enumerate(imagenes[: cols * rows]):
+        mosaico.paste(im, ((idx % cols) * w, (idx // cols) * h))
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    mosaico.save(destino, quality=88)
+    return destino
+
+
 def resolucion(video: Path) -> tuple[int, int]:
     import av
 
     with av.open(str(video)) as contenedor:
         flujo = contenedor.streams.video[0]
         return int(flujo.width), int(flujo.height)
+
+
+def hornear_portada(video: Path, portada: Path, calidad: Calidad, segundos: float = 0.25) -> Path:
+    """Deja la portada como cuadro 0 del video (Lección 25).
+
+    Las plataformas toman el primer cuadro al compartir: si el video arranca en negro, la
+    miniatura sale descuidada. Se antepone un tramo corto de la portada y se pega con el video ya
+    terminado con ``-c copy`` (sin recodificar ni desincronizar). Si algo falla, el video queda igual.
+    """
+    ffmpeg = entorno.ffmpeg_cualquiera()
+    if ffmpeg is None or not video.exists() or not portada.exists():
+        return video
+    ancho, alto = resolucion(video)
+    carpeta = video.parent
+    trozo = carpeta / ".portada_cuadro0.mp4"
+    lista = carpeta / ".portada_lista.txt"
+    unido = carpeta / ".portada_unido.mp4"
+    try:
+        _ejecutar(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-loop", "1", "-framerate", str(calidad.fps), "-t", str(segundos), "-i", str(portada.resolve()),
+                "-f", "lavfi", "-t", str(segundos), "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
+                "-vf", f"scale={ancho}:{alto}:force_original_aspect_ratio=increase,crop={ancho}:{alto},setsar=1",
+                "-r", str(calidad.fps),
+                *_codificacion(ffmpeg, calidad, con_cama=True),  # sin loudnorm: sobre silencio da NaN
+                str(trozo.resolve()),
+            ],
+            cwd=carpeta,
+            que="preparar el cuadro de portada",
+        )
+        lista.write_text(f"file '{trozo.resolve()}'\nfile '{video.resolve()}'\n", encoding="utf-8")
+        _ejecutar(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "concat", "-safe", "0", "-i", str(lista.resolve()),
+                "-c", "copy", "-movflags", "+faststart", str(unido.resolve()),
+            ],
+            cwd=carpeta,
+            que="hornear la portada en el cuadro 0",
+        )
+        if unido.exists() and duracion(unido) > duracion(video) + 0.01:
+            unido.replace(video)
+    except ErrorMotor:
+        return video  # sin cuadro horneado, pero el video queda intacto
+    finally:
+        for sobra in (trozo, lista, unido):
+            sobra.unlink(missing_ok=True)
+    return video
+
+
+def _duracion_stream(video: Path, tipo: str) -> float:
+    ffmpeg = entorno.ffmpeg_cualquiera()
+    if ffmpeg is None:
+        return 0.0
+    ffprobe = str(Path(ffmpeg).with_name("ffprobe"))
+    salida = subprocess.run(
+        [ffprobe, "-v", "error", "-select_streams", f"{tipo}:0", "-show_entries", "stream=duration",
+         "-of", "csv=p=0", str(video)], capture_output=True, text=True,
+    ).stdout.strip()  # fmt: skip
+    try:
+        return float(salida.split(",")[0])
+    except ValueError:
+        return 0.0
+
+
+def emparejar_audio(video: Path) -> Path:
+    """Rellena el audio con silencio hasta el largo del video (Lección 24: deriva < 0,5 s).
+
+    El último cuadro suele quedarse quieto unos décimos mientras la voz ya terminó; sin esto, los
+    streams quedan desfasados en el reporte y algunas plataformas recortan el cierre.
+    """
+    if not video.exists():
+        return video
+    largo_video = _duracion_stream(video, "v")
+    largo_audio = _duracion_stream(video, "a")
+    if largo_video <= 0 or largo_audio <= 0 or largo_video - largo_audio <= 0.05:
+        return video
+    ffmpeg = entorno.ffmpeg_cualquiera()
+    if ffmpeg is None:
+        return video
+    arreglado = video.with_name(".audio_emparejado.mp4")
+    try:
+        _ejecutar(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-i", str(video.resolve()),
+                "-c:v", "copy", "-af", "apad", "-t", f"{largo_video:.3f}",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                str(arreglado.resolve()),
+            ],
+            cwd=video.parent,
+            que="emparejar el audio con el video",
+        )
+        if arreglado.exists():
+            arreglado.replace(video)
+    except ErrorMotor:
+        arreglado.unlink(missing_ok=True)
+    return video

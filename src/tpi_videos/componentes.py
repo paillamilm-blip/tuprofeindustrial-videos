@@ -182,6 +182,11 @@ def restablecer_estilo(token: Token[_Estilo]) -> None:
     _ESTILO.reset(token)
 
 
+# Capas por rol: cajas y tarjetas al fondo, texto y fórmulas siempre encima. Manim reordena por
+# z_index en cada cuadro, así el desempate no depende del orden en que se agregaron a la escena.
+CAPA_CAJA = 0
+CAPA_TEXTO = 10
+
 TAM_GANCHO = 60
 TAM_TITULO = 28
 TAM_CUERPO = 37
@@ -190,7 +195,8 @@ TAM_ECUACION = 84
 TAM_DATO = 60
 TAM_RESULTADO = 96
 ALTO_MAX_ECUACION = 2.1  # una raíz con fracción no debe tapar toda la pizarra
-ESCALA_HISTORIAL = 0.72  # tamaño de los pasos anteriores
+ESCALA_HISTORIAL = 0.68  # tamaño de los pasos anteriores (chico: el paso nuevo manda)
+OPACIDAD_HISTORIAL = 0.42  # con 0,22 el recuerdo del paso anterior era ruido en el celular
 
 
 # ------------------------------------------------------------------------------------------
@@ -364,7 +370,41 @@ def texto(
     familia, grosor, escala = _letra(peso)
     if mayus:
         contenido = contenido.upper()
-    return Text(contenido, font=familia, weight=grosor, font_size=tam * escala, color=color)
+    m = Text(contenido, font=familia, weight=grosor, font_size=tam * escala, color=color)
+    if not m.submobjects and contenido.strip():
+        m = _rehacer_rotulo(m, contenido, familia, grosor, tam * escala, color)
+    return m.set_z_index(CAPA_TEXTO)
+
+
+def _rehacer_rotulo(
+    m: Text, contenido: str, familia: str, grosor: str, tam: float, color: str
+) -> Text:
+    """Un rótulo sin letras es un caché vacío de Manim: se descarta ese archivo y se vuelve a pedir.
+
+    Si después de eso sigue vacío, la letra no se puede dibujar y hay que avisar: un video con un
+    rótulo invisible pasa el render igual de verde y nadie se entera hasta que lo mira.
+    """
+    from .entorno import svg_de_letra
+    from .errores import ErrorMotor
+
+    archivo = svg_de_letra(m, color)
+    if archivo is not None:
+        archivo.unlink(missing_ok=True)
+    rehecho = Text(contenido, font=familia, weight=grosor, font_size=tam, color=color)
+    if not rehecho.submobjects:
+        raise ErrorMotor(
+            f"El rótulo «{contenido}» salió sin letras ({familia} {grosor}, tamaño {tam:g}).",
+            ayuda="Revisa ./tpi doctor: las letras incluidas (Montserrat, Bangers…) no se registraron.",
+        )
+    return rehecho
+
+
+def _lineas_invisibles(p: Paragraph, lineas: list[str]) -> bool:
+    return any(
+        not linea.submobjects
+        for linea, escrito in zip(p, lineas, strict=False)
+        if escrito.strip()
+    )
 
 
 def _resaltados_sin_solapamiento(frases: tuple[str, ...]) -> list[str]:
@@ -417,21 +457,36 @@ def parrafo(
         for f in (_resaltados_sin_solapamiento(destacar) if color_destacado else ())
         if any(f in linea for linea in lineas)
     }
-    p = Paragraph(
-        *lineas,
-        font=familia,
-        weight=grosor,
-        font_size=tam,
-        color=color,
-        alignment=alineacion,
-        t2c=t2c,
-        line_spacing=interlineado,
-        disable_ligatures=True,  # así cada letra es un objeto y se puede ubicar cada frase
-    )
+    def construir() -> Paragraph:
+        return Paragraph(
+            *lineas,
+            font=familia,
+            weight=grosor,
+            font_size=tam,
+            color=color,
+            alignment=alineacion,
+            t2c=t2c,
+            line_spacing=interlineado,
+            disable_ligatures=True,  # así cada letra es un objeto y se puede ubicar cada frase
+        )
+
+    p = construir()
+    if _lineas_invisibles(p, lineas):
+        from .entorno import descartar_letras_vacias
+        from .errores import ErrorMotor
+
+        descartar_letras_vacias()
+        p = construir()
+        if _lineas_invisibles(p, lineas):
+            raise ErrorMotor(
+                f"El párrafo «{contenido[:40]}» salió con una línea sin letras.",
+                ayuda="Revisa ./tpi doctor: las letras incluidas no se registraron.",
+            )
     if p.width > ancho_max:
         p.scale_to_fit_width(ancho_max)
     p.lineas_texto = lineas
     p.mayus = mayus
+    p.set_z_index(CAPA_TEXTO)
     return p
 
 
@@ -592,16 +647,37 @@ def ecuacion(
         ) from e
     if eq.width > ancho_max:
         eq.scale_to_fit_width(ancho_max)
+    eq.set_z_index(CAPA_TEXTO)
     return eq
 
 
 _ESPACIOS_TEX = re.compile(r"\\[,;:!]|\\quad|\\qquad|\\ |\s+")
-_TRIVIALES = {"=", "+", "-", "(", ")", r"\cdot", r"\times"}
+_TRIVIALES = {
+    "=",
+    "+",
+    "-",
+    "(",
+    ")",
+    "[",
+    "]",
+    "{",
+    "}",
+    ",",
+    ";",
+    ".",
+    r"\cdot",
+    r"\times",
+    r"\approx",
+    r"\leq",
+    r"\geq",
+    r"\neq",
+    "0",
+}
 
 
 def coincidencias(origen: MathTex, destino: MathTex) -> dict[str, str] | None:
     """``key_map`` para ``TransformMatchingTex`` si las fórmulas comparten algún término real
-    (no basta con el "="). Ignora espacios de LaTeX como ``\\,``. None = no conviene transformar."""
+    (no basta con el "=" o signos de operación). Ignora espacios de LaTeX como ``\\,``. None = no conviene transformar."""
 
     def normal(t: str) -> str:
         return _ESPACIOS_TEX.sub("", t)
@@ -645,10 +721,16 @@ def terminos_nuevos(origen: Mobject | None, destino: MathTex) -> list[Mobject]:
     ]
 
 
+# La capa más ancha del resplandor sobresale esto por lado del término; el recuadro (buff 0.09)
+# queda dentro de ese mismo aire. El emoji se pega fuera del resplandor, no montado sobre él.
+HOLGURA_HALO = 0.26
+BUFF_EMOJI = 0.2 + HOLGURA_HALO
+
+
 def halo_de(parte: Mobject, color: str) -> VGroup:
     """Un resplandor suave detrás de un término: tres capas redondeadas que se apagan hacia afuera."""
     capas = VGroup()
-    for holgura, opacidad in ((0.26, 0.07), (0.16, 0.13), (0.08, 0.24)):
+    for holgura, opacidad in ((HOLGURA_HALO, 0.07), (0.16, 0.13), (0.08, 0.24)):
         capa = RoundedRectangle(
             corner_radius=0.12 + holgura / 2,
             width=parte.width + 2 * holgura,
@@ -657,6 +739,17 @@ def halo_de(parte: Mobject, color: str) -> VGroup:
         capa.set_fill(color, opacidad).set_stroke(width=0).move_to(parte.get_center())
         capas.add(capa)
     return capas.set_z_index(0)
+
+
+def ancho_para_fila(ancho_util: float, ancho_emoji: float = 0.0) -> float:
+    """Ancho máximo de la fila (nota + fórmula) para que, con el resplandor y el recuadro
+    (``HOLGURA_HALO`` por lado) y el emoji pegado a la derecha, nada se salga de ``ancho_util``.
+
+    Sin esto la fórmula se ajustaba al ancho útil completo y el halo asomaba por los bordes;
+    con emoji, su separador (0.2) era menor que el halo y el emoji se montaba sobre el resplandor.
+    """
+    hueco = ancho_emoji + BUFF_EMOJI if ancho_emoji else 0.0
+    return ancho_util - hueco - 2 * HOLGURA_HALO
 
 
 def tacha_de(parte: Mobject, color: str) -> Line:
@@ -718,25 +811,75 @@ def engranaje(radio: float, color: str, color_agujero: str, dientes: int = 10) -
 def chip(contenido: str, color: str, tam: float = 19) -> VGroup:
     etiqueta = texto(contenido, tam, ULTRABOLD, color)
     caja = RoundedRectangle(corner_radius=0.18, width=etiqueta.width + 0.42, height=etiqueta.height + 0.26)
-    caja.set_fill(color, 0.14).set_stroke(color, 2, 0.9)
+    caja.set_fill(color, 0.14).set_stroke(color, 2, 0.9).set_z_index(CAPA_CAJA)
     etiqueta.move_to(caja)
+    etiqueta.set_z_index(CAPA_TEXTO)
     return VGroup(caja, etiqueta)
 
 
-def tarjeta(contenido: Mobject, ancho: float, relleno: str, borde: str, margen: float = 0.4) -> VGroup:
+def tarjeta(
+    contenido: Mobject,
+    ancho: float,
+    relleno: str,
+    borde: str,
+    margen: float = 0.4,
+    alto_fijo: float | None = None,
+) -> VGroup:
     """Panel redondeado con el contenido alineado a la izquierda y su sombra detrás (``tarjeta[0]``).
 
     La sombra se ve sobre papeles claros; en un panel oscuro queda transparente, pero el hijo existe
     igual para que todas las tarjetas tengan la misma forma y el contenido siga siendo el último.
     """
-    caja = RoundedRectangle(corner_radius=0.28, width=ancho, height=contenido.height + 2 * margen)
+    alto = alto_fijo if alto_fijo is not None else (contenido.height + 2 * margen)
+    caja = RoundedRectangle(corner_radius=0.28, width=ancho, height=alto)
     caja.set_fill(relleno, 0.94).set_stroke(borde, 2.5)
     sombra = RoundedRectangle(corner_radius=0.3, width=ancho, height=caja.height)
     sombra.set_fill("#000000", 0.16 if _luminancia(relleno) > 0.45 else 0.0).set_stroke(width=0)
     sombra.shift(DOWN * 0.1 + RIGHT * 0.05)
     contenido.move_to(caja)
     contenido.align_to(caja.get_left() + RIGHT * margen, LEFT)
+    sombra.set_z_index(CAPA_CAJA)
+    caja.set_z_index(CAPA_CAJA)
+    contenido.set_z_index(CAPA_TEXTO)
     return VGroup(VGroup(sombra, caja), contenido)
+
+
+def ajustar_a_zona(
+    mob: Mobject, *, alto: float, ancho: float, centro_y: float, centro_x: float = 0.0
+) -> Mobject:
+    """Agrupa y escala el contenido en el centro de la banda usable: solo achica, nunca agranda.
+
+    Es la zona segura del cuadro vertical: lo dibujado no puede salir de la banda que dejan libre
+    la cabecera (arriba) y el subtítulo quemado (abajo), aunque el dibujo interno venga de más.
+    """
+    factor = min(
+        1.0,
+        alto / mob.height if mob.height else 1.0,
+        ancho / mob.width if mob.width else 1.0,
+    )
+    if factor < 1.0:
+        mob.scale(factor)
+    mob.move_to([centro_x, centro_y, 0])
+    return mob
+
+
+def reparto_de_intro(
+    *, y_superior: float, y_inferior: float, con_ancla: bool, aire: float = 0.28
+) -> tuple[tuple[float, float], tuple[float, float] | None]:
+    """Parte la zona del enunciado en (centro, alto) del texto y, si hay ancla, del dibujo.
+
+    Sin ancla el texto usa toda la zona (el comportamiento de siempre). Con ancla, el dibujo se
+    apoya en el filo de abajo de la zona segura y el texto queda arriba, separado por ``aire``.
+    """
+    if not con_ancla:
+        alto = y_superior - y_inferior
+        return ((y_superior + y_inferior) / 2, alto), None
+    alto_ancla = min(3.0, (y_superior - y_inferior) * 0.42)
+    centro_ancla = y_inferior + alto_ancla / 2
+    piso_texto = centro_ancla + alto_ancla / 2 + aire
+    alto_texto = y_superior - piso_texto
+    centro_texto = (y_superior + piso_texto) / 2
+    return (centro_texto, alto_texto), (centro_ancla, alto_ancla)
 
 
 def visto(color: str, escala: float = 0.32) -> VMobject:
@@ -768,11 +911,26 @@ def activar_tab(tabs: VGroup, activo: int) -> None:
             numero.set_fill(opacity=0.4)
 
 
+def linea_de_historial(original: VGroup, *, ya_reducida: bool) -> VGroup:
+    """El recuerdo de una línea ya hablada, que acompaña al paso activo en la cascada.
+
+    ``ya_reducida`` evita achicar dos veces la misma fórmula: la cascada reconstruye el historial en
+    cada paso y una línea achicada otra vez quedaría del tamaño de una mota.
+    """
+    copia = VGroup(*[m.copy() for m in original])
+    if not ya_reducida:
+        copia.scale(ESCALA_HISTORIAL)
+    return copia.set_fill(opacity=OPACIDAD_HISTORIAL)
+
+
 def panel_persistente(
     total: int, cerrados: list[str], paleta: list[str], ancho: float, relleno: str, borde: str,
     *, completados: int | None = None, alto_max: float | None = None,
-) -> VGroup:
+) -> VGroup | None:
     """El segundo panel de XCris: contador de paso, barra de progreso y las últimas fórmulas cerradas.
+
+    Devuelve ``None`` mientras no haya ninguna fórmula cerrada: en el gancho el panel era una tarjeta
+    vacía prometiendo «paso 1 de 4», y regalaba 1,6 de cuadro antes de enseñar algo.
 
     Se reconstruye en cada paso con la lista acumulada (no se resetea): el contenido vive en ``panel[1]``
     (``[0]`` contador, ``[1]`` barra, ``[2]`` mini-fórmulas), porque ``tarjeta`` envuelve el contenido.
@@ -781,21 +939,25 @@ def panel_persistente(
     atrás: el panel nunca crece. Si creciera, la escena lo achicaría entero para meterlo en la banda y
     en cada paso se vería más chico, hasta no poder leerse.
     """
+    if not cerrados:
+        return None
     k = len(cerrados) if completados is None else completados
     color = paleta[min(k, max(0, total - 1)) % len(paleta)] if paleta else "#FFFFFF"
 
     def armar(formulas: list[str], alto_mini: float | None = None) -> VGroup:
-        contador = texto(f"paso {min(k + 1, total)} de {total}", 16, ULTRABOLD, color)
+        contador = texto(f"paso {min(k + 1, total)} de {total}", 20, ULTRABOLD, color)
         pista = Rectangle(width=ancho - 1.2, height=0.12).set_fill(borde, 0.5).set_stroke(width=0)
         lleno = Rectangle(width=max(0.02, pista.width * (k / total if total else 0.0)), height=0.12)
         lleno.set_fill(color, 0.95).set_stroke(width=0)
         lleno.align_to(pista, LEFT).align_to(pista, UP)
-        mini = VGroup(*[ecuacion(t, 22, "#FFFFFF", ancho_max=ancho - 1.2) for t in formulas])
-        mini.arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+        mini = VGroup(*[ecuacion(t, 26, "#FFFFFF", ancho_max=ancho - 1.2) for t in formulas])
+        mini.arrange(DOWN, buff=0.08, aligned_edge=LEFT)
         if alto_mini is not None and len(mini) and mini.height > alto_mini:
             mini.scale_to_fit_height(alto_mini)
-        contenido = VGroup(contador, VGroup(pista, lleno), mini).arrange(DOWN, buff=0.14, aligned_edge=LEFT)
-        return tarjeta(contenido, ancho, relleno, borde, margen=0.25 if alto_max is not None else 0.4)
+        # Con buff 0.14/0.12 el panel quedaba a 0,004 del tope de 1,6 y un 1 % de diferencia de TeX
+        # expulsaba la segunda mini-fórmula. Ahora sobran ~0,12 para la misma banda.
+        contenido = VGroup(contador, VGroup(pista, lleno), mini).arrange(DOWN, buff=0.10, aligned_edge=LEFT)
+        return tarjeta(contenido, ancho, relleno, borde, margen=0.15 if alto_max is not None else 0.4)
 
     ultimas = cerrados[-3:]
     panel = armar(ultimas)
@@ -804,7 +966,7 @@ def panel_persistente(
         panel = armar(ultimas)
     if alto_max is not None and panel.height > alto_max and ultimas:
         # Ni la recién cerrada entra a su tamaño (una fracción alta): se achica solo ella, no el panel.
-        libre = alto_max - armar([]).height - 0.14
+        libre = alto_max - armar([]).height - 0.10
         panel = armar(ultimas, alto_mini=libre) if libre > 0.12 else armar([])
     return panel
 

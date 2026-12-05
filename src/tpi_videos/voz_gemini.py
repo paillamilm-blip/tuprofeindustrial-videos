@@ -15,6 +15,12 @@ from typing import Any
 from .errores import ErrorMotor
 
 MODELO_TTS = "gemini-3.8-flash-tts"
+MODELOS_TTS = (
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts",
+    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-flash-preview-tts",
+)
 SEGUNDOS_DE_ESPERA = 45  # por frase: más que esto es que Gemini no está respondiendo
 # Límite de RELOJ por frase. El timeout del SDK es por lectura: una respuesta que gotea un byte cada
 # pocos segundos (o una conexión medio cerrada) no lo dispara nunca y el video queda colgado. Con 2
@@ -83,24 +89,39 @@ def _audio_de(respuesta: Any) -> bytes:
             ayuda="Repite el comando; si sigue pasando, usa por ahora --voz edge.",
             transitorio=True,
         )
-    return base64.b64decode(datos) if isinstance(datos, str) else bytes(datos)
+    audio = base64.b64decode(datos) if isinstance(datos, str) else bytes(datos)
+    if not audio.startswith(b"RIFF"):
+        # 2.5-flash-preview-tts a veces entrega PCM crudo (24 kHz, 16-bit mono) sin cabecera RIFF
+        import io
+        import wave
+
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(24_000)
+            w.writeframes(audio)
+        return buf.getvalue()
+    return audio
 
 
 def cliente_tts() -> Any:
     from google import genai
     from google.genai import types
 
-    from .ia import clave_obligatoria
+    from .ia import args_httpx, clave_obligatoria
 
     # Una frase se sintetiza en segundos: si Gemini no responde en 45 s, algo pasa. Con 2 intentos, el
     # peor caso es ~1,5 min de espera antes del aviso, no los 15 que daban 3 intentos de 5 min.
     reintentos = types.HttpRetryOptions(
-        attempts=2, initial_delay=2.0, max_delay=10.0, http_status_codes=[429, 500, 502, 503, 504]
+        attempts=2, initial_delay=2.0, max_delay=10.0, http_status_codes=[500, 502, 503, 504]
     )
+    args = args_httpx()
     return genai.Client(
         api_key=clave_obligatoria(),
         http_options=types.HttpOptions(
-            api_version="v1beta", timeout=SEGUNDOS_DE_ESPERA * 1000, retry_options=reintentos
+            api_version="v1beta", timeout=SEGUNDOS_DE_ESPERA * 1000, retry_options=reintentos,
+            client_args=args, async_client_args=args,
         ),
     )
 
@@ -113,62 +134,55 @@ def sintetizar(
     from . import ia
 
     cliente = cliente or cliente_tts()
+    modelos = [modelo, *[m for m in MODELOS_TTS if m != modelo]] if modelo in MODELOS_TTS else [modelo]
+    ultimo_error = None
 
-    def pedir() -> Any:
-        return cliente.interactions.create(
-            model=modelo,
-            input=[
-                {
-                    "type": "user_input",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": texto,
-                            "annotations": [{"type": "speech_metadata", "style": estilo}],
-                        }
-                    ],
-                }
-            ],
-            response_format={"type": "audio"},
-            generation_config={"speech_config": [{"voice": voz}]},
-        )
+    for m in modelos:
+        def pedir(con_estilo: bool = True) -> Any:
+            bloque: dict[str, Any] = {"type": "text", "text": texto}
+            if con_estilo and estilo:
+                bloque["annotations"] = [{"type": "speech_metadata", "style": estilo}]
+            return cliente.interactions.create(
+                model=m,
+                input=[{"type": "user_input", "content": [bloque]}],
+                response_format={"type": "audio"},
+                generation_config={"speech_config": [{"voice": voz}]},
+            )
 
-    try:
-        respuesta = _con_limite(pedir, LIMITE_POR_FRASE if limite is None else limite)
-    except ErrorMotor:
-        raise
-    except Exception as e:
-        error = ia.explicar_error(e, modelo)
+        try:
+            try:
+                respuesta = _con_limite(pedir, LIMITE_POR_FRASE if limite is None else limite)
+            except Exception as e:
+                # 2.5-flash-preview-tts no admite annotations de speech_metadata: reintenta sin ellas
+                msg = str(e).lower()
+                if "speech metadata" in msg or "speech annotations" in msg:
+                    respuesta = _con_limite(lambda: pedir(False), LIMITE_POR_FRASE if limite is None else limite)
+                else:
+                    raise
+            return _audio_de(respuesta)
+        except ErrorMotor:
+            raise
+        except Exception as e:
+            if ia.vale_probar_otro_modelo(e):
+                ultimo_error = e
+                continue
+            error = ia.explicar_error(e, m)
+            error.ayuda = (error.ayuda + " " if error.ayuda else "") + "Mientras tanto puedes usar --voz edge."
+            raise error from e
+
+    if ultimo_error:
+        error = ia.explicar_error(ultimo_error, modelo)
         error.ayuda = (error.ayuda + " " if error.ayuda else "") + "Mientras tanto puedes usar --voz edge."
-        raise error from e
-    return _audio_de(respuesta)
+        raise error
 
 
 def _con_limite(funcion: Any, segundos: float) -> Any:
-    """Corre ``funcion`` en un hilo aparte y no la espera más de ``segundos``.
+    """Límite de reloj por frase: el patrón compartido con el redactor vive en ``ia.con_limite``."""
+    from . import ia
 
-    Si se pasa, avisa (ErrorMotor transitorio) en vez de colgar el video. El hilo colgado queda como
-    daemon: no impide que el proceso termine.
-    """
-    import threading
-
-    salida: dict[str, Any] = {}
-
-    def correr() -> None:
-        try:
-            salida["valor"] = funcion()
-        except BaseException as e:  # se relanza en el hilo principal
-            salida["error"] = e
-
-    hilo = threading.Thread(target=correr, name="voz-gemini", daemon=True)
-    hilo.start()
-    hilo.join(segundos)
-    if hilo.is_alive():
-        raise ErrorMotor(
-            f"La voz de Gemini no respondió en {segundos:.0f} s para una frase.",
-            ayuda="Repite el comando en un rato. Mientras tanto puedes usar --voz edge.",
-            transitorio=True,
-        )
-    if "error" in salida:
-        raise salida["error"]
-    return salida["valor"]
+    return ia.con_limite(
+        funcion,
+        segundos,
+        f"La voz de Gemini no respondió en {segundos:.0f} s para una frase.",
+        ayuda="Repite el comando en un rato. Mientras tanto puedes usar --voz edge.",
+    )

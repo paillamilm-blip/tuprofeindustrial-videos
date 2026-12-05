@@ -1,0 +1,119 @@
+titulo: |-
+  Funciones #3:
+  El Mito del Recorrido
+materia: matematica
+nivel: Universidad
+camara: quieta
+tema: consola_mito
+rotulo: MITO
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Curious Circuitry.mp3"
+  outro: 2.0
+
+portada:
+  estilo: morado
+  badge: "FUNCIONES · RECORRIDO"
+  titular: |-
+    ¿EL RECORRIDO SIEMPRE
+    SON TODOS LOS REALES?
+  pregunta: "f(x) = (x − 2)² + 3"
+  alerta: "MITO DESTRUIDO"
+  detalle: "Dom(f) = R  pero  Rec(f) = [3, +∞["
+  pie: "Proyección al Eje Y paso a paso"
+
+gancho:
+  texto: "El mito del recorrido"
+  voz: "¿Mito o verdad? Si el dominio son todos los reales, entonces el recorrido también es todo erre."
+  tex: 'f(x) = (x - 2)^2 + 3'
+  visual:
+    tipo: grafico_funcion
+    funcion: "(x - 2)**2 + 3"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-1.0, 5.0]
+    marcar: [2.0]
+
+enunciado:
+  texto: "Determina el recorrido real de f(x) = (x − 2)² + 3 proyectando la curva sobre el eje Y."
+  voz: "Veamos en el plano dónde vive equis menos dos al cuadrado más tres."
+  destacar:
+    - "eje Y"
+    - "(x − 2)² + 3"
+
+pasos:
+  - nota: "El mito: pensar que Dom = ℝ implica Rec = ℝ"
+    error: true
+    tex: '\operatorname{Dom}(f) = \mathbb{R} \implies \operatorname{Rec}(f) = \mathbb{R}'
+    voz: "Muchos asumen que llega hasta menos infinito, pero mira cómo la curva baja hasta el vértice y rebota."
+    destacar:
+      - '\operatorname{Rec}(f) = \mathbb{R}'
+    visual:
+      tipo: grafico_funcion
+      funcion: "(x - 2)**2 + 3"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-1.0, 5.0]
+      marcar: [2.0]
+      movimiento: tangente
+      desde: -0.5
+      hasta: 4.5
+
+  - nota: "1. Todo cuadrado es ≥ 0 ⇒ altura mínima en V(2; 3)"
+    tex: '(x - 2)^2 \geq 0 \implies (x - 2)^2 + 3 \geq 3'
+    voz: "Como el cuadrado es cero o positivo, el vértice proyecta su altura mínima al eje vertical en tres."
+    destacar:
+      - '(x - 2)^2 + 3 \geq 3'
+    visual:
+      tipo: grafico_funcion
+      funcion: "(x - 2)**2 + 3"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-1.0, 5.0]
+      marcar: [2.0]
+
+  - nota: "2. Proyección sobre el eje Y: desde 3 al +∞"
+    tex: '\operatorname{Rec}(f) = [3, +\infty['
+    voz: "Por eso el recorrido parte cerrado en tres y sube hasta más infinito."
+    destacar:
+      - '[3, +\infty['
+    visual:
+      tipo: recta
+      extremo_a: 3.0
+      incluye_a: true
+      derecha: true
+
+resultado:
+  tex: '\operatorname{Rec}(f) = [3, +\infty['
+  texto: "Todo cuadrado real es ≥ 0; el vértice marca el piso real sobre el eje Y."
+  voz: "El recorrido es de tres cerrado al infinito: los valores menores que tres no existen."
+  destello: true
+
+resumen:
+  titulo: "DOMINIO VS RECORRIDO"
+  voz: "Dominio se lee en equis; recorrido se proyecta en ye."
+  duracion: 3.2
+  tarjetas:
+    - titulo: "DOMINIO (EJE X)"
+      tex: '\operatorname{Dom}(f) = \mathbb{R}'
+    - titulo: "RECORRIDO (EJE Y)"
+      tex: 'y \geq 3 \implies [3, +\infty['
+
+reto:
+  texto: "Acertijo: ¿Cuál es el recorrido exacto de g(x) = −(x − 1)² + 4?"
+  voz: "Acertijo para ti: ¿cuál es el recorrido de menos equis menos uno al cuadrado más cuatro? Te leo abajo."
+
+historias:
+  encuesta:
+    badge: "MITO FUNCIONES"
+    titulo: |-
+      ¿CUÁL ES EL RECORRIDO
+      DE f(x) = (x−2)² + 3?
+    pregunta: |-
+      Si el dominio es todo R,
+      ¿qué valores toma y = f(x)?
+    opcion_a: "Todo R («No tiene restricción»)"
+    opcion_b: "[3, +∞[ («El vértice marca el piso»)"

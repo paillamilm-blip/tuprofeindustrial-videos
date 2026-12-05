@@ -1,0 +1,122 @@
+titulo: |-
+  PAES M1:
+  ¿Parábola y recta se cortan?
+materia: matematica
+nivel: "PAES M1"
+camara: quieta
+molde: nadie_te_enseno
+tema: consola_pasos
+
+gancho:
+  texto: "¿Cuántas veces se cortan esta parábola y esta recta?"
+  voz: "¿Cuántas veces se tocan una parábola y una recta en la PAES?"
+  tex: 'y = x^2 \quad \text{y} \quad y = 2x - 1'
+  emoji: "💡"
+
+enunciado:
+  texto: "¿La parábola y = x² y la recta y = 2x - 1 se cortan, son tangentes o no se tocan?"
+  voz: "¿La parábola y igual a x cuadrado y la recta dos x menos uno se tocan en la PAES?"
+  destacar:
+    - "y = x²"
+    - "y = 2x - 1"
+
+datos:
+  - tex: 'y = x^2'
+    voz: "La parábola abre hacia arriba."
+  - tex: 'y = 2x - 1'
+    voz: "La recta tiene pendiente dos."
+
+pasos:
+  - nota: "Igualamos las dos ecuaciones"
+    tex: 'x^2 = 2x - 1'
+    voz: "Para hallar los puntos de corte, igualamos las dos ecuaciones."
+    destacar:
+      - "x^2"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 3.0]
+      marcar: [1.0]
+
+  - nota: "Formamos la ecuación cuadrática"
+    tex: 'x^2 - 2x + 1 = 0'
+    voz: "Pasamos todo a la izquierda para formar la cuadrática igual a cero."
+    destacar:
+      - "x^2 - 2x + 1"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 3.0]
+      marcar: [1.0]
+
+  - nota: "Calculamos el discriminante"
+    tex: '\Delta = (-2)^2 - 4(1)(1) = 0'
+    voz: "Calculamos el discriminante con b cuadrado menos cuatro a c, y nos da cero."
+    destacar:
+      - "0"
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-1.0, 3.0]
+      marcar: [1.0]
+
+resultado:
+  texto: "Son tangentes: se tocan en un único punto (1, 1)."
+  tex: '\Delta = 0 \implies (1, 1)'
+  voz: "Como el discriminante es cero, la recta es tangente y se tocan únicamente en el punto uno coma uno."
+  emoji: "✅"
+
+verificacion:
+  texto: "Si el discriminante fuera positivo se cortarían en dos puntos; si fuera negativo, no se tocarían."
+  voz: "Si el discriminante fuera positivo se cortarían en dos puntos, y si fuera negativo no se tocarían."
+
+reto:
+  texto: "¿Y si la recta fuera y = 2x - 5? ¿Cuántos cortes tendrían?"
+  voz: "Tu turno: si la recta fuera dos x menos cinco, ¿se tocarían? Déjamelo en comentarios."
+  emoji: "✍️"
+
+cierre:
+  texto: "Guarda este video para tu repaso PAES M1"
+  voz: "Guarda este video para tu repaso PAES y compártelo con tu compa de estudio."
+  emoji: logo
+
+portada:
+  estilo: cian
+  badge: "PAES M1 · PARÁBOLA Y RECTA"
+  emoji_badge: "objetivo.png"
+  titular: |-
+    ¿SE CORTAN O
+    SON TANGENTES?
+  pregunta: "¿CUÁNTOS PUNTOS DE CORTE TIENEN?"
+  alerta: "¡TANGENTES: EN UN SOLO PUNTO (1, 1)!"
+  emoji_alerta: "correcto.png"
+  detalle: "x² = 2x - 1  ⟹  (x - 1)² = 0  (Δ = 0)"
+  pie: "Iguala las dos ecuaciones para hallar las intersecciones"
+
+historias:
+  encuesta:
+    badge: "RETO ADMISIÓN 2027"
+    titulo: |-
+      ¿PARÁBOLA Y RECTA
+      SE CORTAN?
+    pregunta: |-
+      y = x² con y = 2x - 1:
+      ¿Cuántos cortes tienen?
+    opcion_a: "1 punto (Tangente)"
+    opcion_b: "2 puntos (Secante)"
+
+metadatos:
+  titulo: "¿Parábola y recta se cortan en la PAES? 📐"
+  descripcion: "¿Cómo saber si una recta y una parábola se intersectan o son tangentes? En la PAES M1 solo debes igualar y evaluar el discriminante. ¿Pudiste resolver el reto?"
+  hashtags:
+    - "#tuprofeindustrial"
+    - "#paesm1"
+    - "#matematicas"
+    - "#funciones"
+    - "#demre"

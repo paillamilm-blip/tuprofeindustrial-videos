@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 from .entorno import PLANTILLAS_DIR, escribir_atomico, raiz_proyecto
 from .errores import ErrorMotor
-from .guion import Guion, cargar_guion
+from .guion import Guion, cargar_guion, sin_tildes
 
 HASHTAGS_MATERIA = {
     "matematica": ["#matematicas", "#algebra"],
@@ -36,7 +36,7 @@ HASHTAGS_BASE = [
 
 AVISO_IA = "Creado con IA."
 _CAMPOS_CON_AVISO = ("descripcion_youtube", "texto_tiktok", "texto_instagram")
-LARGO_TIKTOK = 150  # el texto entero, con el aviso de IA incluido
+LARGO_TIKTOK = 2200  # TikTok permite hasta 2.200 caracteres (antes 150)
 # Lo que el texto de TikTok puede ocupar antes del aviso («\n\nCreado con IA.»).
 LARGO_TIKTOK_SIN_AVISO = LARGO_TIKTOK - len(AVISO_IA) - 2
 
@@ -63,6 +63,7 @@ class Kit:
     con_ia: bool
     archivo: Path  # publicacion.md
     aviso: str | None = None  # ej. por qué no se usó la IA
+    historias: dict[str, Path] = field(default_factory=dict)
 
 
 def _carpeta_del_video(entrada: Path) -> Path:
@@ -112,7 +113,15 @@ def _video_sin_subtitulos(carpeta: Path, linea: dict[str, Any]) -> Path:
     raise ErrorMotor(f"No encuentro el video en {carpeta}.", ayuda="Vuelve a crearlo con ./tpi crear …")
 
 
-def crear_portada(carpeta: Path, linea: dict[str, Any]) -> Path:
+def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion | None = None) -> Path:
+    if guion is not None:
+        try:
+            from .portada import crear_portada as crear_portada_grafica
+
+            return crear_portada_grafica(carpeta, linea, guion)
+        except Exception:
+            pass
+
     from .postproduccion import extraer_cuadro
 
     gancho = next((b for b in linea["bloques"] if b["seccion"] == "gancho"), linea["bloques"][0])
@@ -253,9 +262,14 @@ def textos_con_ia(guion: Guion, modelo: str | None = None) -> TextosPublicacion:
 def _limpiar(textos: TextosPublicacion) -> TextosPublicacion:
     etiquetas = []
     for h in textos.hashtags:
-        h = "#" + "".join(h.strip().lstrip("#").split())
-        if len(h) > 1 and h.lower() not in (e.lower() for e in etiquetas):
-            etiquetas.append(h)
+        # La IA puede devolver varias etiquetas pegadas en un elemento («#fisica刻#paes»):
+        # se parte por # y cada pedazo queda sólo con letras, números y guion bajo.
+        for pedazo in h.split("#"):
+            etiqueta = "#" + "".join(
+                ch for ch in sin_tildes(pedazo).lower() if ch in "abcdefghijklmnopqrstuvwxyz0123456789_ñ"
+            )
+            if len(etiqueta) > 1 and etiqueta.lower() not in (e.lower() for e in etiquetas):
+                etiquetas.append(etiqueta)
     if "#tuprofeindustrial" not in (e.lower() for e in etiquetas):
         etiquetas.insert(0, "#tuprofeindustrial")
     # TikTok e Instagram piden que el contenido generado por IA se declare en el texto,
@@ -273,7 +287,12 @@ def _limpiar(textos: TextosPublicacion) -> TextosPublicacion:
 
 
 def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
-    etiquetas = " ".join(textos.hashtags)
+    # Estrategia 2026: IG máximo 5 hashtags; TikTok 1 a 5 temáticos sin etiquetas genéricas
+    prohibidos = {"#fyp", "#parati", "#viral", "#foryou", "#paratii", "#lentejas", "#foryoupage"}
+    etiquetas_limpias = [h for h in textos.hashtags if h.lower() not in prohibidos]
+    etiquetas_ig = " ".join(etiquetas_limpias[:5])
+    etiquetas_tiktok = " ".join(etiquetas_limpias[:5])
+    etiquetas_yt = " ".join(textos.hashtags[:8])
     return "\n".join(
         [
             f"# Kit de publicación · {guion.titulo}",
@@ -283,15 +302,35 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
             "",
             textos.descripcion_youtube,
             "",
-            etiquetas,
+            etiquetas_yt,
             "",
             "## TikTok",
-            f"{textos.texto_tiktok} {etiquetas}",
+            f"{textos.texto_tiktok} {etiquetas_tiktok}",
+            "",
+            "> 💡 **Tip TikTok 2026:** Marca siempre «Contenido generado por IA». Responde preguntas en comentarios durante la primera hora.",
             "",
             "## Instagram Reels",
             textos.texto_instagram,
             "",
-            etiquetas,
+            etiquetas_ig,
+            "",
+            "> 🔍 **SEO Instagram & Google:** Primeros 125 caracteres optimizados para búsqueda. CTA enfocado en envíos por DM.",
+            "",
+            "## Historias (Instagram & TikTok Stories)",
+            "",
+            "### 1. Historia Encuesta / Quiz interactivo",
+            "- Imagen: `historia_01_encuesta.png`",
+            "- Acción: Sube la imagen a Stories y coloca el sticker de Encuesta con las opciones A y B.",
+            "",
+            "### 2. Historia Compartir el Reel",
+            "- Acción: Comparte el Reel recién publicado a tus historias con el texto:",
+            '  "Mira la explicación en el reel."',
+            "",
+            "### 3. Historia Tutorías Personalizadas",
+            "- Imagen: `historia_02_clases.png`",
+            "- Beneficios: Online para todo Chile · Presencial en Santiago.",
+            "- Acción: Sube la imagen y agrega el sticker de respuesta / DM:",
+            '  "Responde «TUTORÍA» a esta historia y te envío horarios y cupos disponibles 📩"',
             "",
         ]
     )
@@ -315,7 +354,7 @@ def crear_kit(
         )
     guion = cargar_guion(ruta_guion)
     avisar("Creando la portada…")
-    portada = crear_portada(carpeta, linea)
+    portada = crear_portada(carpeta, linea, guion)
 
     avisos: list[str] = []
     if linea.get("calidad") == "borrador":
@@ -343,10 +382,32 @@ def crear_kit(
     textos = textos or textos_de_plantilla(guion)
     textos = _limpiar(segun_contenido(aplicar_llamado(textos, guion.llamado), guion))
 
+    avisar("Generando historias para Instagram y TikTok…")
+    rutas_historias: dict[str, str] = {}
+    obj_historias = {}
+    try:
+        from .historias import crear_historias
+
+        obj_historias = crear_historias(carpeta, guion)
+        rutas_historias = {k: str(v) for k, v in obj_historias.items()}
+    except Exception as e:
+        avisos.append(f"No se pudieron generar las historias: {e}")
+
     archivo = carpeta / "publicacion.md"
     escribir_atomico(archivo, _markdown(textos, guion))
-    datos = {"portada": str(portada), "con_ia": con_ia_real, **textos.model_dump()}
+    datos = {
+        "portada": str(portada),
+        "historias": rutas_historias,
+        "con_ia": con_ia_real,
+        **textos.model_dump(),
+    }
     escribir_atomico(carpeta / "publicacion.json", json.dumps(datos, ensure_ascii=False, indent=2))
     return Kit(
-        carpeta=carpeta, portada=portada, textos=textos, con_ia=con_ia_real, archivo=archivo, aviso=aviso
+        carpeta=carpeta,
+        portada=portada,
+        textos=textos,
+        con_ia=con_ia_real,
+        archivo=archivo,
+        aviso=aviso,
+        historias=obj_historias,
     )

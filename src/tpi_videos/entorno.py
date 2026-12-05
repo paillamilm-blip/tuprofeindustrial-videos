@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import warnings
+from datetime import date
 from pathlib import Path
 
 PAQUETE = Path(__file__).resolve().parent
@@ -135,10 +136,83 @@ def registrar_fuentes() -> bool:
     """Registra las letras incluidas para Manim (Pango). Devuelve False si no se pudo."""
     import manimpango
 
+    # manimpango devuelve False al repetir una letra ya registrada (y las pruebas limpian este
+    # caché para comprobar otra cosa): eso no es un fallo. Solo cuenta si la ruta no estaba ya.
+    ya = {getattr(f, "path", "") for f in getattr(manimpango, "registered_fonts", ())}
     ok = True
     for ttf in sorted(FUENTES_DIR.glob("*.ttf")):
-        ok = bool(manimpango.register_font(str(ttf))) and ok
+        ruta = str(ttf)
+        if not manimpango.register_font(ruta) and ruta not in ya:
+            ok = False
+    descartar_letras_vacias()
     return ok
+
+
+def descartar_letras_vacias() -> int:
+    """Saca del caché de Manim los SVG que no tienen ninguna letra. Devuelve cuántos sacó.
+
+    Manim guarda cada rótulo como SVG y, si el archivo ya existe, lo reusa **sin revisarlo**.
+    Uno vacío (Pango no encontró la letra en ese momento) deja el rótulo invisible y el video
+    se renderiza igual, sin ningún aviso. Son regenerables: se guardan en la Papelera con fecha.
+    """
+    try:
+        from manim import config
+
+        carpeta = Path(config.get_dir("text_dir"))
+    except Exception:  # sin Manim no hay caché que revisar
+        return 0
+    if not carpeta.is_dir():
+        return 0
+    vacios = []
+    for archivo in sorted(carpeta.glob("*.svg")):
+        try:
+            if b"<path" not in archivo.read_bytes():
+                vacios.append(archivo)
+        except OSError:
+            continue
+    if not vacios:
+        return 0
+    destino = Path.home() / ".Trash" / f"tpi-letras-cache-{date.today():%Y-%m-%d}"
+    destino.mkdir(parents=True, exist_ok=True)
+    sacados = 0
+    for archivo in vacios:
+        nombre = destino / archivo.name
+        for i in range(1, 100):
+            if not nombre.exists():
+                break
+            nombre = destino / f"{archivo.stem}-{i}.svg"
+        try:
+            shutil.move(str(archivo), str(nombre))
+            sacados += 1
+        except OSError:
+            continue
+    return sacados
+
+
+def svg_de_letra(mob: object, color: str) -> Path | None:
+    """El archivo que Manim reusa para este rótulo, o None si no se puede ubicar."""
+    hashed = getattr(mob, "_text2hash", None)
+    if hashed is None:
+        return None
+    try:
+        from manim import config
+        from manim.utils.color import ManimColor
+
+        return Path(config.get_dir("text_dir")) / f"{hashed(ManimColor(color).to_hex())}.svg"
+    except Exception:
+        return None
+
+
+def exigir_fuentes() -> None:
+    """Falla ruidoso si las letras no se pudieron registrar: sin ellas Manim sustituye la fuente
+    por la del sistema en silencio y el video sale con otra letra sin que nadie avise."""
+    from .errores import ErrorMotor
+
+    if not registrar_fuentes():
+        raise ErrorMotor(
+            "No pude registrar las letras incluidas (Montserrat, Bangers…); Manim usaría otra fuente.",
+            ayuda="Vuelve a descargar el repo (git pull) y reintenta; revisa ./tpi doctor.",
+        )
 
 
 def _tiene_filtro_ass(ffmpeg: str) -> bool:

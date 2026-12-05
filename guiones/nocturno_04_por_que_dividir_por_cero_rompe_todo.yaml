@@ -1,0 +1,114 @@
+titulo: |-
+  DATO NOCTURNO:
+  ¿Por qué 1/0 rompe todo?
+materia: matematica
+nivel: "Dato Nocturno"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+gancho:
+  texto: "¿Por qué dividir por cero rompe cualquier sistema?"
+  voz: "Dato Nocturno: dividir por cero no da infinito. Rompe el sistema."
+  tex: '\frac{1}{0} \stackrel{?}{=} \infty'
+
+enunciado:
+  texto: "Dividir es multiplicar al revés: 6 entre 2 es 3 porque 2 · 3 da 6."
+  voz: "Dividir es multiplicar al revés: 6 entre 2 es 3 porque 2 por 3 da 6."
+
+pasos:
+  - nota: "La pregunta sin respuesta"
+    tex: '\frac{1}{0} = c'
+    voz: "Si uno entre cero fuera un número, cero por ese número tendría que dar uno."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1/x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-4.0, 4.0]
+      marcar: [-1.0, 1.0]
+
+  - nota: "Y eso es imposible"
+    tex: '0 \cdot c = 1'
+    voz: "Imposible: cero por cualquier cosa es cero. Ningún número lo puede convertir en uno."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1/x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-4.0, 4.0]
+      marcar: [-1.0, 1.0]
+
+  - nota: "Cero entre cero: todas las respuestas"
+    tex: '0 \cdot c = 0'
+    voz: "Cero entre cero es peor: cualquier número cumple, así que no hay respuesta única."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1/x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-4.0, 4.0]
+      marcar: [-1.0, 1.0]
+
+  - nota: "Por eso el sistema se cae"
+    tex: 'f(x) = \frac{1}{x}'
+    voz: "Un controlador que divide por el sensor se rompe: en cero la curva se parte en dos."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1/x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-4.0, 4.0]
+      marcar: [-1.0, 1.0]
+
+resultado:
+  tex: '\frac{a}{0} \ \text{no está definido}'
+  texto: "No existe número que cumpla la multiplicación inversa: la división por cero no está definida."
+  voz: "No es infinito: no está definida, porque no existe el número que la deshaga."
+
+verificacion:
+  texto: "En y = 1/x la curva sube a +∞ por la derecha y cae a −∞ por la izquierda: nunca pasa por x = 0."
+  voz: "Por la derecha sube a más infinito; por la izquierda cae a menos infinito."
+
+reto:
+  texto: "¿Y cuánto da (−1)/0? ¿Se va a −∞ o tampoco existe?"
+  voz: "¿Menos uno entre cero se va a menos infinito, o tampoco existe?"
+
+cierre:
+  texto: "Guarda este dato nocturno y compártelo con tu compañero"
+  voz: "Guarda este dato nocturno y compártelo con quien estudie cálculo."
+
+portada:
+  estilo: noche
+  badge: "DATO NOCTURNO"
+  emoji_badge: escuadra.png
+  titular: |-
+    ¿POR QUÉ DIVIDIR
+    POR CERO ROMPE TODO?
+  pregunta: "1/0 = ∞ ... ¿SEGURO?"
+  alerta: "NO ESTÁ DEFINIDO"
+  emoji_alerta: engranaje.png
+  detalle: "y = 1/x  ·  Asíntota en x = 0"
+  pie: "Plano Técnico · Tu Profe Industrial"
+
+historias:
+  encuesta:
+    badge: "DATO NOCTURNO"
+    titulo: |-
+      EL MISTERIO DE
+      DIVIDIR POR CERO
+    pregunta: |-
+      ¿Cuánto es:
+      1/0 ?
+    opcion_a: "∞  («Se va al infinito»)"
+    opcion_b: "No existe  («No está definido»)"
+
+metadatos:
+  titulo: '¿Por qué dividir por cero rompe cualquier sistema? 📐 Dato Nocturno'
+  descripcion: 'En el Dato Nocturno de hoy: por qué 1/0 no es infinito sino una operación sin inversa. Dividir es multiplicar al revés, y ningún número multiplicado por cero da uno. Con la curva y = 1/x y la conexión con controladores que leen cero.'
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#datosnocturnos'
+    - '#calculo'
+    - '#ingenieria'
+    - '#matematicas'

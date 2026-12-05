@@ -46,27 +46,104 @@ TEMA_POR_MOLDE: dict[str, str] = {
     "pov": "consola_pasos",
     "tres_errores": "consola_error",
     "mito_realidad": "consola_mito",
-    "nadie_te_enseno": "consola_dato",
+    "nadie_te_enseno": "pizarra_acrilica",
     "reto": "consola_reto",
+    "dato_nocturno": "consola_noche",
 }
 MOTIVO_POR_MOLDE = {
-    "pov": "Un paso a paso: pasos numerados y panel que acumula, en cian.",
+    "pov": "Un paso a paso: desarrollo con tabs numeradas en cian.",
     "tres_errores": "Tres errores: se tachan en rojo y el contador lleva la cuenta.",
-    "mito_realidad": "Mito vs realidad: tablero partido en violeta, sin pasos numerados.",
-    "nadie_te_enseno": "Un dato sorpresa: limpio, en ámbar, con la respuesta tapada.",
+    "mito_realidad": "Mito vs realidad: contraste conceptual en púrpura ciber.",
+    "nadie_te_enseno": "Dato o geometría 3D: la pizarra acrílica blanca aporta luz y volumen.",
     "reto": "Un reto: pasos numerados en verde y la respuesta tapada para que lo intentes.",
+    "dato_nocturno": "Dato nocturno: curiosidades y conceptos en azul espacial y luz índigo lunar.",
 }
 
 # 2° Sin molde, si corrige un error típico.
 TEMA_DE_ERROR = "consola_error"
-MOTIVO_DE_ERROR = "Corrige un error típico: el rojo de la familia lo marca."
+MOTIVO_DE_ERROR = "Corrige un error típico: el rojo eléctrico de alerta lo marca."
 
 # 3° Sin molde ni error: es un ejercicio paso a paso.
 TEMA_DE_PASOS = "consola_pasos"
 MOTIVO_DE_PASOS = "Un ejercicio paso a paso: pasos numerados y panel que acumula."
 
-# Las cinco variantes, en el orden en que se muestran (catálogo, QC y ./tpi temas).
-FAMILIA: tuple[str, ...] = ("consola_pasos", "consola_error", "consola_mito", "consola_dato", "consola_reto")
+# Las seis variantes, en el orden en que se muestran (catálogo, QC y ./tpi temas).
+FAMILIA: tuple[str, ...] = (
+    "consola_pasos",
+    "consola_error",
+    "pizarra_acrilica",
+    "consola_mito",
+    "consola_reto",
+    "consola_noche",
+)
+
+# ------------------------------------------------------------------------------------------
+# El color heredado entre canales (GEMINI.md §7.A). El reel de TikTok «¿Sabías que…?» tiene fondo
+# blanco obligatorio, pero del color de su pareja de Instagram: el par se reconoce como una sola
+# idea aunque cambie de canal. Se pide escribiendo la familia en «portada: estilo:».
+# ------------------------------------------------------------------------------------------
+
+# Con qué familia de color se conoce a cada estilo (y a los alias que aparecen en los guiones).
+FAMILIA_DE_ESTILO: dict[str, str] = {
+    "consola_pasos": "cian",
+    "consola_error": "rojo",
+    "consola_mito": "morado",
+    "consola_reto": "verde",
+    "consola_noche": "ambar",
+    "noche": "ambar",
+    "dato_nocturno": "ambar",
+    "pizarra_acrilica": "azul",
+    "consola_dato": "azul",
+}
+
+# Cada familia en la versión que se lee sobre fondo claro (las seis dan ≥4,5:1 sobre #F8FAFC con la
+# fórmula WCAG). Los hex de la Consola están elegidos para el negro: el oro #F59E0B da 2,05:1 sobre el
+# blanco hielo y el texto desaparece; el cian #0284C7 se queda en 3,91:1, por eso se baja a sky-700.
+ACENTO_CLARO: dict[str, str] = {
+    "rojo": "#B91C1C",
+    "cian": "#0369A1",
+    "azul": "#2563EB",
+    "morado": "#7E22CE",
+    "verde": "#15803D",
+    "ambar": "#B45309",
+}
+
+# Las palabras cortas que los guiones usan para nombrar la familia.
+_ALIAS_DE_FAMILIA: dict[str, str] = {
+    "rojo": "rojo",
+    "error": "rojo",
+    "mito": "morado",
+    "morado": "morado",
+    "reto": "verde",
+    "verde": "verde",
+    "pasos": "cian",
+    "cian": "cian",
+    "azul": "azul",
+    "ambar": "ambar",
+    "oro": "ambar",
+}
+
+
+def familia_de_nombre(valor: str | None) -> str | None:
+    """La familia de color que dice un nombre: un estilo, un tema de la otra red o una palabra suelta."""
+    nombre = str(valor or "").strip().lower()
+    if not nombre:
+        return None
+    if nombre in FAMILIA_DE_ESTILO:
+        return FAMILIA_DE_ESTILO[nombre]
+    return _ALIAS_DE_FAMILIA.get(nombre)
+
+
+def acento_heredado(guion: Any, clave: str | None) -> str | None:
+    """El hex que el guion pide prestado, o ``None`` si le toca su propio color.
+
+    Pide prestado cuando ``portada: estilo:`` nombra una familia distinta de la del estilo del video:
+    un TikTok en ``pizarra_acrilica`` (azul) con ``estilo: ambar`` toma el ámbar del reel de su día.
+    """
+    pedida = familia_de_nombre(getattr(getattr(guion, "portada", None), "estilo", None))
+    if pedida is None or pedida == familia_de_nombre(clave):
+        return None
+    return ACENTO_CLARO.get(pedida)
 
 
 class EstiloSugerido(BaseModel):
@@ -87,15 +164,22 @@ def sugerir_tema(
     con_error: bool = False,
     de_siempre: str | None = None,
 ) -> EstiloSugerido:
-    """El estilo que le toca a un video según su forma de contenido (sin mirar el ``tema:``).
+    """El estilo que le toca a un video según la Cascada Inteligente:
 
-    1° su molde · 2° si corrige un error · 3° paso a paso. ``categoria``, ``dibujos`` y ``de_siempre``
-    se aceptan para no romper a quien los pasa, pero ya no cambian el estilo: en la familia Consola
-    neón la materia y los dibujos no deciden la apariencia.
+    1° Por molde (cada forma tiene su estilo específico).
+    2° Si contiene sólidos 3D y no tiene molde -> pizarra_acrilica (Blanco Acrílico).
+    3° Si corrige un error típico sin molde -> consola_error (Rojo Alerta).
+    4° Todo lo demás (paso a paso, álgebra, sin molde) -> consola_pasos (Cian Eléctrico).
     """
-    del categoria, dibujos, de_siempre
+    del categoria, de_siempre
     if molde in TEMA_POR_MOLDE:
         return EstiloSugerido(clave=TEMA_POR_MOLDE[molde], razon=MOTIVO_POR_MOLDE[molde], origen="molde")
+    if "solido_3d" in dibujos:
+        return EstiloSugerido(
+            clave="pizarra_acrilica",
+            razon="Geometría 3D: la pizarra acrílica blanca aporta luz y volumen.",
+            origen="forma",
+        )
     if con_error:
         return EstiloSugerido(clave=TEMA_DE_ERROR, razon=MOTIVO_DE_ERROR, origen="error")
     return EstiloSugerido(clave=TEMA_DE_PASOS, razon=MOTIVO_DE_PASOS, origen="forma")
@@ -283,6 +367,9 @@ def colores_distintos(colores: list[str], papel: str | None = None, cuantos: int
     return salida or list(colores)
 
 
+BANDA_PANEL_POR_DEFECTO = 1.9  # la banda que reservan los estilos que no declaran la suya
+
+
 class Layout(_Base):
     """Diagramación vertical del cuadro.
 
@@ -296,6 +383,14 @@ class Layout(_Base):
     banda_subtitulo: float = 0.28  # el tramo de abajo que se lleva el subtítulo quemado
     banda_panel: float = Field(default=0.0, ge=0.0, le=2.0)  # alto del panel persistente de la gramática
     aire_dibujo: float = 0.28  # el respiro entre el techo del dibujo y la línea más baja de los pasos
+
+
+class MusicaTema(_Base):
+    """La cama musical del estilo: un archivo propio, con su volumen e inicio opcionales."""
+
+    archivo: str = ""
+    volumen: float | None = None
+    inicio: float | None = None
 
 
 class Tema(_Base):
@@ -321,6 +416,8 @@ class Tema(_Base):
     # El rótulo del rincón superior derecho («DATO», «MITO»…): dice qué tipo de video es desde el
     # primer segundo. Vacío = el nombre de la materia, como siempre. Solo en el marco «pizarra».
     rotulo: str = Field(default="", max_length=14)
+    # Música del estilo: si trae archivo, manda sobre la cama sintetizada de marca.yaml
+    musica: MusicaTema = MusicaTema()
 
 
 def temas_usuario_dir() -> Path:
@@ -341,11 +438,20 @@ def id_tema(nombre: str) -> str:
 def _rutas(identificador: str) -> list[Path]:
     if not _ID_VALIDO.fullmatch(identificador):  # nunca una ruta como «../otra_carpeta»
         return []
-    return [
-        temas_usuario_dir() / f"{identificador}.yaml",
-        TEMAS_DIR / f"{identificador}.yaml",
-        ARCHIVO_DIR / f"{identificador}.yaml",  # retirado: no se ofrece, pero lo viejo sigue funcionando
+    alias = {
+        "consola_dato": "pizarra_acrilica",
+        "noche": "consola_noche",
+        "datos_nocturnos": "consola_noche",
+        "dato_nocturno": "consola_noche",
+    }
+    clave = alias.get(identificador, identificador)
+    rutas = [
+        temas_usuario_dir() / f"{clave}.yaml",
+        TEMAS_DIR / f"{clave}.yaml",
     ]
+    if ARCHIVO_DIR.exists():
+        rutas.append(ARCHIVO_DIR / f"{clave}.yaml")
+    return rutas
 
 
 def existe_tema(identificador: str) -> bool:
@@ -401,9 +507,32 @@ def cargar_tema(identificador: str | None, marca: Marca) -> Tema:
     raise ErrorMotor(f"No existe el tema «{identificador}».", ayuda=f"Temas disponibles: {opciones}")
 
 
+def heredar_acento(tema: Tema, guion: Any, clave: str | None) -> Tema:
+    """El tema con el color de su pareja de Instagram, cuando el guion lo pide (§7.A).
+
+    Mueve el acento, el resaltado del subtítulo y las materias que el estilo traía igual que su acento:
+    eso es lo que se lee como «el color de la serie». Fondo, letras, marco y colores semánticos
+    (éxito, error, cuadrícula) siguen siendo los del estilo claro.
+    """
+    prestado = acento_heredado(guion, clave)
+    propio = tema.colores.acento.upper()
+    if prestado is None or prestado.upper() == propio:
+        return tema
+    copia = tema.model_copy(deep=True)
+    tinta = {"acento": prestado}
+    if getattr(guion, "red", None) == "tiktok" and guion.molde == "reto" and tema.marco == "hoja":
+        tinta.update(titulos=prestado, texto=prestado, formulas=prestado)
+    copia.colores = copia.colores.model_copy(update=tinta)
+    copia.subtitulos = copia.subtitulos.model_copy(update={"color_activo": prestado})
+    materias = copia.materias.model_dump()
+    copia.materias = copia.materias.model_copy(
+        update={m: prestado for m, v in materias.items() if v.upper() == propio}
+    )
+    return copia
+
+
 def guardar_tema(identificador: str, tema: Tema) -> Path:
     destino = temas_usuario_dir() / f"{id_tema(identificador)}.yaml"
-    destino.parent.mkdir(parents=True, exist_ok=True)
     datos = tema.model_dump(mode="json")
     destino.write_text(yaml.safe_dump(datos, allow_unicode=True, sort_keys=False), encoding="utf-8")
     return destino
