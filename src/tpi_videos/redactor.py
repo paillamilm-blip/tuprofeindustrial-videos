@@ -1651,6 +1651,32 @@ def pedir_json(
         ) from e
 
 
+def aplicar_identidad(
+    datos: dict[str, Any],
+    *,
+    red: str | None = None,
+    tema: str | None = None,
+    portada_estilo: str | None = None,
+) -> dict[str, Any]:
+    """Deja en el guion la red, el tema y el color de serie que pidió la pareja.
+
+    No inventa contenido: solo escribe la identidad que ya se decidió fuera del guionista. Así el
+    YAML lleva ``red``, ``tema`` y ``portada: estilo`` desde el primer render, sin post-procesar el
+    archivo ni perder la cabecera con las observaciones.
+    """
+    if red:
+        datos["red"] = red
+    if tema:
+        datos["tema"] = tema
+    if portada_estilo:
+        portada = datos.get("portada")
+        if not isinstance(portada, dict):
+            portada = {}
+        portada["estilo"] = portada_estilo
+        datos["portada"] = portada
+    return datos
+
+
 def _contenido_base(
     entrada: Entrada, materia: str | None, nivel: str | None, pistas: list[str] | None = None
 ) -> list[Any]:
@@ -1709,6 +1735,9 @@ def redactar(
     avisar=lambda mensaje: None,
     carrera: str | None = None,
     contenido: Contenido | None = None,
+    red: str | None = None,
+    tema: str | None = None,
+    portada_estilo: str | None = None,
 ) -> ResultadoRedaccion:
     from .malla import pista_para_la_ia
     from .niveles import normalizar
@@ -1784,6 +1813,7 @@ def redactar(
         propias = [a.model_dump() for a in respuesta.ganchos_alternativos]
         variantes = gancho_variantes if gancho_variantes is not None else propias
         datos = _aplicar_eleccion(a_guion(respuesta), molde, gancho_variante, variantes)
+        aplicar_identidad(datos, red=red, tema=tema, portada_estilo=portada_estilo)
         if materia:  # lo que pide la persona manda sobre lo que deduce la IA
             datos["materia"] = materia
         if nivel:

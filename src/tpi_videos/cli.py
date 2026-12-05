@@ -3,6 +3,7 @@
 ./tpi doctor                         ¿está todo instalado?
 ./tpi ideas "Teorema de Pitágoras"  la IA propone 3 ideas, tú eliges y el motor hace el video completo
 ./tpi producir "Un bus viaja a…"    guion revisado + video final + kit de publicación, en un comando
+./tpi pareja "Un bus viaja a…"      un contenido, dos videos: Instagram explicativo y TikTok de impacto
 ./tpi redactar foto.jpg --crear      la IA escribe el guion desde un enunciado (y crea el borrador)
 ./tpi clave                          guarda tu clave de Gemini
 ./tpi nuevo mi_ejercicio             crea guiones/mi_ejercicio.yaml desde la plantilla
@@ -448,6 +449,119 @@ def cmd_redactar(args: argparse.Namespace) -> int:
     else:
         consola.print(f"   Para corregirlo: open -e {ruta}")
         consola.print(f"   Para verlo:      ./tpi crear {ruta} --borrador --abrir")
+    return 0
+
+
+def cmd_pareja(args: argparse.Namespace) -> int:
+    """Un contenido, dos videos: Instagram explicativo y TikTok de impacto."""
+    from .historial_moldes import registrar_pareja
+    from .ia import MODELO_POR_DEFECTO
+    from .pareja import clasificar_contenido, plan_de_pareja, producir_pareja
+
+    json_activo = _modo_json(args)
+    contenido = " ".join(args.contenido)
+
+    def avisar(mensaje: str, estado=None) -> None:
+        if json_activo:
+            _emitir(etapa="pareja", avance=0.0, detalle=mensaje)
+        if estado is not None:
+            estado.update(mensaje)
+
+    if args.solo_forma:
+        with consola.status("Revisando el molde con el cazador y el experto…") as estado:
+            forma = clasificar_contenido(
+                contenido,
+                materia=args.materia,
+                nivel=args.nivel,
+                modelo=args.modelo or MODELO_POR_DEFECTO,
+                molde_forzado=args.molde,
+                avisar=lambda mensaje: avisar(mensaje, estado),
+            )
+        plan = plan_de_pareja(forma.molde)
+        if json_activo:
+            _emitir(
+                etapa="pareja-forma",
+                avance=1.0,
+                molde=forma.molde,
+                confianza=forma.confianza,
+                candidatos=forma.candidatos,
+            )
+        consola.print(f"[green bold]Molde elegido:[/] {forma.molde} · color {plan.familia}")
+        consola.print(f"   Título: {forma.titulo}")
+        consola.print(f"   Idea central: {forma.idea_central}")
+        consola.print(f"   Confianza: {forma.confianza}/100")
+        if forma.alternativa:
+            consola.print(f"   Alternativa: {forma.alternativa} — {forma.por_que_alternativa}")
+        if forma.por_que:
+            consola.print(f"   Por qué: {forma.por_que}")
+        if forma.gancho_ig:
+            consola.print(f"   Gancho Instagram: {forma.gancho_ig}")
+        if forma.gancho_tt:
+            consola.print(f"   Gancho TikTok: {forma.gancho_tt}")
+        if forma.riesgo:
+            consola.print(f"   Riesgo: {forma.riesgo}")
+        if forma.alerta:
+            consola.print(f"[yellow]   ⚠ {forma.alerta}[/]")
+        return 0
+
+    with consola.status("Eligiendo la forma y escribiendo los dos guiones…") as estado:
+        resultado = producir_pareja(
+            contenido,
+            materia=args.materia,
+            nivel=args.nivel,
+            modelo=args.modelo or MODELO_POR_DEFECTO,
+            nombre=args.nombre,
+            render=False,
+            forzar=args.forzar,
+            molde_forzado=args.molde,
+            registrar=registrar_pareja,
+            avisar=lambda mensaje: avisar(mensaje, estado),
+        )
+
+    forma, plan = resultado.forma, resultado.plan
+    if json_activo:
+        _emitir(
+            etapa="pareja-guiones",
+            avance=0.0,
+            molde=forma.molde,
+            familia=plan.familia,
+            confianza=forma.confianza,
+            guiones=[str(g.ruta) for g in resultado.guiones],
+        )
+    consola.print(f"[green bold]✅ Pareja lista:[/] {forma.molde} · color {plan.familia}")
+    consola.print(f"   Idea central: {forma.idea_central}")
+    if forma.confianza:
+        consola.print(f"   Confianza del experto: {forma.confianza}/100")
+    if forma.alerta:
+        consola.print(f"[yellow]   ⚠ {forma.alerta}[/]")
+    for guion, mitad in zip(resultado.guiones, (plan.ig, plan.tiktok)):
+        consola.print(f"   {mitad.red.capitalize()}: [bold]{mitad.tema}[/] → {_ruta_amigable(guion.ruta)}")
+
+    if not args.sin_render:
+        from .render import crear_video
+
+        videos = []
+        for guion, mitad in zip(resultado.guiones, (plan.ig, plan.tiktok)):
+            with consola.status(f"Creando el video de {mitad.red}…") as estado:
+                avisar(f"Renderizando {mitad.red}.", estado)
+                videos.append(crear_video(guion.ruta, calidad="final"))
+        resultado.videos = videos
+
+    if json_activo:
+        _emitir(
+            etapa="pareja-lista",
+            avance=1.0,
+            molde=forma.molde,
+            familia=plan.familia,
+            guiones=[str(g.ruta) for g in resultado.guiones],
+            videos=[str(v.video) for v in resultado.videos],
+        )
+    for video in resultado.videos:
+        consola.print(f"   🎬 Video: {_ruta_amigable(video.video)}")
+        if args.abrir:
+            _abrir(video.video)
+    if args.sin_render:
+        consola.print("\n   Para crear los videos: ./tpi crear <guion> --tema <tema> (uno por guion)")
     return 0
 
 
@@ -1572,6 +1686,39 @@ def construir_parser() -> argparse.ArgumentParser:
         '"objetivo": "..."}\'',
     )
     s.set_defaults(func=cmd_redactar)
+
+    s = sub.add_parser(
+        "pareja",
+        help="un contenido, dos videos: Instagram explicativo y TikTok de impacto (recomendado)",
+    )
+    s.add_argument(
+        "contenido",
+        nargs="+",
+        help="el contenido o enunciado (mejor entre comillas), o una ruta .txt",
+    )
+    s.add_argument(
+        "--materia", choices=["matematica", "fisica", "ingenieria"], help="opcional: la IA la deduce"
+    )
+    s.add_argument("--nivel", help='opcional, ej. "2° medio" o "técnico en electricidad"')
+    s.add_argument("--nombre", help="nombre base de los dos guiones (por defecto, del título)")
+    s.add_argument("--modelo", default=None, help="modelo de Gemini (por defecto gemini-3.8-flash)")
+    s.add_argument(
+        "--molde",
+        help="fuerza el molde narrativo (pov, tres_errores, mito_realidad, nadie_te_enseno, reto, "
+        "dato_nocturno); el experto solo completa los metadatos",
+    )
+    s.add_argument(
+        "--solo-forma",
+        action="store_true",
+        help="no escribe guiones: muestra el molde, la confianza y los ganchos para revisarlos",
+    )
+    s.add_argument("--forzar", action="store_true", help="reemplaza los guiones si ya existen")
+    s.add_argument(
+        "--sin-render", action="store_true", help="solo escribe los dos guiones, sin crear los videos"
+    )
+    s.add_argument("--abrir", action="store_true", help="abre los dos videos al terminar")
+    s.add_argument("--progreso-json", action="store_true", help=argparse.SUPPRESS)  # para el panel
+    s.set_defaults(func=cmd_pareja)
 
     s = sub.add_parser(
         "ideas",
