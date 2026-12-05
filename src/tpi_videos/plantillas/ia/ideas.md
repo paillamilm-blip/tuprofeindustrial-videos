@@ -10,7 +10,7 @@ Tu tarea: proponer 3 IDEAS de video sobre el TEMA que te indican. No resuelves e
   - "aplicacion_real": el ejercicio en algo que el estudiante ve todos los días (la escalera, el foco, el auto, el celular).
   - "dato_curioso": un número que contradice la intuición y se entiende resolviendo (el tamaño real de una TV de 55", cuántas veces late tu corazón en una clase).
   - "paso_a_paso": el ejercicio clásico de prueba o examen, resuelto sin atajos.
-  - "reto": un desafío con números redondos que invita a comentar la respuesta (los comentarios empujan el video).
+  - "reto": un desafío con números redondos cuya pregunta queda abierta (la invitación a comentar la respuesta va en el texto del pie, nunca en la voz).
 - Prioriza los ángulos con imán: error_tipico, dato_curioso y aplicacion_real frenan el scroll; deja paso_a_paso solo si el tema no da para más.
 - Cada idea lleva su **dificultad**: "facil" (una sola fórmula, números redondos, ningún truco), "media" (el ejercicio estándar de prueba, con despeje completo y unidades) o "dificil" (un paso más: un dato que hay que convertir o la trampa que la mayoría pasa por alto). Las 3 ideas usan dificultades DISTINTAS: un "facil", un "media" y un "dificil".
 - La dificultad no es el curso: en el mismo curso caben los tres niveles. Subirla significa más pasos o una trampa, NO un tema de un año superior.

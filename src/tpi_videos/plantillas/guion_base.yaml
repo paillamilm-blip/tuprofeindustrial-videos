@@ -67,9 +67,9 @@ verificacion:
 
 reto:
   texto: "¿Y si cambiamos este dato? Deja tu respuesta abajo."
-  voz: "Ahora tú: ¿cuánto daría si cambiamos este número? Te leo en los comentarios."
+  voz: "Ahora tú: ¿cuánto daría si cambiamos este número?"
   emoji: "🤔"
 
 cierre:
   texto: "Guarda este ejercicio para tu examen y compártelo con quien esté en este ramo."
-  voz: "Guarda este ejercicio para tu examen y compártelo con quien esté en este ramo."
+  voz: "Guarda este ejercicio para tu examen."
