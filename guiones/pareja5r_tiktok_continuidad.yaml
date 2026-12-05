@@ -1,0 +1,75 @@
+# Pareja 5R · reemplazo de la pareja 1/0 (ya publicada) · mitad TikTok.
+# Cierra la misma idea del reel: el hueco de f(x) = (x² − 4)/(x − 2) en x = 2.
+# Sin reto: la pregunta abierta va en el copy, para no comerse el tiempo de 20–30 s.
+
+titulo: |-
+  El hueco que
+  rompe la gráfica
+materia: matematica
+nivel: Universidad
+red: tiktok
+tema: pizarra_acrilica
+rotulo: DATO
+camara: quieta
+
+portada:
+  estilo: cian
+  badge: "FUNCIONES · CONTINUIDAD"
+  titular: |-
+    EL HUECO QUE
+    ROMPE LA GRÁFICA
+  pregunta: "f(2) = 0/0"
+  alerta: "NO ES CONTINUA"
+  detalle: "Límites laterales = 4"
+  pie: "Guárdalo para Cálculo"
+
+gancho:
+  texto: "¿Ves el hueco? Ahí no es continua."
+  voz: "¿Ves el hueco? Ahí la función no es continua."
+  tex: 'f(x) = \frac{x^2 - 4}{x - 2}'
+  visual:
+    tipo: grafico_funcion
+    funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [0.0, 4.0]
+    tamano: grande
+
+enunciado:
+  texto: "Analizamos la función en x = 2."
+  voz: "En equis igual a dos, cero entre cero."
+
+pasos:
+  - nota: "Por la izquierda y por la derecha"
+    tex: '\lim_{x \to 2} f(x) = 4'
+    voz: "Por la izquierda y por la derecha, los límites laterales llegan a cuatro."
+    visual:
+      tipo: grafico_funcion
+      funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [0.0, 4.0]
+      marcar: [1.9, 2.1]
+
+resultado:
+  tex: '\lim_{x \to 2} f(x) = 4,\quad f(2)\ \text{no existe}'
+  texto: "El límite existe, pero f(2) no: discontinuidad evitable."
+  voz: "El límite existe, pero efe de dos no: discontinuidad evitable."
+  destello: true
+
+llamado: "¿Y si definimos f(2) = 4? Cuéntame en comentarios 👇"
+
+cierre:
+  texto: "El detalle completo, en el reel"
+  voz: "El detalle completo, en el reel."
+
+metadatos:
+  titulo: "El hueco que rompe la gráfica: continuidad en un punto"
+  descripcion: "En f(x) = (x² − 4)/(x − 2) los límites laterales en x = 2 llegan a 4, pero f(2) = 0/0 no existe. Por eso la función no es continua: es una discontinuidad evitable. ¿Y si definimos f(2) = 4? Contenido creado con IA y voz sintética."
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#continuidad'
+    - '#limites'
+    - '#calculo'

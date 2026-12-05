@@ -1,0 +1,126 @@
+# Pareja 5R · reemplazo de la pareja 1/0 (ya publicada) · mitad Instagram.
+# Una sola idea: la continuidad en un punto exige valor, límite y coincidencia.
+# El hueco de f(x) = (x² − 4)/(x − 2) se dibuja con una ventana mínima alrededor de x = 2
+# para que se vea a 1080×1920; la fórmula que se muestra es la de siempre.
+
+titulo: |-
+  Continuidad:
+  ¿cuándo se rompe una función?
+materia: matematica
+nivel: Universidad
+red: instagram
+tema: consola_pasos
+rotulo: PASO A PASO
+camara: quieta
+
+portada:
+  estilo: cian
+  badge: "FUNCIONES · CONTINUIDAD"
+  titular: |-
+    ¿UN PUNTO PUEDE
+    ROMPER LA GRÁFICA?
+  pregunta: "f(x) = (x² − 4)/(x − 2)"
+  alerta: "HUECO EN x = 2"
+  detalle: "Límite 4 · f(2) no existe"
+  pie: "Análisis preliminar · Cálculo"
+
+gancho:
+  texto: "¿Un solo punto puede romper una gráfica?"
+  voz: "Un solo punto puede romper una gráfica entera."
+  tex: 'f(x) = \frac{x^2 - 4}{x - 2}'
+  visual:
+    tipo: grafico_funcion
+    funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [0.0, 4.0]
+    tamano: grande
+
+enunciado:
+  texto: "Continuidad en x = 2: existe el valor, existe el límite y ambos coinciden."
+  voz: "Tres piezas: que exista el valor, que exista el límite, y que coincidan."
+  destacar:
+    - "valor"
+    - "límite"
+
+pasos:
+  - nota: "1. En x = 2 no hay valor"
+    tex: 'f(2) = \frac{2^2 - 4}{2 - 2} = \frac{0}{0}'
+    voz: "En equis igual a dos, el denominador se anula: cero entre cero no está definido."
+    destacar:
+      - '\frac{0}{0}'
+    visual:
+      tipo: grafico_funcion
+      funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [0.0, 4.0]
+      tamano: grande
+
+  - nota: "2. Los límites laterales coinciden"
+    tex: '\lim_{x \to 2^-} f(x) = 4 = \lim_{x \to 2^+} f(x)'
+    voz: "Por la izquierda se acerca a cuatro. Por la derecha también. Los límites laterales coinciden."
+    destacar:
+      - '\lim_{x \to 2^-} f(x)'
+      - '\lim_{x \to 2^+} f(x)'
+    visual:
+      tipo: grafico_funcion
+      funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [0.0, 4.0]
+      marcar: [1.9, 2.1]
+      tamano: grande
+
+  - nota: "3. Falta f(2): discontinuidad evitable"
+    tex: 'f(2)\ \text{no existe} \;\Rightarrow\; \text{discontinuidad evitable}'
+    voz: "El límite existe, pero el valor en dos no: hay un hueco, una discontinuidad evitable."
+    destacar:
+      - '\text{discontinuidad evitable}'
+    visual:
+      tipo: grafico_funcion
+      funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [0.0, 4.0]
+      tamano: grande
+
+resultado:
+  tex: '\lim_{x \to 2} f(x) = 4,\quad f(2)\ \text{no existe}'
+  texto: "Si defines f(2) = 4, la curva se completa y la función queda continua."
+  voz: "Si defines efe de dos igual a cuatro, el hueco se tapa."
+  destello: true
+
+resumen:
+  titulo: "CONTINUIDAD EN UN PUNTO"
+  voz: "Valor, límite y coincidencia: las tres piezas de la continuidad."
+  duracion: 3.2
+  tarjetas:
+    - titulo: "1. VALOR"
+      tex: 'f(a)\ \text{existe}'
+    - titulo: "2. LÍMITE"
+      tex: '\lim_{x \to a} f(x)\ \text{existe}'
+    - titulo: "3. IGUALES"
+      tex: '\lim_{x \to a} f(x) = f(a)'
+
+reto:
+  texto: "¿Y en f(x) = 1/(x − 1), qué pasa en x = 1?"
+  voz: "Ahora tú: ¿qué pasa con uno sobre equis menos uno en equis igual a uno?"
+
+cierre:
+  texto: "Guárdalo para tu examen de Cálculo"
+  voz: "Guárdalo para tu examen de cálculo."
+
+metadatos:
+  titulo: "Continuidad y límites laterales: el hueco que rompe la gráfica"
+  descripcion: "Cómo saber si una función es continua en un punto: valor, límite y límites laterales que coinciden. Con f(x) = (x² − 4)/(x − 2), el límite en x = 2 vale 4 pero f(2) no existe: es una discontinuidad evitable. Contenido creado con IA y voz sintética."
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#continuidad'
+    - '#limites'
+    - '#calculo'
+    - '#ingenieria'

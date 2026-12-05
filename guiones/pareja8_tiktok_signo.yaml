@@ -1,0 +1,90 @@
+# Pareja 8 · mitad TikTok (13 dic) · el IG institucional ya está renderizado.
+# Cierra el mapa de signos del reel: ceros en −2 y 2, punto de prueba x = 0.
+# Pizarra acrílica en ámbar, el mismo acento de la portada del reel.
+
+titulo: |-
+  Signo de una función:
+  ¿positiva o negativa?
+materia: matematica
+nivel: Universidad
+red: tiktok
+tema: pizarra_acrilica
+rotulo: DATO
+camara: quieta
+
+portada:
+  estilo: ambar
+  badge: "FUNCIONES · SIGNO"
+  titular: |-
+    ¿POSITIVA
+    O NEGATIVA?
+  pregunta: "f(x) = x² − 4"
+  alerta: "MAPA DE SIGNOS"
+  detalle: "f(x) > 0  vs  f(x) < 0"
+  pie: "Dato Nocturno · Cálculo"
+
+gancho:
+  texto: "¿Positiva o negativa? No adivines."
+  voz: "¿Positiva o negativa? No adivines."
+  tex: 'f(x) = x^2 - 4'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2 - 4"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.5, 3.5]
+    marcar: [-2.0, 2.0]
+    tamano: grande
+
+enunciado:
+  texto: "Analizamos f(x) = x² − 4."
+  voz: "Los ceros están en menos dos y en dos."
+
+pasos:
+  - nota: "Los ceros: x = −2 y x = 2"
+    tex: 'x^2 - 4 = 0 \implies x = -2,\; x = 2'
+    voz: "Los ceros están en menos dos y en dos."
+    destacar:
+      - 'x = -2,\; x = 2'
+    visual:
+      tipo: recta
+      extremo_a: -2.0
+      extremo_b: 2.0
+      incluye_a: false
+      incluye_b: false
+
+  - nota: "Un punto de prueba: x = 0"
+    tex: 'f(0) = 0^2 - 4 = -4 < 0'
+    voz: "Probamos cero: menos cuatro, negativa."
+    destacar:
+      - '-4 < 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 4"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.5, 3.5]
+      marcar: [-2.0, 0.0, 2.0]
+
+resultado:
+  tex: 'f(x) < 0 \text{ en } ]-2, 2[\;,\quad f(x) > 0 \text{ fuera}'
+  texto: "Negativa entre −2 y 2; positiva en los extremos."
+  voz: "Negativa entre menos dos y dos; positiva fuera."
+  destello: true
+
+llamado: "¿Dónde es negativa g(x) = x² − 9? Te leo en comentarios 👇"
+
+cierre:
+  texto: "Guárdalo para tu examen"
+  voz: "Guárdalo para tu examen."
+
+metadatos:
+  titulo: "Signo de una función: positiva o negativa sin adivinar"
+  descripcion: "El método del signo en 20 segundos: halla los ceros de f(x) = x² − 4 en −2 y 2, prueba x = 0 y descubre que es negativa entre −2 y 2 y positiva fuera. ¿Dónde es negativa x² − 9? Contenido creado con IA y voz sintética."
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#signodeunafuncion'
+    - '#funciones'
+    - '#calculo'

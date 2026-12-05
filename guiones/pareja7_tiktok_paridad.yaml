@@ -1,0 +1,89 @@
+# Pareja 7 · mitad TikTok (12 dic) · el IG institucional ya está renderizado.
+# Cierra el mito del reel con la misma función f(x) = x² + x y el test f(−x).
+# Tema propio de pizarra cuadriculada con morado, espejo del concepto del mito.
+
+titulo: |-
+  MITO:
+  ¿toda función es par o impar?
+materia: matematica
+nivel: Universidad
+red: tiktok
+tema: pizarra_cuadriculada
+rotulo: MITO
+camara: quieta
+
+portada:
+  estilo: morado
+  badge: "FUNCIONES · PARIDAD"
+  titular: |-
+    ¿TODA FUNCIÓN
+    ES PAR O IMPAR?
+  pregunta: "f(x) = x² + x"
+  alerta: "MITO DESTRUIDO"
+  detalle: "Ni par ni impar"
+  pie: "Test f(−x) en 10 segundos"
+
+gancho:
+  texto: "¿Toda función es par o impar? Mito."
+  voz: "¿Toda función es par o impar? Mito."
+  tex: 'f(-x) \stackrel{?}{=} \pm f(x)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2 + x"
+    variable: "x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.0, 2.5]
+    marcar: [0.0]
+    tamano: grande
+
+enunciado:
+  texto: "Probamos con f(x) = x² + x."
+  voz: "Probemos con esta función."
+
+pasos:
+  - nota: "Evaluamos f(−x)"
+    tex: 'f(-x) = (-x)^2 + (-x) = x^2 - x'
+    voz: "Evaluamos efe de menos equis: queda equis cuadrado menos equis."
+    destacar:
+      - 'x^2 - x'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 + x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 2.5]
+      marcar: [-1.0, 0.0]
+
+  - nota: "No es par ni impar"
+    error: true
+    tex: 'x^2 - x \neq \pm(x^2 + x)'
+    voz: "No coincide con la original ni con su opuesto."
+    destacar:
+      - '\neq'
+
+  - nota: "Sin simetría"
+    tex: '\text{Ni eje Y ni origen}'
+    voz: "No tiene simetría de eje ni de origen."
+
+resultado:
+  tex: '\text{Ni par ni impar}'
+  texto: "La paridad es una propiedad especial, no obligatoria."
+  voz: "Ni par ni impar."
+  destello: true
+
+llamado: "¿Y g(x) = x³ + 1? ¿Par, impar o ninguna? Te leo en comentarios 👇"
+
+cierre:
+  texto: "Guárdalo para tu examen"
+  voz: "Guárdalo para tu examen."
+
+metadatos:
+  titulo: "Mito: ¿toda función es par o impar?"
+  descripcion: "La paridad no es obligatoria. En f(x) = x² + x, f(−x) = x² − x no coincide ni con f(x) ni con −f(x): la función es ni par ni impar. Test de 10 segundos para tu examen de Cálculo. Contenido creado con IA y voz sintética."
+  hashtags:
+    - '#tuprofeindustrial'
+    - '#paridad'
+    - '#funciones'
+    - '#calculo'
