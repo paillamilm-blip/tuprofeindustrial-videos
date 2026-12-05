@@ -45,7 +45,7 @@
 3. **Ritmo de Lectura Protegido:**
    - Toda fórmula clave debe permanecer quieta en pantalla al menos `2.5 s` (`PISO_LECTURA`) para que el estudiante pueda procesarla en el celular.
 4. **Estructura Didáctica:**
-   - Gancho (3 s) → Problema concreto con dibujo ancla → Error común tachado (\(❌\)) → Deducción geométrica visual → Factor real → Cálculo final → Resultado en recuadro → Reto a comentarios.
+   - Gancho (3 s) → Problema concreto con dibujo ancla → Error común tachado (\(❌\)) → Deducción geométrica visual → Factor real → Cálculo final → Resultado en recuadro → Reto con pregunta abierta (la invitación a responder va en el pie).
 
 ---
 

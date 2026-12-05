@@ -74,6 +74,6 @@ Para escalar la cuenta sin caer en penalizaciones algorítmicas, separamos la **
 4. **Anclaje Cartesiano («De Dónde Nace»):** Todo punto $(x, y)$ graficado sobre curvas o funciones lleva líneas segmentadas (`DashedLine`) de proyección a los ejes X e Y para vincular magnitudes físicas con el plano.
 5. **Rotación Visual Anti-Clones (6 Formatos):** Prohibido repetir tema o paleta en videos consecutivos. Cada video rota entre Pasos (Cian), Error (Rojo), Mito (Morado), Reto (Verde), Pizarra (Cobalto) y Noche (Índigo Lunar). Portadas 100% alineadas al tema.
 6. **Cámara Vertical Estable:** `camara: quieta` en álgebra y aritmética para no recortar términos contra el borde de la pantalla 9:16.
-7. **Cero Venta Directa en Audio (Anti-Shadowban):** Prohibido decir precios, WhatsApp o links en la locución. El audio se dedica 100% a retener y activar gatillos virales (compartir, guardar, comentar).
+7. **Cero Venta Directa en Audio (Anti-Shadowban):** Prohibido decir precios, WhatsApp o links en la locución. El audio retiene y activa solo el gatillo de guardar y el reto con pregunta abierta; compartir y comentar se piden en el texto del pie y en el primer comentario fijado, nunca en la voz.
 8. **Comentario Fijado Obligatorio (Conversión a $18.000/h y $25.000/h):** Todo video subido debe llevar inmediatamente el comentario fijado del Profe como lead magnet para cerrar tutorías personalizadas por mensaje privado / WhatsApp.
 

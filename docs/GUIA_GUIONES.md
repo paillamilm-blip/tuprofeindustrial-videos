@@ -92,7 +92,7 @@ resultado:
 verificacion: "Con el doble de altura no tarda el doble."   # forma corta: mismo texto para ver y oír
 reto:
   texto: "¿Y desde 45 metros?"
-  voz: "Ahora tú: ¿y desde cuarenta y cinco metros? Déjalo en los comentarios."
+  voz: "Ahora tú: ¿y desde cuarenta y cinco metros?"
 ```
 
 **Los campos de arriba, en breve:**
@@ -114,11 +114,10 @@ reemplaza al engranaje de la marca.
 > [!CAUTION]
 > **REGLA ALGORÍTMICA DE CIERRE: CERO VENTA DIRECTA EN EL AUDIO**
 > Está terminantemente prohibido incluir precios (`$18.000`), números de teléfono o llamados a «escríbeme por interno para clases» en la locución de `cierre:` o `reto:`. Eso activa el filtro de contenido comercial pasivo y frena el video en 240 vistas.
-> * **En el audio:** Usa exclusivamente **Gatillos Virales** de compartir, guardar o retar:
->   * *Gatillo Compartir:* «Mándale esto a tu compa que va a dar la PAES para que no pierda estos puntos.»
+> * **En el audio:** usa solo el **Gatillo Guardar** y deja el reto como pregunta abierta. Ninguna voz pide comentarios, likes, seguir ni compartir:
 >   * *Gatillo Guardar:* «Guarda este video para tu repaso rápido antes de la prueba.»
->   * *Gatillo Reto:* «¿Te dio la opción A o la B? Déjamelo en comentarios y te digo si entras a la U.»
-> * **En el texto exterior:** La venta de clases particulares se realiza a través del **primer comentario fijado (Pin)** en TikTok/Reels, en las historias interactivas (`_quiz.png`) y en el enlace de WhatsApp de tu perfil.
+>   * *Gatillo Reto:* «¿Te dio la opción A o la B?» (la pregunta se queda ahí; la invitación a responder no se narra).
+> * **En el texto exterior (pie y primer comentario fijado):** van la invitación a comentar o compartir («Mándale esto a tu compa que va a dar la PAES», «Déjame tu respuesta en los comentarios»), la venta de clases particulares y el enlace de WhatsApp del perfil.
 
 ### El dibujo de un paso (`visual:`)
 

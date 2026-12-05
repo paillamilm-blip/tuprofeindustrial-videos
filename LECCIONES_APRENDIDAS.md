@@ -65,7 +65,7 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
 **Reglas inquebrantables:**
 1. **Prohibición absoluta de precios públicos en piezas de redes sociales (Capa 1):** Ningún video, audio, subtítulo, portada, lámina de carrusel, historia ni comentario fijado en TikTok o Instagram puede incluir signos de peso con cifras (`$20.000`, `$100.000`, `$600.000`) ni la etiqueta `Valor:`. Esto evita que el OCR/NLP de TikTok y Meta marque la pieza como contenido promocional orgánico (~240 vistas) y obliga al interesado a abrir conversación por DM (`«TUTORÍA»`).
 2. **Precios exclusivos de Capa 2 Privada:** Los aranceles oficiales (`$20.000/h`, `$100.000 / 6h`, `$600.000 / 36h`) viven únicamente en las plantillas de respuesta privada (`QUOTES_WA` / DM) y en la web propia (`tuprofeindustrial-web`).
-3. **Cierre hablado 100% orgánico (`marca.yaml` + `mis_ajustes/marca.yaml`):** El cierre por defecto de los videos activa exclusivamente gatillos de **Guardar y Compartir** (*«Guarda este video para tu examen y compártelo con quien esté dando este ramo»*), sin venta directa ni menciones a enlaces o apps externas.
+3. **Cierre hablado 100% orgánico (`marca.yaml` + `mis_ajustes/marca.yaml`):** El cierre por defecto de los videos solo activa el gatillo de **Guardar** (*«Guarda este video para tu examen»*), sin venta directa ni menciones a enlaces o apps externas. La invitación a **compartir o comentar** no se narra: va en el texto del pie y en el primer comentario fijado.
 4. **Auditoría automática en `./tpi doctor` y `pruebas/test_blindaje_grilla.py`:** El motor falla en preflight si reaparece un precio con `$` en `carrusel.py`, `historias.py`, `marca.yaml` o en los comentarios/copies públicos de IG y TikTok en `grilla-data.ts`.
 
 

@@ -123,11 +123,11 @@ Antes de dar por bueno un guion, renderizar o publicar, valida estos 10 puntos d
   * **Prohibido terminantemente en audio y subtítulos:**
     * No vender directamente ni pedir que te escriban por clases particulares en la locución.
     * No pronunciar precios en pesos (`$18.000`), ni números de teléfono, ni mencionar apps externas como **`WhatsApp`** o **`link`** (regla anti-shadowban estricto).
-  * **Obligatorio en el cierre del video / audio (`cierre:` / `reto:`):** Activar los tres gatillos del algoritmo:
-    1. **🔄 Gatillo de Compartir (Share Trigger - Métrica #1 de TikTok):** Incitar a compartir con un compañero (*«Mándale este video a tu compa que va a dar la PAES para que no pierda esta pregunta»* / *«Compártelo con quien siempre se equivoca sumando fracciones hacia el lado»*).
-    2. **🔖 Gatillo de Guardar (Save Trigger):** Incitar a guardar en favoritos (*«Guarda este video para tu repaso rápido antes de la prueba»*).
-    3. **💬 Reto / Debate en Comentarios:** Opciones binarias o trampas evidentes donde el usuario siente la necesidad de opinar (*«¿Te dio 3 o 12 días? El 90% se equivoca... comenta tu resultado abajo»*).
-    4. **Pausa Activa / Retención > 100%:** Tarjeta tapada o cuenta regresiva de 3 s que obliga a pausar el video.
+  * **En la voz (`cierre:` / `reto:`):** activar solo estos gatillos:
+    1. **🔖 Gatillo de Guardar (Save Trigger):** Incitar a guardar en favoritos (*«Guarda este video para tu repaso rápido antes de la prueba»*).
+    2. **💬 Reto con pregunta abierta:** Opciones binarias o trampas evidentes que dejan la pregunta en el aire (*«¿Te dio 3 o 12 días?»*), sin pedir que respondan en la voz.
+    3. **Pausa Activa / Retención > 100%:** Tarjeta tapada o cuenta regresiva de 3 s que obliga a pausar el video.
+  * **En el texto del pie y el primer comentario fijado:** va el **Gatillo de Compartir** (*«Mándale este video a tu compa que va a dar la PAES»*) y la invitación a responder (*«comenta tu resultado abajo»*). Nunca se narran.
 
   ### Capa 2: Fuera del Video (Conversión Comercial y Venta de Clases a $18.000/h)
   * **📌 El Comentario Fijado Oficial (Lead Magnet):**
@@ -350,7 +350,7 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * **21:15 (Nocturno):** Captura el pico de estudio nocturno y retraso de melatonina juvenil en cama, junto a la ventana de decisión familiar de apoderados. Formato exclusivo: Consola Blackprint (Dato Nocturno).
 * **Blindaje contra Penalizaciones de TikTok y Meta:**
   * **Cero Fricción en Audio y Subtítulos:** Prohibido mencionar números de teléfono, tarifas o «escríbeme a WhatsApp» dentro del video. Las plataformas detectan desvío de tráfico y restringen la pestaña «Para ti» / Reels.
-  * **Llamados Nativos de Alto Rendimiento:** El CTA final debe impulsar las métricas prioritarias de 2026: *«Guarda este ejercicio»* (Saves) y *«Compártelo con quien rinda la PAES este año»* (Sends per reach).
+  * **Llamados Nativos de Alto Rendimiento:** En la voz va solo *«Guarda este ejercicio»* (Saves). *«Compártelo con quien rinda la PAES este año»* (Sends per reach) y la invitación a comentar van en el texto del pie y en el primer comentario fijado, nunca narrados.
   * **Conversión Segura (Inbound):** La conversión vive exclusivamente en el enlace oficial de la Biografía hacia WhatsApp Business y en respuestas automatizadas a comentarios autorizados (API oficial de Meta).
 
 ---
@@ -372,7 +372,7 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * **TikTok:** **1 a 5 hashtags descriptivos del tema real**. *Evidencia:* Tráfico por hashtags creció +114% interanual.
   * **PROHIBICIÓN TOTAL:** Jamás incluir `#fyp`, `#parati`, `#viral`, `#foryou`, `#lentejas`. Diluyen la categorización algorítmica y restringen la distribución hacia audiencias cualificadas.
 * **Llamados a la Acción (CTA) Diferenciados:**
-  * **Instagram (Métrica Rey = Sends per Reach):** El algoritmo de Reels (confirmado por Adam Mosseri) prioriza los **envíos por DM** por sobre los comentarios y likes para llegar a no-seguidores. CTA obligatorio: *«Envíaselo a tu compañero que rinde la PAES este año»* o *«Compártelo con quien necesite salvar Geometría»*.
+  * **Instagram (Métrica Rey = Sends per Reach):** El algoritmo de Reels (confirmado por Adam Mosseri) prioriza los **envíos por DM** por sobre los comentarios y likes para llegar a no-seguidores. CTA obligatorio en el texto del pie y el primer comentario fijado (nunca narrado): *«Envíaselo a tu compañero que rinde la PAES este año»* o *«Compártelo con quien necesite salvar Geometría»*.
   * **TikTok (Métrica Rey = Retención + Conversación):** La retención de los primeros 3 segundos (Skip Rate < 60%) y la tasa de finalización son la llave. Al cierre, **formular una pregunta abierta** eleva comentarios un +26%.
   * **PROHIBIDO TERMINANTEMENTE:** Pedir *"dale like"* o *"deja tu me gusta"*. Los datos demuestran que pedir likes **reduce las interacciones un -60%** en TikTok.
 * **SEO Social e Indexación en Buscadores (Google y Bing):**
