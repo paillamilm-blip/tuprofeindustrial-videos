@@ -671,6 +671,18 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                 )
             )
 
+    if guion.redes and guion.redes.instagram and guion.redes.instagram.caption:
+        caption = guion.redes.instagram.caption
+        if len(caption) > 125:
+            avisos.append(
+                Aviso(
+                    "sugerencia",
+                    "redes.instagram",
+                    f"el caption tiene {len(caption)} caracteres; para SEO en Instagram conviene "
+                    "dejar los primeros 125 con la idea y la búsqueda principal.",
+                )
+            )
+
     return Revision(
         segundos=segundos,
         palabras=palabras,

@@ -27,7 +27,8 @@ Convierte un ejercicio de **Matemática, Física o Ingeniería** escrito en un a
 - 💬 **Subtítulos estilo CapCut**: letra Bangers, pocas palabras y la que suena en amarillo (FFmpeg; Whisper
   cuando hace falta).
 - 📦 **Kit de publicación**: portada (`portada.jpg`, sale sola con cada video) y, con IA, título, descripción y
-  hashtags para cada red. La IA ya los escribe dentro del guion (`metadatos:`).
+  hashtags para cada red. La IA ya los escribe dentro del guion (`metadatos:`), y `redes:` permite un llamado,
+  hashtags y caption propios de Instagram, TikTok y YouTube.
 
 > Es el **Sistema 2** del ecosistema Tu Profe Industrial y es **100 % independiente de la web**: este repo es solo Python.
 
@@ -103,8 +104,9 @@ Dentro de **Avanzado → Crear a mano**:
 
 **📦 Kit de publicación:** la **portada** y, con IA, el **título, la descripción y los hashtags** para YouTube
 Shorts, TikTok e Instagram Reels, con botones para copiar. Si el guion ya trae `metadatos:` (la IA los escribe
-siempre), se usan tal cual. Sin clave de Gemini se arma con una plantilla. Además, cada video deja una
-**`portada.jpg`** junto al `.mp4` (el final del gancho, entre los segundos 2 y 4). Desde la Terminal:
+siempre), se usan tal cual; si trae `redes:`, cada plataforma usa su propio llamado, hashtags y caption. Sin
+clave de Gemini se arma con una plantilla. Además, cada video deja una **`portada.jpg`** junto al `.mp4` (el
+final del gancho, entre los segundos 2 y 4). Desde la Terminal:
 `./tpi publicar salida/mi-video/mi-video.mp4`.
 
 Todo lo que hace el panel lo hacen los mismos comandos `./tpi` de las secciones siguientes: puedes usar los dos.

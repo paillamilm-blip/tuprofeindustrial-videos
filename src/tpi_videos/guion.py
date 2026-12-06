@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
@@ -1349,20 +1350,7 @@ class Metadatos(_Base):
     @classmethod
     def _hashtags_limpios(cls, valor: Any) -> Any:
         """«#Física», «fisica» y «# fisica» quedan como «#fisica»; repetidos, una vez."""
-        if isinstance(valor, str):
-            valor = valor.replace(",", " ").split()
-        if not isinstance(valor, list):
-            return valor
-        limpios: list[str] = []
-        for crudo in valor:
-            etiqueta = sin_tildes(str(crudo)).lower().replace(" ", "").lstrip("#")
-            if not re.fullmatch(r"[a-z0-9_ñ]+", etiqueta):
-                raise ValueError(
-                    f"«{crudo}» no sirve como hashtag: solo letras y números, sin espacios ni signos (ej. #fisica)"
-                )
-            if f"#{etiqueta}" not in limpios:
-                limpios.append(f"#{etiqueta}")
-        return limpios
+        return _normalizar_hashtags(valor)
 
     @field_validator("titulo", "descripcion")
     @classmethod
@@ -1370,6 +1358,225 @@ class Metadatos(_Base):
         if re.search(r"(^|\s)#\w", valor):
             raise ValueError("los hashtags van en «hashtags», no dentro del título ni de la descripción")
         return valor
+
+
+def _normalizar_hashtags(valor: Any) -> Any:
+    """Normaliza una lista (o una cadena separada por comas) a «#etiqueta».
+
+    No decide cuántas ni cuáles: eso lo hace cada red al validar su perfil.
+    """
+    if isinstance(valor, str):
+        valor = valor.replace(",", " ").split()
+    if not isinstance(valor, list):
+        return valor
+    limpios: list[str] = []
+    for crudo in valor:
+        etiqueta = sin_tildes(str(crudo)).lower().replace(" ", "").lstrip("#")
+        if not re.fullmatch(r"[a-z0-9_ñ]+", etiqueta):
+            raise ValueError(
+                f"«{crudo}» no sirve como hashtag: solo letras y números, sin espacios ni signos (ej. #fisica)"
+            )
+        if f"#{etiqueta}" not in limpios:
+            limpios.append(f"#{etiqueta}")
+    return limpios
+
+
+# Regla 2026: las etiquetas genéricas diluyen la categorización en TikTok e Instagram.
+HASHTAGS_GENERICOS = {"fyp", "parati", "paratii", "viral", "foryou", "foryoupage", "lentejas"}
+
+
+def _hashtags_de_red(valor: Any) -> Any:
+    normalizados = _normalizar_hashtags(valor)
+    if isinstance(normalizados, list):
+        for etiqueta in normalizados:
+            if etiqueta.lstrip("#").lower() in HASHTAGS_GENERICOS:
+                raise ValueError(
+                    f"«{etiqueta}» es una etiqueta genérica: usa hashtags temáticos y específicos "
+                    "(sin #fyp, #viral ni #parati)."
+                )
+    return normalizados
+
+
+class Afirmacion(_Base):
+    """Una afirmación factual del guion y de dónde sale: sin fuente no se publica."""
+
+    texto: str = Field(min_length=1)
+    fuente: str = Field(min_length=1)
+
+    @field_validator("texto", "fuente")
+    @classmethod
+    def _con_texto(cls, valor: str) -> str:
+        if not valor.strip():
+            raise ValueError("la afirmación y su fuente necesitan texto.")
+        return valor.strip()
+
+
+class PruebaSocial(_Base):
+    """Un testimonio o caso real: consentimiento, verificabilidad y evidencia, los tres."""
+
+    tipo: str = Field(min_length=1)
+    autor: str = Field(min_length=1)
+    consentimiento: StrictBool
+    verificable: StrictBool
+    evidencia: str = Field(min_length=1)
+
+    @field_validator("tipo", "autor", "evidencia")
+    @classmethod
+    def _con_texto(cls, valor: str) -> str:
+        if not valor.strip():
+            raise ValueError("la prueba social necesita tipo, autor y evidencia con texto.")
+        return valor.strip()
+
+    @model_validator(mode="after")
+    def _con_permiso_y_rastro(self) -> PruebaSocial:
+        if not self.consentimiento:
+            raise ValueError("la prueba social necesita consentimiento explícito de la persona.")
+        if not self.verificable:
+            raise ValueError("la prueba social tiene que ser verificable: guarda la evidencia.")
+        return self
+
+
+class Urgencia(_Base):
+    """Una fecha límite solo vale si es futura y si se explica por qué existe."""
+
+    fecha: date
+    motivo: str = Field(min_length=1)
+
+    @field_validator("motivo")
+    @classmethod
+    def _con_motivo(cls, valor: str) -> str:
+        if not valor.strip():
+            raise ValueError("la urgencia necesita un motivo real (no «últimos cupos» sin fecha).")
+        return valor.strip()
+
+    @model_validator(mode="after")
+    def _fecha_futura(self) -> Urgencia:
+        if self.fecha <= date.today():
+            raise ValueError("la fecha de urgencia tiene que ser futura; si ya pasó, quita la urgencia.")
+        return self
+
+
+class Aprobacion(_Base):
+    """Quién autorizó publicar para menores y cuándo."""
+
+    por: str = Field(min_length=1)
+    fecha: date
+
+    @field_validator("por")
+    @classmethod
+    def _con_responsable(cls, valor: str) -> str:
+        if not valor.strip():
+            raise ValueError("la aprobación necesita el nombre o cargo de quien autoriza.")
+        return valor.strip()
+
+
+class IAConfianza(_Base):
+    """Cómo se generó la voz o la imagen, y qué exige cada caso.
+
+    - ``estandar``: voz sintética de catálogo (p. ej. Gemini Charon). No exige consentimiento.
+    - ``clonacion``: imita la voz de una persona real. Exige consentimiento verificable y etiqueta.
+    - ``deepfake``: persona sintética realista. Exige consentimiento y etiqueta.
+    """
+
+    sintetica: bool = False
+    tipo: Literal["estandar", "clonacion", "deepfake"] = "estandar"
+    consentimiento: StrictBool | None = None
+    etiqueta: str | None = None
+
+    @field_validator("etiqueta")
+    @classmethod
+    def _etiqueta_limpia(cls, valor: str | None) -> str | None:
+        limpio = (valor or "").strip()
+        return limpio or None
+
+    @model_validator(mode="after")
+    def _declaracion_coherente(self) -> IAConfianza:
+        if not self.sintetica:
+            if self.tipo != "estandar":
+                raise ValueError(
+                    "si no hay voz ni imagen sintética, el tipo de IA tiene que ser «estandar» o quitarse."
+                )
+            return self
+        if self.tipo in ("clonacion", "deepfake"):
+            if self.consentimiento is not True:
+                raise ValueError(f"una IA de tipo «{self.tipo}» necesita consentimiento explícito y verificable.")
+            if not self.etiqueta:
+                raise ValueError(f"una IA de tipo «{self.tipo}» necesita una etiqueta visible al publicar.")
+        # La voz estándar de catálogo (Gemini Charon) no pide consentimiento ni etiqueta propia:
+        # la plataforma tiene su botón para declarar contenido con IA y el motor no agrega una frase.
+        return self
+
+
+class Confianza(_Base):
+    """Lo que sostiene la credibilidad del video; todo opcional y validado solo si existe."""
+
+    afirmaciones: list[Afirmacion] = Field(default_factory=list)
+    prueba_social: list[PruebaSocial] = Field(default_factory=list)
+    urgencia: Urgencia | None = None
+    publico: Literal["general", "menores"] = "general"
+    aprobacion: Aprobacion | None = None
+    ia: IAConfianza | None = None
+
+    @model_validator(mode="after")
+    def _menores_protegidos(self) -> Confianza:
+        if self.publico == "menores":
+            if self.aprobacion is None:
+                raise ValueError(
+                    "un guion para menores necesita aprobacion explícita ({por, fecha}) antes de publicar."
+                )
+            if self.urgencia is not None:
+                raise ValueError("no se usa urgencia cuando el público son menores.")
+        return self
+
+
+class PerfilInstagram(_Base):
+    llamado: str | None = Field(default=None, max_length=150)
+    hashtags: list[str] | None = Field(default=None, max_length=5)
+    caption: str | None = None
+
+    _hashtags = field_validator("hashtags", mode="before")(classmethod(lambda cls, v: _hashtags_de_red(v)))
+    _caption = field_validator("caption", mode="before")(
+        classmethod(lambda cls, v: (str(v).strip() or None) if v is not None else None)
+    )
+    _llamado = field_validator("llamado", mode="before")(
+        classmethod(lambda cls, v: (str(v).strip() or None) if v is not None else None)
+    )
+
+
+class PerfilTikTok(_Base):
+    llamado: str | None = Field(default=None, max_length=150)
+    hashtags: list[str] | None = Field(default=None, min_length=1, max_length=5)
+    caption: str | None = None
+
+    _hashtags = field_validator("hashtags", mode="before")(classmethod(lambda cls, v: _hashtags_de_red(v)))
+    _caption = field_validator("caption", mode="before")(
+        classmethod(lambda cls, v: (str(v).strip() or None) if v is not None else None)
+    )
+    _llamado = field_validator("llamado", mode="before")(
+        classmethod(lambda cls, v: (str(v).strip() or None) if v is not None else None)
+    )
+
+
+class PerfilYouTube(_Base):
+    llamado: str | None = Field(default=None, max_length=150)
+    hashtags: list[str] | None = Field(default=None, max_length=8)
+    caption: str | None = None
+
+    _hashtags = field_validator("hashtags", mode="before")(classmethod(lambda cls, v: _hashtags_de_red(v)))
+    _caption = field_validator("caption", mode="before")(
+        classmethod(lambda cls, v: (str(v).strip() or None) if v is not None else None)
+    )
+    _llamado = field_validator("llamado", mode="before")(
+        classmethod(lambda cls, v: (str(v).strip() or None) if v is not None else None)
+    )
+
+
+class Redes(_Base):
+    """El perfil de publicación de cada red; si falta, se usan el llamado y los hashtags globales."""
+
+    instagram: PerfilInstagram | None = None
+    tiktok: PerfilTikTok | None = None
+    youtube: PerfilYouTube | None = None
 
 
 class PortadaConfig(_Base):
@@ -1459,6 +1666,8 @@ class Guion(_Base):
     # creías? Cuéntame 👇». Vacío = el de siempre del kit.
     llamado: str | None = Field(default=None, max_length=150)
     metadatos: Metadatos | None = None  # título, descripción y hashtags para publicar (opcional)
+    confianza: Confianza | None = None  # afirmaciones, prueba social, urgencia, público e IA (opcional)
+    redes: Redes | None = None  # llamado, hashtags y caption propios de cada red (opcional)
     portada: PortadaConfig | None = None
     historias: HistoriasConfig | None = None
     # Qué enseña (dato, mito, error, ejercicio) y con qué herramientas; los dos opcionales.
@@ -2201,6 +2410,17 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
             f"  descripcion: {_dobles(m['descripcion'])}",
         ]
         lineas.append(f"  hashtags: [{', '.join(_dobles(h) for h in m.get('hashtags') or [])}]")
+
+    # La confianza y los perfiles por red tienen listas y diccionarios anidados: se escriben con el
+    # serializador de YAML para no perder fechas, booleanos ni sublistas al volver a guardar.
+    for nombre in ("confianza", "redes"):
+        if datos := guion.get(nombre):
+            lineas += [
+                "",
+                yaml.safe_dump(
+                    {nombre: datos}, allow_unicode=True, sort_keys=False, width=1000
+                ).rstrip(),
+            ]
 
     # Lo que el guion declara para la portada, la música y las historias tiene que volver a leerse:
     # elegir un gancho o pedir un dibujo reescribe el archivo entero con este escritor.
