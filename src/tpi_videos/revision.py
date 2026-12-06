@@ -52,7 +52,30 @@ _SIMBOLOS_PROBLEMATICOS = {
     "–": "un guion medio",
 }
 _TERMINOS_SHADOWBAN = ("whatsapp", "link en bio", "link en la bio", "enlace en bio", "enlace en la bio")
-_TERMINOS_LIKE = ("dale like", "deja tu like", "dame un like", "deja un like", "tu me gusta", "deja tu me gusta")
+# Lo que no se narra: comentar, dar like, seguir, suscribirse o compartir. Se excluyen los usos
+# narrativos («el resorte sigue sano», «el eje comparte la escala») para no llenar la revisión de
+# falsos positivos. El llamado vive en el pie y en el primer comentario fijado, no en la voz.
+_PATRON_LLAMADO_NARRADO = re.compile(
+    r"\bcoment(?:a|ar|ario|arios|en)\b"
+    r"|\bdeja(?:lo|la|tu|me)?\s+(?:tu\s+)?(?:respuesta|comentario)\b"
+    r"|\blike\b"
+    r"|\b(?:dale|deja|dame)\s+(?:tu\s+|un\s+)?(?:like|me gusta)\b"
+    r"|\bs[ií]gueme\b|\bs[ií]ganme\b"
+    r"|suscr[ií]b"
+    r"|compártelo|compártela|compártanlo|compártanla"
+    r"|\bcomparte(?:lo|la)\b"
+    r"|\bcomparte\s+(?:esto|este\s+(?:video|ejercicio|dato|post)|"
+    r"esta\s+(?:publicaci[oó]n|clase|gu[ií]a|serie)|el\s+(?:video|ejercicio|dato|post|enlace))\b"
+    r"|\bcompartir\b|\bcompartamos\b",
+    re.IGNORECASE,
+)
+
+
+def llamados_narrados(texto: str) -> list[str]:
+    """Los llamados vetados que aparecen en una voz, sin repetir."""
+    return list(dict.fromkeys(match.group(0) for match in _PATRON_LLAMADO_NARRADO.finditer(texto)))
+
+
 _HASHTAGS_PROHIBIDOS_2026 = {"fyp", "parati", "viral", "foryou", "paratii", "lentejas", "foryoupage"}
 _PATRON_TARIFA = re.compile(r"\$\s*\d{1,3}(?:\.\d{3}|k\b)|valor\s*:", re.IGNORECASE)
 _PATRON_TELEFONO = re.compile(r"\+56\s*\d")
@@ -459,16 +482,16 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                         "Las plataformas detectan desvío de tráfico y restringen el alcance. Toda conversión debe ser inbound.",
                     )
                 )
-        for term in _TERMINOS_LIKE:
-            if term in texto_bajo:
-                avisos.append(
-                    Aviso(
-                        "advertencia",
-                        seccion,
-                        f"Optimización Algorítmica (Regla #22): la voz pide likes («{term}»). "
-                        "Pedir likes reduce un 60% la interacción en TikTok. Usa 'guarda este ejercicio', 'envíaselo a tu compañero' o una pregunta abierta.",
-                    )
+        for llamado in llamados_narrados(texto):
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    seccion,
+                    f"Optimización Algorítmica (Regla #22): la voz pide «{llamado}». "
+                    "Ese llamado va en el pie o en el primer comentario fijado, no en la locución. "
+                    "En la voz, usa «Guarda este ejercicio…» o deja la pregunta abierta.",
                 )
+            )
 
     # Guardián de marca y precios (Lección 41 y Regla #6): revisa voz + textos públicos (nunca tex LaTeX)
     vistos_marca: set[tuple[str, str, str]] = set()

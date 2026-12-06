@@ -93,11 +93,13 @@ resultado:
 
 reto:
   texto: "¿Cuánto da (−3)⁰ y cuánto da −3⁰?"
-  voz: "Ahora tú antes de dormir: ¿cuánto da menos tres con paréntesis a la cero, y sin paréntesis? Deja tu respuesta abajo."
+  voz: "Ahora tú antes de dormir: ¿cuánto da menos tres con paréntesis a la cero, y sin paréntesis?"
 
 cierre:
   texto: "Guarda este dato nocturno para tu estudio"
-  voz: "Guarda este dato nocturno para tu estudio y sígueme para más análisis de ingeniería y matemáticas."
+  voz: "Guarda este dato nocturno para tu estudio."
+
+llamado: "¿Cuánto te dio (−3)⁰ y −3⁰? Te leo en comentarios y sígueme para más datos nocturnos 👇"
 
 portada:
   estilo: ambar

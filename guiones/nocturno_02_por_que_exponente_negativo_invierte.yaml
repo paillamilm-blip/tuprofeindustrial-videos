@@ -96,8 +96,10 @@ reto:
   voz: "Ahora tú antes de dormir: ¿cuánto da menos dos con paréntesis a la menos tres, y sin paréntesis?"
 
 cierre:
-  texto: "Guarda este dato nocturno y compártelo con tu compañero"
-  voz: "Guarda este dato nocturno para tu certamen y compártelo con tu compañero."
+  texto: "Guarda este dato nocturno para tu certamen"
+  voz: "Guarda este dato nocturno para tu certamen."
+
+llamado: "Compártelo con tu compañero de estudio 👇"
 
 portada:
   estilo: ambar

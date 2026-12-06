@@ -105,6 +105,33 @@ class EsperaDeLecturaTest(unittest.TestCase):
         self.assertAlmostEqual(espera_de_lectura(2.5, completa_desde=0.4, fin_de_bloque=1.4), 1.5)
 
 
+class EsperaEnEscenaTest(unittest.TestCase):
+    """El render espera el piso completo; no lo recorta a 1,2 s por bloque."""
+
+    def test_el_bloque_espera_todo_lo_que_falta_para_el_piso(self):
+        from types import SimpleNamespace
+
+        from tpi_videos import escena
+
+        class _Reloj:
+            time = 1.0
+
+        video = SimpleNamespace(
+            op=SimpleNamespace(piso_lectura=2.5),
+            renderer=_Reloj(),
+            silencio_de_lectura=0.0,
+            esperas=[],
+        )
+        video.wait = lambda segundos: video.esperas.append(segundos)
+        tracker = SimpleNamespace(start_t=0.0, duration=1.0)
+
+        escena.VideoEjercicio._da_lectura(video, tracker, completa_desde=0.0, tex=None)
+
+        self.assertEqual(len(video.esperas), 1)
+        self.assertAlmostEqual(video.esperas[0], 1.5, msg="el piso de 2,5 s exige 1,5 s de espera")
+        self.assertAlmostEqual(video.silencio_de_lectura, 1.5)
+
+
 class RevisionConLecturaTest(unittest.TestCase):
     """La revisión del guion avisa las fórmulas que van a quedar cortas de lectura.
 

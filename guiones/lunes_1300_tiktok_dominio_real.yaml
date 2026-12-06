@@ -65,5 +65,7 @@ reto:
   voz: "Ahora tú: ¿cuál es el dominio con equis más dos y equis menos cuatro?"
 
 cierre:
-  texto: "Déjalo en comentarios · Sígueme para aprobar Cálculo"
-  voz: "Déjalo en comentarios y sígueme para más."
+  texto: "Guarda este ejercicio para tu certamen"
+  voz: "Guarda este ejercicio para tu certamen de cálculo."
+
+llamado: "¿Qué dominio te dio? Déjalo en comentarios y sígueme para más Cálculo 👇"
