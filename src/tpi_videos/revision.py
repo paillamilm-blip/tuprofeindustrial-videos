@@ -57,6 +57,12 @@ _HASHTAGS_PROHIBIDOS_2026 = {"fyp", "parati", "viral", "foryou", "paratii", "len
 _PATRON_TARIFA = re.compile(r"\$\s*\d{1,3}(?:\.\d{3}|k\b)|valor\s*:", re.IGNORECASE)
 _PATRON_TELEFONO = re.compile(r"\+56\s*\d")
 _PATRON_ARROBA_EXTERNA = re.compile(r"(?<!\w)@(?!tuprofeindustrial\b)[a-zA-Z0-9_.]{3,}", re.IGNORECASE)
+_PATRON_MENCION_TIKTOK = re.compile(r"\btiktok\b", re.IGNORECASE)
+_PATRON_MENCION_IG = re.compile(r"\b(?:instagram|reels?)\b", re.IGNORECASE)
+_PATRON_DECIMALES_LARGOS = re.compile(
+    r"(?:\bcoma\s+(?:(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b\s*){4,}|\b\d+[,\.]\d{4,}\b)",
+    re.IGNORECASE,
+)
 _TERMINOS_MARCA_PROHIBIDOS = (
     "clases particulares",
     "clases 1 a 1",
@@ -438,6 +444,24 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                 avisos.append(
                     Aviso("sugerencia", seccion, f"frase de {n} palabras; más corta se entiende mejor.")
                 )
+        if seccion == "enunciado" or seccion.startswith("paso ") or seccion in {"resultado", "reto"}:
+            seg_bloque = estimar_segundos(con_pausas)
+            if seg_bloque < 2.0:
+                avisos.append(
+                    Aviso(
+                        "sugerencia",
+                        seccion,
+                        f"~{seg_bloque:.1f} s estimados (< 2,0 s); explica con más calma para que no pase muy rápido (Lección 70).",
+                    )
+                )
+        if _PATRON_DECIMALES_LARGOS.search(texto):
+            avisos.append(
+                Aviso(
+                    "sugerencia",
+                    seccion,
+                    "decimales largos en la voz; redondea al hablar (ej. 'cero coma noventa y cuatro') para evitar cortes en Whisper.",
+                )
+            )
         for simbolo, nombre in _SIMBOLOS_PROBLEMATICOS.items():
             if simbolo in texto:
                 avisos.append(
@@ -526,6 +550,19 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                         "advertencia",
                         seccion,
                         f"Anti-Shadowban: mención externa «{m_arroba.group(0)}» distinta a @tuprofeindustrial.",
+                    )
+                )
+        patron_cruce = _PATRON_MENCION_IG if guion.red == "tiktok" else _PATRON_MENCION_TIKTOK
+        m_cruce = patron_cruce.search(texto)
+        if m_cruce:
+            clave = (seccion, "cruce_red", m_cruce.group(0).lower())
+            if clave not in vistos_marca:
+                vistos_marca.add(clave)
+                avisos.append(
+                    Aviso(
+                        "advertencia",
+                        seccion,
+                        f"Lección 70 (Cero cruces de red): guion de {guion.red or 'IG'} menciona «{m_cruce.group(0)}».",
                     )
                 )
 
