@@ -37,6 +37,31 @@ class CatalogoTest(unittest.TestCase):
         guion = Guion.model_validate(datos)
         self.assertEqual(formato_de_guion(guion).clave, "trampas")
 
+    def test_cada_familia_abre_el_tema_de_su_primer_molde(self):
+        """La portada de la tarjeta y el estilo que sugiere la familia no pueden contradecirse."""
+        from tpi_videos.temas import TEMA_POR_MOLDE
+
+        for f in cargar_formatos().values():
+            self.assertEqual(TEMA_POR_MOLDE[f.moldes[0]], f.tema, f.clave)
+
+    def test_hacks_es_la_familia_azul_de_atajos(self):
+        """La familia de atajos dejó de vestirse de rojo: pizarra acrílica y azul del pilar."""
+        hacks = formato("hacks")
+        self.assertEqual(hacks.tema, "pizarra_acrilica")
+        self.assertEqual(hacks.color.upper(), "#2563EB")
+        self.assertEqual(hacks.moldes[0], "nadie_te_enseno")
+        self.assertIn("tres_errores", hacks.moldes)
+
+    def test_las_otras_tres_familias_no_cambiaron(self):
+        esperado = {
+            "trampas": ("consola_reto", "#FF3B5C"),
+            "paso_a_paso": ("consola_pasos", "#FDE047"),
+            "datos": ("pizarra_acrilica", "#38BDF8"),
+        }
+        for clave, (tema, color) in esperado.items():
+            f = formato(clave)
+            self.assertEqual((f.tema, f.color.upper()), (tema, color), clave)
+
 
 class PuntadorTest(unittest.TestCase):
     def test_cada_idea_de_ejemplo_marca_su_familia(self):

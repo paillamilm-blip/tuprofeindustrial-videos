@@ -75,6 +75,14 @@ class SugerenciaTest(unittest.TestCase):
             self.assertIsNotNone(s.familia, tema)
             self.assertNotIn("No reconocí", s.pieza("familia").razon, tema)
 
+    def test_la_familia_hacks_ya_no_promete_un_video_rojo(self):
+        """La tarjeta azul de atajos tiene que sugerir el molde que abre su pizarra, no uno rojo."""
+        s = armar("32 por 11 sin lápiz: un atajo de dos segundos", {}, PREF)
+        self.assertEqual(s.familia, "hacks")
+        self.assertEqual(s.pieza("familia").valor, formato("hacks").nombre)
+        self.assertEqual(s.pieza("molde").codigo, "nadie_te_enseno")
+        self.assertEqual(s.pieza("tema").codigo, "pizarra_acrilica")
+
     def test_lo_que_cambia_ella_gana_y_queda_marcado(self):
         s = armar("un dato curioso con porcentajes", {"materia": "fisica"}, PREF)
         molde_familia = s.pieza("molde")

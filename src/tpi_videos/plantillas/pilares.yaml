@@ -1,0 +1,163 @@
+# Los seis pilares de contenido del canal (decisión del autor, 06-12-2026).
+#
+# Esta capa es la fuente de verdad EDITORIAL: qué pilar existe, con qué color se reconoce, qué promete
+# en Instagram y en TikTok, qué KPI persigue y qué molde/tema del motor lo sostienen. No reemplaza los
+# catálogos de abajo: los referencia y `pilares.py` valida que cada referencia exista.
+#   molde: clave de src/tpi_videos/moldes.py
+#   tema:  clave de plantillas/temas/ y de temas.TEMA_POR_MOLDE
+#   color: familia de temas.FAMILIA_DE_ESTILO (cian, rojo, morado, verde, ambar, azul)
+#   familia: (opcional) clave de formatos.yaml cuando la familia de contenido no se deduce del molde
+#
+# Reglas por red (las aplica pareja.py):
+#   - Instagram usa el tema del molde.
+#   - TikTok mantiene pizarra_acrilica, siempre, y toma el acento del pilar.
+#
+# Auditoría del mapeo pedido (06-12-2026), sin forzarlo:
+#   - cian → consola_pasos / familia paso_a_paso: calza. OJO: formatos.yaml declara paso_a_paso con
+#     color #FDE047 (amarillo) aunque su tema consola_pasos es cian. Manda el tema (cian).
+#   - rojo → tres_errores / consola_error: calza.
+#   - morado → mito_realidad / consola_mito: calza.
+#   - verde → reto / consola_reto: calza.
+#   - ámbar → dato_nocturno / consola_noche: calza el tema y el molde, pero dato_nocturno no aparece
+#     en ninguna familia de formatos.yaml (no hay familia de contenido para ámbar).
+#   - azul → hacks / pizarra_acrilica: calza. La familia hacks es azul y lleva pizarra_acrilica; su
+#     primer molde es nadie_te_enseno, el que abre ese tema. El pilar lo declara con `familia: hacks`
+#     porque «hacks» es una familia de contenido, no un molde de moldes.py.
+#
+# `parametros` son conductas DECLARADAS y consultables (tpi pilares --parametros). El motor no las
+# programa ni las aplica solo: el horario de ámbar es un dato editorial, no un automatismo.
+
+version: 1
+
+pilares:
+  cian:
+    id: cian
+    orden: 1
+    nombre: Resolución y optimización
+    color: cian
+    hex: "#38BDF8"
+    rotulo: RESOLUCIÓN
+    objetivo: Autoridad técnica y claridad didáctica.
+    kpi: Tiempo medio de visualización y guardados por video.
+    molde: pov
+    tema: consola_pasos
+    instagram:
+      descripcion: Paso a paso ordenado, validando cada línea hasta el resultado.
+      tema: consola_pasos
+      parametros: {}
+    tiktok:
+      descripcion: Optimización en vivo, parte de un cálculo lento y lo depura en tiempo real ahorrando pasos.
+      pizarra: pizarra_acrilica
+      acento: cian
+      parametros:
+        optimizacion_en_vivo: true
+
+  rojo:
+    id: rojo
+    orden: 2
+    nombre: Diagnóstico y fallos
+    color: rojo
+    hex: "#EF4444"
+    rotulo: DIAGNÓSTICO
+    objetivo: Alerta inmediata, evitar reprocesos.
+    kpi: Guardados y comentarios que señalan el error corregido.
+    molde: tres_errores
+    tema: consola_error
+    instagram:
+      descripcion: Tres errores típicos, marcando cada falla y la versión corregida.
+      tema: consola_error
+      parametros: {}
+    tiktok:
+      descripcion: Simulación visual del fallo (qué pasa física o matemáticamente al aplicar mal la fórmula o el criterio).
+      pizarra: pizarra_acrilica
+      acento: rojo
+      parametros: {}
+
+  morado:
+    id: morado
+    orden: 3
+    nombre: Contraste y validación
+    color: morado
+    hex: "#A855F7"
+    rotulo: CONTRASTE
+    objetivo: Romper intuiciones equivocadas con comparación visual.
+    kpi: Retención hasta la revelación final del contraste.
+    molde: mito_realidad
+    tema: consola_mito
+    instagram:
+      descripcion: Mito vs realidad, desmentir con fundamento y cálculo.
+      tema: consola_mito
+      parametros: {}
+    tiktok:
+      descripcion: Carrera A/B, dos formas de resolver en paralelo.
+      pizarra: pizarra_acrilica
+      acento: morado
+      parametros:
+        carrera_ab: true
+
+  verde:
+    id: verde
+    orden: 4
+    nombre: Interacción y agilidad
+    color: verde
+    hex: "#22C55E"
+    rotulo: INTERACCIÓN
+    objetivo: Comentarios, tiempo de visualización y participación.
+    kpi: Comentarios por video y tiempo de visualización.
+    molde: reto
+    tema: consola_reto
+    instagram:
+      descripcion: Reto práctico para responder en comentarios.
+      tema: consola_reto
+      parametros: {}
+    tiktok:
+      descripcion: Acertijo con cuenta atrás de 5 s.
+      pizarra: pizarra_acrilica
+      acento: verde
+      parametros:
+        cuenta_atras_segundos: 5
+
+  ambar:
+    id: ambar
+    orden: 5
+    nombre: Divulgación y cierre de jornada
+    color: ambar
+    hex: "#F59E0B"
+    rotulo: DIVULGACIÓN
+    objetivo: Fidelizar con contenido ligero.
+    kpi: Seguidores nuevos y vistas recurrentes de la serie nocturna.
+    molde: dato_nocturno
+    tema: consola_noche
+    instagram:
+      descripcion: Dato nocturno a las 21:00 conectando un concepto con la industria o la vida diaria.
+      tema: consola_noche
+      parametros:
+        horario_sugerido: "21:00"
+    tiktok:
+      descripcion: «¿Sabías qué?» en menos de 30 s.
+      pizarra: pizarra_acrilica
+      acento: ambar
+      parametros: {}
+
+  azul:
+    id: azul
+    orden: 6
+    nombre: Síntesis y herramientas
+    color: azul
+    hex: "#2563EB"
+    rotulo: SÍNTESIS
+    objetivo: Maximizar guardados y ser material de referencia.
+    kpi: Guardados por video (material de referencia).
+    molde: nadie_te_enseno
+    tema: pizarra_acrilica
+    familia: hacks
+    instagram:
+      descripcion: Atajo o formulario en ficha/carrusel guardable.
+      tema: pizarra_acrilica
+      parametros: {}
+    tiktok:
+      descripcion: Explicación dinámica con zoom continuo sobre la pizarra.
+      pizarra: pizarra_acrilica
+      acento: azul
+      parametros:
+        zoom_continuo: true
