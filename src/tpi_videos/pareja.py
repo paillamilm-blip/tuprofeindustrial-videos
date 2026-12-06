@@ -20,10 +20,11 @@ from typing import Any, Callable, Literal
 from pydantic import BaseModel, Field
 
 from . import ia
+from .conductas import avisos_de_conducta, pista_de_conducta
 from .errores import ErrorMotor
 from .historial_moldes import Rastro, huella_contenido, leer_rastro
 from .moldes import MOLDES, moldes_para_ia, normalizar_molde, opciones_de_moldes
-from .temas import FAMILIA_DE_ESTILO, TEMA_POR_MOLDE
+from .pilares import plan_de_pilar
 
 Molde = Literal["pov", "tres_errores", "mito_realidad", "nadie_te_enseno", "reto", "dato_nocturno"]
 MOLDES_VALIDOS = tuple(MOLDES)
@@ -130,6 +131,7 @@ class PlanPareja:
     familia: str
     ig: Mitad
     tiktok: Mitad
+    pilar: str = ""
 
 
 @dataclass
@@ -138,13 +140,17 @@ class ResultadoPareja:
     plan: PlanPareja
     guiones: list[Any] = field(default_factory=list)
     videos: list[Any] = field(default_factory=list)
+    # Lo que la guarda vio en cada guion nuevo: una línea visible por red. No bloquea ni reescribe.
+    avisos: list[str] = field(default_factory=list)
 
 
 def plan_de_pareja(molde: str) -> PlanPareja:
     """La pareja por defecto: Instagram con el tema del molde y TikTok en pizarra clara.
 
-    El color de la serie es el de la familia del tema de Instagram: cian, rojo, morado, verde,
-    ámbar o azul. Así el TikTok claro se reconoce como la otra mitad de la misma idea.
+    La decisión viene de la capa de pilares (``plantillas/pilares.yaml``): el pilar que sostiene el
+    molde aporta el color de la serie y el acento de TikTok. Instagram usa el tema del molde; TikTok
+    mantiene la pizarra acrílica y toma el color del pilar. Así las dos mitades se reconocen como la
+    misma idea.
     """
     clave = normalizar_molde(molde)
     if not clave:
@@ -152,18 +158,13 @@ def plan_de_pareja(molde: str) -> PlanPareja:
             f"El molde «{molde}» no existe.",
             ayuda=f"Opciones: {opciones_de_moldes()}.",
         )
-    tema_ig = TEMA_POR_MOLDE[clave]
-    familia = FAMILIA_DE_ESTILO.get(tema_ig)
-    if not familia:
-        raise ErrorMotor(
-            f"El tema «{tema_ig}» no tiene familia de color para la pareja.",
-            ayuda="Revisa TEMA_POR_MOLDE y FAMILIA_DE_ESTILO en temas.py.",
-        )
+    plan = plan_de_pilar(clave)
     return PlanPareja(
         molde=clave,
-        familia=familia,
-        ig=Mitad(red="instagram", tema=tema_ig, portada_estilo=familia),
-        tiktok=Mitad(red="tiktok", tema="pizarra_acrilica", portada_estilo=familia),
+        familia=plan.familia,
+        ig=Mitad(red="instagram", tema=plan.tema_ig, portada_estilo=plan.familia),
+        tiktok=Mitad(red="tiktok", tema=plan.tema_tiktok, portada_estilo=plan.familia),
+        pilar=plan.pilar,
     )
 
 
@@ -388,7 +389,8 @@ def producir_pareja(
 
     Por defecto son dos videos: Instagram y TikTok. No se piden seis guiones de una vez porque el
     llamado se corta y una mitad mala arrastra a la otra. ``registrar`` deja el rastro de moldes
-    después de escribir los dos guiones, haya render o no.
+    después de escribir los dos guiones, haya render o no. Al final, la guarda de conducta del pilar
+    agrega avisos visibles por red: no bloquea, no reescribe el guion y no toca el render.
     """
     if redactar_fn is None:
         from .redactor import redactar as redactar_fn
@@ -409,6 +411,8 @@ def producir_pareja(
         forma = forma.model_copy(update={"nivel": nivel})
     plan = plan_de_pareja(forma.molde)
     base = (nombre or forma.titulo).strip() or "pareja"
+    pista_ig = pista_de_conducta(plan.pilar, "instagram")
+    pista_tt = pista_de_conducta(plan.pilar, "tiktok")
 
     comun = dict(
         materia=forma.materia,
@@ -426,7 +430,7 @@ def producir_pareja(
         red=plan.ig.red,
         tema=plan.ig.tema,
         portada_estilo=plan.ig.portada_estilo,
-        pistas=_pistas_instagram(forma),
+        pistas=[*_pistas_instagram(forma), *([pista_ig] if pista_ig else [])],
         segundos_prometidos=55,
     )
     guion_tt = redactar_fn(
@@ -436,12 +440,18 @@ def producir_pareja(
         red=plan.tiktok.red,
         tema=plan.tiktok.tema,
         portada_estilo=plan.tiktok.portada_estilo,
-        pistas=_pistas_tiktok(forma),
+        pistas=[*_pistas_tiktok(forma), *([pista_tt] if pista_tt else [])],
         segundos_prometidos=35,
     )
 
     if registrar:
         registrar(forma, [guion_ig, guion_tt], contenido)
+
+    avisos: list[str] = []
+    for resultado_guion, red in ((guion_ig, "instagram"), (guion_tt, "tiktok")):
+        guion = getattr(resultado_guion, "guion", None)
+        if guion is not None:
+            avisos.extend(avisos_de_conducta(guion, plan.pilar, red))
 
     videos: list[Any] = []
     if render:
@@ -449,4 +459,6 @@ def producir_pareja(
             crear_video_fn(guion_ig.ruta, calidad="final"),
             crear_video_fn(guion_tt.ruta, calidad="final"),
         ]
-    return ResultadoPareja(forma=forma, plan=plan, guiones=[guion_ig, guion_tt], videos=videos)
+    return ResultadoPareja(
+        forma=forma, plan=plan, guiones=[guion_ig, guion_tt], videos=videos, avisos=avisos
+    )

@@ -13,6 +13,7 @@
 ./tpi crear guiones/x.yaml --tema consola_mito       con otra variante de la familia
 ./tpi subtitular video.mp4           subtítulos estilo CapCut para cualquier video
 ./tpi temas                          estilos visuales disponibles
+./tpi pilares                        los 6 pilares de contenido (color, IG, TikTok, objetivo, KPI)
 ./tpi emojis                         emojis 3D que puedes poner en el guion
 ./tpi voces                          voces disponibles en español
 ./tpi panel                          abre el panel de control en el navegador (solo en este Mac)
@@ -527,6 +528,7 @@ def cmd_pareja(args: argparse.Namespace) -> int:
             familia=plan.familia,
             confianza=forma.confianza,
             guiones=[str(g.ruta) for g in resultado.guiones],
+            avisos=resultado.avisos,
         )
     consola.print(f"[green bold]✅ Pareja lista:[/] {forma.molde} · color {plan.familia}")
     consola.print(f"   Idea central: {forma.idea_central}")
@@ -536,6 +538,10 @@ def cmd_pareja(args: argparse.Namespace) -> int:
         consola.print(f"[yellow]   ⚠ {forma.alerta}[/]")
     for guion, mitad in zip(resultado.guiones, (plan.ig, plan.tiktok)):
         consola.print(f"   {mitad.red.capitalize()}: [bold]{mitad.tema}[/] → {_ruta_amigable(guion.ruta)}")
+    if resultado.avisos:
+        consola.print("   [bold]Conducta del pilar:[/]")
+        for aviso in resultado.avisos:
+            consola.print(f"   {aviso}")
 
     if not args.sin_render:
         from .render import crear_video
@@ -555,6 +561,7 @@ def cmd_pareja(args: argparse.Namespace) -> int:
             familia=plan.familia,
             guiones=[str(g.ruta) for g in resultado.guiones],
             videos=[str(v.video) for v in resultado.videos],
+            avisos=resultado.avisos,
         )
     for video in resultado.videos:
         consola.print(f"   🎬 Video: {_ruta_amigable(video.video)}")
@@ -1397,6 +1404,48 @@ def cmd_temas(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pilares(args: argparse.Namespace) -> int:
+    """Lista los seis pilares de contenido. Solo lectura: no escribe ni programa nada."""
+    from .pilares import cargar_pilares
+
+    pilares = cargar_pilares()
+    if args.json:
+        sys.stdout.write(
+            json.dumps(
+                {clave: p.model_dump(mode="json") for clave, p in pilares.items()},
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n"
+        )
+        return 0
+
+    for p in pilares.values():
+        consola.print(f"\n[bold]{p.id}[/] · {p.rotulo}   [{p.hex}]■[/] {p.hex}")
+        consola.print(f"   [bold]Instagram[/]  {p.molde} → {p.instagram.tema}: {p.instagram.descripcion}")
+        consola.print(
+            f"   [bold]TikTok[/]     {p.tiktok.pizarra} · acento {p.tiktok.acento}: "
+            f"{p.tiktok.descripcion}"
+        )
+        consola.print(f"   [bold]Meta[/]       {p.objetivo} KPI: {p.kpi}")
+    consola.print("\nIG usa el tema del molde; TikTok mantiene pizarra_acrilica con el acento del pilar.")
+
+    if args.parametros:
+        conductas = Table("Pilar", "Red", "Parámetros", header_style="bold")
+        for p in pilares.values():
+            for red, formato in (("instagram", p.instagram), ("tiktok", p.tiktok)):
+                valores = formato.parametros.model_dump(exclude_defaults=True)
+                if valores:
+                    conductas.add_row(p.id, red, ", ".join(f"{k}={v}" for k, v in valores.items()))
+        consola.print(conductas)
+        consola.print(
+            "Son datos editoriales: el horario de ámbar no se convierte en cron ni en publicación automática."
+        )
+
+    consola.print("Para la versión completa en JSON: ./tpi pilares --json")
+    return 0
+
+
 def cmd_emojis(args: argparse.Namespace) -> int:
     from .emojis import EMOJIS, stickers_dir
 
@@ -1922,6 +1971,16 @@ def construir_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("temas", help="lista los estilos visuales (Hoja de desarrollo, Pizarra nocturna…)")
     s.set_defaults(func=cmd_temas)
+
+    s = sub.add_parser(
+        "pilares",
+        help="lista los 6 pilares de contenido (color, IG, TikTok, objetivo, KPI) — solo lectura",
+    )
+    s.add_argument("--json", action="store_true", help="salida completa en JSON")
+    s.add_argument(
+        "--parametros", action="store_true", help="muestra las conductas declaradas por pilar y red"
+    )
+    s.set_defaults(func=cmd_pilares)
 
     s = sub.add_parser("emojis", help="lista los emojis 3D que puedes usar en los guiones")
     s.set_defaults(func=cmd_emojis)
