@@ -89,6 +89,8 @@ class Pilar(BaseModel):
     kpi: str = Field(min_length=1)
     molde: str
     tema: str
+    # Opcional: la familia de contenido de formatos.yaml cuando no se deduce del molde (azul → hacks).
+    familia: str | None = None
     instagram: FormatoInstagram
     tiktok: FormatoTikTok
 
@@ -135,6 +137,20 @@ class Pilar(BaseModel):
             raise ValueError("Instagram debe usar el tema del molde declarado en el pilar")
         if self.tiktok.acento != self.color:
             raise ValueError("el acento de TikTok debe ser el color del pilar")
+        if self.familia is not None:
+            from .formatos import cargar_formatos
+
+            familias = cargar_formatos()
+            if self.familia not in familias:
+                raise ValueError(
+                    f"familia «{self.familia}» no existe en formatos.yaml; "
+                    f"opciones: {', '.join(familias)}"
+                )
+            tema_familia = familias[self.familia].tema
+            if tema_familia != self.tema:
+                raise ValueError(
+                    f"la familia «{self.familia}» usa el tema «{tema_familia}», no «{self.tema}»"
+                )
         return self
 
 
@@ -147,6 +163,8 @@ class PlanPilar:
     familia: str
     tema_ig: str
     tema_tiktok: str
+    # La familia de contenido de formatos.yaml, cuando el pilar la declara (azul → hacks).
+    familia_contenido: str | None = None
 
 
 def cargar_pilares(ruta: Path | None = None) -> dict[str, Pilar]:
@@ -234,6 +252,7 @@ def plan_de_pilar(molde: str | None) -> PlanPilar:
             familia=encontrado.color,
             tema_ig=encontrado.tema,
             tema_tiktok=encontrado.tiktok.pizarra,
+            familia_contenido=encontrado.familia,
         )
     tema = TEMA_POR_MOLDE[clave]
     familia = FAMILIA_DE_ESTILO.get(tema)

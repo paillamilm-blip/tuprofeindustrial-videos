@@ -46,9 +46,11 @@ hacks:
   que_es: >-
     Un truco exprés, un atajo numérico o una comprobación en dos segundos. Se vende como lo que no te
     enseñaron en la sala.
-  moldes: [tres_errores, mito_realidad]
-  tema: consola_error
+  # El primer molde es el que abre la pizarra azul de la familia; los otros dos siguen disponibles
+  # como formas narrativas de un atajo (corregir un error o contrastar un mito).
+  moldes: [nadie_te_enseno, tres_errores, mito_realidad]
+  tema: pizarra_acrilica
   dibujos: [recta, grafico_funcion, pendulo, mohr]
-  color: "#A78BFA"
+  color: "#2563EB"
   cta: "¿Cuál usabas tú antes de esto?"
   gancho_corto: false

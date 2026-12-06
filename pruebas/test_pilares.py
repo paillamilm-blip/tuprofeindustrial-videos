@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 
 from tpi_videos.errores import ErrorMotor
+from tpi_videos.formatos import cargar_formatos
 from tpi_videos.moldes import MOLDES
 from tpi_videos.pareja import plan_de_pareja
 from tpi_videos.pilares import (
@@ -62,6 +63,15 @@ class CatalogoTest(unittest.TestCase):
         for molde in MOLDES:
             self.assertIsNotNone(pilar_de_molde(molde), molde)
 
+    def test_azul_apunta_a_la_familia_hacks_y_su_mismo_tema(self):
+        """«hacks» es una familia de contenido, no un molde: el pilar la declara aparte."""
+        azul = cargar_pilares()["azul"]
+        hacks = cargar_formatos()["hacks"]
+        self.assertEqual(azul.familia, "hacks")
+        self.assertEqual(azul.tema, hacks.tema)
+        self.assertEqual(azul.hex, hacks.color.upper())
+        self.assertIsNone(cargar_pilares()["cian"].familia)  # los demás no inventan familia
+
 
 class PlanTest(unittest.TestCase):
     def test_el_plan_de_pilar_reparte_ig_por_molde_y_tiktok_por_pilar(self):
@@ -71,6 +81,13 @@ class PlanTest(unittest.TestCase):
             self.assertEqual(plan.familia, p.color)
             self.assertEqual(plan.tema_ig, p.tema)
             self.assertEqual(plan.tema_tiktok, "pizarra_acrilica")
+
+    def test_el_plan_del_azul_declara_la_familia_hacks(self):
+        plan = plan_de_pilar("nadie_te_enseno")
+        self.assertEqual(plan.pilar, "azul")
+        self.assertEqual(plan.familia, "azul")  # familia de color
+        self.assertEqual(plan.familia_contenido, "hacks")  # familia de contenido
+        self.assertIsNone(plan_de_pilar("pov").familia_contenido)
 
     def test_la_pareja_usa_el_pilar_como_fuente_de_verdad(self):
         plan = plan_de_pareja("tres_errores")
@@ -144,6 +161,18 @@ class ValidacionTest(unittest.TestCase):
             cargar_pilares(ruta)
         self.assertIn("orden", str(sube.exception))
 
+    def test_una_familia_de_contenido_que_no_existe_se_rechaza(self):
+        ruta = self._con(lambda p: p["azul"].update(familia="familia_inventada"))
+        with self.assertRaises(ErrorMotor) as sube:
+            cargar_pilares(ruta)
+        self.assertIn("familia", str(sube.exception))
+
+    def test_una_familia_con_otro_tema_se_rechaza(self):
+        ruta = self._con(lambda p: p["azul"].update(familia="trampas"))
+        with self.assertRaises(ErrorMotor) as sube:
+            cargar_pilares(ruta)
+        self.assertIn("tema", str(sube.exception))
+
 
 class CliTest(unittest.TestCase):
     def test_el_comando_pilares_lista_y_no_falla(self):
@@ -156,6 +185,7 @@ class CliTest(unittest.TestCase):
         for clave in ORDEN:
             self.assertIn(clave, texto)
         self.assertIn("pizarra_acrilica", texto)
+        self.assertIn("familia hacks", texto)
 
     def test_el_comando_pilares_en_json_es_completo(self):
         from tpi_videos.cli import main
@@ -165,6 +195,7 @@ class CliTest(unittest.TestCase):
             self.assertEqual(main(["pilares", "--json"]), 0)
         datos = json.loads(salida.getvalue())
         self.assertEqual(tuple(datos), ORDEN)
+        self.assertEqual(datos["azul"]["familia"], "hacks")
         self.assertTrue(datos["cian"]["tiktok"]["parametros"]["optimizacion_en_vivo"])
         self.assertEqual(datos["ambar"]["instagram"]["parametros"]["horario_sugerido"], "21:00")
 

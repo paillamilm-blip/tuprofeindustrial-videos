@@ -6,6 +6,7 @@
 #   molde: clave de src/tpi_videos/moldes.py
 #   tema:  clave de plantillas/temas/ y de temas.TEMA_POR_MOLDE
 #   color: familia de temas.FAMILIA_DE_ESTILO (cian, rojo, morado, verde, ambar, azul)
+#   familia: (opcional) clave de formatos.yaml cuando la familia de contenido no se deduce del molde
 #
 # Reglas por red (las aplica pareja.py):
 #   - Instagram usa el tema del molde.
@@ -19,10 +20,9 @@
 #   - verde → reto / consola_reto: calza.
 #   - ámbar → dato_nocturno / consola_noche: calza el tema y el molde, pero dato_nocturno no aparece
 #     en ninguna familia de formatos.yaml (no hay familia de contenido para ámbar).
-#   - azul → hacks / pizarra_acrilica: NO calza tal cual. La familia hacks apunta a consola_error
-#     (rojo). El molde que abre pizarra_acrilica es nadie_te_enseno (familia datos). Por eso azul usa
-#     molde nadie_te_enseno y tema pizarra_acrilica; «hacks» queda como familia de contenido, no como
-#     portadora del tema azul.
+#   - azul → hacks / pizarra_acrilica: calza. La familia hacks es azul y lleva pizarra_acrilica; su
+#     primer molde es nadie_te_enseno, el que abre ese tema. El pilar lo declara con `familia: hacks`
+#     porque «hacks» es una familia de contenido, no un molde de moldes.py.
 #
 # `parametros` son conductas DECLARADAS y consultables (tpi pilares --parametros). El motor no las
 # programa ni las aplica solo: el horario de ámbar es un dato editorial, no un automatismo.
@@ -150,6 +150,7 @@ pilares:
     kpi: Guardados por video (material de referencia).
     molde: nadie_te_enseno
     tema: pizarra_acrilica
+    familia: hacks
     instagram:
       descripcion: Atajo o formulario en ficha/carrusel guardable.
       tema: pizarra_acrilica

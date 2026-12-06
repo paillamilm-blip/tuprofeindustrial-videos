@@ -1422,7 +1422,10 @@ def cmd_pilares(args: argparse.Namespace) -> int:
 
     for p in pilares.values():
         consola.print(f"\n[bold]{p.id}[/] · {p.rotulo}   [{p.hex}]■[/] {p.hex}")
-        consola.print(f"   [bold]Instagram[/]  {p.molde} → {p.instagram.tema}: {p.instagram.descripcion}")
+        familia = f" · familia {p.familia}" if p.familia else ""
+        consola.print(
+            f"   [bold]Instagram[/]  {p.molde} → {p.instagram.tema}{familia}: {p.instagram.descripcion}"
+        )
         consola.print(
             f"   [bold]TikTok[/]     {p.tiktok.pizarra} · acento {p.tiktok.acento}: "
             f"{p.tiktok.descripcion}"
