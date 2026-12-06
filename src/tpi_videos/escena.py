@@ -1491,12 +1491,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             c.TAM_CUERPO,
             SEMIBOLD,
             self.col.texto,
-            ancho_max=c.ANCHO_UTIL - 0.8,
-            alineacion="left",
+            ancho_max=c.ANCHO_UTIL - 0.55,
+            alineacion="center",
             destacar=e.destacar,
             color_destacado=self.col.acento,
         )
-        contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
+        contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.28)
         # Ancla visual de la intro: el objeto del ejercicio (sólido 3D, circuito, gráfico…) aparece
         # junto al enunciado, antes de la matemática. Si no hay dibujo, el texto usa toda la zona.
         ancla = ancla_del_enunciado(self.guion.pasos, self.guion.gancho)
@@ -1506,10 +1506,38 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 y_superior=c.Y_ZONA_SUPERIOR, y_inferior=c.Y_ZONA_INFERIOR,
                 con_ancla=True, aire=c.AIRE_DIBUJO,
             )
-            margen_v = 0.35
-            if contenido.height > alto_t - 2 * margen_v:
-                contenido.scale_to_fit_height(alto_t - 2 * margen_v)
-            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.4, alto_fijo=alto_t)
+            margen_v = 0.28
+            alto_disp = alto_t - 2 * margen_v
+            tam_actual = c.TAM_CUERPO
+
+            def _armar_cuerpo(tam_fuente: float) -> Paragraph:
+                return c.parrafo(
+                    e.texto,
+                    tam_fuente,
+                    SEMIBOLD,
+                    self.col.texto,
+                    ancho_max=c.ANCHO_UTIL - 0.55,
+                    alineacion="center",
+                    destacar=e.destacar,
+                    color_destacado=self.col.acento,
+                )
+
+            while contenido.height > alto_disp and tam_actual * 0.93 >= c.TAM_CUERPO * 0.65:
+                tam_actual *= 0.93
+                cuerpo = _armar_cuerpo(tam_actual)
+                contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.24)
+            while contenido.height < alto_disp * 0.80 and tam_actual * 1.07 <= c.TAM_CUERPO * 1.28:
+                cand_tam = tam_actual * 1.07
+                cand_cuerpo = _armar_cuerpo(cand_tam)
+                cand_cont = VGroup(etiqueta, cand_cuerpo).arrange(DOWN, buff=0.26)
+                if cand_cont.height <= alto_disp and cand_cuerpo.width <= c.ANCHO_UTIL - 0.55:
+                    tam_actual, cuerpo, contenido = cand_tam, cand_cuerpo, cand_cont
+                else:
+                    break
+            if contenido.height > alto_disp:
+                contenido.scale_to_fit_height(alto_disp)
+            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.28, alto_fijo=alto_t)
+            contenido.move_to(tarjeta[0][1].get_center())
             tarjeta.move_to([0, centro_t, 0])
             hoja = self.tema.marco == "hoja"
             papel = self.tema.hoja.color if hoja else self.col.panel
@@ -1528,7 +1556,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 )
                 ancla_mobs.add_to_back(caja)
         else:
-            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde)
+            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.28)
+            contenido.move_to(tarjeta[0][1].get_center())
             if tarjeta.height > c.ALTO_ZONA - 0.4:
                 tarjeta.scale_to_fit_height(c.ALTO_ZONA - 0.4)
             tarjeta.move_to([0, c.CENTRO_ZONA + 0.5, 0])
@@ -2891,11 +2920,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             c.TAM_CUERPO,
             SEMIBOLD,
             self.col.texto,
-            ancho_max=c.ANCHO_UTIL - 0.8,
-            alineacion="left",
+            ancho_max=c.ANCHO_UTIL - 0.55,
+            alineacion="center",
         )
-        contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.color_materia)
+        contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.3)
+        tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.color_materia, margen=0.28)
+        contenido.move_to(tarjeta[0][1].get_center())
         tarjeta.move_to([0, c.CENTRO_ZONA + 0.8, 0])
         emoji = self._emoji(reto.emoji, 1.0)
         if emoji is not None:  # sticker en la esquina de la tarjeta

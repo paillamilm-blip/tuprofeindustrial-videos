@@ -52,7 +52,7 @@ pasos:
 
   - nota: "2. Reemplaza los datos"
     tex: '\sin(2\theta) = \dfrac{55\cdot9{,}8}{24^2} \approx 0{,}93576'
-    voz: "Con gravedad nueve coma ocho, reemplazamos los datos. El seno queda en cero coma nueve tres cinco siete seis, aproximadamente."
+    voz: "Con gravedad nueve coma ocho, reemplazamos los datos y el seno da aproximadamente cero coma noventa y cuatro."
     destacar:
       - '0{,}93576'
     visual:
@@ -63,7 +63,7 @@ pasos:
 
   - nota: "3. Seno inverso y divide por dos"
     tex: '\theta \approx \dfrac{\arcsin(0{,}93576)}{2} \approx 34{,}68°'
-    voz: "Pon la calculadora en grados. Aplica seno inverso y divide por dos. El ángulo menor es treinta y cuatro coma sesenta y ocho grados, aproximadamente."
+    voz: "Pon la calculadora en grados, aplica arcoseno y divide por dos: treinta y cuatro coma sesenta y ocho grados."
     destacar:
       - '34{,}68°'
     visual:
@@ -74,7 +74,7 @@ pasos:
 
   - nota: "4. Comprueba el redondeo a 35°"
     tex: 'd(35°) = \dfrac{24^2\sin(70°)}{9{,}8} \approx 55{,}2\ \text{m}'
-    voz: "Redondeamos a treinta y cinco grados, como en TikTok. Llegamos a cincuenta y cinco coma dos metros. Nos pasamos unos veintitrés centímetros."
+    voz: "Redondeamos a treinta y cinco grados. Llegamos a cincuenta y cinco coma dos metros. Nos pasamos unos veintitrés centímetros."
     destacar:
       - '55{,}2'
     visual:
