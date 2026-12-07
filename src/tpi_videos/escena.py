@@ -3119,8 +3119,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if resto > 0.1:
                     self.play(Rotate(icono, angle=PI / 2, rate_func=lambda t: t), run_time=resto)
         if getattr(self.guion, "bucle", False):
-            puente = c.parrafo(self.guion.gancho.texto, 28, SEMIBOLD, self.col.acento)
-            puente.move_to([0, c.Y_ZONA_INFERIOR + 1.1, 0])
+            puente = c.parrafo(self.guion.gancho.texto, 26, SEMIBOLD, self.col.acento)
+            puente.next_to(llamado, DOWN, buff=0.45)
             self.play(FadeIn(puente, shift=UP * 0.12), run_time=0.35)
         self.wait(0.6)
 

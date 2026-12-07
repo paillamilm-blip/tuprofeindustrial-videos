@@ -1,0 +1,93 @@
+titulo: |-
+  ¿Doble velocidad,
+  doble frenado?
+materia: fisica
+nivel: "1° año ingeniería"
+red: youtube
+tema: consola_mito
+rotulo: "MITO FÍSICA"
+camara: quieta
+bucle: true
+preentrenar: true
+titulos_ab:
+  - "Si duplicas la velocidad, ¿frenas en el doble de distancia?"
+  - "El mito físico que te salva en Física 1 y PAES"
+  - "Por qué ir al doble de velocidad cuadruplica el frenado"
+video_relacionado: "Clase completa: Energía cinética, trabajo y frenado"
+
+contenido:
+  intenciones: [mito, dato]
+  objetivo: "Demostrar que duplicar la velocidad cuadruplica la distancia de frenado porque la energía cinética depende del cuadrado de la rapidez."
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+gancho:
+  texto: "Si duplicas tu velocidad, ¿frenas en el doble de distancia? ¡Falso!"
+  voz: "Si vas al doble de velocidad, ¿frenas en el doble de distancia? Falso."
+  tex: 'v \to 2v \implies d \to \text{¿}2d\text{?}'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2"
+    eje_x: "v"
+    eje_y: "d(v)"
+    rango: [0.0, 2.4]
+    marcar: [1.0, 2.0]
+
+enunciado:
+  texto: "Compara la distancia de frenado al pasar de velocidad v a 2v."
+  voz: "Compara cuánta distancia necesitas para frenar cuando pasas de velocidad v a dos v."
+  destacar: ["v", "2v"]
+
+pasos:
+  - nota: "La energía va al cuadrado"
+    tex: 'E_c = \frac{1}{2} m v^2'
+    voz: "Los frenos deben disipar la energía cinética, y ahí la velocidad está elevada al cuadrado."
+    destacar: ['v^2']
+    preentrenar: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2"
+      eje_x: "v"
+      eje_y: "d(v)"
+      rango: [0.0, 2.4]
+      marcar: [1.0, 2.0]
+
+  - nota: "Al duplicar v, d se multiplica por 4"
+    tex: 'd(2v) = (2)^2\, d(v) = 4\, d(v)'
+    voz: "Al duplicar la velocidad, dos al cuadrado es cuatro: necesitas cuatro veces más distancia para detenerte."
+    destacar: ['4\, d(v)']
+    visual:
+      tipo: barras
+      categorias: ["Frenado v 1", "Frenado 2v 4"]
+
+resultado:
+  tex: 'd \propto v^2 \implies d(2v) = 4\,d(v)'
+  texto: "Doble velocidad = cuádruple distancia de frenado."
+  voz: "Doble velocidad significa cuatro veces más distancia de frenado."
+  destello: true
+
+reto:
+  texto: "Si triplicas tu velocidad (3v), ¿cuántas veces crece la distancia?"
+  voz: "Ahora tú: si triplicas tu velocidad, ¿cuántas veces crece la distancia de frenado?"
+
+cierre:
+  texto: "Guarda este dato para tu prueba"
+  voz: "Guarda este dato para tu prueba."
+
+llamado: "¿Te sorprendió ese factor cuatro? Cuéntame en comentarios 👇"
+
+portada:
+  estilo: consola
+  badge: "MITO FÍSICA"
+  titular: |-
+    ¿DOBLE VELOCIDAD,
+    DOBLE FRENADO?
+  pregunta: "v → 2v = ¿2d o 4d?"
+  alerta: "SE MULTIPLICA POR 4"
+
+metadatos:
+  titulo: "Si duplicas la velocidad, ¿frenas en el doble de distancia?"
+  descripcion: "Mito clásico de Física e Ingeniería: por qué duplicar la rapidez cuadruplica la distancia de frenado. Contenido creado con IA."
+  hashtags: ["#tuprofeindustrial", "#fisica", "#ingenieria", "#cinematica"]
