@@ -2281,6 +2281,10 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"camara: {camara}")
     if guion.get("zoom_continuo"):
         lineas.append("zoom_continuo: true")
+    if guion.get("bucle"):
+        lineas.append("bucle: true")
+    if guion.get("preentrenar"):
+        lineas.append("preentrenar: true")
     # Como con «camara»: se escribe solo si el autor lo declaró, y con el número exacto que puso.
     if guion.get("cuenta_atras") is not None:
         lineas.append(f"cuenta_atras: {guion['cuenta_atras']}")
@@ -2359,6 +2363,8 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
             lineas.append(f"    halo: [{', '.join(_simples(d) for d in p['halo'])}]")
         if p.get("resaltar_cambio"):
             lineas.append("    resaltar_cambio: true")
+        if p.get("preentrenar"):
+            lineas.append("    preentrenar: true")
         if p.get("emoji"):
             lineas.append(f"    emoji: {_dobles(p['emoji'])}")
         if p.get("mapa"):
