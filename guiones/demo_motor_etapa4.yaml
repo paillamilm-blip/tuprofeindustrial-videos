@@ -27,13 +27,6 @@ gancho:
   texto: "Si duplicas tu velocidad, ¿frenas en el doble de distancia? ¡Falso!"
   voz: "Si vas al doble de velocidad, ¿frenas en el doble de distancia? Falso."
   tex: 'v \to 2v \implies d \to \text{¿}2d\text{?}'
-  visual:
-    tipo: grafico_funcion
-    funcion: "x**2"
-    eje_x: "v"
-    eje_y: "d(v)"
-    rango: [0.0, 2.4]
-    marcar: [1.0, 2.0]
 
 enunciado:
   texto: "Compara la distancia de frenado al pasar de velocidad v a 2v."
@@ -45,6 +38,11 @@ pasos:
     tex: 'E_c = \frac{1}{2} m v^2'
     voz: "Los frenos deben disipar la energía cinética, y ahí la velocidad está elevada al cuadrado."
     destacar: ['v^2']
+
+  - nota: "Al duplicar v, d se multiplica por 4"
+    tex: 'd(2v) = (2)^2\, d(v) = 4\, d(v)'
+    voz: "Al duplicar la velocidad, dos al cuadrado es cuatro: necesitas cuatro veces más distancia para detenerte."
+    destacar: ['4\, d(v)']
     preentrenar: true
     visual:
       tipo: grafico_funcion
@@ -53,14 +51,6 @@ pasos:
       eje_y: "d(v)"
       rango: [0.0, 2.4]
       marcar: [1.0, 2.0]
-
-  - nota: "Al duplicar v, d se multiplica por 4"
-    tex: 'd(2v) = (2)^2\, d(v) = 4\, d(v)'
-    voz: "Al duplicar la velocidad, dos al cuadrado es cuatro: necesitas cuatro veces más distancia para detenerte."
-    destacar: ['4\, d(v)']
-    visual:
-      tipo: barras
-      categorias: ["Frenado v 1", "Frenado 2v 4"]
 
 resultado:
   tex: 'd \propto v^2 \implies d(2v) = 4\,d(v)'
