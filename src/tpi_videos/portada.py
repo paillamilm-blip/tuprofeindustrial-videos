@@ -390,6 +390,73 @@ def _fuente_adaptada(
 CORTE_3A4 = (240, 1680)
 ANCHO_LEIBLE = 972  # 90% del cuadro: el remate se achica hasta llenar esto, nunca hasta holgarse
 
+# La portada oscura de Instagram respira mejor cuando la pila completa se mide y se centra dentro del
+# recorte 3:4. Los pilares no son decoración: separan el badge del titular, el titular de la pregunta,
+# la pregunta del sello y el sello de la firma sin crear una caja nueva.
+MARGEN_LATERAL_IG = 90
+ANCHO_IG_LEIBLE = ANCHO - 2 * MARGEN_LATERAL_IG
+ANCHO_TITULAR_IG = ANCHO - 144  # el titular respira menos margen: sigue siendo el protagonista.
+PILAR_BADGE_TITULAR = 64
+PILAR_TITULAR_PREGUNTA = 104
+PILAR_PREGUNTA_ALERTA = 80
+PILAR_ALERTA_FIRMA = 72
+PILAR_MINIMO_IG = 40
+
+
+def _disponer_ig(
+    *,
+    badge_h: int,
+    titular_h: int,
+    pregunta_h: int,
+    alerta_h: int,
+    firma_h: int,
+) -> dict[str, tuple[int, int]]:
+    """Devuelve la caja vertical de los cinco bloques de IG, centrada en el recorte 3:4."""
+    pilares = [PILAR_BADGE_TITULAR, PILAR_TITULAR_PREGUNTA, PILAR_PREGUNTA_ALERTA, PILAR_ALERTA_FIRMA]
+    alturas = [badge_h, titular_h, pregunta_h, alerta_h, firma_h]
+    total = sum(alturas) + sum(pilares)
+    alto_recorte = CORTE_3A4[1] - CORTE_3A4[0]
+
+    if total > alto_recorte:
+        excedente = total - alto_recorte
+        reducible = sum(max(0, pilar - PILAR_MINIMO_IG) for pilar in pilares)
+        factor = min(1.0, excedente / reducible) if reducible else 0.0
+        pilares = [int(pilar - factor * (pilar - PILAR_MINIMO_IG)) for pilar in pilares]
+        total = sum(alturas) + sum(pilares)
+
+    y = CORTE_3A4[0] + max(0, (alto_recorte - total) // 2)
+    nombres = ["badge", "titular", "pregunta", "alerta", "firma"]
+    pila: dict[str, tuple[int, int]] = {}
+    for nombre, altura in zip(nombres, alturas):
+        pila[nombre] = (y, y + altura)
+        if nombre != "firma":
+            y += altura + pilares[nombres.index(nombre)]
+    return pila
+
+
+def _paso_de_titular(tam: int) -> int:
+    """Interlineado del titular: 1,12× la fuente, con un piso para que tres líneas no se aplasten."""
+    return max(126, int(tam * 1.12))
+
+
+def _glow_ig(y_centro: int, titular_h: int) -> list[int]:
+    """El resplandor acompaña al titular medido; no deja un foco fijo detrás de una pila que se mueve."""
+    alto = max(520, min(720, titular_h + 320))
+    return [180, y_centro - alto // 2, 900, y_centro + alto // 2]
+
+
+def _altura_de_lineas(
+    dibujo: ImageDraw.ImageDraw,
+    lineas: list[str],
+    fuente: ImageFont.FreeTypeFont,
+    paso_y: int,
+) -> tuple[int, int]:
+    """Altura real de un bloque multilínea y desplazamiento de su primera línea al centro."""
+    cajas = [dibujo.textbbox((0, 0), linea, font=fuente, anchor="lm") for linea in lineas]
+    tops = [caja[1] + idx * paso_y for idx, caja in enumerate(cajas)]
+    bottoms = [caja[3] + idx * paso_y for idx, caja in enumerate(cajas)]
+    return max(bottoms) - min(tops), -min(tops)
+
 
 def _rgb(color: str) -> tuple[int, int, int]:
     """«#B45309» → ``(180, 83, 9)``."""
@@ -612,6 +679,54 @@ def _crear_portada_tiktok_limpia(
     return destino_png
 
 
+_PALABRAS_IMPACTO = {
+    "ERROR", "ERRORES", "HOOKE", "SUBE", "BAJA", "SUMAN", "RESTAS", "RESTA",
+    "ROMPE", "HUECO", "TRAMPA", "DERIVAR", "TRASNOCHAR", "HUNDE", "NOTA",
+    "CURVA", "INFINITO", "PESADO", "ANTES", "PUNTOS", "ENERGÍA", "GRADO",
+    "PASOS", "LOGARITMO", "PAR", "IMPAR", "POSITIVA", "NEGATIVA", "CERO",
+    "EXPONENTES", "NEGATIVOS", "SECRETO", "SIEMPRE", "NADA", "MÁS",
+}
+
+
+def _es_clave(palabra: str) -> bool:
+    limpia = re.sub(r"[¿?¡!.,:;()\[\]]", "", palabra).upper()
+    if any(ch.isdigit() or ch in "=<>≥≤^⁻⁰¹²³" for ch in limpia):
+        return True
+    return limpia in _PALABRAS_IMPACTO
+
+
+def _envolver_titular(
+    lineas_in: list[str],
+    fuente_fn: Any,
+    tam_ini: int,
+    max_w: int,
+    max_l: int = 3,
+) -> tuple[list[str], Any]:
+    for tam in range(tam_ini, 64, -4):
+        f_try = fuente_fn(tam)
+        lineas_out: list[str] = []
+        for bloque in lineas_in:
+            if f_try.getbbox(bloque)[2] - f_try.getbbox(bloque)[0] <= max_w:
+                lineas_out.append(bloque)
+            else:
+                actual = ""
+                for p in bloque.split():
+                    cand = f"{actual} {p}".strip() if actual else p
+                    if f_try.getbbox(cand)[2] - f_try.getbbox(cand)[0] <= max_w:
+                        actual = cand
+                    else:
+                        if actual:
+                            lineas_out.append(actual)
+                        actual = p
+                if actual:
+                    lineas_out.append(actual)
+        if len(lineas_out) <= max_l and all((f_try.getbbox(l)[2] - f_try.getbbox(l)[0]) <= max_w for l in lineas_out):
+            return lineas_out, f_try
+    texto_plano = " ".join(lineas_in)
+    f_min = _fuente_adaptada(texto_plano, fuente_fn, tam_inicial=72, max_ancho=max_w, min_tam=48)
+    return [texto_plano], f_min
+
+
 def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     """Genera la portada/miniatura en alta resolución (1080×1920) y la guarda como PNG y JPG."""
     f = _fuentes()
@@ -650,13 +765,8 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         paleta_clara = PALETAS.get(tema_limpio, PALETAS["pizarra_acrilica"]) if not paleta.get("modo_claro") else paleta
         return _crear_portada_tiktok_limpia(carpeta, guion, paleta_clara, f_black, f_extra, f_semi)
 
-    # 2. Fondo base dinámico y resplandor radial
-    img = _fondo_base(paleta, cfg.fondo if cfg else None)
-    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([160, 600, 920, 1240], fill=paleta["glow"])
-    img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(80)))
-
-    ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    # 2. Primero se mide la pila; después el fondo y el resplandor se ajustan al titular real.
+    ov = Image.new("RGBA", (ANCHO, ALTO), (0, 0, 0, 0))
     d = _DibujoConGlifos(ImageDraw.Draw(ov))
 
     # 3. Badge superior minimalista
@@ -665,22 +775,15 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         if cfg and cfg.badge
         else ("PAES M1 · ADMISIÓN 2027" if es_paes else f"DESAFÍO {guion.materia.upper()}")
     )
-    f_b = _fuente_adaptada(badge_txt, f_extra, tam_inicial=38, max_ancho=780, min_tam=24)
+    f_b = _fuente_adaptada(badge_txt, f_extra, tam_inicial=38, max_ancho=ANCHO_IG_LEIBLE - 120, min_tam=24)
     bbox = f_b.getbbox(badge_txt)
     tw = bbox[2] - bbox[0]
     total_w = tw + 48 + 18
     bx0 = 540 - total_w // 2
     bx1 = 540 + total_w // 2
-    _rect_con_sombra(
-        d,
-        [bx0 - 25, 420, bx1 + 25, 495],
-        radius=38,
-        fill=paleta["badge_fill"],
-        shadow_color=(0, 0, 0, 120),
-    )
-    d.text((bx0 + 48 + 16, 458), badge_txt, font=f_b, fill=(255, 255, 255), anchor="lm")
+    badge_h = max(84, int(f_b.size * 2.1))
 
-    # 4. Titular Gancho protagonista (respeta saltos semánticos y resalta palabras clave)
+    # 4. Titular protagonista: conserva los saltos semánticos y el resaltado de lo clave.
     if cfg and cfg.titular:
         lineas_raw = [l.strip() for l in cfg.titular.strip().splitlines() if l.strip()]
     elif "20%" in guion.gancho.texto or "porcentaje" in guion.titulo.lower():
@@ -688,72 +791,13 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     else:
         lineas_raw = [guion.gancho.texto.strip().upper()]
 
-    def _envolver_titular(lineas_in: list[str], fuente_fn, tam_ini: int, max_w: int, max_l: int = 3) -> tuple[list[str], Any]:
-        for tam in range(tam_ini, 64, -4):
-            f_try = fuente_fn(tam)
-            lineas_out: list[str] = []
-            for bloque in lineas_in:
-                if f_try.getbbox(bloque)[2] - f_try.getbbox(bloque)[0] <= max_w:
-                    lineas_out.append(bloque)
-                else:
-                    actual = ""
-                    for p in bloque.split():
-                        cand = f"{actual} {p}".strip() if actual else p
-                        if f_try.getbbox(cand)[2] - f_try.getbbox(cand)[0] <= max_w:
-                            actual = cand
-                        else:
-                            if actual:
-                                lineas_out.append(actual)
-                            actual = p
-                    if actual:
-                        lineas_out.append(actual)
-            if len(lineas_out) <= max_l and all((f_try.getbbox(l)[2] - f_try.getbbox(l)[0]) <= max_w for l in lineas_out):
-                return lineas_out, f_try
-        texto_plano = " ".join(lineas_in)
-        f_min = _fuente_adaptada(texto_plano, fuente_fn, tam_inicial=72, max_ancho=max_w, min_tam=48)
-        return [texto_plano], f_min
-
-    _PALABRAS_IMPACTO = {
-        "ERROR", "ERRORES", "HOOKE", "SUBE", "BAJA", "SUMAN", "RESTAS", "RESTA",
-        "ROMPE", "HUECO", "TRAMPA", "DERIVAR", "TRASNOCHAR", "HUNDE", "NOTA",
-        "CURVA", "INFINITO", "PESADO", "ANTES", "PUNTOS", "ENERGÍA", "GRADO",
-        "PASOS", "LOGARITMO", "PAR", "IMPAR", "POSITIVA", "NEGATIVA", "CERO",
-        "EXPONENTES", "NEGATIVOS", "SECRETO", "SIEMPRE", "NADA", "MÁS",
-    }
-
-    def _es_clave(palabra: str) -> bool:
-        limpia = re.sub(r"[¿?¡!.,:;()\[\]]", "", palabra).upper()
-        if any(ch.isdigit() or ch in "=<>≥≤^⁻⁰¹²³" for ch in limpia):
-            return True
-        return limpia in _PALABRAS_IMPACTO
-
-    lineas_tit, f_tit = _envolver_titular(lineas_raw, f_black, tam_ini=142, max_w=960, max_l=3)
+    lineas_tit, f_tit = _envolver_titular(lineas_raw, f_black, tam_ini=142, max_w=ANCHO_TITULAR_IG, max_l=3)
     es_claro = bool(paleta.get("modo_claro"))
-    paso_y = 148 if len(lineas_tit) <= 2 else 130
-    y_centro_tit = 740 if len(lineas_tit) <= 2 else 730
-    y_inicio = y_centro_tit - ((len(lineas_tit) - 1) * paso_y) // 2
-    color_base = paleta.get("titular_l1_fill", (255, 255, 255))
-    color_acento = paleta["titular_l2_fill"]
-    espacio_w = max(f_tit.size * 0.28, d.textlength("A B", font=f_tit) - d.textlength("AB", font=f_tit))
+    paso_y = _paso_de_titular(f_tit.size)
+    titular_h, desplazamiento_titular = _altura_de_lineas(d, lineas_tit, f_tit, paso_y)
+    titular_h += 8  # la sombra inferior del texto también ocupa aire en la pila.
 
-    for idx_l, linea_t in enumerate(lineas_tit):
-        yl = y_inicio + idx_l * paso_y
-        palabras_l = linea_t.split()
-        claves_l = [_es_clave(p) for p in palabras_l]
-        if not any(claves_l) and idx_l > 0:
-            claves_l = [True] * len(palabras_l)
-        anchos_p = [d.textlength(p, font=f_tit) for p in palabras_l]
-        ancho_total = sum(anchos_p) + espacio_w * max(0, len(palabras_l) - 1)
-        x_cur = 540 - ancho_total / 2
-        for p, es_c, wp in zip(palabras_l, claves_l, anchos_p):
-            fill_p = color_acento if es_c else color_base
-            if not es_claro:
-                for dx, dy in [(-4, -4), (4, -4), (-4, 4), (4, 4), (0, 8)]:
-                    d.text((x_cur + dx, yl + dy), p, font=f_tit, fill=(0, 0, 0, 210), anchor="lm")
-            d.text((x_cur, yl), p, font=f_tit, fill=fill_p, anchor="lm")
-            x_cur += wp + espacio_w
-
-    # 5. Pregunta / Subtítulo grande y directo
+    # 5. Pregunta / subtítulo en una sola línea directa.
     if cfg and cfg.pregunta:
         pregunta_txt = cfg.pregunta
     elif guion.molde == "dato_nocturno":
@@ -766,10 +810,11 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         pregunta_txt = "¿QUEDA EN EL MISMO PRECIO?"
     else:
         pregunta_txt = "¿CÓMO SE RESUELVE?"
-    f_preg = _fuente_adaptada(pregunta_txt, f_extra, tam_inicial=64, max_ancho=940, min_tam=36)
-    d.text((540, 1035), pregunta_txt, font=f_preg, fill=paleta.get("pregunta_fill", (241, 245, 249)), anchor="mm")
+    f_preg = _fuente_adaptada(pregunta_txt, f_extra, tam_inicial=64, max_ancho=ANCHO_IG_LEIBLE, min_tam=36)
+    caja_preg = d.textbbox((0, 0), pregunta_txt, font=f_preg, anchor="mm")
+    pregunta_h = caja_preg[3] - caja_preg[1]
 
-    # 6. Sello Alerta compacto y grande
+    # 6. Sello de alerta compacto, sin caja central y sin robarle aire al titular.
     if cfg and cfg.alerta:
         alerta_txt = cfg.alerta
     elif guion.molde == "mito_realidad":
@@ -788,38 +833,105 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     emoji_sz = 50
     gap = 14
     content_w = emoji_sz + gap + w_al
-    pill_pad = 30
-    pill_w = max(min(content_w + pill_pad * 2, 900), 460)
-    pill_x0 = 540 - pill_w // 2
-    pill_x1 = 540 + pill_w // 2
+    pill_pad = 36
+    pill_w = max(min(content_w + pill_pad * 2, ANCHO_IG_LEIBLE), 460)
+    alerta_h = max(96, int(f_alerta.size * 2.0))
+
+    # 7. Firma legible pero subordinada, dentro del mismo recorte seguro.
+    branding_txt = "@tuprofeindustrial"
+    f_brand = _fuente_adaptada(branding_txt, f_extra, tam_inicial=34, max_ancho=ANCHO_IG_LEIBLE - 220, min_tam=24)
+    caja_brand = d.textbbox((0, 0), branding_txt, font=f_brand, anchor="mm")
+    firma_h = caja_brand[3] - caja_brand[1]
+
+    pila = _disponer_ig(
+        badge_h=badge_h,
+        titular_h=titular_h,
+        pregunta_h=pregunta_h,
+        alerta_h=alerta_h,
+        firma_h=firma_h,
+    )
+    badge_top, badge_bottom = pila["badge"]
+    titular_top, titular_bottom = pila["titular"]
+    pregunta_top, pregunta_bottom = pila["pregunta"]
+    alerta_top, alerta_bottom = pila["alerta"]
+    firma_top, firma_bottom = pila["firma"]
+
+    badge_y = (badge_top + badge_bottom) // 2
+    y_centro_tit = (titular_top + titular_bottom) // 2
+    pregunta_y = (pregunta_top + pregunta_bottom) // 2
+    alerta_y = (alerta_top + alerta_bottom) // 2
+    firma_y = (firma_top + firma_bottom) // 2
+
+    img = _fondo_base(paleta, cfg.fondo if cfg else None)
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse(_glow_ig(y_centro_tit, titular_h), fill=paleta["glow"])
+    img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(80)))
 
     _rect_con_sombra(
         d,
-        [pill_x0, 1140, pill_x1, 1235],
-        radius=28,
+        [bx0 - 36, badge_top, bx1 + 36, badge_bottom],
+        radius=42,
+        fill=paleta["badge_fill"],
+        shadow_color=(0, 0, 0, 80),
+    )
+    d.text((bx0 + 64, badge_y), badge_txt, font=f_b, fill=(255, 255, 255), anchor="lm")
+
+    y_inicio = titular_top + desplazamiento_titular
+    color_base = paleta.get("titular_l1_fill", (255, 255, 255))
+    color_acento = paleta["titular_l2_fill"]
+    espacio_w = max(f_tit.size * 0.28, d.textlength("A B", font=f_tit) - d.textlength("AB", font=f_tit))
+
+    for idx_l, linea_t in enumerate(lineas_tit):
+        yl = y_inicio + idx_l * paso_y
+        palabras_l = linea_t.split()
+        claves_l = [_es_clave(p) for p in palabras_l]
+        if not any(claves_l) and idx_l > 0:
+            claves_l = [True] * len(palabras_l)
+        anchos_p = [d.textlength(p, font=f_tit) for p in palabras_l]
+        ancho_total = sum(anchos_p) + espacio_w * max(0, len(palabras_l) - 1)
+        x_cur = 540 - ancho_total / 2
+        for p, es_c, wp in zip(palabras_l, claves_l, anchos_p):
+            fill_p = color_acento if es_c else color_base
+            if not es_claro:
+                for dx, dy in [(-4, -4), (4, -4), (-4, 4), (4, 4), (0, 8)]:
+                    d.text((x_cur + dx, yl + dy), p, font=f_tit, fill=(0, 0, 0, 180), anchor="lm")
+            d.text((x_cur, yl), p, font=f_tit, fill=fill_p, anchor="lm")
+            x_cur += wp + espacio_w
+
+    d.text(
+        (540, pregunta_y),
+        pregunta_txt,
+        font=f_preg,
+        fill=paleta.get("pregunta_fill", (241, 245, 249)),
+        anchor="mm",
+    )
+
+    pill_x0 = 540 - pill_w // 2
+    pill_x1 = 540 + pill_w // 2
+    _rect_con_sombra(
+        d,
+        [pill_x0, alerta_top, pill_x1, alerta_bottom],
+        radius=32,
         fill=paleta["alerta_fill"],
         outline=paleta["alerta_border"],
-        width=3,
-        shadow_color=(0, 0, 0, 120),
+        width=2,
+        shadow_color=(0, 0, 0, 80),
     )
     content_x0 = 540 - content_w // 2
     al_emoji_x = content_x0
     al_text_x = content_x0 + emoji_sz + gap
-    d.text((al_text_x, 1188), alerta_txt, font=f_alerta, fill=paleta["alerta_text"], anchor="lm")
+    d.text((al_text_x, alerta_y), alerta_txt, font=f_alerta, fill=paleta["alerta_text"], anchor="lm")
 
-    # 7. Branding minimalista en la base segura
-    branding_txt = "@tuprofeindustrial"
-    f_brand = _fuente_adaptada(branding_txt, f_extra, tam_inicial=34, max_ancho=680, min_tam=24)
-    brand_text_fill = (51, 65, 85) if es_claro else (148, 163, 184)
-    d.text((540, 1365), branding_txt, font=f_brand, fill=brand_text_fill, anchor="mm")
+    brand_text_fill = (51, 65, 85) if es_claro else (186, 198, 212)
+    d.text((540, firma_y), branding_txt, font=f_brand, fill=brand_text_fill, anchor="mm")
 
     # 8. Pegar emojis visuales temáticos
     emoji_badge_nombre = (cfg.emoji_badge if cfg and cfg.emoji_badge else paleta["badge_emoji"])
     emoji_alerta_nombre = (cfg.emoji_alerta if cfg and cfg.emoji_alerta else paleta["alerta_emoji"])
 
     img_comp = Image.alpha_composite(img, ov)
-    _pegar_emoji(img_comp, _cargar_emoji(emoji_badge_nombre, 46), bx0, 434)
-    _pegar_emoji(img_comp, _cargar_emoji(emoji_alerta_nombre, emoji_sz), al_emoji_x, 1162)
+    _pegar_emoji(img_comp, _cargar_emoji(emoji_badge_nombre, 46), bx0, badge_y - 23)
+    _pegar_emoji(img_comp, _cargar_emoji(emoji_alerta_nombre, emoji_sz), al_emoji_x, alerta_y - emoji_sz // 2)
 
     destino_png = carpeta / "portada.png"
     destino_jpg = carpeta / "portada.jpg"
