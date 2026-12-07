@@ -266,12 +266,17 @@ class CrearVideoComponeTest(unittest.TestCase):
         panel = sim.didacticas[0][1]
         self.assertEqual((panel["activo"], panel["sugerido"], panel["origen"]), (False, True, "guion"))
 
-    def test_heredado_recibe_el_tema_tal_cual(self):
+    def test_heredado_conserva_estilo_y_reserva_fijos(self):
         from tpi_videos.config import cargar_marca
         from tpi_videos.temas import cargar_tema
 
         sim, _ = self._correr(datos_base())
-        self.assertEqual(sim.temas[0], cargar_tema("consola_pasos", cargar_marca()))
+        base = cargar_tema("consola_pasos", cargar_marca())
+        efectivo = sim.temas[0]
+        for campo in ("gramatica", "colores", "tipografia", "fondo", "marco"):
+            self.assertEqual(getattr(efectivo, campo), getattr(base, campo))
+        self.assertGreater(efectivo.layout.y_zona_pasos, base.layout.y_zona_pasos)
+        self.assertEqual(base.subtitulos.posicion_y, 0.82)
         self.assertIsNone(sim.didacticas[0])
 
     def test_clip_de_gancho_compone_y_conserva_voz_del_guion(self):

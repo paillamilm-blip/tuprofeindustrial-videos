@@ -68,6 +68,35 @@ def _banda_subtitulos(tema: Tema) -> tuple[float, float]:
 class VerificacionTrasConclusionTest(unittest.TestCase):
     """La verificación sube la conclusión para hacerse lugar: nunca hasta tapar el título ni los datos."""
 
+    def test_p6_verificacion_respeta_el_subtitulo_recompuesto(self):
+        from tpi_videos import entorno
+        from tpi_videos.guion import cargar_guion
+
+        entorno.exigir_fuentes()
+        ruta = Path(__file__).resolve().parents[1] / "guiones" / "pareja6_tiktok_zoom.yaml"
+        guion = cargar_guion(ruta)
+        tema = componer_tema(cargar_tema("pizarra_acrilica", cargar_marca()), guion)
+        medidas = {}
+
+        class Midiendo(escena.VideoEjercicio):
+            def _verificacion_bajo_conclusion(self, v, etiqueta, bloque):
+                super()._verificacion_bajo_conclusion(v, etiqueta, bloque)
+                medidas["verificacion"] = _pantalla(bloque, self.camera.frame)
+                medidas["resultado_arriba"] = self.bloque_resultado.get_top()[1]
+                medidas["techo"] = self.tope_pasos
+
+            def _reto(self):
+                pass
+
+            def _cierre(self):
+                pass
+
+        with TemporaryDirectory() as carpeta, tempconfig({**_CONFIG, "pixel_width": 540, "pixel_height": 960, "media_dir": carpeta}):
+            opciones = escena.OpcionesEscena("silencio", "", "+0%", Path(carpeta) / "t.json")
+            contextvars.copy_context().run(Midiendo(guion, Marca(), tema, opciones).construct)
+        self.assertGreaterEqual(medidas["verificacion"][2] - _banda_subtitulos(tema)[1], SEPARACION - 1e-6)
+        self.assertLessEqual(medidas["resultado_arriba"], medidas["techo"] + 1e-6)
+
     def test_mito_del_cubo_no_tapa_titulo_ni_datos(self):
         from pruebas.datos_didacticos import datos_mito_cubo
 
@@ -132,10 +161,14 @@ class GeometriaConclusionTest(unittest.TestCase):
         sub_abajo, sub_arriba = _banda_subtitulos(compuesto)
         self.assertGreaterEqual(abajo - sub_arriba, SEPARACION, f"{donde}: la conclusión toca el subtítulo")
         self.assertGreaterEqual(sub_abajo - m["panel"][3], SEPARACION, f"{donde}: el subtítulo toca el resumen")
-        self.assertGreaterEqual(m["tabs"][2] - arriba, SEPARACION, f"{donde}: la conclusión toca los pasos")
+        # El contador comparte ahora la franja inferior del resumen: no cruza el título.
+        self.assertGreaterEqual(sub_abajo - m["tabs"][3], SEPARACION, f"{donde}: el subtítulo toca los pasos")
         self.assertLessEqual(m["panel"][3] - m["panel"][2], (compuesto.layout.banda_panel or 1.6) + 1e-6)
-        self.assertGreaterEqual(m["panel"][2], -8.0 - 1e-6, donde)
-        self.assertLessEqual(m["tabs"][3], 8.0 + 1e-6, donde)
+        for fijo in (m["panel"], m["tabs"]):
+            self.assertGreaterEqual(fijo[2], -4.0 - 1e-6, donde)
+            self.assertLessEqual(fijo[3], 5.6 + 1e-6, donde)
+            self.assertGreaterEqual(fijo[0], -3.6 - 1e-6, donde)
+            self.assertLessEqual(fijo[1], 3.15 + 1e-6, donde)
 
     def test_hoja_con_resumen_nuevo(self):
         tema = Tema(nombre="Hoja", marco="hoja")

@@ -5,12 +5,14 @@ cómo se ve. Este módulo solo toma decisiones y devuelve una COPIA del tema con
 no escribe archivos, no cambia preferencias y no importa Manim ni NiceGUI.
 
 Cascada por herramienta: lo elegido en el guion (``recursos:``) > lo sugerido por su contenido
-(``contenido:``) > lo que trae el tema. Sin ``contenido`` ni ``recursos``, el tema queda intacto.
+(``contenido:``) > lo que trae el tema. Sin ``contenido`` ni ``recursos``, se conservan sus decisiones;
+si hay panel se reserva su zona segura en la copia de trabajo.
 """
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from math import floor
 from typing import Any
 
 from .guion import Guion
@@ -30,6 +32,12 @@ _PISO_DEL_MARCO = {"pizarra": -2.4, "hoja": -3.55}
 _PISO_CON_PANEL = -2.2
 # Aire mínimo (unidades de pantalla) entre lo escrito, el subtítulo y el resumen.
 SEPARACION = 0.3
+# Área común conservadora para fijos en Reels/TikTok (cuadro 9 × 16).
+# Respeta 15 % arriba, 25 % abajo y 15 % a la derecha para controles.
+PISO_PANEL = -3.75
+BANDA_SOLO_TABS = 0.65
+ANCHO_FIJOS = 6.6
+CENTRO_X_FIJOS = -0.2
 
 
 @dataclass(frozen=True)
@@ -126,14 +134,13 @@ def decisiones_para_registro(guion: Guion, tema: Tema) -> list[dict[str, Any]] |
 def componer_tema(tema: Tema, guion: Guion) -> Tema:
     """Una copia del tema con las herramientas de este guion; la apariencia no cambia."""
     copia = tema.model_copy(deep=True)
-    if not es_explicito(guion):
-        return copia
-    finales = {d.clave: d.activo for d in recursos_del_guion(guion, tema)}
-    if all(finales[c] == bool(getattr(tema.gramatica, c)) for c in RECURSOS):
-        return copia
-    copia.gramatica = copia.gramatica.model_copy(update=finales)
-    if finales["panel"] and not tema.gramatica.panel:
-        _reservar_resumen(tema, copia)
+    if es_explicito(guion):
+        finales = {d.clave: d.activo for d in recursos_del_guion(guion, tema)}
+        copia.gramatica = copia.gramatica.model_copy(update=finales)
+    if copia.gramatica.panel or copia.gramatica.tabs:
+        # Los fijos comparten una franja inferior segura, sin tapar el título.
+        # Sólo se recompone esta copia, nunca el estilo guardado.
+        _reservar_fijos(tema, copia)
     return copia
 
 
@@ -153,19 +160,31 @@ def alto_subtitulo(tamano: int, lineas: int = 2) -> float:
     return lineas * 1.25 * tamano / 1920 * 16.0
 
 
-def _reservar_resumen(tema: Tema, copia: Tema) -> None:
-    """Resumen recién encendido: banda para él, subtítulo encima con aire y pasos por encima de ambos.
+def banda_de_fijos(tema: Tema) -> float:
+    """Resumen con contador integrado, o una fila de números sin resumen."""
+    if tema.gramatica.panel:
+        return tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
+    return BANDA_SOLO_TABS if tema.gramatica.tabs else 0.0
 
-    ``render.subtitulos_de`` sube el subtítulo una banda entera cuando hay resumen (lo necesitan los
-    estilos con subtítulo bajo). Acá se sube solo lo justo para dejar ``SEPARACION`` sobre el resumen:
-    una hoja con el subtítulo ya alto no pierde zona de trabajo. Solo afecta a esta copia.
+
+def _reservar_fijos(tema: Tema, copia: Tema) -> None:
+    """Panel en zona segura, subtítulo encima con aire y pasos por encima de ambos.
+
+    Conserva una posición ya válida y es idempotente: al recomponer un panel
+    heredado se parte del subtítulo efectivo, no se le descuenta otra banda.
     """
-    banda = tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
-    techo_resumen = -8.0 + 0.25 + banda
+    from .render import subtitulos_de
+
+    banda = banda_de_fijos(copia)
+    techo_resumen = PISO_PANEL + banda
     medio = alto_subtitulo(tema.subtitulos.tamano) / 2
-    centro = max(8.0 - tema.subtitulos.posicion_y * 16.0, techo_resumen + SEPARACION + medio)
-    posicion = min(0.9, (8.0 - centro) / 16.0 + banda / 16.0)  # subtitulos_de le restará banda/16
-    centro = 8.0 - (posicion - banda / 16.0) * 16.0
+    anterior = subtitulos_de(tema)
+    centro = max(8.0 - anterior.posicion_y * 16.0, techo_resumen + SEPARACION + medio)
+    offset = banda / 16.0 if copia.gramatica.panel else 0.0
+    posicion = min(0.9, (8.0 - centro) / 16.0 + offset)  # subtitulos_de descontará el panel
+    # Redondear hacia arriba en pantalla conserva el aire mínimo y evita deriva al recomponer.
+    posicion = floor(posicion * 10000 + 1e-9) / 10000
+    centro = 8.0 - (posicion - offset) * 16.0
     techo_subtitulo = centro + medio + SEPARACION
     y_actual = tema.layout.y_zona_pasos
     if y_actual is None:
@@ -173,7 +192,7 @@ def _reservar_resumen(tema: Tema, copia: Tema) -> None:
     copia.subtitulos = copia.subtitulos.model_copy(update={"posicion_y": round(posicion, 4)})
     copia.layout = copia.layout.model_copy(
         update={
-            "banda_panel": banda,
+            "banda_panel": banda if copia.gramatica.panel else tema.layout.banda_panel,
             "y_zona_pasos": max(y_actual, _PISO_CON_PANEL, techo_subtitulo),
             # la cámara deja lo escrito por encima del subtítulo (fracción del alto, desde abajo)
             "banda_subtitulo": max(tema.layout.banda_subtitulo, round((techo_subtitulo + 8.0) / 16.0, 4)),

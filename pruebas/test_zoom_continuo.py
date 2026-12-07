@@ -390,6 +390,50 @@ class LupaAlambreTest(unittest.TestCase):
         self.assertAlmostEqual(self.video._lupa_t, t_antes, msg="el barrido se reinició a mitad de paso")
 
 
+@unittest.skipUnless(escena is not None, "manim no instalado")
+class PausasCortasRealesTest(unittest.TestCase):
+    def test_las_pausas_cortas_de_p6_acercan_sin_mover_fijos_ni_alargar(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+
+        import numpy as np
+        from manim import tempconfig
+
+        from tpi_videos.config import Marca
+        from tpi_videos.temas import Tema
+
+        with TemporaryDirectory() as carpeta, tempconfig({
+            "frame_width": 9, "frame_height": 16, "pixel_width": 270,
+            "pixel_height": 480, "frame_rate": 30, "write_to_movie": False,
+            "media_dir": carpeta, "disable_caching": True, "progress_bar": "none",
+        }):
+            video = escena.VideoEjercicio(
+                Guion.model_validate(base(zoom_continuo=True, camara="quieta")),
+                Marca(), Tema(nombre="T"),
+                escena.OpcionesEscena("silencio", "", "+0%", Path(carpeta) / "t.json"),
+            )
+            video.mecanica = "azul"
+            video.tabs_gram = None
+            foco = Group(Rectangle(width=2, height=1)).move_to((0, 1.5, 0))
+            fijo = Rectangle(width=1, height=0.3).move_to((0, 5, 0))
+            video.add(foco)
+            video._fijar_gramatica(fijo)
+            fijo_antes = fijo.get_all_points().copy()
+            camara_antes = video.camera.frame.get_all_points().copy()
+            video._armar_lupa(SimpleNamespace(mobs=foco))
+            inicio = video.renderer.time
+            # Ventanas inferiores al antiguo umbral de 0,6 s; no se pide más tiempo.
+            for pausa in (0.2, 0.4, 0.3):
+                video.wait(pausa)
+            self.assertGreater(foco.width, 2.2, "las pausas reales dejaron la lupa inmóvil")
+            self.assertAlmostEqual(video.renderer.time - inicio, 0.9, delta=1 / 30)
+            np.testing.assert_allclose(fijo.get_all_points(), fijo_antes)
+            np.testing.assert_allclose(video.camera.frame.get_all_points(), camara_antes)
+            video._desarmar_lupa()
+            self.assertAlmostEqual(foco.width, 2.0)
+
+
 class ConstantesTest(unittest.TestCase):
     def test_la_lupa_tiene_su_piso_de_segundos(self):
         self.assertGreaterEqual(SEGUNDOS_ZOOM, 2.0)

@@ -86,6 +86,7 @@ from . import componentes as c
 from . import dibujos as d
 from .config import Marca
 from .continuidad import cambia_de_tipo, campos_del_visual, emparejar, repartir_salida, sigue
+from .didactica import ANCHO_FIJOS, CENTRO_X_FIJOS, PISO_PANEL, banda_de_fijos
 from .errores import ErrorMotor
 from .guion import SEGUNDOS_ZOOM, Bloque, Guion, Reto
 from .pausas import sin_pausas
@@ -834,11 +835,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         «quieta» no hay cuadro que mover y se espera como siempre. Con ``zoom_continuo`` la pausa se va
         en la lupa sobre el dibujo del paso, que manda sobre la deriva y tampoco agrega silencio.
         """
-        if stop_condition is None and frozen_frame is None and duration >= PAUSA_MINIMA_DERIVA:
+        # La lupa también consume pausas cortas: con voz real P6 sólo deja tramos
+        # menores de 0,6 s. Ese umbral pertenece a la deriva, no al detalle del dibujo.
+        if stop_condition is None and frozen_frame is None and duration >= 1 / config.frame_rate:
             lupa = self._lupa_espera(duration)
             if lupa:
                 self.play(*lupa, run_time=self.validate_run_time(duration, self.wait, "duration"))
                 return
+        if stop_condition is None and frozen_frame is None and duration >= PAUSA_MINIMA_DERIVA:
             desliza = self._mover_camara(
                 self._camara_escala, self._deriva_base_x, self._deriva_base_y, duration, pausa=True
             )
@@ -1310,7 +1314,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         banda = self.tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
         if panel.height > banda:
             panel.scale_to_fit_height(banda)
-        panel.move_to([0, -self.alto_cuadro / 2 + 0.25 + panel.height / 2, 0])
+        if panel.width > ANCHO_FIJOS:
+            panel.scale_to_fit_width(ANCHO_FIJOS)
+        # La cabecera no cambia de altura al acumular fórmulas. A su derecha
+        # caben los números de paso; la tinta es la del tema, no blanco fijo.
+        panel[1][2].set_color(self.col.texto)
+        panel.move_to([CENTRO_X_FIJOS, PISO_PANEL + banda - panel.height / 2, 0])
         return panel.scale(self.camera.frame.width / self.ancho_cuadro, about_point=np.zeros(3)).shift(
             self.camera.frame.get_center()
         ).set_z_index(30)
@@ -1319,11 +1328,15 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.tabs_gram, self.panel_gram = gramatica_de(self.tema, len(self.guion.pasos))
         self.cerrados_gram: list[str] = []
         if self.tabs_gram is not None:
-            # 0,36 de 16: más grandes que antes (0,32) y siempre por encima de y = 7,5
             if self.tabs_gram.height > 0.36:
                 self.tabs_gram.scale_to_fit_height(0.36)
-            self.tabs_gram.move_to([0, self.alto_cuadro / 2 - 0.12 - self.tabs_gram.height / 2, 0])
+            if self.tabs_gram.width > 3.0:
+                self.tabs_gram.scale_to_fit_width(3.0)
+            derecha = CENTRO_X_FIJOS + ANCHO_FIJOS / 2 - 0.15
+            techo = PISO_PANEL + banda_de_fijos(self.tema) - 0.15
+            self.tabs_gram.move_to([derecha - self.tabs_gram.width / 2, techo - self.tabs_gram.height / 2, 0])
             self._fijar_gramatica(self.tabs_gram)
+            self.tabs_gram.set_z_index(31)
         if self.panel_gram is not None:
             self._colocar_panel_gramatica(self.panel_gram)
             self._fijar_gramatica(self.panel_gram)
@@ -1336,7 +1349,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.cerrados_gram.append(paso.tex)
             nuevo = c.panel_persistente(
                 len(self.guion.pasos), self.cerrados_gram, self.tema.gramatica.paleta(self.col),
-                c.ancho_util_de(self.tema), self.col.panel, self.col.borde, completados=i,
+                min(c.ancho_util_de(self.tema), ANCHO_FIJOS), self.col.panel, self.col.borde, completados=i,
                 alto_max=self.tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO,
             )
             if nuevo is not None:
@@ -2039,7 +2052,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         camara = 1.0 / max(quadro, 1e-6)  # lo que ve el celular, no lo que mide el lienzo
         centro = float(foco.get_center()[1]) * camara
         piso = piso_de_lectura(self.tema) + margen
-        techo = (7.52 if self.tabs_gram is not None else 8.0) - SEPARACION - margen
+        techo = 8.0 - SEPARACION - margen
         self._lupa_max = escala_de_zoom(centro, float(foco.height) * camara, piso, techo)
         # La banda vertical no protege los laterales. Se mide también el ancho y el descentramiento.
         libre_x = c.ancho_util_de(self.tema) - 2 * abs(float(foco.get_center()[0]) * camara)
@@ -2582,7 +2595,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
         margen = 0.1  # el pico del golpe y la deriva «en mano» se mueven un poco
         piso = piso_de_lectura(self.tema) + margen
-        techo = (7.52 if self.tabs_gram is not None else 8.0) - SEPARACION - margen
+        techo = 8.0 - SEPARACION - margen
         quieta = self.modo_camara == "quieta"
         if quieta:
             s, cy = self.camera.frame.width / self.ancho_cuadro, float(self.camera.frame.get_center()[1])
@@ -2708,13 +2721,22 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
     def _verificacion_bajo_conclusion(self, v: Bloque, etiqueta: Mobject, bloque: Mobject) -> None:
         """La verificación después de una conclusión en texto: las dos caben entre el techo de la zona
         de trabajo (bajo el título y los datos) y el subtítulo; si no caben, se achican juntas."""
+        from .didactica import piso_de_lectura
+
         juntos = Group(self.bloque_resultado, bloque)
-        hueco = self.tope_pasos - Y_SOBRE_SUBTITULOS
+        # El resumen puede subir los subtítulos: llevar su piso real de pantalla
+        # al lienzo evita que la comprobación vuelva a la altura fija antigua.
+        frame = self.camera.frame
+        piso = max(
+            Y_SOBRE_SUBTITULOS,
+            frame.get_center()[1] + piso_de_lectura(self.tema) * frame.width / self.ancho_cuadro,
+        )
+        hueco = self.tope_pasos - piso
         factor = min(1.0, hueco / juntos.height)
         arriba = juntos.get_top()
         fondo = arriba[1] - juntos.height * factor  # el piso de las dos, ya achicadas
         # lo justo para despegar del subtítulo, sin pasar el techo (si ya lo pasaba, baja)
-        subir = min(max(0.0, Y_SOBRE_SUBTITULOS - fondo), self.tope_pasos - arriba[1])
+        subir = min(max(0.0, piso - fondo), self.tope_pasos - arriba[1])
         bloque.scale(factor, about_point=arriba).shift(UP * subir)
         emoji = self._emoji(v.emoji, 0.6)
         with self.hablar(v.voz_final, "verificación"):

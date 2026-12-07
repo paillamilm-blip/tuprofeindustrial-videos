@@ -30,11 +30,14 @@ def _con_pasos(n, *, error_en=None, mapa=False, contenido=True, recursos=None):
 
 
 class RecursosTest(unittest.TestCase):
-    def test_heredado_conserva_tema_entero(self):
+    def test_heredado_conserva_decisiones_y_reserva_panel_sin_mutar_tema(self):
         tema = Tema(nombre="Original", gramatica={"panel": True, "micro": True})
         antes = tema.model_dump()
         copia = componer_tema(tema, Guion.model_validate(datos_base()))
-        self.assertEqual(copia.model_dump(), antes)
+        for campo in ("gramatica", "colores", "tipografia", "fondo", "marco", "nombre"):
+            self.assertEqual(getattr(copia, campo), getattr(tema, campo), campo)
+        sub = subtitulos_de(copia)
+        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96, -3.75 + 1.9 + 0.3)
         self.assertEqual(tema.model_dump(), antes)
         self.assertIsNot(copia, tema)
 
@@ -159,14 +162,15 @@ class ComposicionTest(unittest.TestCase):
             tema = Tema(nombre="T", marco=marco)
             compuesto = componer_tema(tema, _con_pasos(3, recursos={"panel": True}))
             self.assertEqual(compuesto.layout.banda_panel, BANDA_PANEL_POR_DEFECTO, marco)
-            self.assertEqual(compuesto.layout.y_zona_pasos, -2.2, marco)
+            sub = subtitulos_de(compuesto)
+            self.assertGreaterEqual(compuesto.layout.y_zona_pasos, 8 - 16 * sub.posicion_y + sub.tamano / 96 + 0.3, marco)
             self.assertIsNone(tema.layout.y_zona_pasos)
 
     def test_panel_nuevo_respeta_banda_y_piso_propios(self):
-        tema = Tema(nombre="T", layout={"banda_panel": 1.2, "y_zona_pasos": -1.8})
+        tema = Tema(nombre="T", layout={"banda_panel": 1.2, "y_zona_pasos": 2.0})
         compuesto = componer_tema(tema, _con_pasos(3, recursos={"panel": True}))
         self.assertEqual(compuesto.layout.banda_panel, 1.2)
-        self.assertEqual(compuesto.layout.y_zona_pasos, -1.8)
+        self.assertEqual(compuesto.layout.y_zona_pasos, 2.0)
 
     def test_panel_nuevo_sube_el_subtitulo_solo_lo_justo(self):
         from tpi_videos.didactica import SEPARACION, alto_subtitulo
@@ -179,13 +183,13 @@ class ComposicionTest(unittest.TestCase):
                 efectivo = subtitulos_de(compuesto)
                 centro = 8.0 - efectivo.posicion_y * 16.0
                 medio = alto_subtitulo(efectivo.tamano) / 2
-                techo_resumen = -8.0 + 0.25 + compuesto.layout.banda_panel
+                techo_resumen = -3.75 + compuesto.layout.banda_panel
                 self.assertGreaterEqual(centro - medio - techo_resumen, SEPARACION - 1e-6)
                 # nunca más arriba de donde estaba sin resumen, salvo lo necesario
                 original = 8.0 - tema.subtitulos.posicion_y * 16.0
-                # `posicion_y` se guarda redondeada a 4 decimales: 16 × 5e-5 es el paso de esa cuantización.
+                # Se cuantiza hacia arriba en pantalla a 4 decimales, sin perder la separación.
                 self.assertAlmostEqual(
-                    centro, max(original, techo_resumen + SEPARACION + medio), delta=16 * 5e-5 + 1e-9
+                    centro, max(original, techo_resumen + SEPARACION + medio), delta=16 * 1e-4 + 1e-9
                 )
                 self.assertGreaterEqual(compuesto.layout.banda_subtitulo, tema.layout.banda_subtitulo)
                 self.assertGreaterEqual(compuesto.layout.y_zona_pasos, centro + medio + SEPARACION - 1e-6)
@@ -196,10 +200,20 @@ class ComposicionTest(unittest.TestCase):
         dos = componer_tema(una, g)
         self.assertEqual(una, dos)
 
-    def test_sin_cambios_no_reajusta_layout(self):
-        tema = Tema(nombre="T", gramatica={"tabs": True})
-        g = _con_pasos(3, recursos={"panel": False, "mapa_color": False, "micro": False})
+    def test_sin_fijos_no_reajusta_layout(self):
+        tema = Tema(nombre="T")
+        g = _con_pasos(3, recursos={"tabs": False, "panel": False, "mapa_color": False, "micro": False})
         self.assertEqual(componer_tema(tema, g).layout, tema.layout)
+
+    def test_tabs_sin_panel_reservan_fila_segura_sin_acumular(self):
+        tema = Tema(nombre="T", gramatica={"tabs": True})
+        g = _con_pasos(3, recursos={"panel": False})
+        copia = componer_tema(tema, g)
+        sub = subtitulos_de(copia)
+        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96, -3.1 + 0.3)
+        self.assertFalse(copia.gramatica.panel)
+        self.assertEqual(copia.layout.banda_panel, 0)
+        self.assertEqual(copia, componer_tema(copia, g))
 
     def test_panel_apagado_no_baja_subtitulos(self):
         marca = cargar_marca()
