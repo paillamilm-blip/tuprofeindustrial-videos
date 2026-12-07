@@ -680,47 +680,78 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     )
     d.text((bx0 + 48 + 16, 458), badge_txt, font=f_b, fill=(255, 255, 255), anchor="lm")
 
-    # 4. Titular Gancho protagonista (envuelto en 2–3 líneas grandes, legible en miniatura)
+    # 4. Titular Gancho protagonista (respeta saltos semánticos y resalta palabras clave)
     if cfg and cfg.titular:
-        texto_tit = " ".join(cfg.titular.split())
+        lineas_raw = [l.strip() for l in cfg.titular.strip().splitlines() if l.strip()]
     elif "20%" in guion.gancho.texto or "porcentaje" in guion.titulo.lower():
-        texto_tit = "¿BAJA UN 20% Y SUBE UN 20%?"
+        lineas_raw = ["¿BAJA UN 20%", "Y SUBE UN 20%?"]
     else:
-        texto_tit = guion.gancho.texto.strip().upper()
+        lineas_raw = [guion.gancho.texto.strip().upper()]
 
-    def _envolver_titular(txt: str, fuente_fn, tam_ini: int, max_w: int, max_l: int = 3) -> tuple[list[str], Any]:
-        for tam in range(tam_ini, 68, -4):
+    def _envolver_titular(lineas_in: list[str], fuente_fn, tam_ini: int, max_w: int, max_l: int = 3) -> tuple[list[str], Any]:
+        for tam in range(tam_ini, 64, -4):
             f_try = fuente_fn(tam)
-            palabras = txt.split()
             lineas_out: list[str] = []
-            actual = ""
-            for p in palabras:
-                cand = f"{actual} {p}".strip() if actual else p
-                if f_try.getbbox(cand)[2] - f_try.getbbox(cand)[0] <= max_w:
-                    actual = cand
+            for bloque in lineas_in:
+                if f_try.getbbox(bloque)[2] - f_try.getbbox(bloque)[0] <= max_w:
+                    lineas_out.append(bloque)
                 else:
+                    actual = ""
+                    for p in bloque.split():
+                        cand = f"{actual} {p}".strip() if actual else p
+                        if f_try.getbbox(cand)[2] - f_try.getbbox(cand)[0] <= max_w:
+                            actual = cand
+                        else:
+                            if actual:
+                                lineas_out.append(actual)
+                            actual = p
                     if actual:
                         lineas_out.append(actual)
-                    actual = p
-            if actual:
-                lineas_out.append(actual)
             if len(lineas_out) <= max_l and all((f_try.getbbox(l)[2] - f_try.getbbox(l)[0]) <= max_w for l in lineas_out):
                 return lineas_out, f_try
-        f_min = _fuente_adaptada(txt, fuente_fn, tam_inicial=72, max_ancho=max_w, min_tam=48)
-        return [txt], f_min
+        texto_plano = " ".join(lineas_in)
+        f_min = _fuente_adaptada(texto_plano, fuente_fn, tam_inicial=72, max_ancho=max_w, min_tam=48)
+        return [texto_plano], f_min
 
-    lineas_tit, f_tit = _envolver_titular(texto_tit, f_black, tam_ini=142, max_w=960, max_l=3)
+    _PALABRAS_IMPACTO = {
+        "ERROR", "ERRORES", "HOOKE", "SUBE", "BAJA", "SUMAN", "RESTAS", "RESTA",
+        "ROMPE", "HUECO", "TRAMPA", "DERIVAR", "TRASNOCHAR", "HUNDE", "NOTA",
+        "CURVA", "INFINITO", "PESADO", "ANTES", "PUNTOS", "ENERGÍA", "GRADO",
+        "PASOS", "LOGARITMO", "PAR", "IMPAR", "POSITIVA", "NEGATIVA", "CERO",
+        "EXPONENTES", "NEGATIVOS", "SECRETO", "SIEMPRE", "NADA", "MÁS",
+    }
+
+    def _es_clave(palabra: str) -> bool:
+        limpia = re.sub(r"[¿?¡!.,:;()\[\]]", "", palabra).upper()
+        if any(ch.isdigit() or ch in "=<>≥≤^⁻⁰¹²³" for ch in limpia):
+            return True
+        return limpia in _PALABRAS_IMPACTO
+
+    lineas_tit, f_tit = _envolver_titular(lineas_raw, f_black, tam_ini=142, max_w=960, max_l=3)
     es_claro = bool(paleta.get("modo_claro"))
     paso_y = 148 if len(lineas_tit) <= 2 else 130
     y_centro_tit = 740 if len(lineas_tit) <= 2 else 730
     y_inicio = y_centro_tit - ((len(lineas_tit) - 1) * paso_y) // 2
+    color_base = paleta.get("titular_l1_fill", (255, 255, 255))
+    color_acento = paleta["titular_l2_fill"]
+    espacio_w = max(f_tit.size * 0.28, d.textlength("A B", font=f_tit) - d.textlength("AB", font=f_tit))
+
     for idx_l, linea_t in enumerate(lineas_tit):
         yl = y_inicio + idx_l * paso_y
-        fill_l = paleta.get("titular_l1_fill", (255, 255, 255)) if idx_l == 0 else paleta["titular_l2_fill"]
-        if not es_claro:
-            for dx, dy in [(-4, -4), (4, -4), (-4, 4), (4, 4), (0, 8)]:
-                d.text((540 + dx, yl + dy), linea_t, font=f_tit, fill=(0, 0, 0, 210), anchor="mm")
-        d.text((540, yl), linea_t, font=f_tit, fill=fill_l, anchor="mm")
+        palabras_l = linea_t.split()
+        claves_l = [_es_clave(p) for p in palabras_l]
+        if not any(claves_l) and idx_l > 0:
+            claves_l = [True] * len(palabras_l)
+        anchos_p = [d.textlength(p, font=f_tit) for p in palabras_l]
+        ancho_total = sum(anchos_p) + espacio_w * max(0, len(palabras_l) - 1)
+        x_cur = 540 - ancho_total / 2
+        for p, es_c, wp in zip(palabras_l, claves_l, anchos_p):
+            fill_p = color_acento if es_c else color_base
+            if not es_claro:
+                for dx, dy in [(-4, -4), (4, -4), (-4, 4), (4, 4), (0, 8)]:
+                    d.text((x_cur + dx, yl + dy), p, font=f_tit, fill=(0, 0, 0, 210), anchor="lm")
+            d.text((x_cur, yl), p, font=f_tit, fill=fill_p, anchor="lm")
+            x_cur += wp + espacio_w
 
     # 5. Pregunta / Subtítulo grande y directo
     if cfg and cfg.pregunta:
