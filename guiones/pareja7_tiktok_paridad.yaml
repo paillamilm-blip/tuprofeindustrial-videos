@@ -70,7 +70,7 @@ pasos:
 resultado:
   tex: '\text{Ni par ni impar}'
   texto: "La paridad es una propiedad especial, no obligatoria."
-  voz: "Ni par ni impar."
+  voz: "Esta función no es ni par ni impar: la paridad es una propiedad especial, no obligatoria."
   destello: true
 
 llamado: "¿Y g(x) = x³ + 1? ¿Par, impar o ninguna? Te leo en comentarios 👇"
