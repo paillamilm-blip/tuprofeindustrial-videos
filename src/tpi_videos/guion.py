@@ -1203,6 +1203,8 @@ class Paso(_Base):
     resaltar_cambio: StrictBool = False
     # Gramática XCris (opcional): cada término de la fórmula se une a su concepto con un color
     mapa: list[MapaColor] = []
+    # Etapa 4 (opt-in): fase breve de preentrenamiento/señalización visual sobre ejes y etiquetas
+    preentrenar: bool = False
 
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
     _lista = field_validator("destacar", "halo", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
@@ -1660,6 +1662,10 @@ class Guion(_Base):
     # La lupa del formato «nadie te enseñó»: acerca el dibujo del paso sobre su propio centro. No mueve
     # ``camera.frame``, así que los subtítulos y el rótulo quedan quietos por construcción (Lección 42).
     zoom_continuo: bool = False
+    # Etapa 4 (opt-in): bucle visual de cierre a apertura para piezas cortas (P3, P4, P5)
+    bucle: bool = False
+    # Etapa 4 (opt-in): activa preentrenamiento visual en los pasos que tienen dibujo
+    preentrenar: bool = False
     # La barra de cuenta atrás del reto de TikTok: opt-in. Vacío = no hay cuenta (como en los guiones
     # anteriores a la Fase 2); un número = cuántos segundos dura. Solo tiene efecto con ``reto.respuesta``.
     cuenta_atras: int | None = Field(default=None, ge=1, le=60)

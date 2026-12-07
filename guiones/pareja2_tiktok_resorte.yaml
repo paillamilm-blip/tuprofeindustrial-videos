@@ -13,7 +13,7 @@ contenido:
 
 musica:
   archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
-  outro: 2.0
+  outro: 1.0
 
 portada:
   estilo: rojo
@@ -39,26 +39,26 @@ enunciado:
 pasos:
   - nota: "1. Sobrecarga: hasta 15 cm"
     tex: 'x_{\max}=15\ \text{cm}>10\ \text{cm}'
-    voz: '<break time="0.8s"/> Con el primero probaremos una sobrecarga: lo llevaremos a quince centímetros y después soltaremos. La línea punteada marca diez centímetros. Fíjate en el cambio de verde a rojo y en cómo termina la descarga. <break time="3s"/> Sin fuerza aplicada, quedan cinco centímetros de extensión.'
+    voz: '<break time="0.3s"/> El primero llega a quince centímetros, pasando la línea de diez. Fíjate cómo cambia de verde a rojo al soltar. <break time="1.5s"/> Sin fuerza, quedan cinco centímetros.'
     destacar: ['15\ \text{cm}']
     visual:
       tipo: resorte
       constante: "200 N/m"
       extension: "15 cm"
       limite_elastico: "10 cm"
-      duracion: 12
+      duracion: 8
       anotar: [fuerza]
 
   - nota: "2. Otro resorte sano: hasta 5 cm"
     tex: 'F_{\max}=200\cdot0{,}05=10\ \text{N}'
-    voz: '<break time="0.8s"/> Con el segundo probaremos una carga segura: lo llevaremos solo a cinco centímetros y soltaremos. Su fuerza máxima será de diez newtons, por debajo del límite. Observa cómo vuelve al inicio sin quedar estirado. <break time="3s"/> Este resorte sigue sano; no reparamos el anterior.'
+    voz: '<break time="0.3s"/> El segundo llega solo a cinco centímetros, con diez newtons, bajo el límite. Vuelve al inicio sin quedar estirado. <break time="1.5s"/> Este sigue sano; no reparamos el anterior.'
     destacar: ['10\ \text{N}']
     visual:
       tipo: resorte
       constante: "200 N/m"
       extension: "5 cm"
       limite_elastico: "10 cm"
-      duracion: 12
+      duracion: 8
       anotar: [fuerza]
 
 resultado:

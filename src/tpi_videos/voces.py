@@ -147,11 +147,22 @@ class EdgeTTSService(SpeechService):
         )
 
 
+def _es_error_de_cuota(exc: Exception) -> bool:
+    texto = str(exc).lower()
+    return any(p in texto for p in ("límite", "limite", "cuota", "rate limit", "quota", "429", "resource_exhausted"))
+
+
 class GeminiTTSService(SpeechService):
     """La voz de Gemini (ver ``voz_gemini``): natural, con el tono que pide el estilo."""
 
     def __init__(
-        self, voz: str, estilo: str, modelo: str | None = None, cliente: Any = None, **kwargs: Any
+        self,
+        voz: str,
+        estilo: str,
+        modelo: str | None = None,
+        cliente: Any = None,
+        respaldo: SpeechService | None = None,
+        **kwargs: Any,
     ) -> None:
         from .voz_gemini import MODELO_TTS
 
@@ -160,6 +171,8 @@ class GeminiTTSService(SpeechService):
         self.estilo = estilo
         self.modelo = modelo or MODELO_TTS
         self._cliente = cliente  # se crea recién al primer audio que no está en caché
+        self._respaldo = respaldo
+        self._en_respaldo = False
 
     def _datos(self, texto: str) -> dict[str, Any]:
         return {
@@ -188,6 +201,8 @@ class GeminiTTSService(SpeechService):
         from .voz_completa import cortar
         from .voz_gemini import LIMITE_COMPLETO, sintetizar
 
+        if self._en_respaldo and self._respaldo is not None:
+            return False
         cache_dir = cache_dir or self.cache_dir
         faltan = [
             t for t in dict.fromkeys(textos) if t and self.get_cached_result(self._datos(t), cache_dir) is None
@@ -201,7 +216,10 @@ class GeminiTTSService(SpeechService):
                 cliente=self._cliente_listo(), limite=LIMITE_COMPLETO,
             )  # fmt: skip
         except ErrorMotor as e:
-            if "límite" in str(e).lower() or "cuota" in str(e).lower() or "rate limit" in str(e).lower():
+            if _es_error_de_cuota(e):
+                if self._respaldo is not None:
+                    self._en_respaldo = True
+                    return False
                 raise
             return False
         piezas = cortar(audio, faltan)
@@ -240,11 +258,19 @@ class GeminiTTSService(SpeechService):
         from .voz_gemini import sintetizar
 
         cache_dir = cache_dir or self.cache_dir
+        if self._en_respaldo and self._respaldo is not None:
+            return self._respaldo.generate_from_text(text, cache_dir=cache_dir, path=path, **kwargs)
         texto = remove_bookmarks(text)
         en_cache = self.get_cached_result(self._datos(texto), cache_dir)
         if en_cache is not None:
             return en_cache
-        audio = sintetizar(texto, self.voz, self.estilo, self.modelo, cliente=self._cliente_listo())
+        try:
+            audio = sintetizar(texto, self.voz, self.estilo, self.modelo, cliente=self._cliente_listo())
+        except ErrorMotor as e:
+            if self._respaldo is not None and _es_error_de_cuota(e):
+                self._en_respaldo = True
+                return self._respaldo.generate_from_text(text, cache_dir=cache_dir, path=path, **kwargs)
+            raise
         return self._guardar(texto, audio, cache_dir, path, original=text)
 
     def _guardar(self, texto: str, audio: bytes, cache_dir, path, original: str | None = None) -> dict[str, Any]:
@@ -382,11 +408,15 @@ def crear_servicio(proveedor: str, voz: str, velocidad: str, tono: str = "+0Hz")
             voz = Voz.model_fields["nombre"].default
         return ServicioConPausas(EdgeTTSService(voz=voz, velocidad=velocidad, tono=tono), "edge-tts")
     if proveedor == "gemini":
-        from .config import cargar_marca
+        from .config import Voz, cargar_marca
         from .voz_gemini import estilo_con_ritmo, voz_de_gemini
 
         estilo = estilo_con_ritmo(cargar_marca().voz.estilo, velocidad)
-        return ServicioConPausas(GeminiTTSService(voz=voz_de_gemini(voz), estilo=estilo), "gemini-tts")
+        respaldo = EdgeTTSService(voz=Voz.model_fields["nombre"].default, velocidad=velocidad, tono=tono)
+        return ServicioConPausas(
+            GeminiTTSService(voz=voz_de_gemini(voz), estilo=estilo, respaldo=respaldo),
+            "gemini-tts",
+        )
     if proveedor == "gtts":
         from manim_voiceover.services.gtts import GTTSService
 

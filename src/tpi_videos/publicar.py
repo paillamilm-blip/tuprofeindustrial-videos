@@ -75,6 +75,9 @@ class Kit:
     archivo: Path  # publicacion.md
     aviso: str | None = None  # ej. por qué no se usó la IA
     historias: dict[str, Path] = field(default_factory=dict)
+    carrusel: list[Path] = field(default_factory=list)
+    hoja_carrusel: Path | None = None
+    formulario_pdf: Path | None = None
 
 
 def _carpeta_del_video(entrada: Path) -> Path:
@@ -443,6 +446,7 @@ def crear_kit(
     con_ia: bool = True,
     modelo: str | None = None,
     avisar: Callable[[str], None] = lambda m: None,
+    con_carrusel: bool = False,
 ) -> Kit:
     from . import ia
 
@@ -496,11 +500,30 @@ def crear_kit(
     except Exception as e:
         avisos.append(f"No se pudieron generar las historias: {e}")
 
+    rutas_carrusel: list[Path] = []
+    hoja_carrusel: Path | None = None
+    formulario_pdf: Path | None = None
+    if con_carrusel:
+        avisar("Generando carrusel de 9 láminas y formulario de bolsillo…")
+        try:
+            from .carrusel import crear_carrusel, crear_formulario_pdf, crear_hoja_completa
+
+            rutas_carrusel = crear_carrusel(carpeta, guion)
+            hoja_carrusel = crear_hoja_completa(
+                carpeta / "carrusel", carpeta / "carrusel_hoja_completa.jpg"
+            )
+            formulario_pdf = crear_formulario_pdf(carpeta, guion)
+        except Exception as e:
+            avisos.append(f"No se pudo generar el carrusel: {e}")
+
     archivo = carpeta / "publicacion.md"
     escribir_atomico(archivo, _markdown(textos, guion))
     datos = {
         "portada": str(portada),
         "historias": rutas_historias,
+        "carrusel": [str(p) for p in rutas_carrusel],
+        "hoja_carrusel": str(hoja_carrusel) if hoja_carrusel else None,
+        "formulario_pdf": str(formulario_pdf) if formulario_pdf else None,
         "con_ia": con_ia_real,
         **textos.model_dump(),
     }
@@ -513,4 +536,7 @@ def crear_kit(
         archivo=archivo,
         aviso=aviso,
         historias=obj_historias,
+        carrusel=rutas_carrusel,
+        hoja_carrusel=hoja_carrusel,
+        formulario_pdf=formulario_pdf,
     )

@@ -1985,8 +1985,20 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             salida = []
         if salida:
             self.play(*salida, run_time=0.5)
+        if getattr(paso, "preentrenar", False) or getattr(self.guion, "preentrenar", False):
+            self._preentrenar_dibujo(dibujo)
         self._dibujo_terminado(dibujo)
         return dibujo
+
+    def _preentrenar_dibujo(self, dibujo: d.Dibujo) -> None:
+        """Etapa 4 (opt-in): breve señalización visual sobre etiquetas o ejes clave."""
+        piezas = d.elementos_senalizables(dibujo)
+        if not piezas:
+            return
+        self.play(
+            LaggedStart(*[Indicate(p, color=self.col.acento, scale_factor=1.12) for p in piezas], lag_ratio=0.15),
+            run_time=0.45,
+        )
 
     def _reemplazar_dibujo(
         self, previo: d.Dibujo, dibujo: d.Dibujo, camara: list[Animation], run_time: float
@@ -3106,6 +3118,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 resto = self._restante(tr)
                 if resto > 0.1:
                     self.play(Rotate(icono, angle=PI / 2, rate_func=lambda t: t), run_time=resto)
+        if getattr(self.guion, "bucle", False):
+            puente = c.parrafo(self.guion.gancho.texto, 28, SEMIBOLD, self.col.acento)
+            puente.move_to([0, c.Y_ZONA_INFERIOR + 1.1, 0])
+            self.play(FadeIn(puente, shift=UP * 0.12), run_time=0.35)
         self.wait(0.6)
 
     def _guardar_linea_de_tiempo(self) -> None:
@@ -3122,6 +3138,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # Solo para guiones que deciden algo propio: los renders heredados no reciben campos vacíos.
         if getattr(self, "cuenta_atras", None) is not None:
             datos["cuenta_atras"] = self.cuenta_atras
+        if getattr(self.guion, "bucle", False):
+            datos["bucle"] = True
         if self.guion.contenido is not None:
             datos["contenido"] = self.guion.contenido.model_dump()
         if self.op.didactica is not None:

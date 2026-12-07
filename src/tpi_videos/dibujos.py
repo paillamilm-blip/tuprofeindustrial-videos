@@ -4847,3 +4847,12 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         fuente, resistencias = analizar_circuito(visual.fuente, visual.resistencias)
         return circuito(fuente, resistencias, col, ancho, alto, visual.arreglo, papel)
     raise ErrorMotor(f"el motor todavía no sabe dibujar «{visual.tipo}»")
+
+
+def elementos_senalizables(dibujo: Any) -> list[Any]:
+    """Devuelve piezas clave (etiquetas o trazos principales) para preentrenamiento visual."""
+    etiquetas = list(getattr(dibujo, "etiquetas", []) or [])
+    if etiquetas:
+        return etiquetas[:4]
+    trazos = list(getattr(dibujo, "trazo", []) or [])
+    return trazos[:2]

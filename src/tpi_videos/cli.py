@@ -227,7 +227,9 @@ def cmd_crear(args: argparse.Namespace) -> int:
         progreso=_progreso_json if json_activo else None,
     )
     publicacion, kit_aviso = (
-        _kit_tras_crear(resultado.video, json_activo) if getattr(args, "kit", False) else (None, None)
+        _kit_tras_crear(resultado.video, json_activo, con_carrusel=getattr(args, "carrusel", False))
+        if getattr(args, "kit", False) or getattr(args, "carrusel", False)
+        else (None, None)
     )
     if json_activo:
         _emitir(etapa="resultado", avance=1.0, video=resultado.video, srt=resultado.srt, tema=resultado.tema,
@@ -252,7 +254,9 @@ def cmd_crear(args: argparse.Namespace) -> int:
     return 0
 
 
-def _kit_tras_crear(video: Path, json_activo: bool) -> tuple[Path | None, str | None]:
+def _kit_tras_crear(
+    video: Path, json_activo: bool, con_carrusel: bool = False
+) -> tuple[Path | None, str | None]:
     """El kit de publicación justo después del video: ``(publicacion.md, aviso)``.
 
     Si falla, el video ya hecho no se pierde y el aviso dice por qué (el panel lo muestra: antes solo
@@ -263,7 +267,7 @@ def _kit_tras_crear(video: Path, json_activo: bool) -> tuple[Path | None, str | 
     if json_activo:
         _emitir(etapa="publicando", avance=0.99, detalle="Armando los textos para publicar…")
     try:
-        kit = crear_kit(Path(video))
+        kit = crear_kit(Path(video), con_carrusel=con_carrusel)
     except Exception as e:  # el video está listo: el kit se puede repetir con ./tpi publicar
         mensaje = e.mensaje if isinstance(e, ErrorMotor) else str(e)
         aviso = f"El video quedó listo, pero los textos para publicar no: {mensaje}"
@@ -1588,8 +1592,13 @@ def cmd_publicar(args: argparse.Namespace) -> int:
             estado.update(mensaje)
 
     with consola.status("Preparando el kit de publicación…") as estado:
-        kit = crear_kit(Path(args.video), con_ia=not args.sin_ia, modelo=args.modelo,
-                        avisar=lambda m: avisar(m, estado))  # fmt: skip
+        kit = crear_kit(
+            Path(args.video),
+            con_ia=not args.sin_ia,
+            modelo=args.modelo,
+            avisar=lambda m: avisar(m, estado),
+            con_carrusel=getattr(args, "carrusel", False),
+        )
     if json_activo:
         _emitir(etapa="resultado", avance=1.0, portada=kit.portada, archivo=kit.archivo, con_ia=kit.con_ia,
                 aviso=kit.aviso, **kit.textos.model_dump())  # fmt: skip
@@ -1605,6 +1614,39 @@ def cmd_publicar(args: argparse.Namespace) -> int:
     consola.print(f"\n[bold]Hashtags:[/] {' '.join(t.hashtags)}")
     consola.print(f'\n   Portada: open "{_ruta_amigable(kit.portada)}"')
     consola.print(f'   Todo junto para copiar: open -e "{_ruta_amigable(kit.archivo)}"')
+    return 0
+
+
+def cmd_metricas(args: argparse.Namespace) -> int:
+    from .metricas import RegistroMetrica, registrar_metrica, resumen_metricas
+
+    ruta = Path(args.archivo) if args.archivo else None
+    if args.resumen:
+        r = resumen_metricas(ruta)
+        consola.print(
+            f"📊 Bitácora: {r['total']} registro(s) · Retención inicial {r['promedio_retencion_inicial']}% · "
+            f"Skip {r['promedio_skip_rate']}% · Completado {r['promedio_completado']}% · "
+            f"Guardados {r['total_guardados']} · Compartidos {r['total_compartidos']}"
+        )
+        return 0
+    if not args.pareja or not args.tema:
+        raise ErrorMotor("Para registrar métricas indica --pareja y --tema (o usa --resumen).")
+    destino = registrar_metrica(
+        RegistroMetrica(
+            pareja=args.pareja,
+            tema=args.tema,
+            duracion_real=args.duracion,
+            gancho=args.gancho or "",
+            retencion_inicial=args.retencion,
+            skip_rate=args.skip_rate,
+            tiempo_promedio=args.tiempo_promedio,
+            completado=args.completado,
+            guardados=args.guardados,
+            compartidos=args.compartidos,
+        ),
+        ruta=ruta,
+    )
+    consola.print(f"[green]✅ Métricas guardadas en {_ruta_amigable(destino)}[/]")
     return 0
 
 
@@ -1731,6 +1773,11 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--tema", help="estilo visual, ej. consola_dato (ver ./tpi temas)")
     s.add_argument("--abrir", action="store_true", help="abre el video al terminar")
     s.add_argument("--kit", action="store_true", help="arma también el kit de publicación (portada y textos)")
+    s.add_argument(
+        "--carrusel",
+        action="store_true",
+        help="genera también el carrusel de 9 láminas y el formulario PDF de bolsillo",
+    )
     s.add_argument(
         "--musica", choices=["suave", "lofi", "motivado", "sin"],
         help="música de fondo de este video: suave, lofi, motivado o sin; por defecto, la de tu marca",
@@ -2060,8 +2107,28 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("video", help="el video (.mp4), su carpeta en salida/ o el guion (.yaml)")
     s.add_argument("--sin-ia", action="store_true", help="textos con plantilla, sin usar Gemini")
     s.add_argument("--modelo", default=None, help="modelo de Gemini (por defecto gemini-3.8-flash)")
+    s.add_argument(
+        "--carrusel",
+        action="store_true",
+        help="incluye carrusel de 9 láminas, hoja completa y formulario PDF",
+    )
     s.add_argument("--progreso-json", action="store_true", help=argparse.SUPPRESS)
     s.set_defaults(func=cmd_publicar)
+
+    s = sub.add_parser("metricas", help="registra o resume la bitácora a 48 h por pareja")
+    s.add_argument("--pareja", help="identificador de pareja, ej. P1, P6")
+    s.add_argument("--tema", help="tema o título del video")
+    s.add_argument("--duracion", type=float, default=0.0, help="duración real en segundos")
+    s.add_argument("--gancho", default="", help="gancho usado (ver ./tpi ganchos)")
+    s.add_argument("--retencion", type=float, default=0.0, help="retención inicial en %%")
+    s.add_argument("--skip-rate", type=float, default=0.0, help="skip rate inicial en %%")
+    s.add_argument("--tiempo-promedio", type=float, default=0.0, help="tiempo promedio visto en s")
+    s.add_argument("--completado", type=float, default=0.0, help="porcentaje de completado")
+    s.add_argument("--guardados", type=int, default=0, help="cantidad de guardados")
+    s.add_argument("--compartidos", type=int, default=0, help="cantidad de compartidos")
+    s.add_argument("--archivo", help="ruta alternativa de CSV (por defecto salida/bitacora_metricas.csv)")
+    s.add_argument("--resumen", action="store_true", help="muestra el resumen acumulado")
+    s.set_defaults(func=cmd_metricas)
 
     s = sub.add_parser(
         "podar", help="borra cachés temporales viejos (dibujos 3D, voz, vistas previas y trozos de Manim)"

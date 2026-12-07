@@ -67,3 +67,29 @@ def es_universidad(nivel: str | None) -> bool:
 
 def nombre_carrera(clave: str | None) -> str:
     return CARRERAS.get(clave or "", clave or "")
+
+
+def modo_andamiaje(nivel: str | None) -> str:
+    """Devuelve 'guiado' (1°–4° medio), 'sintetico' (1°–4° ingeniería) o 'estandar'."""
+    pub = publico_de(nivel)
+    if pub == "media":
+        return "guiado"
+    if pub == "universidad":
+        return "sintetico"
+    return "estandar"
+
+
+def guia_andamiaje(nivel: str | None) -> str:
+    """Instrucción de andamiaje adaptativo para redacción sin sobrecarga por pericia."""
+    modo = modo_andamiaje(nivel)
+    if modo == "guiado":
+        return (
+            "Andamiaje guiado (enseñanza media): desglosa cada despeje y sustitución paso a paso "
+            "para evitar saltos implícitos."
+        )
+    if modo == "sintetico":
+        return (
+            "Andamiaje sintético (ingeniería): omite pasos aritméticos triviales y prioriza el "
+            "planteamiento, la intuición física y la verificación dimensional."
+        )
+    return ""

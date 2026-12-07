@@ -1706,11 +1706,16 @@ def aplicar_identidad(
 def _contenido_base(
     entrada: Entrada, materia: str | None, nivel: str | None, pistas: list[str] | None = None
 ) -> list[Any]:
+    from .niveles import guia_andamiaje
+
     contenido = entrada.partes()
     pistas_base = []
     if materia:
         pistas_base.append(f"Materia: {materia}.")
     pistas_base.append(f"Nivel de los estudiantes: {nivel or 'enseñanza media (Chile)'}.")
+    andamiaje = guia_andamiaje(nivel)
+    if andamiaje:
+        pistas_base.append(andamiaje)
     contenido.append(" ".join(pistas_base))
     contenido.extend(pistas or [])
     return contenido
