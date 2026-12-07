@@ -1,0 +1,100 @@
+titulo: |-
+  Reto de Monotonía:
+  ¿dónde sube y baja?
+red: instagram
+materia: matematica
+nivel: "Cálculo"
+tema: consola_reto
+molde: reto
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "CÁLCULO · MONOTONÍA"
+  titular: |-
+    ¿DÓNDE SUBE Y
+    DÓNDE BAJA f(x)?
+  pregunta: "f(x) = -x³ + 3x"
+  alerta: "MIRA LA PENDIENTE"
+  detalle: "Crecimiento · Decrecimiento · Extremos"
+  pie: "La tangente en vivo te da la respuesta"
+
+gancho:
+  texto: "¿El 80% falla al leer dónde sube una función?"
+  voz: "El ochenta por ciento confunde dónde sube la curva con el valor de ye: mira la pendiente en vivo."
+  tex: 'f(x) = -x^3 + 3x'
+  visual:
+    tipo: grafico_funcion
+    funcion: "-x**3 + 3*x"
+    eje_x: "x"
+    eje_y: "y"
+    rango: [-2.2, 2.2]
+    marcar: [-1.0, 1.0]
+
+enunciado:
+  texto: "Analiza f(x) = -x³ + 3x observando el signo de su recta tangente en tres tramos."
+  voz: "Tomamos menos equis al cubo más tres equis y seguimos el signo de su tangente."
+  destacar:
+    - "-x³ + 3x"
+
+pasos:
+  - nota: "1. Antes de -1: pendiente negativa"
+    tex: 'x < -1 \implies m < 0 \quad (\text{baja})'
+    voz: "A la izquierda de menos uno, la tangente cae hacia abajo: la función decrece."
+    visual:
+      tipo: grafico_funcion
+      funcion: "-x**3 + 3*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-2.2, 2.2]
+      movimiento: tangente
+      marcar: [-1.5]
+
+  - nota: "2. Entre -1 y 1: pendiente positiva"
+    tex: '-1 < x < 1 \implies m > 0 \quad (\text{sube})'
+    voz: "Entre menos uno y uno, la pendiente se vuelve positiva y la curva sube hasta el máximo en equis igual a uno."
+    destacar:
+      - 'm > 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "-x**3 + 3*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-2.2, 2.2]
+      movimiento: tangente
+      marcar: [0.0, 1.0]
+
+  - nota: "3. Después de 1: vuelve a bajar"
+    tex: 'x > 1 \implies m < 0 \quad (\text{baja})'
+    voz: "Pasando equis igual a uno, la pendiente vuelve a ser negativa y la función decrece."
+    visual:
+      tipo: grafico_funcion
+      funcion: "-x**3 + 3*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-2.2, 2.2]
+      movimiento: tangente
+      marcar: [1.5]
+
+resultado:
+  tex: '\text{Crece en } ]-1,\,1['
+  texto: "Donde la tangente sube, crece; donde cambia de signo, hay extremo."
+  voz: "Crece solo entre menos uno y uno; en los bordes tiene su mínimo y su máximo."
+  destello: true
+
+reto:
+  texto: "Tu turno en 5 s: en f(x) = x² - 4x, ¿dónde empieza a subir?"
+  voz: "Ahora tú en cinco segundos: en equis cuadrado menos cuatro equis, ¿desde qué valor empieza a subir? Comenta abajo."
+
+cierre:
+  texto: "Guárdalo para tu certamen"
+  voz: "Guárdalo para tu certamen y envíaselo a un compañero."
+
+metadatos:
+  titulo: "Reto de Monotonía: crecimiento, decrecimiento y extremos"
+  descripcion: "Cómo leer dónde sube y baja una función observando la pendiente de la tangente en vivo. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#funciones", "#calculo", "#monotonia", "#ingenieria"]

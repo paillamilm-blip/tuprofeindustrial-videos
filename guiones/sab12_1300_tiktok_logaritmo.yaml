@@ -1,0 +1,88 @@
+titulo: |-
+  La trampa de ln(x - 2)
+  que cuesta el examen
+red: tiktok
+materia: matematica
+nivel: "Cálculo"
+tema: cuaderno_del_profe
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: rojo
+  badge: "CÁLCULO · TRAMPA"
+  titular: |-
+    NO PONGAS ≥ 0
+    EN EL LOGARITMO
+  pregunta: "f(x) = ln(x - 2)"
+  alerta: "BORDE ABIERTO"
+  detalle: "Asíntota vertical en x = 2"
+  pie: "Guárdalo antes de tu certamen"
+
+gancho:
+  texto: "No pongas mayor o igual en el logaritmo"
+  voz: "Deja de poner mayor o igual a cero dentro del logaritmo: te cuesta el ejercicio."
+  tex: '\ln(x - 2)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "log(x - 2)"
+    eje_x: "x"
+    eje_y: "y"
+    rango: [2.05, 6.0]
+    marcar: [3.0]
+
+enunciado:
+  texto: "Comparamos x ≥ 2 contra x > 2 en ln(x - 2)."
+  voz: "Veamos qué pasa justo en equis igual a dos."
+
+pasos:
+  - nota: "Error: cerrar el borde en x = 2"
+    tex: 'x - 2 \ge 0'
+    voz: "Eso sirve para la raíz cuadrada, pero el logaritmo de cero no existe."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x - 2)"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [2.05, 6.0]
+      marcar: [3.0]
+
+  - nota: "Correcto: borde abierto y asíntota"
+    tex: 'x - 2 > 0 \implies ]2,\,+\infty['
+    voz: "Debe ser estrictamente mayor que cero: en dos hay una asíntota vertical donde la curva se hunde."
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x - 2)"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [2.05, 6.0]
+      marcar: [2.2]
+
+resultado:
+  tex: '\text{Dom}(f) = ]2,\,+\infty['
+  texto: "Logaritmo exige argumento estricto > 0."
+  voz: "Recuerda siempre: raíz mayor o igual; logaritmo estrictamente mayor que cero."
+  destello: true
+
+reto:
+  texto: "¿Cuál es el dominio de ln(5 - x)?"
+  voz: "Ahora tú: ¿cuál es el dominio de logaritmo de cinco menos equis?"
+  mito:
+    texto: "Error: 5 - x ≥ 0 → ]-∞, 5]"
+    voz: "Muchos incluyen el cinco."
+  respuesta:
+    texto: "5 - x > 0 → ]-∞, 5["
+    voz: "Es estricto: desde menos infinito hasta cinco abierto."
+
+cierre:
+  texto: "Guárdalo para tu prueba"
+  voz: "Guárdalo para tu prueba y comenta tu respuesta."
+
+metadatos:
+  titulo: "No pongas mayor o igual en el logaritmo"
+  descripcion: "Diferencia clave entre dominio de raíz cuadrada y logaritmo natural. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#logaritmos", "#funciones", "#calculo"]

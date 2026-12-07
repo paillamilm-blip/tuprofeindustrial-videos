@@ -1,0 +1,97 @@
+titulo: |-
+  La trampa del
+  logaritmo ln(x - 2)
+red: instagram
+materia: matematica
+nivel: "Cálculo"
+tema: consola_error
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: rojo
+  badge: "FUNCIONES · ERROR TÍPICO"
+  titular: |-
+    LA TRAMPA DEL
+    LOGARITMO ln(x - 2)
+  pregunta: "¿x ≥ 2 o x > 2?"
+  alerta: "NO ES IGUAL A LA RAÍZ"
+  detalle: "Dominio abierto · Asíntota en x = 2"
+  pie: "Un signo que cuesta el ejercicio"
+
+gancho:
+  texto: "Un solo signo cambia todo el dominio de ln(x - 2)"
+  voz: "Este signo cuesta el punto completo en cálculo: ¿en el logaritmo pones mayor o mayor o igual?"
+  tex: '\ln(x - 2)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "log(x - 2)"
+    eje_x: "x"
+    eje_y: "y"
+    rango: [2.05, 6.0]
+    marcar: [3.0]
+
+enunciado:
+  texto: "Halla el dominio real de f(x) = ln(x - 2) y ubica su asíntota vertical."
+  voz: "Buscamos el dominio de logaritmo natural de equis menos dos y su asíntota."
+  destacar:
+    - "ln(x - 2)"
+
+pasos:
+  - nota: "Error: incluir el cero como en la raíz"
+    tex: 'x - 2 \ge 0 \implies x \ge 2'
+    voz: "Error típico: copiar la regla de la raíz cuadrada y escribir mayor o igual a cero."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x - 2)"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [2.05, 6.0]
+      marcar: [3.0]
+
+  - nota: "Correcto: el argumento debe ser estricto"
+    tex: 'x - 2 > 0 \implies x > 2'
+    voz: "El logaritmo de cero no existe en los reales. Por eso el argumento debe ser estrictamente mayor que cero."
+    destacar:
+      - 'x > 2'
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x - 2)"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [2.05, 6.0]
+      marcar: [3.0]
+
+  - nota: "Asíntota vertical en el borde"
+    tex: '\lim_{x \to 2^+} \ln(x - 2) = -\infty'
+    voz: "Al acercarnos a dos por la derecha, la curva cae sin límite: ahí nace la asíntota vertical."
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x - 2)"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [2.05, 6.0]
+      marcar: [2.2]
+
+resultado:
+  tex: '\text{Dom}(f) = ]2,\,+\infty['
+  texto: "En logaritmos el borde queda abierto; en x = 2 hay asíntota vertical."
+  voz: "El dominio va desde dos abierto hasta más infinito, con asíntota vertical en dos."
+  destello: true
+
+reto:
+  texto: "Tu turno: ¿cuál es el dominio de ln(5 - x)?"
+  voz: "Ahora tú: ¿cuál es el dominio de logaritmo natural de cinco menos equis? Comenta abajo."
+
+cierre:
+  texto: "Guárdalo para tu prueba"
+  voz: "Guárdalo para tu prueba y envíaselo a tu compañero de cálculo."
+
+metadatos:
+  titulo: "La trampa del logaritmo ln(x - 2) y su asíntota"
+  descripcion: "Por qué el dominio de ln(x - 2) es abierto en 2 y no cerrado como en las raíces cuadradas. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#funciones", "#logaritmos", "#calculo", "#ingenieria"]

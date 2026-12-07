@@ -1,0 +1,85 @@
+titulo: |-
+  ¿Dónde sube y dónde
+  baja esta curva?
+red: tiktok
+materia: matematica
+nivel: "Cálculo"
+tema: cuaderno_del_profe
+molde: reto
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "CÁLCULO · RETO"
+  titular: |-
+    ¿DÓNDE SUBE
+    ESTA CURVA?
+  pregunta: "f(x) = -x³ + 3x"
+  alerta: "MIRA LA TANGENTE"
+  detalle: "Extremos en 25 segundos"
+  pie: "Guárdalo antes del examen"
+
+gancho:
+  texto: "¿El 80% falla: dónde sube esta curva?"
+  voz: "El ochenta por ciento falla al leer dónde sube esta curva."
+  tex: 'f(x) = -x^3 + 3x'
+  visual:
+    tipo: grafico_funcion
+    funcion: "-x**3 + 3*x"
+    eje_x: "x"
+    eje_y: "y"
+    rango: [-2.2, 2.2]
+    marcar: [-1.0, 1.0]
+
+enunciado:
+  texto: "Sigue la pendiente de la recta tangente."
+  voz: "El secreto es mirar la pendiente de la recta tangente."
+
+pasos:
+  - nota: "1. Crece donde la pendiente es positiva"
+    tex: '-1 < x < 1 \implies m > 0'
+    voz: "Solo entre menos uno y uno la tangente apunta hacia arriba: ahí la función crece."
+    visual:
+      tipo: grafico_funcion
+      funcion: "-x**3 + 3*x"
+      eje_x: "x"
+      eje_y: "y"
+      rango: [-2.2, 2.2]
+      movimiento: tangente
+      marcar: [-1.0, 1.0]
+
+resultado:
+  tex: '\text{Mín en } -1 \quad \text{Máx en } 1'
+  texto: "Donde cambia de bajar a subir hay mínimo; de subir a bajar, máximo."
+  voz: "Donde cambia el signo de la pendiente aparecen los extremos: mínimo en menos uno y máximo en uno."
+  destello: true
+
+reto:
+  texto: "Tu turno en 5 s: en f(x) = x² - 4x, ¿dónde está el mínimo?"
+  voz: "Tu turno en cinco segundos: en equis cuadrado menos cuatro equis, ¿en qué equis está el mínimo?"
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**2 - 4*x"
+    eje_x: "x"
+    eje_y: "y"
+    rango: [-1.0, 5.0]
+    marcar: [2.0]
+  mito:
+    texto: "Error: mirar solo f(0) = 0"
+    voz: "Muchos miran el cero y se confunden."
+  respuesta:
+    texto: "Mínimo en x = 2"
+    voz: "El mínimo está en equis igual a dos, donde la tangente queda horizontal."
+
+cierre:
+  texto: "Guárdalo para tu prueba"
+  voz: "Guárdalo para tu prueba y comenta si lo lograste a tiempo."
+
+metadatos:
+  titulo: "¿Dónde sube y dónde baja esta curva?"
+  descripcion: "Cómo detectar crecimiento, decrecimiento y extremos mirando la pendiente de la tangente. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#calculo", "#funciones", "#universidad"]

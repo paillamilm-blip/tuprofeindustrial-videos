@@ -1,0 +1,70 @@
+titulo: |-
+  Por qué trasnochar
+  hunde tu examen
+red: tiktok
+materia: matematica
+nivel: "Dato Nocturno"
+tema: pizarra_acrilica
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO"
+  titular: |-
+    TRASNOCHAR TIENE
+    PENDIENTE NEGATIVA
+  pregunta: "2 h con método vs 8 h sin dormir"
+  alerta: "RENDIMIENTO REAL"
+  detalle: "La curva del estudio"
+  pie: "Cuida tu puntaje"
+
+gancho:
+  texto: "La curva que prueba por qué trasnochar hunde tu nota"
+  voz: "¿Sabías que el cálculo explica por qué trasnochar antes del examen hunde tu nota?"
+  tex: 'R(h)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "4*x - 0.4*x**2"
+    eje_x: "Horas"
+    eje_y: "Rendimiento"
+    rango: [0.0, 9.0]
+    marcar: [5.0]
+
+enunciado:
+  texto: "Comparamos estudiar con método frente a pasar de largo."
+  voz: "Mira cómo cambia la pendiente de tu rendimiento según las horas."
+
+pasos:
+  - nota: "1. Sube hasta el tope y luego cae"
+    tex: 'h > 5 \implies R^\prime(h) < 0'
+    voz: "Las primeras horas suman rápido, pero después de la hora cinco la fatiga vuelve negativa la pendiente."
+    visual:
+      tipo: grafico_funcion
+      funcion: "4*x - 0.4*x**2"
+      eje_x: "Horas"
+      eje_y: "Rendimiento"
+      rango: [0.0, 9.0]
+      movimiento: tangente
+      marcar: [2.0, 8.0]
+
+resultado:
+  tex: '\text{Mejor } 2\,\text{h con método}'
+  texto: "Dos horas enfocadas rinden más que ocho sin dormir."
+  voz: "Dos horas con método y descanso rinden más que ocho horas trasnochando."
+  destello: true
+
+llamado: "¿Cuántas horas seguidas estudias con foco real?"
+
+cierre:
+  texto: "Guárdalo y descansa"
+  voz: "Guárdalo para tu próximo certamen y descansa bien."
+
+metadatos:
+  titulo: "Por qué trasnochar hunde tu nota según el Cálculo"
+  descripcion: "Ley de rendimientos decrecientes aplicada al estudio antes de un examen. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#estudio", "#ingenieria", "#calculo"]

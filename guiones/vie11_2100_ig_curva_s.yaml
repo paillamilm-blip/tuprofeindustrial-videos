@@ -1,0 +1,98 @@
+titulo: |-
+  DATO NOCTURNO:
+  La Curva en S
+red: instagram
+materia: matematica
+nivel: "Dato Nocturno"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO · MODELOS"
+  titular: |-
+    POR QUÉ NADA
+    CRECE AL INFINITO
+  pregunta: "Exponencial vs. Curva en S"
+  alerta: "MODELO LOGÍSTICO"
+  detalle: "Inflexión · Techo · Asíntota"
+  pie: "Ingeniería aplicada a la realidad"
+
+gancho:
+  texto: "¿Por qué ninguna empresa ni pandemia crece al infinito?"
+  voz: "En el Dato Nocturno de hoy: ¿por qué nada en el mundo real crece como una exponencial pura?"
+  tex: 'f(t) = \frac{K}{1 + e^{-t}}'
+  visual:
+    tipo: grafico_funcion
+    funcion: "4/(1 + exp(-2*x))"
+    eje_x: "t"
+    eje_y: "P(t)"
+    rango: [-3.0, 3.0]
+    marcar: [0.0]
+
+enunciado:
+  texto: "La función logística modela el crecimiento real cuando existen recursos o mercado limitados."
+  voz: "Al principio parece exponencial, pero todo sistema real tiene un techo que frena el crecimiento."
+  destacar:
+    - "techo"
+
+pasos:
+  - nota: "1. Arranque acelerado"
+    tex: 't < 0 \implies \text{pendiente creciente}'
+    voz: "En la primera etapa hay espacio de sobra y la curva acelera cada vez más rápido."
+    visual:
+      tipo: grafico_funcion
+      funcion: "4/(1 + exp(-2*x))"
+      eje_x: "t"
+      eje_y: "P(t)"
+      rango: [-3.0, 3.0]
+      movimiento: tangente
+      marcar: [-1.2]
+
+  - nota: "2. Punto de inflexión"
+    tex: 't = 0 \implies \text{velocidad máxima}'
+    voz: "Justo a la mitad del techo ocurre el punto de inflexión: el momento de máximo ritmo."
+    visual:
+      tipo: grafico_funcion
+      funcion: "4/(1 + exp(-2*x))"
+      eje_x: "t"
+      eje_y: "P(t)"
+      rango: [-3.0, 3.0]
+      movimiento: tangente
+      marcar: [0.0]
+
+  - nota: "3. Saturación en la asíntota K"
+    tex: '\lim_{t \to +\infty} f(t) = K'
+    voz: "Después la pendiente empieza a caer y la curva se aplana contra su asíntota horizontal."
+    visual:
+      tipo: grafico_funcion
+      funcion: "4/(1 + exp(-2*x))"
+      eje_x: "t"
+      eje_y: "P(t)"
+      rango: [-3.0, 3.0]
+      movimiento: tangente
+      marcar: [1.5]
+
+resultado:
+  tex: '\text{Techo } K \quad (\text{asíntota horizontal})'
+  texto: "Todo crecimiento real cambia de exponencial a logístico."
+  voz: "En ingeniería, la asíntota horizontal marca el límite real del sistema."
+  destello: true
+
+reto:
+  texto: "¿Qué fenómeno real conoces que siga una Curva en S?"
+  voz: "Comenta qué fenómeno real conoces que siga esta Curva en Ese."
+
+cierre:
+  texto: "Guárdalo para tu examen"
+  voz: "Guárdalo para tu examen y compártelo con tu grupo de estudio."
+
+metadatos:
+  titulo: "Dato Nocturno: La Curva en S (por qué nada crece al infinito)"
+  descripcion: "Cómo la función logística explica el crecimiento real con punto de inflexión y techo asíntota. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#datosnocturnos", "#ingenieria", "#calculo"]

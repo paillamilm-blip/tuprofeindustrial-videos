@@ -1,0 +1,80 @@
+titulo: |-
+  Checklist de 5 pasos
+  antes de derivar
+red: tiktok
+materia: matematica
+nivel: "Cálculo"
+tema: pizarra_acrilica
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: cian
+  badge: "CÁLCULO · CHECKLIST"
+  titular: |-
+    5 PASOS ANTES
+    DE DERIVAR
+  pregunta: "Orden de examen"
+  alerta: "NO PIERDAS PUNTOS"
+  detalle: "Dominio · Cortes · Paridad · Asíntotas · Monotonía"
+  pie: "Guárdalo para estudiar"
+
+gancho:
+  texto: "5 pasos antes de derivar cualquier función"
+  voz: "Guarda estos cinco pasos antes de derivar cualquier función en tu examen."
+  tex: 'f(x)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**3 - 3*x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-2.2, 2.2]
+    marcar: [-1.0, 1.0]
+
+enunciado:
+  texto: "Sigue este orden del 1 al 5 antes de derivar."
+  voz: "Si sigues este orden del uno al cinco, no se te escapa ningún detalle."
+
+pasos:
+  - nota: "1 al 3: Dominio, Cortes y Paridad"
+    tex: '1.\text{Dom}\quad 2.\text{Cortes}\quad 3.f(-x)'
+    voz: "Primero fija el dominio, luego calcula los cortes con los ejes y revisa la paridad."
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**3 - 3*x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-2.2, 2.2]
+      marcar: [-1.73, 0.0, 1.73]
+
+  - nota: "4 y 5: Asíntotas, Monotonía y Recorrido"
+    tex: '4.\text{Asíntotas}\quad 5.\text{Monotonía}'
+    voz: "Cuarto, revisa las asíntotas en los bordes y quinto, cierra con monotonía y recorrido."
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**3 - 3*x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-2.2, 2.2]
+      movimiento: tangente
+      marcar: [-1.0, 1.0]
+
+resultado:
+  tex: '1\ \to\ 2\ \to\ 3\ \to\ 4\ \to\ 5'
+  texto: "Checklist completo listo para aplicar."
+  voz: "Cinco comprobaciones rápidas que aseguran tu puntaje completo."
+  destello: true
+
+llamado: "¿Qué paso sueles olvidar en los certámenes?"
+
+cierre:
+  texto: "Guárdalo para tu prueba"
+  voz: "Guárdalo para tu prueba y compártelo con tu grupo."
+
+metadatos:
+  titulo: "Checklist exprés de 5 pasos antes de derivar"
+  descripcion: "Resumen numerado del 1 al 5 para analizar funciones antes de derivar. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#calculo", "#funciones", "#universidad"]

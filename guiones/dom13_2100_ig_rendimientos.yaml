@@ -1,0 +1,98 @@
+titulo: |-
+  DATO NOCTURNO:
+  Rendimientos Decrecientes
+red: instagram
+materia: matematica
+nivel: "Dato Nocturno"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO · MÉTODO"
+  titular: |-
+    POR QUÉ TRASNOCHAR
+    HUNDE TU CERTAMEN
+  pregunta: "La curva de estudio"
+  alerta: "PENDIENTE NEGATIVA"
+  detalle: "Horas 1–3 · Hora 5 · Hora 8"
+  pie: "Optimiza tu estudio como ingeniero"
+
+gancho:
+  texto: "¿Por qué trasnochar antes del certamen te juega en contra?"
+  voz: "En el Dato Nocturno de hoy: la función matemática que explica por qué trasnochar te hace fallar."
+  tex: 'R(h)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "4*x - 0.4*x**2"
+    eje_x: "Horas"
+    eje_y: "Rendimiento"
+    rango: [0.0, 9.0]
+    marcar: [5.0]
+
+enunciado:
+  texto: "La ley de rendimientos marginales decrecientes describe tu energía al estudiar."
+  voz: "En economía e ingeniería, cada hora extra rinde menos cuando no hay descanso."
+  destacar:
+    - "rendimientos"
+
+pasos:
+  - nota: "1. Horas 1 a 3: pendiente alta"
+    tex: 'h \in [1,\,3] \implies R^\prime(h) > 0'
+    voz: "En las primeras tres horas, la pendiente es alta y cada bloque suma entendimiento real."
+    visual:
+      tipo: grafico_funcion
+      funcion: "4*x - 0.4*x**2"
+      eje_x: "Horas"
+      eje_y: "Rendimiento"
+      rango: [0.0, 9.0]
+      movimiento: tangente
+      marcar: [2.0]
+
+  - nota: "2. Hora 5: la tangente se aplana"
+    tex: 'h = 5 \implies R^\prime(5) = 0'
+    voz: "Cerca de la hora cinco la tangente se aplana: relees tres veces el mismo párrafo sin avanzar."
+    visual:
+      tipo: grafico_funcion
+      funcion: "4*x - 0.4*x**2"
+      eje_x: "Horas"
+      eje_y: "Rendimiento"
+      rango: [0.0, 9.0]
+      movimiento: tangente
+      marcar: [5.0]
+
+  - nota: "3. Hora 8 sin dormir: pendiente negativa"
+    tex: 'h = 8 \implies R^\prime(8) < 0'
+    voz: "Pasando las ocho horas sin dormir, la pendiente se vuelve negativa y fallas signos básicos."
+    visual:
+      tipo: grafico_funcion
+      funcion: "4*x - 0.4*x**2"
+      eje_x: "Horas"
+      eje_y: "Rendimiento"
+      rango: [0.0, 9.0]
+      movimiento: tangente
+      marcar: [8.0]
+
+resultado:
+  tex: '\text{Optimiza } R^\prime(h) > 0'
+  texto: "Estudiar con método rinde más que meter horas brutas."
+  voz: "Estudiar como ingeniero es cuidar la pendiente con bloques enfocados y descanso."
+  destello: true
+
+reto:
+  texto: "¿Estudias en bloques cortos o todavía pasas de largo?"
+  voz: "Comenta si estudias en bloques cortos o si todavía pasas de largo antes del certamen."
+
+cierre:
+  texto: "Guárdalo y descansa bien"
+  voz: "Guárdalo para tu próximo certamen y envíaselo a quien planea trasnochar hoy."
+
+metadatos:
+  titulo: "Dato Nocturno: Ley de Rendimientos Decrecientes al estudiar"
+  descripcion: "Por qué la curva de rendimiento al estudiar se aplana y cae al trasnochar. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#ingenieria", "#estudio", "#calculo"]

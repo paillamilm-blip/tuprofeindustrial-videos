@@ -1,0 +1,97 @@
+titulo: |-
+  DATO NOCTURNO:
+  Escala de Richter
+red: instagram
+materia: matematica
+nivel: "Dato Nocturno"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO · LOGARITMOS"
+  titular: |-
+    GRADO 8 NO ES UN
+    POCO MÁS QUE 7
+  pregunta: "31,6 veces más energía"
+  alerta: "ESCALA LOGARÍTMICA"
+  detalle: "Sismos y Decibeles explicados"
+  pie: "Por qué el logaritmo salva escalas gigantes"
+
+gancho:
+  texto: "¿Por qué un sismo grado 8 es 31,6 veces más fuerte que un 7?"
+  voz: "En el Dato Nocturno de hoy: ¿por qué pasar de grado siete a grado ocho libera treinta y un veces más energía?"
+  tex: '\log_{10}(E)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "log(x, 10)"
+    eje_x: "E"
+    eje_y: "M"
+    rango: [0.2, 10.0]
+    marcar: [1.0, 10.0]
+
+enunciado:
+  texto: "La escala de Richter y los decibeles comprimen potencias enormes usando logaritmos."
+  voz: "Si usáramos una escala lineal, los números serían tan grandes que no cabrían en un gráfico."
+  destacar:
+    - "logaritmos"
+
+pasos:
+  - nota: "1. Cada grado multiplica la amplitud por 10"
+    tex: 'A_8 = 10 \cdot A_7'
+    voz: "Cada punto extra en la escala de Richter multiplica por diez la amplitud de la onda."
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x, 10)"
+      eje_x: "E"
+      eje_y: "log(E)"
+      rango: [0.2, 10.0]
+      marcar: [1.0, 10.0]
+
+  - nota: "2. La energía salta por 31,6"
+    tex: 'E_8 \approx 31{,}6 \cdot E_7'
+    voz: "Y en energía liberada, un solo grado de diferencia multiplica el impacto por treinta y uno coma seis."
+    destacar:
+      - '31{,}6'
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x, 10)"
+      eje_x: "E"
+      eje_y: "M"
+      rango: [0.2, 10.0]
+      marcar: [1.0, 10.0]
+
+  - nota: "3. Lo mismo ocurre con los decibeles"
+    tex: 'dB = 10\,\log_{10}\!\left(\frac{I}{I_0}\right)'
+    voz: "En sonido pasa igual: sumar diez decibeles multiplica por diez la intensidad que recibe tu oído."
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x, 10)"
+      eje_x: "I"
+      eje_y: "dB"
+      rango: [0.2, 10.0]
+      marcar: [1.0, 10.0]
+
+resultado:
+  tex: '\Delta M = 1 \implies E \times 31{,}6'
+  texto: "Sumar uno en escala logarítmica equivale a multiplicar."
+  voz: "En cualquier escala logarítmica, sumar uno significa multiplicar."
+  destello: true
+
+reto:
+  texto: "¿Cuántas veces más energía tiene un sismo grado 9 frente a un 7?"
+  voz: "Ahora tú: ¿cuántas veces más energía libera un grado nueve frente a un grado siete? Comenta abajo."
+
+cierre:
+  texto: "Guárdalo para repasar"
+  voz: "Guárdalo para repasar y compártelo con tu grupo de estudio."
+
+metadatos:
+  titulo: "Dato Nocturno: Escala de Richter y Decibeles"
+  descripcion: "Cómo funcionan los logaritmos en sismos y sonido: por qué grado 8 libera 31,6 veces más energía que grado 7. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#datosnocturnos", "#logaritmos", "#chile", "#ingenieria"]

@@ -1,0 +1,104 @@
+titulo: |-
+  Checklist de 5 Pasos
+  antes de Derivar
+red: instagram
+materia: matematica
+nivel: "Cálculo"
+tema: consola_pasos
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: cian
+  badge: "CÁLCULO · PROTOCOLO"
+  titular: |-
+    CHECKLIST DE 5 PASOS
+    ANTES DE DERIVAR
+  pregunta: "¿Cómo analizar cualquier función?"
+  alerta: "ORDEN DE INGENIERO"
+  detalle: "Dominio · Cortes · Paridad · Asíntotas · Monotonía"
+  pie: "Guárdalo para tus exámenes finales"
+
+gancho:
+  texto: "No derives a ciegas: sigue estos 5 pasos primero"
+  voz: "Antes de calcular una sola derivada en tu certamen, pasa la función por estos cinco pasos."
+  tex: 'f(x)'
+  visual:
+    tipo: grafico_funcion
+    funcion: "x**3 - 3*x"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-2.2, 2.2]
+    marcar: [-1.0, 1.0]
+
+enunciado:
+  texto: "Protocolo de 5 pasos para analizar cualquier función sin perder puntos."
+  voz: "Este orden evita errores de signo, bordes y asíntotas en cinco pasos claros."
+
+pasos:
+  - nota: "1. Dominio: raíces, denominadores y logaritmos"
+    tex: '\text{Dom}(f): \sqrt{\ge 0},\ \neq 0,\ \ln(>0)'
+    voz: "Paso uno: fija el dominio revisando raíces pares, denominadores distintos de cero y logaritmos."
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**3 - 3*x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-2.2, 2.2]
+      marcar: [-1.73, 0.0, 1.73]
+
+  - nota: "2. Cortes y signo: f(0) y f(x) = 0"
+    tex: 'f(0)\ \text{y}\ f(x) = 0'
+    voz: "Paso dos: busca intersecciones con los ejes y marca dónde la gráfica es positiva o negativa."
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**3 - 3*x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-2.2, 2.2]
+      marcar: [-1.73, 0.0, 1.73]
+
+  - nota: "3. Paridad y asíntotas: f(-x) y bordes"
+    tex: 'f(-x) \quad \text{y} \quad \lim_{x \to \text{borde}} f(x)'
+    voz: "Paso tres y cuatro: comprueba simetría con efe de menos equis y revisa las asíntotas en los bordes."
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**3 - 3*x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-2.2, 2.2]
+      marcar: [-1.0, 1.0]
+
+  - nota: "4. Monotonía y recorrido: pendiente en vivo"
+    tex: 'f^\prime(x) \gtrless 0 \implies \text{Rec}(f)'
+    voz: "Paso cinco: analiza dónde sube, dónde baja y proyecta la curva para cerrar el recorrido."
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**3 - 3*x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-2.2, 2.2]
+      movimiento: tangente
+      marcar: [-1.0, 1.0]
+
+resultado:
+  tex: '1.\text{Dom}\ \to\ 2.\text{Cortes}\ \to\ 3.\text{Par}\ \to\ 4.\text{Asín}\ \to\ 5.\text{Rec}'
+  texto: "Cinco pasos en orden antes de derivar."
+  voz: "Con este orden, la gráfica sale casi sola antes de derivar."
+  destello: true
+
+reto:
+  texto: "¿Cuál de estos 5 pasos te suele hacer perder más puntos?"
+  voz: "Comenta cuál de estos cinco pasos te suele costar más puntos en la prueba."
+
+cierre:
+  texto: "Guárdalo para tus exámenes"
+  voz: "Guárdalo para tus exámenes finales y envíaselo a un compañero."
+
+metadatos:
+  titulo: "Checklist Maestro de 5 Pasos antes de Derivar"
+  descripcion: "Protocolo completo de Dominio, Cortes, Paridad, Asíntotas y Monotonía antes de derivar. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#funciones", "#calculo", "#ingenieria"]

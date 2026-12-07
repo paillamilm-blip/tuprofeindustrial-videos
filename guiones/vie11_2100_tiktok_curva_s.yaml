@@ -1,0 +1,70 @@
+titulo: |-
+  Por qué nada crece
+  al infinito
+red: tiktok
+materia: matematica
+nivel: "Dato Nocturno"
+tema: pizarra_acrilica
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO"
+  titular: |-
+    LA CURVA EN S
+    DEL MUNDO REAL
+  pregunta: "¿Exponencial o logística?"
+  alerta: "TECHO DEL SISTEMA"
+  detalle: "3 etapas en 25 segundos"
+  pie: "Ingeniería aplicada"
+
+gancho:
+  texto: "¿Sabías que nada crece de forma exponencial para siempre?"
+  voz: "¿Sabías que nada en el mundo real crece de forma exponencial para siempre?"
+  tex: 'f(t) = \frac{K}{1 + e^{-t}}'
+  visual:
+    tipo: grafico_funcion
+    funcion: "4/(1 + exp(-2*x))"
+    eje_x: "t"
+    eje_y: "P(t)"
+    rango: [-3.0, 3.0]
+    marcar: [0.0]
+
+enunciado:
+  texto: "Cuando hay límite de recursos aparece la Curva en S."
+  voz: "Cuando aparecen límites físicos o de mercado, la curva cambia de forma."
+
+pasos:
+  - nota: "1. Acelera, llega al punto medio y se frena"
+    tex: '\lim_{t \to +\infty} f(t) = K'
+    voz: "Primero acelera, alcanza su velocidad máxima en la mitad y luego se frena contra el techo."
+    visual:
+      tipo: grafico_funcion
+      funcion: "4/(1 + exp(-2*x))"
+      eje_x: "t"
+      eje_y: "P(t)"
+      rango: [-3.0, 3.0]
+      movimiento: tangente
+      marcar: [0.0, 1.5]
+
+resultado:
+  tex: '\text{Asíntota } y = K'
+  texto: "Todo crecimiento real tiene un límite horizontal."
+  voz: "Esa asíntota horizontal marca la capacidad máxima que el sistema puede sostener."
+  destello: true
+
+llamado: "¿Dónde has visto esta Curva en S en tu carrera?"
+
+cierre:
+  texto: "Guárdalo para repasar"
+  voz: "Guárdalo para repasar antes de tu certamen."
+
+metadatos:
+  titulo: "La Curva en S: por qué nada crece al infinito"
+  descripcion: "Modelo logístico en 3 etapas rápidas sobre pizarra acrílica. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#ingenieria", "#calculo", "#ciencia"]

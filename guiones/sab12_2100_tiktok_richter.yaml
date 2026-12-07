@@ -1,0 +1,77 @@
+titulo: |-
+  Grado 8 vs Grado 7:
+  el poder logarítmico
+red: tiktok
+materia: matematica
+nivel: "Dato Nocturno"
+tema: pizarra_acrilica
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO NOCTURNO"
+  titular: |-
+    POR QUÉ GRADO 8
+    NO ES UN POCO MÁS QUE 7
+  pregunta: "31,6× más energía"
+  alerta: "ESCALA LOGARÍTMICA"
+  detalle: "Sismos y decibeles"
+  pie: "En 25 segundos"
+
+gancho:
+  texto: "¿Sabías que un grado 8 libera 31,6 veces más energía que un 7?"
+  voz: "¿Sabías que un sismo grado ocho libera treinta y un veces más energía que un grado siete?"
+  tex: 'E_8 \approx 31{,}6 \cdot E_7'
+  visual:
+    tipo: grafico_funcion
+    funcion: "log(x, 10)"
+    eje_x: "E"
+    eje_y: "M"
+    rango: [0.2, 10.0]
+    marcar: [1.0, 10.0]
+
+enunciado:
+  texto: "La escala de Richter no es lineal: es logarítmica."
+  voz: "El secreto está en que la escala de Richter es logarítmica, no lineal."
+
+pasos:
+  - nota: "1. Sumar 1 multiplica la energía por 31,6"
+    tex: '\Delta M = 1 \implies \times 31{,}6'
+    voz: "Por eso cada punto que subes multiplica la amplitud por diez y la energía por treinta y uno coma seis."
+    visual:
+      tipo: grafico_funcion
+      funcion: "log(x, 10)"
+      eje_x: "E"
+      eje_y: "M"
+      rango: [0.2, 10.0]
+      marcar: [1.0, 10.0]
+
+resultado:
+  tex: 'M_9 \approx 1000 \cdot E_7'
+  texto: "Dos grados de diferencia multiplican la energía por mil."
+  voz: "Así, entre un grado siete y un grado nueve hay cerca de mil veces más energía."
+  destello: true
+
+reto:
+  texto: "¿Cuántas veces sube el sonido al aumentar 10 dB?"
+  voz: "Comenta cuántas veces sube el sonido al aumentar diez decibeles."
+  mito:
+    texto: "Error: sube solo un 10 %"
+    voz: "Muchos creen que es solo diez por ciento."
+  respuesta:
+    texto: "Multiplica la intensidad por 10"
+    voz: "Diez decibeles multiplican por diez la intensidad sonora."
+
+cierre:
+  texto: "Guárdalo para repasar"
+  voz: "Guárdalo para repasar y compártelo con un amigo."
+
+metadatos:
+  titulo: "Grado 8 vs Grado 7: el poder de los logaritmos"
+  descripcion: "Comparación visual de la escala de Richter y decibeles sobre pizarra acrílica. Contenido creado con IA y voz sintética."
+  hashtags: ["#tuprofeindustrial", "#logaritmos", "#chile", "#ciencia"]
