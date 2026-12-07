@@ -399,7 +399,7 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
 * **Protocolo Obligatorio:**
   1. Ante cualquier cambio de texto o pasos en un guion, vaciar la caché de audios de ese video (`rm -rf salida/<slug>/manim/voiceovers/*`).
   2. Verificar siempre con `ffprobe` que la diferencia entre la duración total del stream de video y el stream de audio sea inferior a 0.5 segundos.
-  3. Comprobar que no existan pausas artificiales mayores a 1.2 segundos sin animación.
+  3. Comprobar que no existan pausas artificiales mayores a 1.2 segundos sin animación, salvo la espera de lectura: cada fórmula puede quedarse quieta hasta su piso (2,5 s o el adaptativo) y esa pausa es deliberada; el render la informa aparte como `lectura`.
 
 ---
 

@@ -802,6 +802,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         sobre la fórmula ya escrita y los segundos que la voz todavía tarda en terminarse también
         son lectura. El piso adaptativo permite que las fórmulas simples no frenen el video y las
         complejas tengan su tiempo de asimilación.
+
+        No hay un tope fijo por bloque: si la fórmula necesita más tiempo para leerse, se espera.
+        El costo se paga en duración, no en comprensión; ``tpi revisar`` muestra el total de segundos
+        que se estirarán antes de renderizar.
         """
         fin = tracker.start_t + tracker.duration
         if sale_a is not None:
@@ -810,8 +814,6 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         espera = espera_de_lectura(
             piso, completa_desde=completa_desde, fin_de_bloque=max(fin, self.renderer.time)
         )
-        # Tope de silencio por bloque: nunca más de 1,2 s de pausa muda para no congelar el ritmo
-        espera = min(1.2, espera)
         if espera > 1 / config.frame_rate:
             self.silencio_de_lectura += espera
             self.wait(espera)

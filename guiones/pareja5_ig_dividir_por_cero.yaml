@@ -76,8 +76,10 @@ reto:
   voz: "¿Menos uno entre cero se va a menos infinito, o tampoco existe?"
 
 cierre:
-  texto: "Guarda este dato nocturno y compártelo con tu compañero"
-  voz: "Guarda este dato nocturno y compártelo con quien estudie cálculo."
+  texto: "Guarda este dato nocturno."
+  voz: "Guarda este dato nocturno."
+
+llamado: "Compártelo con quien estudie cálculo 👇"
 
 portada:
   estilo: noche

@@ -2,8 +2,8 @@
 
 La voz nunca pide comentarios, likes, seguir ni compartir: esos llamados viven en el texto del pie y
 en el primer comentario fijado. Guardar sí se puede pedir en la voz. Estas pruebas congelan la regla
-en la plantilla, en la marca por defecto y en la documentación que copia ejemplos, para que un guion
-nuevo no vuelva a nacer con un cierre que la propia regla de la IA prohíbe.
+en la plantilla, en la marca por defecto, en la documentación que copia ejemplos y en todos los
+guiones activos, para que un guion nuevo no vuelva a nacer con un cierre que la regla prohíbe.
 """
 
 import re
@@ -11,19 +11,45 @@ import unittest
 
 import yaml
 
+from tpi_videos.config import cargar_marca
 from tpi_videos.entorno import PLANTILLAS_DIR, raiz_proyecto
+from tpi_videos.guion import Guion, cargar_guion
+from tpi_videos.revision import revisar
 
 # Pedir guardar no es un llamado vetado; comentar, dar like, seguir o compartir sí.
 LLAMADO_NARRADO = re.compile(
-    r"comentari"
+    r"\bcoment(?:a|ar|ario|arios|en)\b"
+    r"|\bdeja(?:lo|la|tu|me)?\s+(?:tu\s+)?(?:respuesta|comentario)\b"
     r"|\blike\b"
     r"|me gusta"
-    r"|\bs[ií]gu(?:e|eme|an)\b"
+    r"|\bs[ií]gueme\b|\bs[ií]ganme\b"
     r"|suscr[ií]b"
-    r"|compart(?:e|elo|elo|ir|amos)\b"
-    r"|compártelo",
+    r"|compart(?:e|elo|ela|ir|amos)\b"
+    r"|compártelo|compártela",
     re.IGNORECASE,
 )
+
+
+def _guion_con_reto(voz: str) -> Guion:
+    return Guion.model_validate(
+        {
+            "titulo": "Prueba de cierre",
+            "materia": "matematica",
+            "gancho": {"texto": "¿Cuánto da?", "voz": "¿Cuánto da?"},
+            "enunciado": {"texto": "Resuelve x = 1.", "voz": "Resuelve la ecuación."},
+            "pasos": [{"voz": "Factorizo la equis.", "tex": "x = 1"}],
+            "resultado": {"tex": "x = 1", "voz": "La solución es uno."},
+            "reto": {"texto": "¿Cuánto da 2 + 2?", "voz": voz},
+        }
+    )
+
+
+def _avisos_de_llamado(guion: Guion) -> list[str]:
+    return [
+        aviso.mensaje
+        for aviso in revisar(guion, "Guarda este video para tu examen.").avisos
+        if "Optimización Algorítmica" in aviso.mensaje
+    ]
 
 
 def _voces(dato):
@@ -71,6 +97,49 @@ class ReglaDelCierreNarradoTest(unittest.TestCase):
                 )
         self.assertNotIn("Déjalo en los comentarios", guia)
         self.assertNotIn("Déjamelo en comentarios", guia)
+
+    def test_la_voz_avisa_cuando_pide_comentar_like_seguir_o_compartir(self):
+        for frase in (
+            "Comenta tu respuesta.",
+            "Deja tu respuesta abajo.",
+            "Dale like a este video.",
+            "Sígueme para más.",
+            "Compártelo con tu compañero.",
+            "Comparte este video con tu compañero.",
+            "Suscríbete al canal.",
+        ):
+            with self.subTest(frase=frase):
+                self.assertTrue(
+                    _avisos_de_llamado(_guion_con_reto(frase)),
+                    f"la revisión debería avisar que la voz pide algo vetado: «{frase}»",
+                )
+
+    def test_no_confunde_verbos_narrativos_con_un_llamado(self):
+        for frase in (
+            "El resorte sigue sano después del ensayo.",
+            "La altura sigue una parábola.",
+            "El eje comparte la misma escala.",
+        ):
+            with self.subTest(frase=frase):
+                self.assertFalse(
+                    _avisos_de_llamado(_guion_con_reto(frase)),
+                    f"«{frase}» describe, no pide nada",
+                )
+
+    def test_ningun_guion_activo_narra_un_llamado(self):
+        raiz = raiz_proyecto()
+        cierre = cargar_marca().cierre.voz
+        activos = [p for p in (raiz / "guiones").rglob("*.yaml") if "archivados" not in p.parts]
+        self.assertTrue(activos, "debería haber guiones activos para revisar")
+        for ruta in sorted(activos):
+            guion = cargar_guion(ruta)
+            avisos = [
+                aviso.mensaje
+                for aviso in revisar(guion, cierre).avisos
+                if "Optimización Algorítmica" in aviso.mensaje
+            ]
+            with self.subTest(guion=str(ruta.relative_to(raiz))):
+                self.assertEqual(avisos, [], f"{ruta.relative_to(raiz)} narra un llamado vetado")
 
     def test_la_regla_unica_esta_escrita_y_los_documentos_viejos_no_la_contradicen(self):
         sistema = (PLANTILLAS_DIR / "ia" / "sistema.md").read_text(encoding="utf-8")

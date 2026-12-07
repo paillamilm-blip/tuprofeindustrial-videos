@@ -48,5 +48,7 @@ verificacion:
 
 reto:
   texto: "¿Y si la batería fuera de 24 V? Calcula la corriente y la potencia."
-  voz: "Ahora tú: ¿qué pasa con la corriente y la potencia si la batería es de veinticuatro volts? Comenta tu respuesta."
+  voz: "Ahora tú: ¿qué pasa con la corriente y la potencia si la batería es de veinticuatro volts?"
   emoji: "🔋"
+
+llamado: "¿Cuánto te dio? Te leo en comentarios 👇"
