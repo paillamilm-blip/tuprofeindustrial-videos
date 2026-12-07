@@ -88,7 +88,7 @@ resultado:
 
 reto:
   texto: "Tu turno en 5 s: en f(x) = x² - 4x, ¿dónde empieza a subir?"
-  voz: "Ahora tú en cinco segundos: en equis cuadrado menos cuatro equis, ¿desde qué valor empieza a subir? Comenta abajo."
+  voz: "Ahora tú en cinco segundos: en equis cuadrado menos cuatro equis, ¿desde qué valor empieza a subir?"
 
 cierre:
   texto: "Guárdalo para tu certamen"

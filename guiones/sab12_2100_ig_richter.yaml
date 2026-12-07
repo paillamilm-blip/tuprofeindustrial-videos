@@ -85,11 +85,11 @@ resultado:
 
 reto:
   texto: "¿Cuántas veces más energía tiene un sismo grado 9 frente a un 7?"
-  voz: "Ahora tú: ¿cuántas veces más energía libera un grado nueve frente a un grado siete? Comenta abajo."
+  voz: "Ahora tú: ¿cuántas veces más energía libera un grado nueve frente a un grado siete?"
 
 cierre:
   texto: "Guárdalo para repasar"
-  voz: "Guárdalo para repasar y compártelo con tu grupo de estudio."
+  voz: "Guárdalo para repasar antes de tu certamen."
 
 metadatos:
   titulo: "Dato Nocturno: Escala de Richter y Decibeles"

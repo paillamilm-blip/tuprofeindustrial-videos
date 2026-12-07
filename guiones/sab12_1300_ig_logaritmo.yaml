@@ -85,7 +85,7 @@ resultado:
 
 reto:
   texto: "Tu turno: ¿cuál es el dominio de ln(5 - x)?"
-  voz: "Ahora tú: ¿cuál es el dominio de logaritmo natural de cinco menos equis? Comenta abajo."
+  voz: "Ahora tú: ¿cuál es el dominio de logaritmo natural de cinco menos equis?"
 
 cierre:
   texto: "Guárdalo para tu prueba"

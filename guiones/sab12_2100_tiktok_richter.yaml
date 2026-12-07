@@ -59,7 +59,7 @@ resultado:
 
 reto:
   texto: "¿Cuántas veces sube el sonido al aumentar 10 dB?"
-  voz: "Comenta cuántas veces sube el sonido al aumentar diez decibeles."
+  voz: "¿Cuántas veces sube el sonido al aumentar diez decibeles?"
   mito:
     texto: "Error: sube solo un 10 %"
     voz: "Muchos creen que es solo diez por ciento."
@@ -69,7 +69,7 @@ reto:
 
 cierre:
   texto: "Guárdalo para repasar"
-  voz: "Guárdalo para repasar y compártelo con un amigo."
+  voz: "Guárdalo para repasar antes de tu prueba."
 
 metadatos:
   titulo: "Grado 8 vs Grado 7: el poder de los logaritmos"

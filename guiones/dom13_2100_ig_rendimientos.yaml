@@ -86,7 +86,7 @@ resultado:
 
 reto:
   texto: "¿Estudias en bloques cortos o todavía pasas de largo?"
-  voz: "Comenta si estudias en bloques cortos o si todavía pasas de largo antes del certamen."
+  voz: "¿Estudias en bloques cortos o todavía pasas de largo antes del certamen?"
 
 cierre:
   texto: "Guárdalo y descansa bien"

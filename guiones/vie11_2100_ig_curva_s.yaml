@@ -86,11 +86,11 @@ resultado:
 
 reto:
   texto: "¿Qué fenómeno real conoces que siga una Curva en S?"
-  voz: "Comenta qué fenómeno real conoces que siga esta Curva en Ese."
+  voz: "¿Qué fenómeno real conoces que siga esta Curva en Ese?"
 
 cierre:
   texto: "Guárdalo para tu examen"
-  voz: "Guárdalo para tu examen y compártelo con tu grupo de estudio."
+  voz: "Guárdalo para repasar antes de tu examen."
 
 metadatos:
   titulo: "Dato Nocturno: La Curva en S (por qué nada crece al infinito)"

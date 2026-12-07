@@ -92,7 +92,7 @@ resultado:
 
 reto:
   texto: "¿Cuál de estos 5 pasos te suele hacer perder más puntos?"
-  voz: "Comenta cuál de estos cinco pasos te suele costar más puntos en la prueba."
+  voz: "¿Cuál de estos cinco pasos te suele costar más puntos en la prueba?"
 
 cierre:
   texto: "Guárdalo para tus exámenes"

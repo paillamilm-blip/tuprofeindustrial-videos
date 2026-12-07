@@ -63,7 +63,7 @@ llamado: "¿Y si definimos f(2) = 4? Cuéntame en comentarios 👇"
 
 cierre:
   texto: "Guárdalo para tu examen"
-  voz: "Guárdalo para tu examen y comenta qué pasa si definimos efe de dos igual a cuatro."
+  voz: "Guárdalo para repasar antes de tu examen."
 
 metadatos:
   titulo: "El hueco que rompe la gráfica: continuidad en un punto"
