@@ -129,6 +129,7 @@ def renderizar_manim(
     piso: float | None = None,
     tono: str = "+0Hz",
     didactica: list[dict] | None = None,
+    tema_clave: str | None = None,
 ) -> tuple[Path, dict]:
     entorno.preparar()
     entorno.exigir_fuentes()
@@ -172,6 +173,7 @@ def renderizar_manim(
                 piso_lectura=PISO_LECTURA if piso is None else piso,
                 tono=tono,
                 didactica=didactica,
+                tema_clave=tema_clave,
             ),
         )
         escena.render()
@@ -256,6 +258,7 @@ def crear_video(
     video_manim, linea = renderizar_manim(
         guion, marca, estilo_video, calidad, proveedor, voz, velocidad, carpeta,
         progreso=por_bloque if progreso else None, piso=piso, tono=tono, didactica=didactica,
+        tema_clave=tema_usado,
     )  # fmt: skip
     volumen_cama = marca.cama.volumen
     outro = 0.0
@@ -348,7 +351,11 @@ def crear_video(
     from .postproduccion import emparejar_audio
 
     emparejar_audio(final)
-    if calidad == "final" and resultado.portada is not None and resultado.portada.exists():
+    from .pilares import mecanica_tiktok
+
+    # Las parejas TikTok arrancan en el primer fotograma; la portada sigue entregándose aparte.
+    if (calidad == "final" and resultado.portada is not None and resultado.portada.exists()
+            and mecanica_tiktok(guion, tema_usado) is None):
         from .postproduccion import hornear_portada
 
         antes = resultado.duracion
@@ -469,7 +476,7 @@ def crear_clip_gancho(
         guion, marca, estilo, calidad, proveedor, voz, velocidad, destino.parent,
         progreso=por_bloque if progreso else None, solo_gancho=True,
         piso=0.0, tono=marca.voz.tono,  # el laboratorio compara ganchos seguidos: el silencio del piso ahí estorba
-        didactica=decisiones_para_registro(guion, estilo_base),
+        didactica=decisiones_para_registro(guion, estilo_base), tema_clave=clave,
     )  # fmt: skip
     shutil.copyfile(crudo, destino)
     if progreso:

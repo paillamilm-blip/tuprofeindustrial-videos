@@ -313,16 +313,32 @@ def aplicacion_de_parametros(
     return salida
 
 
+def mecanica_tiktok(guion: Any, tema_clave: str | None) -> str | None:
+    """Familia activa solo en la mitad TikTok y en el tema efectivamente renderizado."""
+    if getattr(guion, "red", None) != "tiktok" or tema_clave != PIZARRA_TIKTOK:
+        return None
+    molde = getattr(guion, "molde", None)
+    pilar = pilar_de_molde(molde)
+    if pilar is not None:
+        return pilar.id
+    # P1/P2 anteriores a los moldes ya declaran su familia. No les imponemos otra receta narrativa.
+    familia = getattr(getattr(guion, "portada", None), "estilo", None)
+    return familia if not molde and familia in PILARES_POR_DEFECTO else None
+
+
 def parametros_de_guion(
     molde: str, red: Literal["instagram", "tiktok"]
 ) -> dict[str, tuple[Any, str]]:
     """Lo que el pilar pide y es campo del guion, con su origen para dejarlo trazado.
 
-    La cuenta atrás y el zoom son del video; el horario del pilar ámbar se anota como hora de
-    publicar. Los visuales (optimización en vivo, carrera A/B) no salen aquí: son Fase 3.
+    La cuenta atrás es del video; el horario del pilar ámbar se anota como hora de publicar.
+    El zoom requiere declaración explícita del guion azul de TikTok: no se hereda del pilar.
+    Los visuales (optimización en vivo, carrera A/B) no son campos sueltos del guion.
     """
     salida: dict[str, tuple[Any, str]] = {}
     for a in aplicacion_de_parametros(molde=molde, red=red):
+        if a.clave == "zoom_continuo":
+            continue
         if a.hace == "guion":
             campo = CAMPOS_DEL_GUION[a.clave]
             valor: Any = int(a.valor) if campo == "cuenta_atras" else bool(a.valor)

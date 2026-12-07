@@ -66,6 +66,27 @@ class TrazoEnElYamlTest(unittest.TestCase):
         self.assertNotIn("cuenta_atras", escribir(guion_reto()))
 
 
+class CatalogoSinBarraTest(unittest.TestCase):
+    def test_los_cinco_guiones_excluidos_siguen_sin_barra(self):
+        from pathlib import Path
+        from tpi_videos.guion import cargar_guion
+
+        carpeta = Path(__file__).resolve().parents[1] / "guiones"
+        nombres = ("pareja5_tiktok_sabias_que", "pareja6_tiktok_zoom", "sab12_1300_tiktok_logaritmo",
+                   "sab12_2100_tiktok_richter", "vie11_1300_tiktok_monotonia")
+        for nombre in nombres:
+            with self.subTest(guion=nombre):
+                self.assertIsNone(cargar_guion(carpeta / f"{nombre}.yaml").cuenta_atras)
+
+    def test_pareja_verde_declara_cinco_segundos(self):
+        from pathlib import Path
+        from tpi_videos.guion import cargar_guion
+
+        carpeta = Path(__file__).resolve().parents[1] / "guiones"
+        for nombre in ("pareja4_tiktok_cateto", "pareja4_tiktok_hipotenusa"):
+            self.assertEqual(cargar_guion(carpeta / f"{nombre}.yaml").cuenta_atras, 5)
+
+
 class QcRespetaLaPerillaTest(unittest.TestCase):
     def test_sin_la_perilla_el_qc_no_suma_la_cuenta(self):
         self.assertEqual(revisar(Guion.model_validate(guion_reto()), "").segundos, 9.0)

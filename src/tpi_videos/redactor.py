@@ -558,6 +558,12 @@ class GuionIA(BaseModel):
         description="El ejercicio de reto leído con sus números y datos en palabras fonéticas",
     )
     reto_emoji: str = Field(default="", description="0 o 1 emoji de la lista permitida")
+    reto_respuesta_texto: str = Field(
+        default="", description="Solución comprobada del reto, obligatoria en TikTok si hay reto; texto sin LaTeX"
+    )
+    reto_respuesta_voz: str = Field(
+        default="", description="Respuesta del reto leída con sus números en palabras; sin pedir interacción"
+    )
     supuestos: list[str] = Field(
         description="Supuestos o aclaraciones para el profesor (no salen en el video)"
     )
@@ -1313,7 +1319,7 @@ def _visual(p: PasoIA) -> dict[str, Any] | None:
     return visual
 
 
-def a_guion(g: GuionIA) -> dict[str, Any]:
+def a_guion(g: GuionIA, *, red: str | None = None) -> dict[str, Any]:
     """Convierte la respuesta del modelo al formato de guion del motor."""
     enunciado = _texto(g.enunciado_texto)
     pasos = []
@@ -1370,6 +1376,11 @@ def a_guion(g: GuionIA) -> dict[str, Any]:
         guion["reto"] = {"texto": _texto(g.reto_texto), "voz": _texto(g.reto_voz) or None} | _emoji(
             g.reto_emoji
         )
+        if red == "tiktok" and _texto(g.reto_respuesta_texto):
+            guion["reto"]["respuesta"] = {
+                "texto": _texto(g.reto_respuesta_texto),
+                "voz": _texto(g.reto_respuesta_voz) or None,
+            }
     m = g.metadatos
     if m is not None and (m.titulo.strip() or m.descripcion.strip() or m.hashtags):
         # Aquí sí van emojis (es texto para la red, no para el video). Los hashtags no se limpian:
@@ -1781,6 +1792,12 @@ def redactar(
             "frases de una línea.",
         ]
     pistas = list(pistas or [])
+    if red == "tiktok":
+        pistas.append(
+            "RED TIKTOK: si hay reto_texto, escribe su solución comprobada en reto_respuesta_texto "
+            "y su lectura en reto_respuesta_voz. No copies el resultado del ejemplo: resuelve el reto. "
+            "No pidas comentar, seguir ni compartir. La cuenta atrás solo existe si el guion la declara."
+        )
     if pista := pista_para_la_ia(nivel, materia, carrera):
         pistas.append(pista)
     if molde:
@@ -1830,7 +1847,7 @@ def redactar(
         # así el panel siempre ofrece otros ganchos para cambiar con un clic.
         propias = [a.model_dump() for a in respuesta.ganchos_alternativos]
         variantes = gancho_variantes if gancho_variantes is not None else propias
-        datos = _aplicar_eleccion(a_guion(respuesta), molde, gancho_variante, variantes)
+        datos = _aplicar_eleccion(a_guion(respuesta, red=red), molde, gancho_variante, variantes)
         aplicar_identidad(datos, red=red, tema=tema, portada_estilo=portada_estilo)
         if materia:  # lo que pide la persona manda sobre lo que deduce la IA
             datos["materia"] = materia

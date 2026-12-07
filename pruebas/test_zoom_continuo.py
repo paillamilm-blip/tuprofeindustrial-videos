@@ -229,6 +229,7 @@ class LupaAlambreTest(unittest.TestCase):
             tema=Tema(nombre="T"),
             tabs_gram=None,
             _con_conclusion=False,
+            mecanica="azul",
             ancho_cuadro=9.0,
             camera=SimpleNamespace(frame=SimpleNamespace(width=9.0)),
             _lupa_foco=None,
@@ -256,6 +257,17 @@ class LupaAlambreTest(unittest.TestCase):
         self.armar(self.video, self.dibujo())
         self.assertIsNone(self.video._lupa_foco)
         self.assertEqual(foco.height, 1.0)
+
+    def test_una_bandera_suelta_fuera_de_p6_no_activa_la_lupa(self):
+        for mecanica in (None, "cian", "rojo", "morado", "verde", "ambar"):
+            self.video.mecanica = mecanica
+            self.armar(self.video, self.dibujo())
+            self.assertIsNone(self.video._lupa_foco, mecanica)
+
+    def test_un_dibujo_ancho_no_cruza_los_bordes_al_acercarse(self):
+        dibujo = self.dibujo(ancho=7.5)
+        self.armar(self.video, dibujo)
+        self.assertLessEqual(dibujo.mobs.width * self.video._lupa_max, 7.6)
 
     def test_el_cierre_no_lleva_lupa(self):
         # La lupa es del ejercicio: con la conclusión empezada no se apunta ni deja de acercar.

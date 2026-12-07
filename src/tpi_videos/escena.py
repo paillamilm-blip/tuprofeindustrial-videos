@@ -92,6 +92,7 @@ from .pausas import sin_pausas
 from .rodaje import rodaje_de_guion
 from .revision import PISO_LECTURA, espera_de_lectura, piso_adaptativo
 from .temas import BANDA_PANEL_POR_DEFECTO
+from .pilares import mecanica_tiktok
 from .voces import RESOLUCION, crear_servicio, precargar_voz
 
 
@@ -569,6 +570,7 @@ class OpcionesEscena:
     # Las decisiones de herramientas (didactica.recursos_del_guion) para el registro; None = guion
     # heredado sin contenido ni recursos propios (el registro no cambia).
     didactica: list[dict] | None = None
+    tema_clave: str | None = None  # efectivo, incluida la elección --tema; no se infiere del nombre
 
 
 ALTO_MAX_CONCLUSION = 4.4  # fórmula + párrafo dentro de la caja de la conclusión
@@ -709,6 +711,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.marca = marca
         self.tema = tema
         self.op = opciones
+        self.mecanica = mecanica_tiktok(guion, opciones.tema_clave)
         self.col = tema.colores
         self.color_materia = getattr(tema.materias, guion.materia)
         self.plumon = tema.animacion.titulos == "plumon"
@@ -1381,6 +1384,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
     def _gancho(self) -> None:
         g = self.guion.gancho
+        inmediato = self.mecanica is not None
+        tipo_inicial = {"cian": "optimizacion_en_vivo", "morado": "carrera_ab"}.get(self.mecanica)
+        if tipo_inicial:
+            visual = next((p.visual for p in self.guion.pasos if p.visual and p.visual.tipo == tipo_inicial), None)
+            if visual is not None:
+                g = g.model_copy(update={"visual": visual})  # no reescribe voz ni YAML
         lleno = self.receta.gancho == "lleno"
         k = ESCALA_GANCHO_LLENO if lleno else 1.0
         destacar = g.destacar or c.numeros_en(g.texto)
@@ -1425,7 +1434,17 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.cabecera = self._cabecera()
         self._fijar_cabecera()
         with self.hablar(g.voz_final, "gancho") as tr:
-            if lleno and len(self.cabecera):
+            if inmediato:
+                # Scene.add antes del primer play: pregunta y mecánica ya existen en el fotograma 0.
+                self.add(self.cabecera, p)
+                if emoji is not None:
+                    self.add(emoji)
+                if formula is not None:
+                    self.add(formula)
+                    completa_desde = self.renderer.time
+                if g.visual is not None and alto_dibujo > 0:
+                    dibujo = self._trazar_dibujo(g, centro_dibujo, alto_dibujo, tr, mover_camara=False, inmediato=True)
+            elif lleno and len(self.cabecera):
                 # La marca no acompaña: la pregunta sola ocupa el cuadro y la cabecera llega con el
                 # enunciado, en el mismo movimiento que se lleva el gancho fuera.
                 self._pendientes.append(FadeIn(self.cabecera, shift=DOWN * 0.15))
@@ -1440,9 +1459,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     LaggedStart(*[FadeIn(linea, scale=0.6) for linea in p], lag_ratio=0.15),
                     run_time=0.7,
                 )
-            if emoji is not None:
+            if emoji is not None and not inmediato:
                 self.play(self._rebote(emoji))
-            if formula is not None:
+            if formula is not None and not inmediato:
                 self.play(Write(formula), run_time=0.8)
                 completa_desde = self.renderer.time
             for frase in destacar:
@@ -1452,7 +1471,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     self.hasta(tr, t)
                     self.play(Indicate(letras, color=self.col.acento, scale_factor=1.18), run_time=0.5)
             if g.visual is not None and alto_dibujo > 0:
-                dibujo = self._trazar_dibujo(g, centro_dibujo, alto_dibujo, tr, mover_camara=False)
+                if not inmediato:
+                    dibujo = self._trazar_dibujo(g, centro_dibujo, alto_dibujo, tr, mover_camara=False)
                 if dibujo is not None:
                     self._indicar_partes_del_dibujo(dibujo, tr, g.voz_final)
                 # El gancho no sostiene su dibujo (se va con la pregunta): que su «listo» no lo herede
@@ -1760,6 +1780,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         camara: list[Animation],
         previo: d.Dibujo | None = None,
         sale: list[Animation] | None = None,
+        inmediato: bool = False,
     ) -> None:
         """Entra el dibujo con lo justo y después corre su física en el tiempo real.
 
@@ -1767,6 +1788,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         corta, se recorre sólo el trozo que cabe y la revisión ya avisó del corte.
         """
         entrada, ventana, avance, _ = plan_de_movimiento(duracion, restante)
+        if inmediato:
+            entrada, ventana, avance = 0.0, restante, min(1.0, restante / duracion)
         recorrido = min(ventana, duracion)
         if not dibujo.fisico:
             # Sin física que respetar (tangente, área, órbita 3D): el recorrido llena la voz entera.
@@ -1775,7 +1798,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # la miniatura) y la escena siempre arranca el movimiento desde el principio.
         dibujo.vivo(0.0)
         salida = list(sale or [])
-        if previo is not None:
+        if inmediato:
+            self.add(dibujo.mobs)
+        elif previo is not None:
             # El mismo dibujo del paso anterior: no se vuelve a trazar, cambian solo sus piezas.
             self._reemplazar_dibujo(previo, dibujo, camara, run_time=entrada)
         else:
@@ -1815,6 +1840,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         previo: d.Dibujo | None = None,
         sale: list[Animation] | None = None,
         escala: float | None = None,
+        inmediato: bool = False,
     ) -> d.Dibujo:
         """Dibuja el visual del paso con lo que queda de su voz: primero el trazo, luego lo escrito.
 
@@ -1849,7 +1875,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         marca = d.desde_vista.set(desde) if desde is not None else None
         marca_encuadre = d.desde_encuadre.set(encuadre) if encuadre is not None else None
         try:
-            dibujo = d.dibujar_visual(paso.visual, self.col, ancho, alto, papel)
+            dibujo = d.dibujar_visual(paso.visual, self.col, ancho, alto, papel, mecanica=self.mecanica)
         finally:
             if marca is not None:
                 d.desde_vista.reset(marca)
@@ -1869,6 +1895,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             dibujo.mobs, alto=alto, ancho=ancho, centro_y=centro_y,
             centro_x=float(dibujo.mobs.get_center()[0]),
         )
+        if self.mecanica == "azul" and self.guion.zoom_continuo:
+            dibujo.foco_zoom = Group(*dibujo.mobs)  # tarjeta, cabecera y subtítulos quedan fuera de la lupa
         if not hoja:  # en la pizarra el dibujo tiene su propia tarjeta, como los pasos
             caja = (
                 RoundedRectangle(corner_radius=0.28, width=ancho, height=alto)
@@ -1894,6 +1922,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             camara = self._animaciones_camara(centro_y, escala_vis, run_time=0.55)
         else:
             camara = []  # L40: la escena permanece fija y limpia; se anima el dibujo por dentro
+        if inmediato and not (dibujo.vivo is not None and dibujo.duracion):
+            self.add(dibujo.mobs)
+            self._dibujo_terminado(dibujo)
+            return dibujo
         if hereda_el_recorrido(previo, dibujo):
             # Su recorrido ya corrió en el paso anterior (la bola cayó, los cubos entraron, la tangente
             # llegó): se queda en ese mismo instante y solo cambia lo escrito. Repetirlo haría volver la
@@ -1911,7 +1943,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self._dibujo_terminado(dibujo)
             return dibujo
         if dibujo.vivo is not None and dibujo.duracion:
-            self._mover_dibujo(dibujo, dibujo.duracion, restante, camara, previo=previo, sale=sale)
+            self._mover_dibujo(dibujo, dibujo.duracion, restante, camara, previo=previo, sale=sale, inmediato=inmediato)
             self._dibujo_terminado(dibujo)  # desde acá se ve completo (el proyectil ya cayó)
             return dibujo
         if previo is not None:
@@ -1997,11 +2029,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         reinicia el barrido: se le traspasa la escala al grupo nuevo, que aparece entre dos cuadros y con
         la lupa encima daría un salto.
         """
-        if not self.guion.zoom_continuo or self._con_conclusion:
+        if getattr(self, "mecanica", None) != "azul" or not self.guion.zoom_continuo or self._con_conclusion:
             return  # la lupa es del ejercicio: el cierre se escribe sobre la hoja quieta
         from .didactica import SEPARACION, piso_de_lectura
 
-        foco = dibujo.mobs
+        foco = getattr(dibujo, "foco_zoom", dibujo.mobs)
         margen = 0.1  # el mismo aire de ``_encajar_conclusion``: nada roza el borde de la banda
         quadro = self.camera.frame.width / self.ancho_cuadro
         camara = 1.0 / max(quadro, 1e-6)  # lo que ve el celular, no lo que mide el lienzo
@@ -2009,6 +2041,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         piso = piso_de_lectura(self.tema) + margen
         techo = (7.52 if self.tabs_gram is not None else 8.0) - SEPARACION - margen
         self._lupa_max = escala_de_zoom(centro, float(foco.height) * camara, piso, techo)
+        # La banda vertical no protege los laterales. Se mide también el ancho y el descentramiento.
+        libre_x = c.ancho_util_de(self.tema) - 2 * abs(float(foco.get_center()[0]) * camara)
+        self._lupa_max = min(self._lupa_max, max(1.0, libre_x / max(float(foco.width) * camara, 1e-6)))
         if foco is self._lupa_foco:
             return
         if self._lupa_k > 1.0 + 1e-4:

@@ -50,8 +50,7 @@ def _redactar(respuestas, **kw):
 class TrazaDelPilarEnElArchivoTest(unittest.TestCase):
     """Lo que aplicó el pilar tiene que leerse en el guion escrito, no solo en el dict en memoria.
 
-    El fixture quita el reto porque ``GuionIA`` no tiene campo para la respuesta: con red tiktok y
-    reto, el guion se rechaza en cada ronda (lo fija el test del final de esta clase).
+    Las pruebas de traza sin reto aíslan la perilla; las de reto ejercitan la respuesta y la red.
     """
 
     def test_el_guion_guardado_trae_el_valor_y_la_linea_de_traza(self):
@@ -83,13 +82,40 @@ class TrazaDelPilarEnElArchivoTest(unittest.TestCase):
         self.assertIsNone(g.cuenta_atras)
         self.assertNotIn("Parámetros aplicados", texto)
 
-    def test_un_reto_de_tiktok_sin_respuesta_no_sale_del_redactor(self):
-        """Hoy la IA no sabe escribir la respuesta del reto: TikTok + reto se cae a las 3 rondas.
+    def test_esquema_ia_conserva_la_respuesta_para_convertirla(self):
+        dato = _dato(reto_respuesta_texto="3 s", reto_respuesta_voz="Tres segundos.")
+        self.assertEqual(dato.model_dump().get("reto_respuesta_texto"), "3 s")
+        self.assertEqual(dato.model_dump().get("reto_respuesta_voz"), "Tres segundos.")
 
-        Si ``GuionIA`` aprende ``reto_respuesta``, este test tiene que cambiar a un guion que sí sale.
-        """
-        with self.assertRaisesRegex(ErrorMotor, "necesita respuesta"):
-            _redactar([_dato(), _dato(), _dato()], red="tiktok")
+    def test_reto_tiktok_se_redacta_con_respuesta_y_sin_barra_implicita(self):
+        dato = _dato(reto_respuesta_texto="3 s", reto_respuesta_voz="Tres segundos.")
+        # Sin el cable de respuesta la validación vuelve a pedir correcciones y termina fallando.
+        r, g, texto, pedidos = _redactar([dato, APRUEBA], red="tiktok", tema="pizarra_acrilica")
+        self.assertEqual(g.reto.respuesta.texto, "3 s")
+        self.assertEqual(g.reto.respuesta.voz, "Tres segundos.")
+        self.assertIn("respuesta:", texto)
+        self.assertIsNone(g.cuenta_atras)
+        self.assertEqual(r.rondas, 0)
+        self.assertTrue(any("reto_respuesta_texto" in str(p) for p in pedidos[0]))
+
+    def test_respuesta_de_tiktok_no_se_filtra_a_instagram(self):
+        dato = _dato(reto_respuesta_texto="3 s", reto_respuesta_voz="Tres segundos.")
+        _, g, texto, _ = _redactar([dato, APRUEBA], red="instagram")
+        self.assertIsNotNone(g.reto)
+        self.assertIsNone(g.reto.respuesta)
+        self.assertNotIn("respuesta:", texto)
+
+    def test_reto_sin_respuesta_se_corrige_sin_inventar_resultado(self):
+        corregido = _dato(reto_respuesta_texto="3 s", reto_respuesta_voz="Tres segundos.")
+        r, g, _, _ = _redactar([_dato(), corregido, APRUEBA], red="tiktok")
+        self.assertEqual(r.rondas, 1)
+        self.assertEqual(g.reto.respuesta.texto, "3 s")
+
+    def test_no_escribe_respuesta_huerfana_sin_reto(self):
+        dato = _dato(reto_texto="", reto_respuesta_texto="3 s")
+        _, g, texto, _ = _redactar([dato, APRUEBA], red="tiktok")
+        self.assertIsNone(g.reto)
+        self.assertNotIn("respuesta:", texto)
 
 
 class RedactorContenidoTest(unittest.TestCase):

@@ -132,6 +132,54 @@ class EscenaConclusionTest(unittest.TestCase):
         self.assertNotIn("recursos_didacticos", datos_tiempo)
 
 
+@unittest.skipUnless(escena is not None and LATEX, "manim o LaTeX no están instalados")
+class ArranqueTikTokTest(unittest.TestCase):
+    def _gancho(self, nombre, molde):
+        from manim import Text
+        from tpi_videos.entorno import exigir_fuentes
+        from tpi_videos.guion import cargar_guion
+        from tpi_videos.temas import cargar_tema, heredar_acento
+
+        exigir_fuentes()  # la misma preparación que renderizar_manim
+        ruta = Path(__file__).resolve().parents[1] / "guiones" / nombre
+        g = cargar_guion(ruta).model_copy(update={"red": "tiktok", "molde": molde})
+        tema = heredar_acento(cargar_tema("pizarra_acrilica", Marca()), g, "pizarra_acrilica")
+        primeros = []
+
+        class ObservarPrimeraAnimacion(escena.VideoEjercicio):
+            def play(self, *anims, **kwargs):
+                if not primeros:
+                    primeros.append([
+                        m.original_text for objeto in self.mobjects for m in objeto.get_family()
+                        if isinstance(m, Text) and m.fill_opacity > 0
+                    ])
+                return super().play(*anims, **kwargs)
+
+        # Pango usa los píxeles como superficie para producir los glifos: 90×160 recorta
+        # estos títulos reales si otra prueba ya calibró Montserrat a resolución normal.
+        config_gancho = {**_CONFIG, "pixel_width": 540, "pixel_height": 960}
+        with TemporaryDirectory() as carpeta, tempconfig({**config_gancho, "media_dir": carpeta}):
+            op = escena.OpcionesEscena("silencio", "", "+0%", Path(carpeta) / "t.json", solo_gancho=True)
+            # El campo debe recorrer también renderizar_manim; aquí se observa la escena sin codificar.
+            op.tema_clave = "pizarra_acrilica"
+            video = ObservarPrimeraAnimacion(g, Marca(), tema, op)
+            contextvars.copy_context().run(video.construct)
+        return " ".join(primeros[0])
+
+    def test_p1_muestra_primer_intento_y_error_antes_de_la_primera_animacion(self):
+        texto = self._gancho("pareja1_tiktok_angulo.yaml", "pov")
+        self.assertIn("INTENTO 1 DE 24", texto)
+        self.assertIn("ERROR", texto)
+        self.assertNotIn("INTENTO 24 DE 24", texto)
+
+    def test_p3_tiene_ambos_rivales_y_reloj_cero_desde_el_arranque(self):
+        texto = self._gancho("pareja3_tiktok_carrera_ab.yaml", "mito_realidad")
+        self.assertIn("5 kg", texto)
+        self.assertIn("2 kg", texto)
+        self.assertIn("t = 0,0 s", texto)
+        self.assertNotIn("JUNTOS", texto)
+
+
 class _Simulado:
     """Lo externo (Manim, FFmpeg, subtítulos) se simula; el guion, el tema y el registro son reales."""
 
@@ -144,6 +192,7 @@ class _Simulado:
     def renderizar(self, guion, marca, tema, calidad, proveedor, voz, velocidad, carpeta, **kw):
         self.temas.append(tema)
         self.didacticas.append(kw.get("didactica"))
+        self.tema_clave = kw.get("tema_clave")
         self.voces = (proveedor, voz, velocidad, kw.get("tono"))
         video = Path(carpeta) / "animacion.mp4"
         video.write_bytes(b"")
@@ -155,17 +204,21 @@ class _Simulado:
 
 
 class CrearVideoComponeTest(unittest.TestCase):
-    def _correr(self, datos, tema="consola_pasos"):
+    def _correr(self, datos, tema="consola_pasos", calidad="borrador", portada=False):
         with TemporaryDirectory() as carpeta, patch.dict(os.environ, {"TPI_RAIZ": carpeta}):
             raiz = Path(carpeta)
             (raiz / "guiones").mkdir()
             ruta = raiz / "guiones" / "concepto.yaml"
             ruta.write_text(a_yaml(datos), encoding="utf-8")
             sim = _Simulado(raiz)
+            imagen = raiz / "portada.jpg"
+            if portada:
+                imagen.write_bytes(b"imagen simulada")
             with (
                 patch("tpi_videos.render.renderizar_manim", side_effect=sim.renderizar),
                 patch("tpi_videos.render.verificar_requisitos"),
-                patch("tpi_videos.render.crear_miniatura", return_value=None),
+                patch("tpi_videos.render.crear_miniatura", return_value=imagen if portada else None),
+                patch("tpi_videos.postproduccion.hornear_portada") as hornear,
                 patch("tpi_videos.musica.bucle_cama", return_value=None),
                 patch("tpi_videos.postproduccion.quemar_subtitulos"),
                 patch("tpi_videos.postproduccion.recodificar"),
@@ -176,9 +229,24 @@ class CrearVideoComponeTest(unittest.TestCase):
             ):
                 from tpi_videos import render
 
-                render.crear_video(ruta, calidad="borrador", tema=tema, voz="silencio", proveedor="silencio")
+                render.crear_video(ruta, calidad=calidad, tema=tema, voz="silencio", proveedor="silencio")
+                sim.portada_horneada = hornear.called
             linea = json.loads((raiz / "salida" / "concepto" / "linea_de_tiempo.json").read_text("utf-8"))
             return sim, linea
+
+    def test_portada_no_desplaza_el_fotograma_cero_de_tiktok_claro(self):
+        datos = datos_base()
+        datos.update(red="tiktok", molde="pov")
+        sim, _ = self._correr(datos, tema="pizarra_acrilica", calidad="final", portada=True)
+        self.assertFalse(sim.portada_horneada)
+        self.assertEqual(sim.tema_clave, "pizarra_acrilica")
+
+    def test_instagram_y_tema_forzado_conservan_su_portada(self):
+        for red, tema in (("instagram", "pizarra_acrilica"), ("tiktok", "consola_pasos")):
+            datos = datos_base()
+            datos.update(red=red, molde="pov")
+            sim, _ = self._correr(datos, tema=tema, calidad="final", portada=True)
+            self.assertTrue(sim.portada_horneada)
 
     def test_video_y_subtitulos_usan_el_mismo_tema_compuesto(self):
         from tpi_videos.config import cargar_marca

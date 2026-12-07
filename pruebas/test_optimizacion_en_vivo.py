@@ -322,6 +322,19 @@ class DibujoTest(unittest.TestCase):
     def _relleno(self, mob) -> float:
         return max((getattr(m, "fill_opacity", 0.0) or 0.0 for m in mob.get_family()), default=0.0)
 
+    def test_tiktok_cian_baja_error_hasta_verde_sin_alterar_paleta_original(self):
+        col = ColoresTema()
+        original = col.exito
+        dib = dibujar_visual(Visual.model_validate(guion()), col, ANCHO_PIZARRA, ALTO_DIBUJO, mecanica="cian")
+        errores = []
+        for p in (0, 0.25, 0.5, 0.75, 1):
+            dib.vivo(p)
+            texto = next(m for m in dib.partes["error"].get_family() if isinstance(m, Text))
+            errores.append(float(texto.original_text.split()[1].rstrip("%").replace(",", ".")))
+        self.assertEqual(errores, sorted(errores, reverse=True))
+        self.assertEqual(texto.get_color().to_hex(), "#22C55E")
+        self.assertEqual(col.exito, original)
+
     def test_el_motor_sabe_dibujarla(self):
         dib = self._dib()
         self.assertIsNotNone(dib.vivo, "sin pose no hay búsqueda animada")

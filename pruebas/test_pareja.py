@@ -119,6 +119,24 @@ class ParametrosDeLaParejaTest(unittest.TestCase):
             self.assertEqual(mitad["parametros"], {})
         self.assertEqual(resultado.parametros, [])
 
+    def test_zoom_explicito_solo_llega_a_la_mitad_azul_de_tiktok(self):
+        llamadas, _ = self.producir(
+            molde="nadie_te_enseno", parametros={"tiktok": {"zoom_continuo": True}}
+        )
+        self.assertEqual(llamadas[0]["parametros"], {})
+        self.assertEqual(llamadas[1]["parametros"], {"zoom_continuo": (True, "a mano")})
+
+    def test_zoom_en_otra_pareja_o_sin_red_avisa_antes_de_redactar(self):
+        from tpi_videos.errores import ErrorMotor
+
+        for molde, parametros in (
+            ("reto", {"tiktok": {"zoom_continuo": True}}),
+            ("nadie_te_enseno", {"zoom_continuo": True}),
+            ("nadie_te_enseno", {"instagram": {"zoom_continuo": True}}),
+        ):
+            with self.subTest(molde=molde, parametros=parametros), self.assertRaises(ErrorMotor):
+                self.producir(molde=molde, parametros=parametros)
+
     def test_una_clave_que_el_motor_no_conoce_avisa_en_vez_de_escribirla(self):
         from tpi_videos.errores import ErrorMotor
 

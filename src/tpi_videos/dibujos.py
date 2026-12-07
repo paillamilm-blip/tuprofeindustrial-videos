@@ -3331,7 +3331,9 @@ def resorte(
     )
 
 
-def _resorte_con_limite(figura: Resorte, col: Any, ancho: float, alto: float, papel: str) -> Dibujo:
+def _resorte_con_limite(
+    figura: Resorte, col: Any, ancho: float, alto: float, papel: str, *, marcar_fallo: bool = False,
+) -> Dibujo:
     limite = figura.limite_elastico
     maximo = max(figura.extension, limite * 1.5)
     x_pared, x_reposo, recorrido = -3.15, -1.65, 3.75
@@ -3375,10 +3377,15 @@ def _resorte_con_limite(figura: Resorte, col: Any, ancho: float, alto: float, pa
     cero = c.texto("0", 18, MEDIUM, col.tenue).move_to([x_reposo, 0.48, 0])
     fijos = VGroup(*[_parche(m, papel, 0.10) for m in (rotulo_limite, constante, modelo, cero)])
     todo = VGroup(pared, umbral, escala, medidor, cursor, espira, bloque, estira, fijos, *etiquetas.values())
+    cruz = c.texto("✗", 28, BOLD, col.error).move_to([-2.7, 0.35, 0]) if marcar_fallo else None
+    if cruz is not None:
+        todo.add(cruz)
 
     def pintar(p, mapa):
         x, fuerza, plastica = figura.estado(p)
         fallo = plastica > 1e-10
+        if cruz is not None:
+            cruz.set_opacity(1.0 if fallo else 0.0)
         color = col.error if fallo else col.exito
         x_t = x_reposo + recorrido * x / maximo
         temblor = 0.0
@@ -3429,6 +3436,8 @@ def _resorte_con_limite(figura: Resorte, col: Any, ancho: float, alto: float, pa
         aparece=[bloque, estira, medidor, cursor, fijos, *etiquetas.values()],
         vivo=vivo, duracion=figura.duracion, estela=estela, desplazamiento=desplazamiento,
     )
+    if cruz is not None:
+        dib.registrar_parte("fallo", cruz)
     for clave, mob in {
         "pared": pared, "espira": espira, "bloque": bloque, "medidor": medidor,
         "limite": umbral, "límite": umbral, "constante": constante, **etiquetas,
@@ -4700,7 +4709,10 @@ def perfil_flujo(
     )
 
 
-def dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str | None = None) -> Dibujo:
+def dibujar_visual(
+    visual: Any, col: Any, ancho: float, alto: float, papel: str | None = None,
+    *, mecanica: str | None = None,
+) -> Dibujo:
     """El ``visual:`` de un paso convertido en dibujo, centrado en el origen.
 
     ``papel`` es el color sobre el que se dibuja: sirve para 'cortar' un cable con una caja del
@@ -4708,7 +4720,16 @@ def dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str 
     """
     marca = _relleno.set(RELLENO.get(getattr(visual, "tamano", "auto") or "auto"))
     try:
-        dibujo = _dibujar_visual(visual, col, ancho, alto, papel)
+        if mecanica == "cian" and visual.tipo == "optimizacion_en_vivo":
+            colores = col.model_copy(update={"acento": "#0369A1", "exito": "#22C55E"})
+            dibujo = optimizacion_en_vivo(visual.busqueda(), colores, ancho, alto, papel or col.fondo)
+        elif mecanica == "rojo" and visual.tipo == "resorte" and visual.limite_elastico is not None:
+            colores = col.model_copy(update={"acento": "#B91C1C", "error": "#B91C1C"})
+            dibujo = _resorte_con_limite(
+                visual.resorte(), colores, ancho, alto, papel or col.fondo, marcar_fallo=True,
+            )
+        else:
+            dibujo = _dibujar_visual(visual, col, ancho, alto, papel)
     finally:
         _relleno.reset(marca)
     tecnico = visual.tipo == "tolva_3d" or (visual.tipo == "solido_3d" and visual.figura == "cubo")

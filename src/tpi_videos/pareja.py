@@ -157,6 +157,13 @@ def _parametros_de_pieza(
     salida = dict(parametros_de_guion(molde, red))
     for clave, valor in manuales.items():
         valor = _valor_del_guion(clave, valor)
+        if clave == "zoom_continuo" and (red != "tiktok" or pilar_id != "azul"):
+            if valor:
+                raise ErrorMotor(
+                    "El zoom continuo está reservado a la Pareja 6 de TikTok.",
+                    ayuda="Decláralo solo en el guion azul de TikTok, no como parámetro de ambas redes.",
+                )
+            continue
         pedido = salida.get(clave)
         origen = "a mano" if pedido is None else f"a mano; el pilar {pilar_id} pedía {pedido[0]}"
         salida[clave] = (valor, origen)

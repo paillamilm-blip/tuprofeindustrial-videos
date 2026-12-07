@@ -9,6 +9,7 @@ titulo: |-
 materia: fisica
 nivel: "1° medio"
 camara: quieta
+red: tiktok
 tema: pizarra_acrilica
 
 musica:
@@ -80,3 +81,6 @@ resultado:
 reto:
   texto: "Hay otro ángulo que llega al mismo blanco. ¿Cuál es?"
   voz: "Tu turno: hay otro ángulo que llega al mismo blanco. ¿Cuál es? Te leo."
+  respuesta:
+    texto: "55°: el mismo alcance que a 35°."
+    voz: "Cincuenta y cinco grados: el ángulo complementario da el mismo alcance."

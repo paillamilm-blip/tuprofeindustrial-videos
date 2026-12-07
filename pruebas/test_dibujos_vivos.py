@@ -217,6 +217,25 @@ class ResorteLimiteVivoTest(unittest.TestCase):
 
         return " | ".join(m.original_text for m in mob.get_family() if isinstance(m, Text))
 
+    def test_tiktok_rojo_marca_fallo_con_cruz_solo_tras_superar_limite(self):
+        from manim import Text
+        from tpi_videos.dibujos import dibujar_visual
+        from tpi_videos.guion import Visual
+        from tpi_videos.temas import ColoresTema
+
+        visual = Visual.model_validate({"tipo": "resorte", "constante": "200 N/m",
+                                       "extension": "15 cm", "limite_elastico": "10 cm", "duracion": 12})
+        dib = dibujar_visual(visual, ColoresTema(), ANCHO_HOJA, ALTO_DIBUJO, mecanica="rojo")
+        self.assertIn("fallo", dib.partes)
+        cruz = dib.partes["fallo"]
+        dib.vivo(0)
+        self.assertEqual(max(m.fill_opacity for m in cruz.get_family()), 0)
+        dib.vivo(0.35)
+        self.assertGreater(max(m.fill_opacity for m in cruz.get_family()), 0.99)
+        self.assertIn("✗", " ".join(m.original_text for m in cruz.get_family() if isinstance(m, Text)))
+        heredado = dibujar_visual(visual, ColoresTema(), ANCHO_HOJA, ALTO_DIBUJO)
+        self.assertNotIn("fallo", heredado.partes)
+
     def test_el_medidor_sube_y_descarga_sin_mover_el_limite(self):
         dib, col = self._dib()
         self.assertIn("medidor", dib.partes)

@@ -92,11 +92,52 @@ class ParametrosALaOrdenTest(unittest.TestCase):
         """La cian pide un dibujo, no un ajuste del guion: eso lo cablea la Fase 3."""
         self.assertEqual(parametros_de_guion("pov", "tiktok"), {})
 
-    def test_el_zoom_del_pilar_azul_tambien_es_un_campo_del_guion(self):
-        self.assertEqual(
-            parametros_de_guion("nadie_te_enseno", "tiktok"),
-            {"zoom_continuo": (True, "del pilar azul")},
-        )
+    def test_el_zoom_del_pilar_azul_no_se_activa_sin_pedido_explicito(self):
+        self.assertEqual(parametros_de_guion("nadie_te_enseno", "tiktok"), {})
+
+    def test_ningun_pilar_propaga_zoom_como_dato_suelto(self):
+        from tpi_videos.pilares import listar_pilares
+
+        for pilar in listar_pilares():
+            for red in ("instagram", "tiktok"):
+                self.assertNotIn("zoom_continuo", parametros_de_guion(pilar.molde, red))
+
+
+class MecanicaTikTokTest(unittest.TestCase):
+    def test_solo_tiktok_con_tema_efectivo_claro_recibe_mecanica(self):
+        from types import SimpleNamespace
+        from tpi_videos import pilares
+
+        resolver = getattr(pilares, "mecanica_tiktok", lambda *_: None)
+        for molde, color in (("pov", "cian"), ("tres_errores", "rojo"),
+                             ("mito_realidad", "morado"), ("reto", "verde"),
+                             ("dato_nocturno", "ambar"), ("nadie_te_enseno", "azul")):
+            guion = SimpleNamespace(red="tiktok", molde=molde)
+            self.assertEqual(resolver(guion, "pizarra_acrilica"), color)
+            self.assertIsNone(resolver(guion, "consola_mito"))
+            self.assertIsNone(resolver(SimpleNamespace(red="instagram", molde=molde), "pizarra_acrilica"))
+
+
+    def test_parejas_heredadas_sin_molde_usan_su_familia_de_portada(self):
+        from types import SimpleNamespace
+        from tpi_videos.pilares import mecanica_tiktok
+
+        for color in ("cian", "rojo"):
+            g = SimpleNamespace(red="tiktok", molde=None, portada=SimpleNamespace(estilo=color))
+            self.assertEqual(mecanica_tiktok(g, "pizarra_acrilica"), color)
+
+    def test_guiones_p1_y_p2_declaran_red_y_respuesta_sin_cambiar_su_rodaje(self):
+        from pathlib import Path
+        from tpi_videos.guion import cargar_guion
+        from tpi_videos.pilares import mecanica_tiktok
+
+        carpeta = Path(__file__).resolve().parents[1] / "guiones"
+        for nombre, color in (("pareja1_tiktok_angulo", "cian"), ("pareja2_tiktok_resorte", "rojo")):
+            g = cargar_guion(carpeta / f"{nombre}.yaml")
+            self.assertEqual(g.red, "tiktok")
+            self.assertIsNotNone(g.reto.respuesta)
+            self.assertIsNone(g.molde)  # no fuerza tres errores ni reestructura los pasos
+            self.assertEqual(mecanica_tiktok(g, "pizarra_acrilica"), color)
 
 
 class HoraDePublicarTest(unittest.TestCase):

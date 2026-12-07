@@ -4,6 +4,7 @@ titulo: |-
 materia: fisica
 nivel: "Enseñanza media"
 camara: quieta
+red: tiktok
 tema: pizarra_acrilica
 
 contenido:
@@ -69,6 +70,9 @@ resultado:
 reto:
   texto: "En este modelo: si llegamos a 12 cm y descargamos, ¿cuánto queda?"
   voz: "En este modelo, si llegamos a doce centímetros y descargamos, ¿cuánto queda?"
+  respuesta:
+    texto: "Quedan 2 cm de extensión permanente."
+    voz: "Quedan dos centímetros de extensión permanente."
 
 metadatos:
   titulo: "Sobrecargamos un resorte y retiramos la fuerza"
