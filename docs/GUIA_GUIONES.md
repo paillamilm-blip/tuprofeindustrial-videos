@@ -536,3 +536,78 @@ dentro del título o con signos se rechaza. `./tpi redactar` ya escribe este blo
 
 **Campos que solo aceptan `true` o `false`:** `despiece`, `resaltar_cambio` y `destello` (un `si` o un `1`
 se rechaza). `movimiento` no es verdadero/falso: es `tangente` o `area`, y `desde`/`hasta` solo van con él.
+
+
+## 10. Confianza y transparencia (opcional)
+
+El bloque `confianza` es opcional y no cambia los guiones que no lo traen. Si existe, cada parte se
+valida sola:
+
+```yaml
+confianza:
+  afirmaciones:                         # cada dato factual necesita su fuente
+    - texto: "El agua hierve a 100 °C al nivel del mar."
+      fuente: "NIST"
+  prueba_social:                        # testimonios o casos reales
+    - tipo: testimonio
+      autor: "Ana"
+      consentimiento: true              # obligatorio
+      verificable: true                 # obligatorio
+      evidencia: "captura fechada 2026-11-01"  # obligatorio
+  urgencia:
+    fecha: 2026-12-20                   # tiene que ser futura
+    motivo: "Cierre de inscripción"     # obligatorio
+  publico: general                      # general (por defecto) | menores
+  aprobacion:                           # solo si publico: menores
+    por: "Coordinación"
+    fecha: 2026-12-01
+  ia:
+    sintetica: true
+    tipo: estandar                      # estandar | clonacion | deepfake
+```
+
+- **`afirmaciones`**: `texto` y `fuente` son obligatorios; una afirmación sin respaldo se rechaza.
+- **`prueba_social`**: exige `tipo`, `autor`, consentimiento, verificabilidad y evidencia. Sin los tres
+  últimos, el guion no se guarda.
+- **`urgencia`**: la fecha debe ser futura y el motivo tiene que existir. No se aceptan «últimos cupos»
+  sin una fecha real.
+- **`publico: menores`**: bloquea la urgencia y exige `aprobacion: {por, fecha}`. No hay campos para
+  segmentar por vulnerabilidad; el esquema no los admite.
+- **`ia.tipo`**:
+  - `estandar`: voz sintética de catálogo (Gemini Charon). **No exige consentimiento ni etiqueta.**
+  - `clonacion`: imita la voz de una persona real. Exige `consentimiento: true` y `etiqueta`.
+  - `deepfake`: persona sintética realista. Exige `consentimiento: true` y `etiqueta`.
+
+El motor **no agrega la frase «Creado con IA.»** en la descripción ni en el caption: la plataforma ya
+tiene su propio botón para declarar contenido con IA. Solo una etiqueta propia de `clonacion` o
+`deepfake` se escribe en el texto, porque el guion la exige.
+
+
+## 11. Perfiles por red (opcional)
+
+El bloque `redes` permite que cada plataforma tenga su propio llamado, hashtags y caption. Si falta un
+campo, se usa el `llamado` global y los hashtags de `metadatos`:
+
+```yaml
+redes:
+  instagram:
+    llamado: "Guarda este reel para tu prueba 📌"
+    hashtags: ["#ingenieria", "#balance_de_masa"]   # 0 a 5
+    caption: "Balance de masa en 40 segundos. ¿Te dio lo mismo?"  # opcional
+  tiktok:
+    llamado: "¿Tú cómo lo resolviste? 👇"
+    hashtags: ["#fisica", "#ingenieria"]           # 1 a 5
+  youtube:
+    llamado: "Suscríbete para más ejercicios 👇"
+    hashtags: ["#ingenieria", "#shorts"]           # hasta 8
+```
+
+- **Instagram:** 0 a 5 hashtags (puede ir vacío).
+- **TikTok:** 1 a 5 hashtags.
+- **YouTube:** hasta 8 hashtags.
+- En ninguna red se aceptan `#fyp`, `#viral`, `#parati` ni equivalentes genéricos.
+- `llamado` por red: máximo 150 caracteres. Es **un solo CTA por red**; si no se declara, cae al global.
+- `caption`: si supera los 125 caracteres, `./tpi revisar` lo marca como **sugerencia** (SEO de
+  Instagram), no como error.
+- Los hashtags propios se respetan tal cual: no se les agrega `#tuprofeindustrial` automáticamente, para
+  no pasarse del tope de cada red.

@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 from .entorno import PLANTILLAS_DIR, escribir_atomico, raiz_proyecto
 from .errores import ErrorMotor
-from .guion import Guion, cargar_guion, sin_tildes
+from .guion import HASHTAGS_GENERICOS, Guion, cargar_guion, sin_tildes
 
 HASHTAGS_MATERIA = {
     "matematica": ["#matematicas", "#algebra"],
@@ -34,17 +34,20 @@ HASHTAGS_BASE = [
     "#chile",
 ]
 
-AVISO_IA = "Creado con IA."
-_CAMPOS_CON_AVISO = ("descripcion_youtube", "texto_tiktok", "texto_instagram")
+# La plataforma ya tiene su propio botón para declarar contenido con IA: el motor no repite una
+# frase automática en la descripción ni en el caption. Solo una clonación de voz o un deepfake
+# llevan su etiqueta propia, porque la validación del guion la exige.
 LARGO_TIKTOK = 2200  # TikTok permite hasta 2.200 caracteres (antes 150)
-# Lo que el texto de TikTok puede ocupar antes del aviso («\n\nCreado con IA.»).
-LARGO_TIKTOK_SIN_AVISO = LARGO_TIKTOK - len(AVISO_IA) - 2
+# Lo que el texto de TikTok puede ocupar. Se deja el nombre por compatibilidad: ya no hay aviso fijo.
+LARGO_TIKTOK_SIN_AVISO = LARGO_TIKTOK
+_CAMPOS_CON_AVISO = ("descripcion_youtube", "texto_tiktok", "texto_instagram")
 
 
-def _con_aviso(texto: str) -> str:
-    if "creado con ia" in texto.lower():
+def _con_aviso(texto: str, aviso: str | None) -> str:
+    """Agrega una etiqueta propia (clonación/deepfake) si el guion la exige; nunca una genérica."""
+    if not aviso or aviso.lower() in texto.lower():
         return texto
-    return f"{texto.rstrip()}\n\n{AVISO_IA}"
+    return f"{texto.rstrip()}\n\n{aviso}"
 
 
 class TextosPublicacion(BaseModel):
@@ -53,6 +56,14 @@ class TextosPublicacion(BaseModel):
     texto_tiktok: str = Field(description="Texto para TikTok, máximo 150 caracteres, invita a comentar")
     texto_instagram: str = Field(description="Texto para Reels: 2 a 4 frases cortas y una pregunta al final")
     hashtags: list[str] = Field(description="De 8 a 12 hashtags en español, cada uno empieza con #")
+
+
+class TextosConRedes(TextosPublicacion):
+    """Los mismos textos, más las etiquetas propias de cada red cuando el guion las declara."""
+
+    hashtags_instagram: list[str] | None = None
+    hashtags_tiktok: list[str] | None = None
+    hashtags_youtube: list[str] | None = None
 
 
 @dataclass
@@ -206,6 +217,40 @@ def _sin_llamado_de_siempre(texto: str) -> str:
     return texto.rstrip()
 
 
+def _texto_con_llamado(texto: str, llamado: str, separador: str) -> str:
+    if llamado.casefold() in texto.casefold():
+        return texto
+    base = _sin_llamado_de_siempre(texto)
+    return f"{base}{separador}{llamado}" if base else llamado
+
+
+def _tiktok_con_llamado(texto: str, llamado: str | None) -> str:
+    llamado = (llamado or "").strip()
+    if not llamado:
+        return texto
+    tiktok = _texto_con_llamado(texto, llamado, " ")
+    if len(tiktok) > LARGO_TIKTOK_SIN_AVISO:
+        espacio = LARGO_TIKTOK_SIN_AVISO - len(llamado) - 2
+        # Sin el llamado que ya traía (de la IA) ni el de siempre: si no, salía dos veces.
+        base = _sin_llamado_de_siempre(texto)
+        donde = base.casefold().find(llamado.casefold())
+        if donde >= 0:
+            base = (base[:donde] + base[donde + len(llamado) :]).strip()
+        tiktok = f"{base[:espacio].rstrip()}… {llamado}" if espacio > 10 and base else llamado
+        tiktok = tiktok[:LARGO_TIKTOK_SIN_AVISO]
+    return tiktok
+
+
+def _youtube_con_llamado(texto: str, llamado: str | None) -> str:
+    llamado = (llamado or "").strip()
+    if not llamado or llamado.casefold() in texto.casefold():
+        return texto
+    cierre = next((x for x in (SUSCRIBETE, SUSCRIBETE_CONTENIDO) if x in texto), None)
+    if cierre:
+        return texto.replace(cierre, f"{llamado}\n\n{cierre}")
+    return f"{texto.rstrip()}\n\n{llamado}"
+
+
 def aplicar_llamado(textos: TextosPublicacion, llamado: str | None) -> TextosPublicacion:
     """El llamado a la acción que eligió el profe reemplaza al de siempre en los tres textos.
 
@@ -215,35 +260,64 @@ def aplicar_llamado(textos: TextosPublicacion, llamado: str | None) -> TextosPub
     llamado = (llamado or "").strip()
     if not llamado:
         return textos
-
-    def con(texto: str, separador: str) -> str:
-        if llamado.casefold() in texto.casefold():
-            return texto
-        base = _sin_llamado_de_siempre(texto)
-        return f"{base}{separador}{llamado}" if base else llamado
-
-    tiktok = con(textos.texto_tiktok, " ")
-    if len(tiktok) > LARGO_TIKTOK_SIN_AVISO:
-        espacio = LARGO_TIKTOK_SIN_AVISO - len(llamado) - 2
-        # Sin el llamado que ya traía (de la IA) ni el de siempre: si no, salía dos veces.
-        base = _sin_llamado_de_siempre(textos.texto_tiktok)
-        donde = base.casefold().find(llamado.casefold())
-        if donde >= 0:
-            base = (base[:donde] + base[donde + len(llamado) :]).strip()
-        tiktok = f"{base[:espacio].rstrip()}… {llamado}" if espacio > 10 and base else llamado
-        tiktok = tiktok[:LARGO_TIKTOK_SIN_AVISO]
-    youtube = textos.descripcion_youtube
-    if llamado.casefold() not in youtube.casefold():
-        cierre = next((x for x in (SUSCRIBETE, SUSCRIBETE_CONTENIDO) if x in youtube), None)
-        if cierre:
-            youtube = youtube.replace(cierre, f"{llamado}\n\n{cierre}")
-        else:
-            youtube = f"{youtube.rstrip()}\n\n{llamado}"
     return textos.model_copy(
         update={
-            "texto_tiktok": tiktok,
-            "texto_instagram": con(textos.texto_instagram, "\n\n"),
-            "descripcion_youtube": youtube,
+            "texto_tiktok": _tiktok_con_llamado(textos.texto_tiktok, llamado),
+            "texto_instagram": _texto_con_llamado(textos.texto_instagram, llamado, "\n\n"),
+            "descripcion_youtube": _youtube_con_llamado(textos.descripcion_youtube, llamado),
+        }
+    )
+
+
+def aviso_de_ia(guion: Guion) -> str | None:
+    """La etiqueta propia que exige el guion, o nada.
+
+    La voz estándar de catálogo (Gemini Charon) no pide consentimiento ni etiqueta: la plataforma
+    ya tiene su botón para declarar contenido con IA. Solo la clonación de una voz real y el
+    deepfake llevan aquí su etiqueta visible.
+    """
+    ia = guion.confianza.ia if guion.confianza else None
+    if ia and ia.sintetica and ia.tipo in ("clonacion", "deepfake") and ia.etiqueta:
+        return ia.etiqueta
+    return None
+
+
+def aplicar_redes(textos: TextosPublicacion, guion: Guion) -> TextosConRedes:
+    """Usa el perfil de cada red; lo que no declare cae al llamado y a los hashtags globales."""
+    perfiles = guion.redes
+    if perfiles is None:
+        return TextosConRedes.model_validate(aplicar_llamado(textos, guion.llamado).model_dump())
+
+    def perfil(red: str):
+        return getattr(perfiles, red, None)
+
+    def texto_de(red: str, campo: str) -> str:
+        propio = perfil(red)
+        return propio.caption if propio and propio.caption else getattr(textos, campo)
+
+    def llamado_de(red: str) -> str | None:
+        propio = perfil(red)
+        return (propio.llamado if propio and propio.llamado else guion.llamado) or None
+
+    def etiquetas_de(red: str) -> list[str] | None:
+        propio = perfil(red)
+        return propio.hashtags if propio is not None and propio.hashtags is not None else None
+
+    return TextosConRedes.model_validate(
+        textos.model_dump()
+        | {
+            "descripcion_youtube": _youtube_con_llamado(
+                texto_de("youtube", "descripcion_youtube"), llamado_de("youtube")
+            ),
+            "texto_tiktok": _tiktok_con_llamado(texto_de("tiktok", "texto_tiktok"), llamado_de("tiktok")),
+            "texto_instagram": _texto_con_llamado(
+                texto_de("instagram", "texto_instagram"), llamado_de("instagram") or "", "\n\n"
+            )
+            if llamado_de("instagram")
+            else texto_de("instagram", "texto_instagram"),
+            "hashtags_instagram": etiquetas_de("instagram"),
+            "hashtags_tiktok": etiquetas_de("tiktok"),
+            "hashtags_youtube": etiquetas_de("youtube"),
         }
     )
 
@@ -253,15 +327,17 @@ def textos_con_ia(guion: Guion, modelo: str | None = None) -> TextosPublicacion:
     from .redactor import pedir_json
 
     sistema = (PLANTILLAS_DIR / "ia" / "publicar.md").read_text(encoding="utf-8")
-    datos = guion.model_dump(exclude_none=True, exclude={"voz", "velocidad", "tema"})
+    datos = guion.model_dump(
+        exclude_none=True, exclude={"voz", "velocidad", "tema", "confianza", "redes"}
+    )
     contenido = [f"GUION DEL VIDEO (JSON):\n{json.dumps(datos, ensure_ascii=False)}"]
     modelo = modelo or ia.MODELO_POR_DEFECTO
     return pedir_json(ia.cliente(), modelo, sistema, contenido, TextosPublicacion, "low")
 
 
-def _limpiar(textos: TextosPublicacion) -> TextosPublicacion:
-    etiquetas = []
-    for h in textos.hashtags:
+def _etiquetas_limpias(valor: list[str]) -> list[str]:
+    etiquetas: list[str] = []
+    for h in valor:
         # La IA puede devolver varias etiquetas pegadas en un elemento («#fisica刻#paes»):
         # se parte por # y cada pedazo queda sólo con letras, números y guion bajo.
         for pedazo in h.split("#"):
@@ -270,29 +346,43 @@ def _limpiar(textos: TextosPublicacion) -> TextosPublicacion:
             )
             if len(etiqueta) > 1 and etiqueta.lower() not in (e.lower() for e in etiquetas):
                 etiquetas.append(etiqueta)
+    return etiquetas
+
+
+def _limpiar(textos: TextosPublicacion, aviso: str | None = None) -> TextosPublicacion:
+    etiquetas = _etiquetas_limpias(textos.hashtags)
     if "#tuprofeindustrial" not in (e.lower() for e in etiquetas):
         etiquetas.insert(0, "#tuprofeindustrial")
-    # TikTok e Instagram piden que el contenido generado por IA se declare en el texto,
-    # no solo en la configuración de la cuenta; si ya viene dicho, no se repite.
+    # Ya no se agrega «Creado con IA.»: la plataforma tiene su propio botón. Solo una etiqueta
+    # propia de clonación/deepfake se conserva y se reserva su espacio en TikTok.
+    limite_tiktok = LARGO_TIKTOK - (len(aviso) + 2 if aviso else 0)
     tiktok = textos.texto_tiktok
-    if "creado con ia" not in tiktok.lower() and len(tiktok) > LARGO_TIKTOK_SIN_AVISO:
-        # El aviso no puede empujar el texto sobre el máximo: se acorta lo de antes, no el aviso.
-        textos = textos.model_copy(
-            update={"texto_tiktok": tiktok[: LARGO_TIKTOK_SIN_AVISO - 1].rstrip() + "…"}
-        )
-    textos = textos.model_copy(update={c: _con_aviso(getattr(textos, c)) for c in _CAMPOS_CON_AVISO})
-    return textos.model_copy(
-        update={"hashtags": etiquetas[:12], "titulo_youtube": textos.titulo_youtube[:100]}
-    )
+    if len(tiktok) > limite_tiktok:
+        textos = textos.model_copy(update={"texto_tiktok": tiktok[: limite_tiktok - 1].rstrip() + "…"})
+    textos = textos.model_copy(update={c: _con_aviso(getattr(textos, c), aviso) for c in _CAMPOS_CON_AVISO})
+    cambios: dict[str, Any] = {"hashtags": etiquetas[:12], "titulo_youtube": textos.titulo_youtube[:100]}
+    for campo, tope in (
+        ("hashtags_instagram", 5),
+        ("hashtags_tiktok", 5),
+        ("hashtags_youtube", 8),
+    ):
+        propio = getattr(textos, campo, None)
+        if propio is not None:
+            cambios[campo] = [
+                h for h in _etiquetas_limpias(propio) if h.lstrip("#").lower() not in HASHTAGS_GENERICOS
+            ][:tope]
+    return textos.model_copy(update=cambios)
 
 
 def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
-    # Estrategia 2026: IG máximo 5 hashtags; TikTok 1 a 5 temáticos sin etiquetas genéricas
-    prohibidos = {"#fyp", "#parati", "#viral", "#foryou", "#paratii", "#lentejas", "#foryoupage"}
-    etiquetas_limpias = [h for h in textos.hashtags if h.lower() not in prohibidos]
-    etiquetas_ig = " ".join(etiquetas_limpias[:5])
-    etiquetas_tiktok = " ".join(etiquetas_limpias[:5])
-    etiquetas_yt = " ".join(textos.hashtags[:8])
+    # Estrategia 2026: IG máximo 5 hashtags; TikTok 1 a 5 temáticos sin etiquetas genéricas.
+    etiquetas_limpias = [h for h in textos.hashtags if h.lstrip("#").lower() not in HASHTAGS_GENERICOS]
+    propias_ig = getattr(textos, "hashtags_instagram", None)
+    propias_tiktok = getattr(textos, "hashtags_tiktok", None)
+    propias_yt = getattr(textos, "hashtags_youtube", None)
+    etiquetas_ig = " ".join(propias_ig if propias_ig is not None else etiquetas_limpias[:5])
+    etiquetas_tiktok = " ".join(propias_tiktok if propias_tiktok is not None else etiquetas_limpias[:5])
+    etiquetas_yt = " ".join(propias_yt if propias_yt is not None else etiquetas_limpias[:8])
     hora_sugerida = getattr(guion, "publicar_a_las", None)
     # La hora la declaró el pilar (ámbar es de noche) y quedó escrita en el guion: se anota, no se programa.
     hora = (
@@ -392,7 +482,8 @@ def crear_kit(
     aviso = " ".join(avisos) or None
     con_ia_real = textos is not None and guion.metadatos is None
     textos = textos or textos_de_plantilla(guion)
-    textos = _limpiar(segun_contenido(aplicar_llamado(textos, guion.llamado), guion))
+    textos = aplicar_redes(segun_contenido(textos, guion), guion)
+    textos = _limpiar(textos, aviso=aviso_de_ia(guion))
 
     avisar("Generando historias para Instagram y TikTok…")
     rutas_historias: dict[str, str] = {}

@@ -223,8 +223,8 @@ class VozSinClaveTest(unittest.TestCase):
             verificar_voz("gemini", "silencio")
 
 
-class TikTokConAvisoTest(unittest.TestCase):
-    def test_el_texto_con_el_aviso_no_pasa_de_150_y_el_llamado_no_se_repite(self) -> None:
+class TikTokSinAvisoAutomaticoTest(unittest.TestCase):
+    def test_el_texto_no_pasa_de_150_y_el_llamado_no_se_repite(self) -> None:
         from tpi_videos.publicar import LARGO_TIKTOK, _limpiar, aplicar_llamado, textos_de_plantilla
 
         g = cargar_guion(GUION)
@@ -233,7 +233,8 @@ class TikTokConAvisoTest(unittest.TestCase):
         t = _limpiar(aplicar_llamado(largo, llamado))
         self.assertLessEqual(len(t.texto_tiktok), LARGO_TIKTOK)
         self.assertEqual(t.texto_tiktok.count(llamado), 1)
-        self.assertIn("Creado con IA.", t.texto_tiktok)
+        # La plataforma declara el contenido con IA con su propio botón: el motor no repite la frase.
+        self.assertNotIn("Creado con IA.", t.texto_tiktok)
 
 
 class GuionValidoTest(unittest.TestCase):
