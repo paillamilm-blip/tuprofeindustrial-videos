@@ -16,8 +16,8 @@ portada:
   estilo: verde
   badge: "CÁLCULO · MONOTONÍA"
   titular: |-
-    ¿DÓNDE SUBE Y
-    DÓNDE BAJA f(x)?
+    ¿DÓNDE SUBE
+    Y BAJA f(x)?
   pregunta: "f(x) = -x³ + 3x"
   alerta: "MIRA LA PENDIENTE"
   detalle: "Crecimiento · Decrecimiento · Extremos"

@@ -709,9 +709,9 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         f_min = _fuente_adaptada(txt, fuente_fn, tam_inicial=72, max_ancho=max_w, min_tam=48)
         return [txt], f_min
 
-    lineas_tit, f_tit = _envolver_titular(texto_tit, f_black, tam_ini=122, max_w=960, max_l=3)
+    lineas_tit, f_tit = _envolver_titular(texto_tit, f_black, tam_ini=142, max_w=960, max_l=3)
     es_claro = bool(paleta.get("modo_claro"))
-    paso_y = 132 if len(lineas_tit) <= 2 else 120
+    paso_y = 148 if len(lineas_tit) <= 2 else 130
     y_centro_tit = 740 if len(lineas_tit) <= 2 else 730
     y_inicio = y_centro_tit - ((len(lineas_tit) - 1) * paso_y) // 2
     for idx_l, linea_t in enumerate(lineas_tit):

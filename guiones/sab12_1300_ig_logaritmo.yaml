@@ -15,8 +15,8 @@ portada:
   estilo: rojo
   badge: "FUNCIONES · ERROR TÍPICO"
   titular: |-
-    LA TRAMPA DEL
-    LOGARITMO ln(x - 2)
+    ¿x ≥ 2 O
+    x > 2?
   pregunta: "¿x ≥ 2 o x > 2?"
   alerta: "NO ES IGUAL A LA RAÍZ"
   detalle: "Dominio abierto · Asíntota en x = 2"
