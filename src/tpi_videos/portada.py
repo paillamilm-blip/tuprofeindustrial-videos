@@ -659,13 +659,13 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = _DibujoConGlifos(ImageDraw.Draw(ov))
 
-    # 3. Badge superior personalizado
+    # 3. Badge superior minimalista
     badge_txt = (
         cfg.badge
         if cfg and cfg.badge
         else ("PAES M1 · ADMISIÓN 2027" if es_paes else f"DESAFÍO {guion.materia.upper()}")
     )
-    f_b = _fuente_adaptada(badge_txt, f_extra, tam_inicial=34, max_ancho=700, min_tam=20)
+    f_b = _fuente_adaptada(badge_txt, f_extra, tam_inicial=34, max_ancho=740, min_tam=22)
     bbox = f_b.getbbox(badge_txt)
     tw = bbox[2] - bbox[0]
     total_w = tw + 44 + 18
@@ -673,14 +673,14 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     bx1 = 540 + total_w // 2
     _rect_con_sombra(
         d,
-        [bx0 - 25, 470, bx1 + 25, 540],
+        [bx0 - 25, 505, bx1 + 25, 575],
         radius=35,
         fill=paleta["badge_fill"],
         shadow_color=(0, 0, 0, 120),
     )
-    d.text((bx0 + 44 + 16, 505), badge_txt, font=f_b, fill=(255, 255, 255), anchor="lm")
+    d.text((bx0 + 44 + 16, 540), badge_txt, font=f_b, fill=(255, 255, 255), anchor="lm")
 
-    # 4. Titular Gancho
+    # 4. Titular Gancho protagonista (grande y legible en miniatura)
     if cfg and cfg.titular:
         lineas = cfg.titular.split("\n")
         l1 = lineas[0]
@@ -693,7 +693,6 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         l1 = partes[0].strip().upper()
         l2 = partes[1].strip().upper()
     else:
-        # División inteligente por palabras para evitar cortes arbitrarios
         palabras = guion.gancho.texto.strip().split()
         if len(palabras) <= 3:
             l1 = guion.gancho.texto.strip().upper()
@@ -703,27 +702,21 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
             l1 = " ".join(palabras[:mitad]).upper()
             l2 = " ".join(palabras[mitad:]).upper()
 
-    f_hook_l1 = _fuente_adaptada(l1, f_black, tam_inicial=80, max_ancho=940, min_tam=36)
-    f_hook_l2 = _fuente_adaptada(l2, f_black, tam_inicial=80, max_ancho=940, min_tam=36)
+    f_hook_l1 = _fuente_adaptada(l1, f_black, tam_inicial=112, max_ancho=940, min_tam=54)
+    f_hook_l2 = _fuente_adaptada(l2, f_black, tam_inicial=112, max_ancho=940, min_tam=54)
     es_claro = bool(paleta.get("modo_claro"))
+    y_l1 = 740 if l2 else 795
+    y_l2 = 875
     if not es_claro:
         for dx, dy in [(-3, -3), (3, -3), (-3, 3), (3, 3), (0, 6), (0, 8)]:
-            d.text((540 + dx, 630 + dy), l1, font=f_hook_l1, fill=(0, 0, 0, 200), anchor="mm")
+            d.text((540 + dx, y_l1 + dy), l1, font=f_hook_l1, fill=(0, 0, 0, 200), anchor="mm")
             if l2:
-                d.text((540 + dx, 730 + dy), l2, font=f_hook_l2, fill=(0, 0, 0, 200), anchor="mm")
-    d.text((540, 630), l1, font=f_hook_l1, fill=paleta.get("titular_l1_fill", (255, 255, 255)), anchor="mm")
+                d.text((540 + dx, y_l2 + dy), l2, font=f_hook_l2, fill=(0, 0, 0, 200), anchor="mm")
+    d.text((540, y_l1), l1, font=f_hook_l1, fill=paleta.get("titular_l1_fill", (255, 255, 255)), anchor="mm")
     if l2:
-        d.text((540, 730), l2, font=f_hook_l2, fill=paleta["titular_l2_fill"], anchor="mm")
+        d.text((540, y_l2), l2, font=f_hook_l2, fill=paleta["titular_l2_fill"], anchor="mm")
 
-    # 5. Tarjeta Central de Curiosidad / Ruptura de Creencia
-    _rect_con_sombra(
-        d,
-        [100, 835, 980, 1180],
-        radius=30,
-        fill=paleta["box_fill"],
-        outline=paleta["box_border"],
-        width=3,
-    )
+    # 5. Subtítulo único limpio (sin caja recargada)
     if cfg and cfg.pregunta:
         pregunta_txt = cfg.pregunta
     elif guion.molde == "dato_nocturno":
@@ -736,37 +729,37 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
         pregunta_txt = "¿QUEDA EN EL MISMO PRECIO?"
     else:
         pregunta_txt = "¿CÓMO SE RESUELVE?"
-    f_preg = _fuente_adaptada(pregunta_txt, f_extra, tam_inicial=44, max_ancho=800, min_tam=24)
-    d.text((540, 905), pregunta_txt, font=f_preg, fill=paleta.get("pregunta_fill", (241, 245, 249)), anchor="mm")
+    f_preg = _fuente_adaptada(pregunta_txt, f_extra, tam_inicial=52, max_ancho=900, min_tam=30)
+    d.text((540, 1035), pregunta_txt, font=f_preg, fill=paleta.get("pregunta_fill", (241, 245, 249)), anchor="mm")
 
-    # 6. Sello Alerta: FONDO BLANCO con BORDE DINÁMICO adaptado al texto
+    # 6. Sello Alerta compacto y legible
     if cfg and cfg.alerta:
         alerta_txt = cfg.alerta
     elif guion.molde == "mito_realidad":
-        alerta_txt = "¡EL MITO QUEDA AL DESCUBIERTO!"
+        alerta_txt = "MITO AL DESCUBIERTO"
     elif guion.molde == "tres_errores":
-        alerta_txt = "¡EL ERROR QUE MÁS PUNTOS CUESTA!"
+        alerta_txt = "ERROR QUE CUESTA PUNTOS"
     elif guion.molde == "dato_nocturno":
-        alerta_txt = "¡RIGOR Y FASCINACIÓN TÉCNICA!"
+        alerta_txt = "DATO CLAVE"
     elif guion.molde == "reto":
-        alerta_txt = "¡EL TEST DE 5 SEGUNDOS!"
+        alerta_txt = "RETO EN 5 SEGUNDOS"
     else:
-        alerta_txt = "¡MÉTODO RÁPIDO PASO A PASO!"
-    f_alerta = _fuente_adaptada(alerta_txt, f_black, tam_inicial=36, max_ancho=700, min_tam=20)
+        alerta_txt = "PASO A PASO"
+    f_alerta = _fuente_adaptada(alerta_txt, f_black, tam_inicial=42, max_ancho=740, min_tam=24)
     bbox_al = f_alerta.getbbox(alerta_txt)
     w_al = bbox_al[2] - bbox_al[0]
     emoji_sz = 46
     gap = 14
     content_w = emoji_sz + gap + w_al
-    pill_pad = 24
-    pill_w = max(min(content_w + pill_pad * 2, 840), 400)
+    pill_pad = 28
+    pill_w = max(min(content_w + pill_pad * 2, 860), 420)
     pill_x0 = 540 - pill_w // 2
     pill_x1 = 540 + pill_w // 2
 
     _rect_con_sombra(
         d,
-        [pill_x0, 965, pill_x1, 1050],
-        radius=22,
+        [pill_x0, 1130, pill_x1, 1220],
+        radius=26,
         fill=paleta["alerta_fill"],
         outline=paleta["alerta_border"],
         width=3,
@@ -775,62 +768,21 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     content_x0 = 540 - content_w // 2
     al_emoji_x = content_x0
     al_text_x = content_x0 + emoji_sz + gap
-    d.text((al_text_x, 1007), alerta_txt, font=f_alerta, fill=paleta["alerta_text"], anchor="lm")
+    d.text((al_text_x, 1175), alerta_txt, font=f_alerta, fill=paleta["alerta_text"], anchor="lm")
 
-    # 7. Fórmula reveladora o detalle con color de acento (auto-adaptable al ancho de la tarjeta)
-    if cfg and cfg.detalle:
-        f_det = _fuente_adaptada(cfg.detalle, f_black, tam_inicial=48, max_ancho=800, min_tam=22)
-        d.text((540, 1115), cfg.detalle, font=f_det, fill=paleta["detalle_fill"], anchor="mm")
-    elif "20%" in guion.gancho.texto:
-        f_form = f_black(54)
-        d.text((280, 1115), "100", font=f_form, fill=(255, 255, 255), anchor="mm")
-        _dibujar_flecha(d, 350, 1115, 60, color=paleta["flecha_color"], width=5)
-        d.text((485, 1115), "80", font=f_form, fill=(255, 255, 255), anchor="mm")
-        _dibujar_flecha(d, 550, 1115, 60, color=paleta["flecha_color"], width=5)
-        d.text((690, 1115), "96", font=f_form, fill=(250, 204, 21), anchor="mm")
-    else:
-        res_tex = guion.resultado.texto or guion.resultado.tex or ""
-        limpio = re.sub(r"\\[a-zA-Z]+", "", res_tex).replace("{", "").replace("}", "").strip()
-        f_det = _fuente_adaptada(limpio[:48], f_black, tam_inicial=46, max_ancho=800, min_tam=20)
-        d.text((540, 1115), limpio[:48], font=f_det, fill=paleta["detalle_fill"], anchor="mm")
-
-    # 8. Subtexto / Invitación al video
-    pie_txt = (
-        cfg.pie
-        if cfg and cfg.pie
-        else (
-            "Descubre por qué termina en 96 en este video"
-            if "20%" in guion.gancho.texto
-            else "Descubre la explicación paso a paso en este video"
-        )
-    )
-    f_pie = _fuente_adaptada(pie_txt, f_semi, tam_inicial=35, max_ancho=940, min_tam=20)
-    d.text((540, 1250), pie_txt, font=f_pie, fill=paleta.get("pie_fill", (203, 213, 225)), anchor="mm")
-
-    # 9. Branding en la base segura
-    materia_tag = "PAES M1 · ADMISIÓN 2027" if es_paes else guion.materia.upper()
-    branding_txt = f"@tuprofeindustrial · {materia_tag}"
-    f_brand = _fuente_adaptada(branding_txt, f_extra, tam_inicial=28, max_ancho=680, min_tam=20)
-    brand_fill = (255, 255, 255, 235) if es_claro else (30, 41, 59, 220)
-    brand_outline = (203, 213, 225, 255) if es_claro else (71, 85, 105, 180)
+    # 7. Branding minimalista en la base segura
+    branding_txt = "@tuprofeindustrial"
+    f_brand = _fuente_adaptada(branding_txt, f_extra, tam_inicial=32, max_ancho=680, min_tam=22)
     brand_text_fill = (51, 65, 85) if es_claro else (148, 163, 184)
-    _rect_con_sombra(
-        d,
-        [180, 1340, 900, 1405],
-        radius=25,
-        fill=brand_fill,
-        outline=brand_outline,
-        width=2,
-    )
-    d.text((540, 1372), branding_txt, font=f_brand, fill=brand_text_fill, anchor="mm")
+    d.text((540, 1345), branding_txt, font=f_brand, fill=brand_text_fill, anchor="mm")
 
-    # 10. Pegar emojis visuales temáticos
+    # 8. Pegar emojis visuales temáticos
     emoji_badge_nombre = (cfg.emoji_badge if cfg and cfg.emoji_badge else paleta["badge_emoji"])
     emoji_alerta_nombre = (cfg.emoji_alerta if cfg and cfg.emoji_alerta else paleta["alerta_emoji"])
 
     img_comp = Image.alpha_composite(img, ov)
-    _pegar_emoji(img_comp, _cargar_emoji(emoji_badge_nombre, 44), bx0, 483)
-    _pegar_emoji(img_comp, _cargar_emoji(emoji_alerta_nombre, emoji_sz), al_emoji_x, 984)
+    _pegar_emoji(img_comp, _cargar_emoji(emoji_badge_nombre, 44), bx0, 518)
+    _pegar_emoji(img_comp, _cargar_emoji(emoji_alerta_nombre, emoji_sz), al_emoji_x, 1152)
 
     destino_png = carpeta / "portada.png"
     destino_jpg = carpeta / "portada.jpg"
