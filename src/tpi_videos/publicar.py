@@ -397,6 +397,18 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
         if hora_sugerida
         else []
     )
+    titulos_ab = [t.strip() for t in (getattr(guion, "titulos_ab", None) or []) if t.strip()][:3]
+    video_rel = (getattr(guion, "video_relacionado", None) or "").strip()
+    extras_yt: list[str] = []
+    if titulos_ab:
+        extras_yt.append("**Títulos A/B (`Test & Compare`):** " + " | ".join(titulos_ab))
+    if video_rel:
+        extras_yt.append(f"**Video relacionado (puente largo):** {video_rel}")
+    aviso_sintetico = (
+        "> 🤖 **Divulgación YouTube 2026:** marca «Contenido alterado o sintético» si el video usa voz sintética o IA."
+        if aviso_de_ia(guion)
+        else ""
+    )
     return "\n".join(
         [
             f"# Kit de publicación · {guion.titulo}",
@@ -404,10 +416,12 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
             "",
             "## YouTube Shorts",
             f"**Título:** {textos.titulo_youtube}",
+            *extras_yt,
             "",
             textos.descripcion_youtube,
             "",
             etiquetas_yt,
+            *(["" , aviso_sintetico] if aviso_sintetico else []),
             "",
             "## TikTok",
             f"{textos.texto_tiktok} {etiquetas_tiktok}",

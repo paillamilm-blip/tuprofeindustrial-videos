@@ -1649,7 +1649,7 @@ class Reto(Bloque):
 
 class Guion(_Base):
     titulo: str = Field(min_length=1)
-    red: Literal["instagram", "tiktok"] | None = None
+    red: Literal["instagram", "tiktok", "youtube"] | None = None
     musica: MusicaGuion | None = None  # pista propia de este video (se ajusta sola al largo)
     materia: Literal["matematica", "fisica", "ingenieria"]
     nivel: str | None = None
@@ -1672,6 +1672,9 @@ class Guion(_Base):
     # La hora que sugiere el pilar (ámbar publica de noche). Es un dato del kit, no una automatización:
     # el motor la anota y la dice al publicar; nadie programa nada con ella.
     publicar_a_las: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    # YouTube 2026 (opt-in): hasta 3 títulos para Test & Compare y puente a video largo
+    titulos_ab: list[str] = Field(default_factory=list, max_length=3)
+    video_relacionado: str | None = None
     voz: str | None = None
     velocidad: str | None = None
     gancho: Gancho
@@ -2290,6 +2293,10 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"cuenta_atras: {guion['cuenta_atras']}")
     if guion.get("publicar_a_las"):
         lineas.append(f"publicar_a_las: {_dobles(guion['publicar_a_las'])}")
+    if guion.get("titulos_ab"):
+        lineas.append(f"titulos_ab: [{', '.join(_dobles(t) for t in guion['titulos_ab'][:3])}]")
+    if guion.get("video_relacionado"):
+        lineas.append(f"video_relacionado: {_dobles(guion['video_relacionado'])}")
     for clave in ("tema", "voz", "velocidad", "rotulo"):
         if guion.get(clave):
             lineas.append(f"{clave}: {_dobles(guion[clave])}")
