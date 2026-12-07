@@ -47,6 +47,51 @@ def _redactar(respuestas, **kw):
     return resultado, g, texto, pedidos
 
 
+class TrazaDelPilarEnElArchivoTest(unittest.TestCase):
+    """Lo que aplicó el pilar tiene que leerse en el guion escrito, no solo en el dict en memoria.
+
+    El fixture quita el reto porque ``GuionIA`` no tiene campo para la respuesta: con red tiktok y
+    reto, el guion se rechaza en cada ronda (lo fija el test del final de esta clase).
+    """
+
+    def test_el_guion_guardado_trae_el_valor_y_la_linea_de_traza(self):
+        r, g, texto, _ = _redactar(
+            [_dato(reto_texto=""), APRUEBA],
+            red="tiktok",
+            tema="pizarra_acrilica",
+            parametros={"cuenta_atras": (5, "del pilar verde")},
+        )
+        self.assertEqual(g.cuenta_atras, 5)
+        self.assertIn("Parámetros aplicados al preparar la pareja:", texto)
+        self.assertIn("- cuenta_atras: 5 — del pilar verde", texto)
+        self.assertIn("cuenta_atras: 5", texto)
+        self.assertEqual(r.parametros, ["cuenta_atras: 5 — del pilar verde"])
+
+    def test_el_redactor_no_puede_heredar_una_perilla_que_la_ia_no_escribe(self):
+        """``GuionIA`` no tiene ``cuenta_atras``: acá siempre manda lo que pidió la pareja."""
+        _, g, texto, _ = _redactar(
+            [_dato(reto_texto="", cuenta_atras=8), APRUEBA],
+            red="tiktok",
+            tema="pizarra_acrilica",
+            parametros={"cuenta_atras": (5, "del pilar verde")},
+        )
+        self.assertEqual(g.cuenta_atras, 5)
+        self.assertNotIn("se queda lo del guion", texto)
+
+    def test_sin_parametros_el_archivo_no_menciona_nada(self):
+        _, g, texto, _ = _redactar([_dato(reto_texto=""), APRUEBA], red="tiktok", tema="pizarra_acrilica")
+        self.assertIsNone(g.cuenta_atras)
+        self.assertNotIn("Parámetros aplicados", texto)
+
+    def test_un_reto_de_tiktok_sin_respuesta_no_sale_del_redactor(self):
+        """Hoy la IA no sabe escribir la respuesta del reto: TikTok + reto se cae a las 3 rondas.
+
+        Si ``GuionIA`` aprende ``reto_respuesta``, este test tiene que cambiar a un guion que sí sale.
+        """
+        with self.assertRaisesRegex(ErrorMotor, "necesita respuesta"):
+            _redactar([_dato(), _dato(), _dato()], red="tiktok")
+
+
 class RedactorContenidoTest(unittest.TestCase):
     def test_dato_educativo_se_escribe_y_se_relee(self):
         _, g, texto, _ = _redactar([_dato(), APRUEBA])
