@@ -8,13 +8,18 @@ materia: matematica
 nivel: "Dato Nocturno"
 red: tiktok
 tema: pizarra_acrilica
-rotulo: "¿SABÍAS QUÉ?"
+rotulo: "¿SABÍAS QUE...?"
 molde: dato_nocturno
 camara: quieta
 
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Horizon.mp3"
+  volumen: 0.12
+  outro: 0.0
+
 gancho:
   texto: "1/0 = ∞ ... ¿seguro?"
-  voz: "Uno entre cero no da infinito: no existe."
+  voz: "Uno entre cero no da infinito: la división no está definida."
   tex: '\frac{1}{0} \stackrel{?}{=} \infty'
   # El dibujo entra con la pregunta: la demostración se ve mientras la voz la dice, no después.
   visual:
@@ -44,7 +49,7 @@ pasos:
 
   - nota: "Y cero entre cero"
     tex: '0 \cdot c = 0'
-    voz: "Y cero entre cero es peor: cualquier número cumple."
+    voz: "En cero entre cero ocurre otra cosa: cualquier número cumple, así que no hay una respuesta única."
     visual:
       tipo: grafico_funcion
       funcion: "1/x"
@@ -55,24 +60,26 @@ pasos:
 
 resultado:
   tex: '\frac{a}{0} \ \text{no está definido}'
-  texto: "No existe el número que deshaga la cuenta."
-  voz: "No está definida: ningún número la deshace."
+  texto: "Dividir por cero no da un resultado único."
+  voz: "Por eso dividir por cero no define un resultado único."
 
 reto:
   texto: "¿Y (−1)/0? ¿Se va a −∞ o tampoco existe?"
   voz: "¿Menos uno entre cero existe o no?"
-  # TikTok tapa la respuesta y la descubre tras la cuenta atrás de 5 s (el motor lo exige).
+  # La respuesta se revela sin barra: este guion no declara cuenta_atras.
   respuesta:
     texto: "Tampoco existe"
     voz: "Tampoco existe: cero por cualquier número da cero."
 
 cierre:
-  texto: "Guárdalo y mándaselo a tu compañero"
-  voz: "Guárdalo y mándaselo a tu compañero."
+  texto: "Guárdalo"
+  voz: "Guárdalo."
+
+llamado: "Mándaselo a tu compañero."
 
 portada:
   estilo: ambar
-  badge: "¿SABÍAS QUÉ?"
+  badge: "¿SABÍAS QUE...?"
   titular: |-
     1/0 NO ES
     INFINITO

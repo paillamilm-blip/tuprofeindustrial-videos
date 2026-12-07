@@ -32,7 +32,7 @@ gancho:
     anotar: [fuerza]
 
 enunciado:
-  texto: "Dos resortes iguales, inicialmente sanos: k = 200 N/m y límite de 10 cm de extensión. Modelo elastoplástico ideal: uno llega a 15 cm; el otro, a 5 cm."
+  texto: "Dos resortes sanos: k = 200 N/m. Límite: 10 cm. Uno llega a 15 cm; el otro, a 5 cm. Modelo elastoplástico ideal."
   voz: "Dos resortes sanos, con la misma constante: doscientos newtons por metro. Límite de extensión: diez centímetros. Usaremos un modelo ideal, sin simular rotura."
   destacar: ["200 N/m", "10 cm", "15 cm", "5 cm"]
 
@@ -73,6 +73,12 @@ reto:
   respuesta:
     texto: "Quedan 2 cm de extensión permanente."
     voz: "Quedan dos centímetros de extensión permanente."
+
+cierre:
+  texto: "Guárdalo para tu examen"
+  voz: "Guarda este video para tu examen."
+
+llamado: "Compártelo con quien esté en este ramo."
 
 metadatos:
   titulo: "Sobrecargamos un resorte y retiramos la fuerza"

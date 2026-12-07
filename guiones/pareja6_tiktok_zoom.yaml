@@ -25,13 +25,13 @@ musica:
   outro: 1.0
 
 gancho:
-  texto: "32 × 11 en dos segundos"
-  voz: "Nadie te enseñó el once: separa los dígitos y suma al medio."
+  texto: "32 × 11 sin multiplicar en columna."
+  voz: "Para multiplicar por once, separa los dígitos y suma al medio."
   tex: '32 \times 11'
 
 enunciado:
   texto: "Multiplica 32 por 11 separando sus dígitos."
-  voz: "Tres y dos se separan, y entre las dos va algo que ya sabes calcular."
+  voz: "Tres y dos se separan, y entre los dos va algo que ya sabes calcular."
   destacar: ["32", "11"]
 
 pasos:
@@ -52,7 +52,7 @@ pasos:
 
   - nota: "Por qué funciona"
     tex: '32 \times 11 = 320 + 32'
-    voz: "Funciona porque por once son dos cuentas: treinta y dos por diez, trescientos veinte. Y un treinta y dos suelto, que es el cinco del medio."
+    voz: "Funciona porque multiplicar por once es sumar trescientos veinte y treinta y dos. Las dos decenas y las tres decenas forman las cinco decenas del medio."
     destacar: ['320 + 32']
     visual:
       tipo: barras
@@ -60,8 +60,8 @@ pasos:
 
 resultado:
   tex: '32 \times 11 = 352'
-  texto: "Dos segundos: separa, suma, mete al medio."
-  voz: "Separa, suma, mete al medio. Dos segundos sin lápiz."
+  texto: "Separa, suma, mete al medio."
+  voz: "Separa, suma, mete al medio. Sin lápiz."
 
 verificacion:
   texto: "Si la suma pasa de nueve, se lleva: 5 + 7 = 12, así que 57 × 11 es 627."
@@ -82,7 +82,7 @@ llamado: "¿Con qué número lo probaste primero? 👇"
 
 portada:
   estilo: azul
-  badge: "ATAJO DE 2 SEGUNDOS"
+  badge: "ATAJO SIN LÁPIZ"
   titular: |-
     32 POR 11
     SIN LÁPIZ

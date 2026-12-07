@@ -24,7 +24,7 @@ portada:
 
 gancho:
   texto: "A 45° llegas más lejos, pero no al blanco"
-  voz: "A cuarenta y cinco grados llegas más lejos, pero no le achuntas al blanco."
+  voz: "Cuarenta y cinco grados da el mayor alcance, pero este blanco está más cerca."
   tex: 'd = \dfrac{v_0^2\,\sin 2\theta}{g}'
   visual:
     tipo: proyectil
@@ -75,12 +75,18 @@ pasos:
 
 resultado:
   tex: '\theta = 35° \quad d \approx 55{,}2\ \text{m}'
-  voz: "El ángulo que da justo en el blanco son treinta y cinco grados."
+  voz: "Con treinta y cinco grados llegamos casi al blanco: cincuenta y cinco coma dos metros."
   destello: true
 
 reto:
   texto: "Hay otro ángulo que llega al mismo blanco. ¿Cuál es?"
-  voz: "Tu turno: hay otro ángulo que llega al mismo blanco. ¿Cuál es? Te leo."
+  voz: "Tu turno: hay otro ángulo que llega al mismo blanco. ¿Cuál es?"
   respuesta:
     texto: "55°: el mismo alcance que a 35°."
     voz: "Cincuenta y cinco grados: el ángulo complementario da el mismo alcance."
+
+cierre:
+  texto: "Guárdalo para tu examen"
+  voz: "Guarda este video para tu examen."
+
+llamado: "Hay otro ángulo que llega al mismo blanco. ¿Cuál es? Te leo."

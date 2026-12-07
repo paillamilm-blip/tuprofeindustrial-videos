@@ -10,6 +10,11 @@ camara: quieta
 cuenta_atras: 5
 rotulo: RETO
 
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Clockwork Teaser.mp3"
+  volumen: 0.12
+  outro: 0.0
+
 portada:
   estilo: verde
   badge: "GEOMETRÍA · PITÁGORAS"
@@ -30,7 +35,7 @@ enunciado:
 pasos:
   - nota: "El cateto: restar los cuadrados"
     tex: 'b = \sqrt{5^2 - 3^2}'
-    voz: "Resta y saca raíz."
+    voz: "Resta los cuadrados y saca la raíz."
     visual:
       tipo: triangulo_rectangulo
       cateto_a: '3 cm'
@@ -43,7 +48,7 @@ resultado:
 
 reto:
   texto: "¿El otro cateto?"
-  voz: "Ahora tú: cinco y trece."
+  voz: "Ahora tú: hipotenusa trece y cateto cinco."
   visual:
     tipo: triangulo_rectangulo
     cateto_a: '5 cm'
