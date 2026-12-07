@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from .guion import SEGUNDOS_CUENTA_ATRAS, Guion, Visual
+from .guion import Guion, Visual, cuenta_atras_por_defecto
 
 Estado = Literal["activada", "parcial", "recomendada", "no_activada", "revisar", "dato"]
 
@@ -66,8 +66,8 @@ _PISTA: dict[tuple[str, str], str] = {
         "Cierra con un reto práctico para comentarios, sin revelar la respuesta en el video."
     ),
     ("verde", "tiktok"): (
-        "Cierra con un reto y su respuesta: el motor activa la cuenta atrás de "
-        f"{SEGUNDOS_CUENTA_ATRAS:g} s."
+        "Cierra con un reto y su respuesta: la pareja verde declara la cuenta atrás del reto con "
+        f"«cuenta_atras: {cuenta_atras_por_defecto()}» en el guion."
     ),
     ("ambar", "instagram"): (
         "Dato nocturno que conecte el concepto con la industria o la vida diaria. Las 21:00 son una "
@@ -271,9 +271,16 @@ def _verde(guion: Guion, red: str, pilar: str) -> Evaluacion:
         )
 
     if reto is not None and reto.respuesta is not None:
+        if guion.cuenta_atras:
+            return Evaluacion(
+                pilar, "Verde", red, _CONDUCTA[(pilar, red)], "activada",
+                f"reto con respuesta; cuenta atrás de {guion.cuenta_atras} s",
+            )
         return Evaluacion(
-            pilar, "Verde", red, _CONDUCTA[(pilar, red)], "activada",
-            f"reto con respuesta; cuenta atrás de {SEGUNDOS_CUENTA_ATRAS:g} s",
+            pilar, "Verde", red, _CONDUCTA[(pilar, red)], "revisar",
+            "reto con respuesta sin cuenta atrás declarada",
+            f"La barra no corre: escribe «cuenta_atras: {cuenta_atras_por_defecto()}» en el guion "
+            "(el pilar verde la declara) o acepta que la respuesta entra sin cuenta.",
         )
     if reto is not None:
         return Evaluacion(

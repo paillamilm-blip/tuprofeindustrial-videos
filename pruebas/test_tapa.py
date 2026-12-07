@@ -73,7 +73,7 @@ class TonoDeTapaTest(unittest.TestCase):
 
 
 class CuentaAtrasTikTokTest(unittest.TestCase):
-    def ejecutar_reto(self, red="tiktok", texto="Catetos 6 y 8 cm: ¿hipotenusa?"):
+    def ejecutar_reto(self, red="tiktok", texto="Catetos 6 y 8 cm: ¿hipotenusa?", **perilla):
         from contextlib import contextmanager
         from pathlib import Path
         from tempfile import TemporaryDirectory
@@ -95,7 +95,7 @@ class CuentaAtrasTikTokTest(unittest.TestCase):
                 "visual": {"tipo": "triangulo_rectangulo", "cateto_a": "6 cm", "cateto_b": "8 cm", "hipotenusa": "?"},
                 "respuesta": {"texto": "10 cm", "voz": "Diez centímetros."},
             })
-        g = Guion.model_validate(base(red=red, molde="reto", reto=reto, portada={"estilo": "verde"}))
+        g = Guion.model_validate(base(red=red, molde="reto", reto=reto, portada={"estilo": "verde"}, **perilla))
         marca = cargar_marca()
         tema = heredar_acento(cargar_tema("cuaderno_del_profe", marca), g, "cuaderno_del_profe")
 
@@ -151,7 +151,7 @@ class CuentaAtrasTikTokTest(unittest.TestCase):
                 c.restablecer_estilo(token)
 
     def test_la_barra_dura_cinco_segundos_y_revela_solo_al_terminar(self):
-        s = self.ejecutar_reto()
+        s = self.ejecutar_reto(cuenta_atras=5)
         cuentas = [(a, b) for a, b, _ in s.jugadas if abs((b - a) - 5) < 0.001]
         self.assertEqual(len(cuentas), 1, "Debe existir una única cuenta de cinco segundos reales")
         inicio, fin = cuentas[0]
@@ -175,8 +175,32 @@ class CuentaAtrasTikTokTest(unittest.TestCase):
 
         for texto in ("Catetos 6 y 8 cm: ¿hipotenusa?", "Observa el triángulo rectángulo con catetos de seis y ocho centímetros. ¿Cuánto mide su hipotenusa?"):
             with self.subTest(texto=texto):
-                s = self.ejecutar_reto(texto=texto)
+                s = self.ejecutar_reto(texto=texto, cuenta_atras=5)
                 self.assertGreaterEqual(min(m["piso"] for m in s.muestras), Y_SOBRE_SUBTITULOS)
+
+    def test_un_tiktok_sin_la_perilla_no_gasta_cuenta_atras(self):
+        """Opt-in: sin ``cuenta_atras`` declarada la respuesta se revela igual, pero sin barra."""
+        s = self.ejecutar_reto()
+        self.assertEqual([(a, b) for a, b, _ in s.jugadas if abs((b - a) - 5) < 0.001], [])
+        self.assertNotIn("barra", s.reto_simple)
+        self.assertNotIn("reloj", s.reto_simple)
+        self.assertTrue(any("10cm" in "".join(m["textos"]).replace(" ", "") for m in s.muestras))
+
+    def test_la_barra_dura_lo_que_declara_la_perilla(self):
+        for segundos in (3, 5):
+            with self.subTest(segundos=segundos):
+                s = self.ejecutar_reto(cuenta_atras=segundos)
+                cuentas = [(a, b) for a, b, _ in s.jugadas if abs((b - a) - segundos) < 0.001]
+                self.assertEqual(len(cuentas), 1, "la barra debe durar lo declarado, no 5 s fijos")
+                inicio, fin = cuentas[0]
+                self.assertAlmostEqual(dict(s.voces)["respuesta del reto"], fin)
+                leibles = {
+                    "".join(t.split())
+                    for m in s.muestras
+                    if inicio <= m["tiempo"] < inicio + 0.3
+                    for t in m["textos"]
+                }
+                self.assertIn(f"{segundos}s", leibles, "el contador arranca en otro número")
 
     def test_instagram_y_guiones_anteriores_siguen_sin_cuenta(self):
         for red in (None, "instagram"):
@@ -187,13 +211,13 @@ class CuentaAtrasTikTokTest(unittest.TestCase):
 
     def test_al_revelar_el_interrogante_se_apaga_antes_de_que_entre_la_respuesta(self):
         """La tapa y su respuesta ocupan el mismo hueco: si se cruzan, se leen los dos textos encima."""
-        s = self.ejecutar_reto()
+        s = self.ejecutar_reto(cuenta_atras=5)
         montados = [m for m in s.muestras if m["signo"] > 0.05 and m["respuesta"] > 0.05]
         self.assertEqual(montados, [], "el ? de la tapa y «10 cm» comparten el cuadro a la vez")
 
     def test_al_revelar_se_van_la_pista_y_su_contador(self):
         """Cuenta cumplida: la pista vacía y el «0 s» no se quedan plantados bajo la respuesta."""
-        s = self.ejecutar_reto()
+        s = self.ejecutar_reto(cuenta_atras=5)
         familia = s.get_mobject_family_members()
         self.assertNotIn(s.reto_simple["barra"], familia, "la pista de la cuenta sigue en escena")
         self.assertNotIn(s.reto_simple["reloj"], familia, "el reloj se queda plantado en 0 s")
@@ -222,7 +246,7 @@ class MitoEnElRetoTest(unittest.TestCase):
     MITO = {"texto": "c = 6 + 8 = 14", "voz": "El mito: seis más ocho, catorce."}
     RESPUESTA = {"texto": "10 cm", "voz": "Diez centímetros."}
 
-    def guion(self, red="tiktok", mito=MITO, respuesta=RESPUESTA):
+    def guion(self, red="tiktok", mito=MITO, respuesta=RESPUESTA, cuenta_atras=5):
         from tpi_videos.guion import Guion
         from pruebas.test_guion_moldes import base
 
@@ -235,7 +259,9 @@ class MitoEnElRetoTest(unittest.TestCase):
             reto["mito"] = mito
         if respuesta is not None:
             reto["respuesta"] = respuesta
-        return Guion.model_validate(base(red=red, molde="reto", reto=reto, portada={"estilo": "verde"}))
+        return Guion.model_validate(
+            base(red=red, molde="reto", reto=reto, portada={"estilo": "verde"}, cuenta_atras=cuenta_atras)
+        )
 
     def ejecutar(self, tema_clave="cuaderno_del_profe", **extra):
         from contextlib import contextmanager
@@ -314,6 +340,18 @@ class MitoEnElRetoTest(unittest.TestCase):
 
     def sin_espacios(self, muestra) -> str:
         return "".join(muestra["textos"]).replace(" ", "").replace("\n", "")
+
+    def test_la_cuenta_del_mito_mide_lo_que_declara_la_perilla(self):
+        for segundos in (3, 5):
+            with self.subTest(segundos=segundos):
+                s, _ = self.ejecutar(cuenta_atras=segundos)
+                duracion = s.cuenta_atras["fin"] - s.cuenta_atras["inicio"]
+                self.assertAlmostEqual(duracion, segundos, delta=0.001)
+
+    def test_sin_la_perilla_el_mito_se_revela_sin_contar(self):
+        s, _ = self.ejecutar(cuenta_atras=None)
+        self.assertEqual([(a, b) for a, b, _ in s.jugadas if abs((b - a) - 5) < 0.001], [])
+        self.assertTrue(any("10cm" in self.sin_espacios(m) for m in s.muestras))
 
     def test_el_reto_de_tiktok_trae_su_mito_y_se_dice_antes_de_contar(self):
         g = self.guion()

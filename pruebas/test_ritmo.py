@@ -162,15 +162,20 @@ class DuracionTikTokTest(unittest.TestCase):
                     aviso = any("muy corto" in a.mensaje for a in rev.avisos)
                     self.assertEqual(aviso, corto_tiktok if red == "tiktok" else largo < 64)
 
-    def test_el_qc_suma_los_cinco_segundos_y_la_respuesta(self):
-        g = Guion.model_validate({
+    def test_el_qc_suma_la_cuenta_declarada(self):
+        base = {
             "titulo": "Reto", "materia": "matematica", "red": "tiktok",
             "gancho": "Piensa.", "enunciado": "Calcula.",
             "pasos": [{"voz": "Mira.", "tex": "x=2"}],
             "resultado": {"tex": "x=2", "voz": "Dos."},
             "reto": {"texto": "¿Otro?", "respuesta": "Tres."}, "cierre": "Guárdalo.",
-        })
-        self.assertEqual(revisar(g, "").segundos, 14.0)
+        }
+        for segundos, total in ((5, 14.0), (3, 12.0), (None, 9.0)):
+            with self.subTest(segundos=segundos):
+                datos = dict(base)
+                if segundos:
+                    datos["cuenta_atras"] = segundos
+                self.assertEqual(revisar(Guion.model_validate(datos), "").segundos, total)
 
     def test_la_respuesta_visible_tambien_se_revisa(self):
         g = Guion.model_validate({

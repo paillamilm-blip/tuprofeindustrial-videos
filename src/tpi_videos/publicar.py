@@ -293,9 +293,21 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
     etiquetas_ig = " ".join(etiquetas_limpias[:5])
     etiquetas_tiktok = " ".join(etiquetas_limpias[:5])
     etiquetas_yt = " ".join(textos.hashtags[:8])
+    hora_sugerida = getattr(guion, "publicar_a_las", None)
+    # La hora la declaró el pilar (ámbar es de noche) y quedó escrita en el guion: se anota, no se programa.
+    hora = (
+        [
+            "",
+            f"> 🕘 **Hora sugerida:** publicar a las {hora_sugerida}. Es un dato editorial del"
+            " pilar, no es una automatización.",
+        ]
+        if hora_sugerida
+        else []
+    )
     return "\n".join(
         [
             f"# Kit de publicación · {guion.titulo}",
+            *hora,
             "",
             "## YouTube Shorts",
             f"**Título:** {textos.titulo_youtube}",

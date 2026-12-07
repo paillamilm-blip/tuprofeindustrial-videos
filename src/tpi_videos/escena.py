@@ -87,7 +87,7 @@ from . import dibujos as d
 from .config import Marca
 from .continuidad import cambia_de_tipo, campos_del_visual, emparejar, repartir_salida, sigue
 from .errores import ErrorMotor
-from .guion import SEGUNDOS_CUENTA_ATRAS, SEGUNDOS_ZOOM, Bloque, Guion, Reto
+from .guion import SEGUNDOS_ZOOM, Bloque, Guion, Reto
 from .pausas import sin_pausas
 from .rodaje import rodaje_de_guion
 from .revision import PISO_LECTURA, espera_de_lectura, piso_adaptativo
@@ -2798,29 +2798,43 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self.play(FadeIn(tarjeta), FadeIn(caja[0]), FadeIn(tapa),
                       *([FadeIn(dibujo.mobs)] if dibujo else []), run_time=0.45)
 
-        base, reloj = self._barra_de_cuenta()
+        cuenta = self._barra_de_cuenta()
 
         respuesta = c.parrafo(reto.respuesta.texto, 36, HEAVY, self.col.acento, ancho_max=c.ANCHO_UTIL - 0.8)
         c.ajustar_a_zona(respuesta, alto=0.8, ancho=c.ANCHO_UTIL - 0.8, centro_y=caja[0][1].get_y())
-        self.reto_simple = {"signo": signo, "tapa": tapa, "respuesta": respuesta,
-                            "barra": base, "reloj": reloj}
+        self.reto_simple = {"signo": signo, "tapa": tapa, "respuesta": respuesta}
+        if cuenta:
+            self.reto_simple.update({"barra": cuenta[0], "reloj": cuenta[1]})
         with self.hablar(reto.respuesta.voz_final, "respuesta del reto"):
             self.play(FadeOut(tapa), run_time=0.25)
-            self.play(FadeOut(base), FadeOut(reloj), FadeIn(respuesta), run_time=0.35)
-        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"])
-        if espera > 0:
-            self.wait(espera)
+            self.play(*(self._despedir_cuenta(cuenta) + [FadeIn(respuesta)]), run_time=0.35)
+        if self.cuenta_atras:  # el aire de recompensa solo cubre lo que la barra quitó a la voz
+            espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"])
+            if espera > 0:
+                self.wait(espera)
 
-    def _barra_de_cuenta(self) -> tuple[Rectangle, VGroup]:
-        """El reloj de cinco segundos que corre solo, sin voz, encima de los subtítulos."""
+    def _despedir_cuenta(self, cuenta: tuple[Rectangle, VGroup] | None) -> list:
+        """Qué se apaga al revelar: la pista y su contador, si el guion declaró la cuenta atrás."""
+        return [] if cuenta is None else [FadeOut(cuenta[0]), FadeOut(cuenta[1])]
+
+    def _barra_de_cuenta(self) -> tuple[Rectangle, VGroup] | None:
+        """El reloj que corre solo, sin voz, encima de los subtítulos: solo si el guion lo pidió.
+
+        Dura lo que declara ``cuenta_atras`` (la pareja verde pide cinco segundos). Sin perilla no hay
+        barra: el motor dejó de encender la cuenta en cualquier TikTok que tuviera respuesta.
+        """
+        segundos = self.guion.cuenta_atras
+        self.cuenta_atras = None
+        if not segundos:
+            return None
         ancho = c.ANCHO_UTIL - 1.3
         base = Rectangle(width=ancho, height=0.16).set_fill(self.col.acento, 0.2).set_stroke(width=0)
         base.move_to([-0.65, Y_SOBRE_SUBTITULOS + 0.38, 0])
         barra = base.copy().set_fill(self.col.acento, 1)
-        numeros = [c.texto(f"{i} s", 28, HEAVY, self.col.acento) for i in range(6)]
+        numeros = [c.texto(f"{i} s", 28, HEAVY, self.col.acento) for i in range(segundos + 1)]
         for numero in numeros:
             numero.move_to([c.ANCHO_UTIL / 2 - 0.4, base.get_y(), 0])
-        numero = numeros[5].copy()
+        numero = numeros[segundos].copy()
         reloj = VGroup(barra, numero)
         self.add(base, reloj)
 
@@ -2828,10 +2842,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             restante = max(0.0, 1.0 - alpha)
             mob[0].become(base.copy().set_fill(self.col.acento, 1 if restante else 0)
                           .stretch_to_fit_width(max(0.0001, ancho * restante)).align_to(base, LEFT))
-            mob[1].become(numeros[math.ceil(SEGUNDOS_CUENTA_ATRAS * restante)])
+            mob[1].become(numeros[math.ceil(segundos * restante)])
 
         inicio = self.renderer.time
-        self.play(UpdateFromAlphaFunc(reloj, contar), run_time=SEGUNDOS_CUENTA_ATRAS,
+        self.play(UpdateFromAlphaFunc(reloj, contar), run_time=segundos,
                   rate_func=rate_functions.linear)
         self.cuenta_atras = {"inicio": round(inicio, 3), "fin": round(self.renderer.time, 3)}
         return base, reloj
@@ -2890,7 +2904,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         with self.hablar(reto.mito.voz_final, "mito del reto"):
             self.play(FadeIn(trampa, shift=DOWN * 0.08), run_time=0.4)
 
-        base, reloj = self._barra_de_cuenta()
+        cuenta = self._barra_de_cuenta()
+        base, reloj = cuenta if cuenta else (None, None)
         tacha = c.tacha_de(trampa, self.col.error)
         self.mito_realidad = {
             "pregunta": pregunta, "mito": casillero_mito, "realidad": casillero_real,
@@ -2899,12 +2914,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         }
         # La cuenta ya se cumplió: la pista y su «0 s» estorban abajo, y el ? se apaga antes de que
         # entre la respuesta para que el casillero de la realidad muestre un solo texto a la vez.
-        self.play(FadeOut(signo), FadeOut(base), FadeOut(reloj), run_time=0.3)
+        self.play(*(self._despedir_cuenta(cuenta) + [FadeOut(signo)]), run_time=0.3)
         with self.hablar(reto.respuesta.voz_final, "respuesta del reto"):
             self.play(Create(tacha), FadeIn(respuesta), run_time=0.4)
-        espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"])
-        if espera > 0:
-            self.wait(espera)
+        if self.cuenta_atras:
+            espera = 2.5 - (self.renderer.time - self.cuenta_atras["fin"])
+            if espera > 0:
+                self.wait(espera)
 
     def _reto(self) -> None:
         if self.guion.red == "tiktok":

@@ -1657,12 +1657,17 @@ def aplicar_identidad(
     red: str | None = None,
     tema: str | None = None,
     portada_estilo: str | None = None,
-) -> dict[str, Any]:
-    """Deja en el guion la red, el tema y el color de serie que pidió la pareja.
+    parametros: dict[str, Any] | None = None,
+) -> list[str]:
+    """Deja en el guion la red, el tema, el color de serie y los parámetros que pidió la pareja.
 
     No inventa contenido: solo escribe la identidad que ya se decidió fuera del guionista. Así el
     YAML lleva ``red``, ``tema`` y ``portada: estilo`` desde el primer render, sin post-procesar el
     archivo ni perder la cabecera con las observaciones.
+
+    ``parametros`` son campos del guion con su origen: ``{"cuenta_atras": (5, "del pilar verde")}``.
+    Lo que el guionista ya escribió a mano no se pisa (se anota en la traza qué se respetó). Devuelve
+    una línea por parámetro para dejar el rastro en la cabecera del YAML.
     """
     if red:
         datos["red"] = red
@@ -1674,7 +1679,17 @@ def aplicar_identidad(
             portada = {}
         portada["estilo"] = portada_estilo
         datos["portada"] = portada
-    return datos
+
+    traza: list[str] = []
+    for clave, pedido in (parametros or {}).items():
+        valor, origen = pedido if isinstance(pedido, tuple) else (pedido, "a mano")
+        actual = datos.get(clave)
+        if actual is not None and actual != valor:
+            traza.append(f"{clave}: {actual} — se queda lo del guion ({origen} pedía {valor})")
+            continue
+        datos[clave] = valor
+        traza.append(f"{clave}: {valor} — {origen}")
+    return traza
 
 
 def _contenido_base(
@@ -1717,6 +1732,8 @@ class ResultadoRedaccion:
     modelo: str
     revisado_por_ia: bool
     historial: list[str] = field(default_factory=list)
+    # Una línea por parámetro del pilar aplicado (o respetado del guion): el rastro de la pareja.
+    parametros: list[str] = field(default_factory=list)
 
 
 def redactar(
@@ -1738,6 +1755,7 @@ def redactar(
     red: str | None = None,
     tema: str | None = None,
     portada_estilo: str | None = None,
+    parametros: dict[str, Any] | None = None,
 ) -> ResultadoRedaccion:
     from .malla import pista_para_la_ia
     from .niveles import normalizar
@@ -1874,10 +1892,17 @@ def redactar(
                          ayuda="Repite el comando o escribe el enunciado más claro.")  # fmt: skip
 
     destino = _nombre_archivo(guion.titulo, nombre, forzar)
+    # Se vuelve a aplicar aquí (es idempotente) para trazar lo que quedó escrito en el archivo final,
+    # incluso cuando la ronda buena vino de un intento anterior.
+    traza = aplicar_identidad(
+        datos, red=red, tema=tema, portada_estilo=portada_estilo, parametros=parametros
+    )
     cabecera = [
         f"Guion redactado con IA ({en_uso['modelo']}) el {dt.date.today():%d-%m-%Y} a partir de: {entrada.origen}",
         "REVISA la matemática y los textos antes de publicar: la IA puede equivocarse.",
     ]
+    if traza:
+        cabecera += ["", "Parámetros aplicados al preparar la pareja:"] + [f"  - {t}" for t in traza]
     if sin_latex:
         problemas.append(
             "no se compilaron las fórmulas porque falta LaTeX (ejecuta ./scripts/instalar_mac.sh)"
@@ -1902,6 +1927,7 @@ def redactar(
         modelo=en_uso["modelo"],  # el que escribió de verdad (puede ser un respaldo por cupo)
         revisado_por_ia=revisado,
         historial=historial,
+        parametros=traza,
     )
 
 

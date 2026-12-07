@@ -2,8 +2,9 @@
 # Mismo lanzamiento que el reel de IG (guiones/pareja3_ig_mito_caida.yaml): 5 kg y 2 kg desde 20 m.
 # Acá no se resuelve nada: se VE la regla horizontal bajar pareja y el reloj llegar a 2,02 s.
 # El tiempo lo fija el motor (√(2h/g) = 2,0203 s) y corre en tiempo real, no se apura para la voz.
-# Tema propio «pizarra_cuadriculada»: el dibujo va sobre hoja cuadriculada #F4F4F0 con el morado
-# de la serie ya adentro (#7E22CE), así portada: estilo: morado no tiene nada que prestar (§7.A).
+# Tema «pizarra_acrilica», el que queda en el catálogo del motor: la hoja cuadriculada era un tema propio
+# y hoy vive archivado (plantillas/temas/archivo/). El morado de la serie (#7E22CE) no se pierde: entra
+# como acento heredado con «portada: estilo: morado», que es justo lo que hace §7.A.
 
 titulo: |-
   5 kg y 2 kg
@@ -13,7 +14,7 @@ nivel: "1° medio"
 red: tiktok
 molde: mito_realidad
 camara: quieta
-tema: pizarra_cuadriculada
+tema: pizarra_acrilica
 
 contenido:
   intenciones: [mito]

@@ -111,14 +111,28 @@ class MoradoTest(unittest.TestCase):
 
 
 class VerdeTest(unittest.TestCase):
-    def test_reto_con_respuesta_activa_la_cuenta_atras(self):
+    def test_reto_con_la_perilla_activa_la_cuenta(self):
+        guion = _guion(
+            red="tiktok",
+            reto={"texto": "¿Cuánto vale el volumen?", "respuesta": {"texto": "Ocho."}},
+            cuenta_atras=5,
+        )
+        evaluacion = evaluar_conducta(guion, "verde", "tiktok")
+        self.assertEqual(evaluacion.estado, "activada")
+        self.assertIn("5 s", evaluacion.mensaje())
+
+    def test_un_reto_tiktok_sin_la_perilla_no_activa_la_cuenta(self):
+        """Opt-in: la respuesta basta para el formato, pero la barra solo corre si está declarada."""
         guion = _guion(
             red="tiktok",
             reto={"texto": "¿Cuánto vale el volumen?", "respuesta": {"texto": "Ocho."}},
         )
         evaluacion = evaluar_conducta(guion, "verde", "tiktok")
-        self.assertEqual(evaluacion.estado, "activada")
-        self.assertIn("5 s", evaluacion.mensaje())
+        self.assertEqual(evaluacion.estado, "revisar")
+        self.assertIn("cuenta_atras", evaluacion.mensaje())
+
+    def test_la_pista_del_pilar_nombra_la_perilla_que_hace_falta(self):
+        self.assertIn("cuenta_atras", pista_de_conducta("verde", "tiktok"))
 
     def test_instagram_usa_el_reto_sin_revelar_la_respuesta(self):
         guion = _guion(red="instagram", reto={"texto": "¿Cuánto vale el volumen?"})
@@ -205,6 +219,7 @@ class ParejaTest(unittest.TestCase):
             datos["reto"] = {"texto": "¿Cuánto vale el volumen?"}
             if kwargs["red"] == "tiktok":
                 datos["reto"]["respuesta"] = {"texto": "Ocho."}
+                datos["cuenta_atras"] = 5  # lo que la pareja verde escribe hoy en el guion
             return SimpleNamespace(
                 ruta=Path(f"/tmp/{kwargs['nombre']}.yaml"),
                 guion=Guion.model_validate(datos),

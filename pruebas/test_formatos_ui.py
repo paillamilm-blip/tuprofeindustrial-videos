@@ -61,6 +61,28 @@ class PortadaTest(unittest.TestCase):
             self.assertNotIn("=", nombre, ident)
 
 
+class EtiquetasDelMuroTest(unittest.TestCase):
+    def test_la_linea_de_las_otras_se_escribe_segun_cuantas_hayan(self):
+        from tpi_videos.panel.formatos_ui import texto_de_las_otras
+
+        self.assertEqual(
+            texto_de_las_otras(1), "La otra — toca para cambiarte sin perder lo que escribiste."
+        )
+        self.assertIn("Las otras 4", texto_de_las_otras(4))
+
+    def test_el_muro_no_anuncia_un_numero_fijo_de_familias(self):
+        """Desde que existe la familia ámbar son cinco: el texto y la grilla tienen que seguir al catálogo."""
+        import inspect
+
+        from tpi_videos.formatos import cargar_formatos
+        from tpi_videos.panel import formatos_ui
+
+        self.assertEqual(len(cargar_formatos()), 5)
+        fuente = inspect.getsource(formatos_ui)
+        self.assertNotIn("Las otras tres", fuente)
+        self.assertNotIn("md:grid-cols-4", fuente)
+
+
 class CaminoTest(unittest.TestCase):
     def test_se_puede_llegar_al_video_sin_tocar_ninguna_sugerencia(self):
         from tpi_videos.panel.paginas.crear import puede_continuar

@@ -53,6 +53,85 @@ class IdentidadDelGuionTest(unittest.TestCase):
         self.assertEqual(datos["portada"], {"estilo": "ambar"})
 
 
+class ParametrosDeLaParejaTest(unittest.TestCase):
+    """La pareja aplica los parámetros de su pilar y deja trazado qué valor salió de dónde."""
+
+    def producir(self, molde="reto", **extra):
+        llamadas: list[dict] = []
+
+        def clasificar(_contenido, **_kwargs):
+            return FormaPareja(
+                molde=molde, materia="matematica", nivel="3° medio", titulo="Suma de raíces",
+                idea_central="No se pueden sumar raíces de distinto índice", por_que="Es un reto corto",
+            )
+
+        def redactar(_contenido, **kwargs):
+            llamadas.append(kwargs)
+            pedidos = kwargs.get("parametros") or {}
+            return SimpleNamespace(
+                ruta=Path(f"/tmp/{kwargs['nombre']}.yaml"),
+                guion=None,
+                parametros=[f"{clave}: {valor[0]} — {valor[1]}" for clave, valor in pedidos.items()],
+            )
+
+        resultado = producir_pareja(
+            "¿Se pueden sumar raíces de distinto índice?",
+            render=False,
+            clasificar=clasificar,
+            redactar_fn=redactar,
+            **extra,
+        )
+        return llamadas, resultado
+
+    def test_el_pilar_le_pide_cuenta_a_la_mitad_de_tiktok(self):
+        llamadas, _ = self.producir()
+        self.assertEqual(llamadas[1]["parametros"], {"cuenta_atras": (5, "del pilar verde")})
+
+    def test_la_mitad_de_instagram_no_recibe_lo_que_el_pilar_no_declaro(self):
+        llamadas, _ = self.producir()
+        self.assertEqual(llamadas[0]["parametros"], {})
+
+    def test_cada_mitad_tiene_los_parametros_de_su_pieza(self):
+        llamadas, _ = self.producir(molde="dato_nocturno")
+        self.assertEqual(
+            llamadas[0]["parametros"], {"publicar_a_las": ("21:00", "del pilar ambar")}
+        )
+        self.assertEqual(llamadas[1]["parametros"], {})
+
+    def test_lo_que_pide_la_persona_le_gana_al_pilar_y_se_lee_en_la_traza(self):
+        llamadas, resultado = self.producir(parametros={"tiktok": {"cuenta_atras": 8}})
+        self.assertEqual(
+            llamadas[1]["parametros"], {"cuenta_atras": (8, "a mano; el pilar verde pedía 5")}
+        )
+        self.assertEqual(resultado.parametros, ["cuenta_atras: 8 — a mano; el pilar verde pedía 5"])
+
+    def test_un_parametro_sin_red_se_aplica_a_las_dos_mitades(self):
+        llamadas, _ = self.producir(parametros={"cuenta_atras": 7})
+        # Instagram no recibió nada del pilar, así que ahí el 7 es solo «a mano»; en TikTok pisó el 5.
+        self.assertEqual(llamadas[0]["parametros"], {"cuenta_atras": (7, "a mano")})
+        self.assertEqual(
+            llamadas[1]["parametros"], {"cuenta_atras": (7, "a mano; el pilar verde pedía 5")}
+        )
+
+    def test_un_pilar_sin_parametros_no_le_pide_nada_al_guionista(self):
+        llamadas, resultado = self.producir(molde="tres_errores")
+        for mitad in llamadas:
+            self.assertEqual(mitad["parametros"], {})
+        self.assertEqual(resultado.parametros, [])
+
+    def test_una_clave_que_el_motor_no_conoce_avisa_en_vez_de_escribirla(self):
+        from tpi_videos.errores import ErrorMotor
+
+        with self.assertRaises(ErrorMotor):
+            self.producir(parametros={"tiktok": "cuenta_atras=5"})
+
+    def test_una_hora_mal_escrita_avisa_antes_de_escribir_el_guion(self):
+        from tpi_videos.errores import ErrorMotor
+
+        with self.assertRaises(ErrorMotor):
+            self.producir(molde="dato_nocturno", parametros={"instagram": {"publicar_a_las": "21.00"}})
+
+
 class ProducirParejaTest(unittest.TestCase):
     def test_un_contenido_produce_dos_guiones_y_dos_videos_distintos(self):
         llamadas: list[dict] = []

@@ -24,7 +24,7 @@ from .conductas import avisos_de_conducta, pista_de_conducta
 from .errores import ErrorMotor
 from .historial_moldes import Rastro, huella_contenido, leer_rastro
 from .moldes import MOLDES, moldes_para_ia, normalizar_molde, opciones_de_moldes
-from .pilares import plan_de_pilar
+from .pilares import parametros_de_guion, plan_de_pilar
 
 Molde = Literal["pov", "tres_errores", "mito_realidad", "nadie_te_enseno", "reto", "dato_nocturno"]
 MOLDES_VALIDOS = tuple(MOLDES)
@@ -142,6 +142,67 @@ class ResultadoPareja:
     videos: list[Any] = field(default_factory=list)
     # Lo que la guarda vio en cada guion nuevo: una línea visible por red. No bloquea ni reescribe.
     avisos: list[str] = field(default_factory=list)
+    # Una línea por parámetro aplicado a las dos mitades: de qué pilar salió y qué se sobrescribió.
+    parametros: list[str] = field(default_factory=list)
+
+
+def _parametros_de_pieza(
+    molde: str, red: str, manuales: dict[str, Any], pilar_id: str
+) -> dict[str, tuple[Any, str]]:
+    """Primero lo que declaró el pilar; encima, lo que pidió la persona, cada valor validado.
+
+    El origen va en el propio dato para que la traza del guion diga «del pilar verde» o «a mano; el
+    pilar verde pedía 5». No se ejecuta nada: se escribe el campo del guion y queda a la vista.
+    """
+    salida = dict(parametros_de_guion(molde, red))
+    for clave, valor in manuales.items():
+        valor = _valor_del_guion(clave, valor)
+        pedido = salida.get(clave)
+        origen = "a mano" if pedido is None else f"a mano; el pilar {pilar_id} pedía {pedido[0]}"
+        salida[clave] = (valor, origen)
+    return salida
+
+
+def _valor_del_guion(clave: str, valor: Any) -> Any:
+    """Chequea el valor contra el campo real del guion antes de escribir nada."""
+    from typing import Annotated
+
+    from pydantic import TypeAdapter, ValidationError
+
+    from .guion import Guion
+
+    campo = Guion.model_fields.get(clave)
+    if campo is None:
+        raise ErrorMotor(
+            f"«{clave}» no es un parámetro del guion.",
+            ayuda="Los que se pueden pedir a mano: cuenta_atras, zoom_continuo, publicar_a_las, camara.",
+        )
+    tipo = campo.annotation if not campo.metadata else Annotated[campo.annotation, *campo.metadata]
+    try:
+        return TypeAdapter(tipo).validate_python(valor)
+    except (ValidationError, TypeError) as error:
+        raise ErrorMotor(
+            f"«{valor}» no sirve para {clave}.",
+            ayuda="Cuenta atrás: 1 a 60 segundos. Zoom: true/false. Hora: «21:00». Cámara: quieta/suave/fuerte.",
+        ) from error
+
+
+def _parametros_por_red(parametros: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """``{"tiktok": {"cuenta_atras": 5}}``, ``{"ig": {...}}`` o claves sueltas = para las dos mitades."""
+    por_red: dict[str, dict[str, Any]] = {"instagram": {}, "tiktok": {}}
+    for clave, valor in (parametros or {}).items():
+        red = {"ig": "instagram", "instagram": "instagram", "tt": "tiktok", "tiktok": "tiktok"}.get(clave)
+        if red is None:
+            por_red["instagram"][clave] = valor
+            por_red["tiktok"][clave] = valor
+            continue
+        if not isinstance(valor, dict):
+            raise ErrorMotor(
+                f"Los parámetros de {red} van como pares «{red}.cuenta_atras=5».",
+                ayuda="Se pasan con --parametro o como dict por JSON.",
+            )
+        por_red[red].update(valor)
+    return por_red
 
 
 def plan_de_pareja(molde: str) -> PlanPareja:
@@ -379,6 +440,7 @@ def producir_pareja(
     render: bool = True,
     forzar: bool = False,
     molde_forzado: str | None = None,
+    parametros: dict[str, Any] | None = None,
     registrar: Callable[..., Any] | None = None,
     avisar: Callable[..., None] = lambda *_args, **_kwargs: None,
     clasificar: Callable[..., FormaPareja] = clasificar_contenido,
@@ -413,6 +475,12 @@ def producir_pareja(
     base = (nombre or forma.titulo).strip() or "pareja"
     pista_ig = pista_de_conducta(plan.pilar, "instagram")
     pista_tt = pista_de_conducta(plan.pilar, "tiktok")
+    # Los parámetros del pilar caen por su cuenta en cada mitad; lo pedido a mano va encima.
+    por_red = _parametros_por_red(parametros)
+    pedidos = {
+        red: _parametros_de_pieza(plan.molde, red, por_red[red], plan.pilar)
+        for red in ("instagram", "tiktok")
+    }
 
     comun = dict(
         materia=forma.materia,
@@ -431,6 +499,7 @@ def producir_pareja(
         tema=plan.ig.tema,
         portada_estilo=plan.ig.portada_estilo,
         pistas=[*_pistas_instagram(forma), *([pista_ig] if pista_ig else [])],
+        parametros=pedidos["instagram"],
         segundos_prometidos=55,
     )
     guion_tt = redactar_fn(
@@ -441,6 +510,7 @@ def producir_pareja(
         tema=plan.tiktok.tema,
         portada_estilo=plan.tiktok.portada_estilo,
         pistas=[*_pistas_tiktok(forma), *([pista_tt] if pista_tt else [])],
+        parametros=pedidos["tiktok"],
         segundos_prometidos=35,
     )
 
@@ -448,7 +518,9 @@ def producir_pareja(
         registrar(forma, [guion_ig, guion_tt], contenido)
 
     avisos: list[str] = []
+    traza: list[str] = []
     for resultado_guion, red in ((guion_ig, "instagram"), (guion_tt, "tiktok")):
+        traza.extend(getattr(resultado_guion, "parametros", []) or [])
         guion = getattr(resultado_guion, "guion", None)
         if guion is not None:
             avisos.extend(avisos_de_conducta(guion, plan.pilar, red))
@@ -460,5 +532,6 @@ def producir_pareja(
             crear_video_fn(guion_tt.ruta, calidad="final"),
         ]
     return ResultadoPareja(
-        forma=forma, plan=plan, guiones=[guion_ig, guion_tt], videos=videos, avisos=avisos
+        forma=forma, plan=plan, guiones=[guion_ig, guion_tt], videos=videos, avisos=avisos,
+        parametros=traza,
     )

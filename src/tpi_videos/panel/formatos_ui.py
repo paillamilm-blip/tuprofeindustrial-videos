@@ -1,4 +1,7 @@
-"""El muro de las cuatro familias y su detalle al costado.
+"""El muro de las familias de contenido y su detalle al costado.
+
+Cuántas tarjetas hay lo decide ``formatos.yaml``: ni los textos ni la grilla nombran un número, para
+que agregar una familia (como la ámbar de noche) no deje el muro hablando solo.
 
 La lógica (qué familia está activa, qué trae decidido y con qué se cambia) va separada del widget: las
 pantallas de NiceGUI no tienen pruebas en este repo y ésta es la pantalla que él va a usar todos los días.
@@ -68,6 +71,15 @@ def texto_del_pie(clave: str) -> str:
     return f"Lo que va en el pie del post (nunca en la voz del video): «{formato(clave).cta}»"
 
 
+def texto_de_las_otras(cuantas: int) -> str:
+    """La línea que ofrece cambiarse: se escribe según cuántas familias queden, no fijada a mano."""
+    if cuantas <= 0:
+        return "Es la única familia del muro."
+    if cuantas == 1:
+        return "La otra — toca para cambiarte sin perder lo que escribiste."
+    return f"Las otras {cuantas} — toca para cambiarte sin perder lo que escribiste."
+
+
 def visual_de_portada(clave: str) -> dict[str, Any]:
     """El dibujo típico de la familia, con los datos de ejemplo del catálogo.
 
@@ -98,12 +110,12 @@ def muro_y_costado(
     al_elegir: Callable[[str], Any],
     al_cambiar_pieza: Callable[[str, str], Any],
 ) -> None:
-    """Cuatro tarjetas al ancho y, al costado, la familia activa con sus piezas y su «cambiar»."""
+    """Las tarjetas al ancho (las que haya) y, al costado, la familia activa con sus piezas y su «cambiar»."""
     eleccion = elegir(activa, sugerido(idea))
     familias = cargar_formatos()
     with ui.row().classes("tpi-columnas w-full items-start"):
         with ui.column().classes("gap-3 w-full"):
-            with ui.element("div").classes("grid grid-cols-2 md:grid-cols-4 gap-3 w-full"):
+            with ui.element("div").classes("grid grid-cols-2 md:grid-cols-3 gap-3 w-full"):
                 for f in familias.values():
                     _tarjeta(f, f.clave == eleccion.activo, al_elegir)
         with ui.column().classes("tpi-costado gap-3 w-full"):
@@ -116,11 +128,11 @@ def pantalla_formato(
     al_elegir: Callable[[str], Any],
     al_cambiar_pieza: Callable[[str, str], Any],
 ) -> None:
-    """La familia elegida, en grande, con un «cambiar» en cada pieza; las otras tres, en una línea discreta."""
+    """La familia elegida, en grande, con un «cambiar» en cada pieza; las demás, en una línea discreta."""
     familias = cargar_formatos()
     with ui.row().classes("tpi-columnas w-full items-start"):
         with ui.column().classes("gap-1 w-full"):
-            ui.label("Las otras tres — toca para cambiarte sin perder lo que escribiste.").classes(
+            ui.label(texto_de_las_otras(len(familias) - 1)).classes(
                 "tpi-ayuda"
             )
             for otra in familias.values():

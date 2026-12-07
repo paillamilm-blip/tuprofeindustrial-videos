@@ -1,6 +1,7 @@
-# Pareja 6 · azul plumón. TikTok: el mismo color de serie sobre hoja cuadriculada #F4F4F0, con la lupa
-# del formato «zoom_continuo» prendida solo acá (los demás formatos siguen con cámara quieta).
-# El acento #2563EB no abre un estilo nuevo: «portada: estilo: azul» se lo presta a pizarra_cuadriculada.
+# Pareja 6 · azul plumón. TikTok: la pizarra acrílica del motor, que ya es azul #2563EB por su cuenta,
+# con la lupa del formato «zoom_continuo» prendida solo acá (los demás formatos siguen con cámara quieta).
+# «portada: estilo: azul» no presta nada en este caso: el tema pizarra_acrilica es de esa misma familia.
+# La hoja cuadriculada #F4F4F0 se queda atrás: era un tema propio y hoy vive archivado (temas/archivo/).
 # Reutiliza el atajo archivado guiones/archivados/32_por_11_sin_lapiz_un_atajo_de_dos_segundos.yaml
 # (ese archivo quedó con el texto plantilla, así que la redacción del atajo es nueva y hay que revisarla).
 titulo: |-
@@ -9,7 +10,7 @@ titulo: |-
 materia: matematica
 nivel: "1° medio"
 red: tiktok
-tema: pizarra_cuadriculada
+tema: pizarra_acrilica
 rotulo: "ATAJO"
 molde: nadie_te_enseno
 camara: quieta

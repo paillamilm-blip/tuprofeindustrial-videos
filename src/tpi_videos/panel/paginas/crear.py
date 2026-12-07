@@ -299,7 +299,7 @@ class PaginaCrear:
         self.zona_ganchos = ui.column().classes("w-full gap-3")
 
     # --------------------------------------------------------------------------------------
-    # El muro de las cuatro familias
+    # El muro de las familias de formatos.yaml
     # --------------------------------------------------------------------------------------
 
     def _pintar_muro(self) -> None:

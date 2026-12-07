@@ -125,6 +125,16 @@ _PISTAS: dict[str, tuple[str, ...]] = {
         "expres",
         "dos segundos",
     ),
+    "nocturno": (
+        "21:00",
+        "de noche",
+        "nocturno",
+        "sabias que",
+        "curiosidad",
+        "divulgacion",
+        "cerrar el dia",
+        "cerrar la jornada",
+    ),
 }
 
 
@@ -175,14 +185,44 @@ def palabra_que_delata(texto: str, clave: str) -> str | None:
     return None
 
 
-def formato_de_guion(guion) -> Formato | None:
-    """La familia que carga con el molde elegido en el guion, o None si el guion va libre."""
-    if not guion.molde:
+def acento_claro(clave: str) -> str | None:
+    """El hex de la familia que se lee sobre fondo claro (el TikTok de pizarra).
+
+    Sale de ``temas.ACENTO_CLARO`` — la misma tabla que usa el motor al prestar colores entre canales —
+    y no se copia en ``formatos.yaml``: dos listas con el mismo hex siempre terminan desincronizadas.
+    """
+    from .temas import ACENTO_CLARO, familia_de_nombre
+
+    return ACENTO_CLARO.get(familia_de_nombre(formato(clave).tema))
+
+
+def familia_del_molde(molde: str | None) -> Formato | None:
+    """La familia que sostiene un molde, o ``None`` si ninguna lo reclama.
+
+    Manda lo que declara el pilar del molde (``plantillas/pilares.yaml``): es la fuente editorial y
+    desata los moldes que dos familias reclamaban a la vez — «nadie_te_enseno» era a la vez de «datos»
+    y de «hacks», y el pilar azul lo tiene declarado como suyo. Sin pilar, se busca en las familias en
+    el orden del archivo.
+    """
+    if not molde:
         return None
+    from .pilares import pilar_de_molde
+
+    pilar = pilar_de_molde(molde)
+    if pilar is not None and pilar.familia:
+        try:
+            return formato(pilar.familia)
+        except ErrorMotor:
+            pass  # una clave propia mal escrita no puede tapar la del motor
     for familia in cargar_formatos().values():
-        if guion.molde in familia.moldes:
+        if molde in familia.moldes:
             return familia
     return None
+
+
+def formato_de_guion(guion) -> Formato | None:
+    """La familia que carga con el molde elegido en el guion, o None si el guion va libre."""
+    return familia_del_molde(getattr(guion, "molde", None))
 
 
 def tabla_para_ia() -> str:

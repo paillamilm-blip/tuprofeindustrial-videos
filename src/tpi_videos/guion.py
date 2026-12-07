@@ -1413,6 +1413,16 @@ class MusicaGuion(_Base):
 
 
 SEGUNDOS_CUENTA_ATRAS = 5.0
+
+
+def cuenta_atras_por_defecto() -> int:
+    """Cuánto dura la barra cuando un guion dice ``cuenta_atras: true`` sin número.
+
+    Sigue siendo cinco segundos (la pareja verde), pero ahora es un valor declarable por guion y por
+    pilar, no una constante que el motor aplica a cualquier TikTok con respuesta.
+    """
+    return int(round(SEGUNDOS_CUENTA_ATRAS))
+
 # Lo que tarda la lupa de ``zoom_continuo`` en entrar y salir. Más rápido marea (Lección 42); más lento
 # le roba tiempo de lectura al paso. El QC lo usa para exigir voz suficiente en el paso lupa.
 SEGUNDOS_ZOOM = 3.0
@@ -1443,6 +1453,12 @@ class Guion(_Base):
     # La lupa del formato «nadie te enseñó»: acerca el dibujo del paso sobre su propio centro. No mueve
     # ``camera.frame``, así que los subtítulos y el rótulo quedan quietos por construcción (Lección 42).
     zoom_continuo: bool = False
+    # La barra de cuenta atrás del reto de TikTok: opt-in. Vacío = no hay cuenta (como en los guiones
+    # anteriores a la Fase 2); un número = cuántos segundos dura. Solo tiene efecto con ``reto.respuesta``.
+    cuenta_atras: int | None = Field(default=None, ge=1, le=60)
+    # La hora que sugiere el pilar (ámbar publica de noche). Es un dato del kit, no una automatización:
+    # el motor la anota y la dice al publicar; nadie programa nada con ella.
+    publicar_a_las: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     voz: str | None = None
     velocidad: str | None = None
     gancho: Gancho
@@ -2050,6 +2066,11 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"camara: {camara}")
     if guion.get("zoom_continuo"):
         lineas.append("zoom_continuo: true")
+    # Como con «camara»: se escribe solo si el autor lo declaró, y con el número exacto que puso.
+    if guion.get("cuenta_atras") is not None:
+        lineas.append(f"cuenta_atras: {guion['cuenta_atras']}")
+    if guion.get("publicar_a_las"):
+        lineas.append(f"publicar_a_las: {_dobles(guion['publicar_a_las'])}")
     for clave in ("tema", "voz", "velocidad", "rotulo"):
         if guion.get(clave):
             lineas.append(f"{clave}: {_dobles(guion[clave])}")

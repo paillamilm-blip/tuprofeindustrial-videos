@@ -1,9 +1,18 @@
-# Las cuatro familias de contenido del canal (decisión del autor, 27-10-2026).
+# Las cinco familias de contenido del canal (decisión del autor, 27-10-2026; ámbar agregado 07-12-2026).
 #   moldes: claves de src/tpi_videos/moldes.py
 #   tema:   clave de plantillas/temas/  (el estilo que sugiere la tarjeta)
+#   color:  el acento con que ese tema se ve en su consola oscura. Tiene que ser EL MISMO hex del tema
+#           (lo comprueba pruebas/test_formatos.py). La versión legible sobre papel claro — el cian
+#           #0369A1 y el ámbar #B45309 que usan los reels de pizarra — NO se copia acá: sale de
+#           temas.ACENTO_CLARO con «formatos.acento_claro("paso_a_paso")». Dos listas del mismo hex
+#           siempre se desincronizan.
 #   dibujos: tipos de Visual            (los que suelen cargar la explicación)
 #   cta:    SOLO para el pie del post. En el video no se pide seguir ni comentar.
 #   gancho_corto: la tarjeta ofrece el clip de gancho suelto (crear_clip_gancho) como video de ~5 s.
+#
+# Deuda anotada (fuera del pedido de Fase 2, que era ámbar y cian): «trampas» sigue con su rojo
+# histórico #FF3B5C aunque su tema consola_reto es verde, y «datos» con #38BDF8 aunque su pizarra
+# acrílica es azul #2563EB. Cambiarlos es una decisión de series visibles, no de cableado.
 
 trampas:
   nombre: Desafíos y trampas cognitivas
@@ -25,7 +34,8 @@ paso_a_paso:
   moldes: [pov]
   tema: consola_pasos
   dibujos: [bloques, engranaje, viga, circuito, oscilador]
-  color: "#FDE047"
+  # Era #FDE047 (el amarillo del rótulo). La serie es cian: el chip y el video hablan del mismo color.
+  color: "#38BDF8"
   cta: "¿Qué paso te tomaría más tiempo a ti?"
   gancho_corto: false
 
@@ -34,6 +44,8 @@ datos:
   que_es: >-
     Una paradoja famosa, una escala visual o las cuentas de algo que ya conoce. El dibujo carga el peso:
     primero se ve, después se explica.
+  # Comparte el molde con «hacks»: quien manda sobre ese molde es el pilar que lo declara (azul →
+  # familia «hacks»), así que esta familia se elige por su tema y sus dibujos, no por el molde.
   moldes: [nadie_te_enseno]
   tema: pizarra_acrilica
   dibujos: [barras, torta, tanque, energia, pendulo_doble]
@@ -53,4 +65,16 @@ hacks:
   dibujos: [recta, grafico_funcion, pendulo, mohr]
   color: "#2563EB"
   cta: "¿Cuál usabas tú antes de esto?"
+  gancho_corto: false
+
+nocturno:
+  nombre: Divulgación y cierre de jornada
+  que_es: >-
+    El dato de las 21:00: un «¿Sabías qué…?» corto que conecta un concepto con la industria o la vida
+    diaria. Cierra la jornada del canal, así que se suelta leerlo sin calculadora.
+  moldes: [dato_nocturno]
+  tema: consola_noche
+  dibujos: [gradiente_termico, energia, barras, torta]
+  color: "#F59E0B"
+  cta: "¿Con cuál de estos datos te quedas para mañana?"
   gancho_corto: false

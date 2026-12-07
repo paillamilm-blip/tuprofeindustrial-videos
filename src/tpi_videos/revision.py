@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from .acompanar import PasoParaRevisar, faltas_de_acompanamiento
-from .guion import SEGUNDOS_CUENTA_ATRAS, SEGUNDOS_ZOOM, Guion, Visual
+from .guion import SEGUNDOS_ZOOM, Guion, Visual
 from .pausas import segundos_de_pausa, sin_pausas
 from .visuales import (
     SEGUNDOS_INTENTO,
@@ -358,8 +358,9 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     avisos: list[Aviso] = []
     voces = guion.textos_de_voz(cierre_por_defecto)
     segundos = sum(estimar_segundos(t) for _, t in voces) + SEGUNDOS_ANIMACION_EXTRA
-    if guion.red == "tiktok" and guion.reto:
-        segundos += SEGUNDOS_CUENTA_ATRAS
+    if guion.red == "tiktok" and guion.reto and guion.cuenta_atras:
+        # La cuenta solo cuenta en el QC si el guion la declaró: sin perilla no hay barra en escena.
+        segundos += guion.cuenta_atras
     dibujos = [guion.gancho.visual, *(p.visual for p in guion.pasos)]
     segundos += sum(v.segundos for v in dibujos if v)  # el dibujo se mira un rato más
     palabras = sum(len(sin_pausas(t).split()) for _, t in voces)

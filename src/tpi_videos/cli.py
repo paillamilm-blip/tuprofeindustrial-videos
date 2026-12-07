@@ -453,6 +453,49 @@ def cmd_redactar(args: argparse.Namespace) -> int:
     return 0
 
 
+_RES_DEL_ARG = {"ig": "instagram", "instagram": "instagram", "tt": "tiktok", "tiktok": "tiktok"}
+
+
+def _valor_de_arg(texto: str) -> Any:
+    """``8`` vuelve 8, ``true`` vuelve True, ``21:00`` sigue siendo texto."""
+    if texto.lower() in ("true", "false"):
+        return texto.lower() == "true"
+    try:
+        return int(texto)
+    except ValueError:
+        return texto
+
+
+def _parametros_de_args(valores: list[str]) -> dict[str, Any]:
+    """Los ``--parametro`` de la línea a lo que entiende ``producir_pareja``.
+
+    Forma: ``RED.CLAVE=VALOR`` (``tiktok.cuenta_atras=8``). Sin la red delante, la perilla va a las
+    dos mitades. Qué clave existe lo comprueba el motor al aplicarlas: así la lista de perillas no se
+    duplica aquí ni se queda desactualizada.
+    """
+    parametros: dict[str, Any] = {}
+    for forma in valores or []:
+        texto = (forma or "").strip()
+        clave, igual, valor = texto.partition("=")
+        if not igual or not clave.strip() or not valor.strip():
+            raise ErrorMotor(
+                f"No entiendo el parámetro «{forma}»: se escribe RED.CLAVE=VALOR.",
+                ayuda="Ejemplos: --parametro tiktok.cuenta_atras=8 · --parametro instagram.publicar_a_las=21:00",
+            )  # fmt: skip
+        nombre = clave.strip()
+        red, punto, suelto = nombre.rpartition(".")
+        if punto:
+            if red.lower() not in _RES_DEL_ARG:
+                raise ErrorMotor(
+                    f"No conozco la red «{red}» del parámetro «{forma}».",
+                    ayuda="Usa tiktok. o instagram. (también valen tt. e ig.), o escribe solo la clave.",
+                )
+            parametros.setdefault(_RES_DEL_ARG[red.lower()], {})[suelto.strip()] = _valor_de_arg(valor.strip())
+        else:
+            parametros[nombre] = _valor_de_arg(valor.strip())
+    return parametros
+
+
 def cmd_pareja(args: argparse.Namespace) -> int:
     """Un contenido, dos videos: Instagram explicativo y TikTok de impacto."""
     from .historial_moldes import registrar_pareja
@@ -461,6 +504,8 @@ def cmd_pareja(args: argparse.Namespace) -> int:
 
     json_activo = _modo_json(args)
     contenido = " ".join(args.contenido)
+    # Lo pedido a mano le gana al pilar; el motor deja la traza de qué aplicó y qué se sobrescribió.
+    pedidos = _parametros_de_args(getattr(args, "parametro", None) or [])
 
     def avisar(mensaje: str, estado=None) -> None:
         if json_activo:
@@ -516,6 +561,7 @@ def cmd_pareja(args: argparse.Namespace) -> int:
             forzar=args.forzar,
             molde_forzado=args.molde,
             registrar=registrar_pareja,
+            parametros=pedidos,
             avisar=lambda mensaje: avisar(mensaje, estado),
         )
 
@@ -529,6 +575,7 @@ def cmd_pareja(args: argparse.Namespace) -> int:
             confianza=forma.confianza,
             guiones=[str(g.ruta) for g in resultado.guiones],
             avisos=resultado.avisos,
+            parametros=resultado.parametros,
         )
     consola.print(f"[green bold]✅ Pareja lista:[/] {forma.molde} · color {plan.familia}")
     consola.print(f"   Idea central: {forma.idea_central}")
@@ -542,6 +589,10 @@ def cmd_pareja(args: argparse.Namespace) -> int:
         consola.print("   [bold]Conducta del pilar:[/]")
         for aviso in resultado.avisos:
             consola.print(f"   {aviso}")
+    if resultado.parametros:
+        consola.print("   [bold]Parámetros del pilar aplicados:[/]")
+        for linea in resultado.parametros:
+            consola.print(f"   {linea}")
 
     if not args.sin_render:
         from .render import crear_video
@@ -562,6 +613,7 @@ def cmd_pareja(args: argparse.Namespace) -> int:
             guiones=[str(g.ruta) for g in resultado.guiones],
             videos=[str(v.video) for v in resultado.videos],
             avisos=resultado.avisos,
+            parametros=resultado.parametros,
         )
     for video in resultado.videos:
         consola.print(f"   🎬 Video: {_ruta_amigable(video.video)}")
@@ -1763,6 +1815,13 @@ def construir_parser() -> argparse.ArgumentParser:
         "--solo-forma",
         action="store_true",
         help="no escribe guiones: muestra el molde, la confianza y los ganchos para revisarlos",
+    )
+    s.add_argument(
+        "--parametro",
+        action="append",
+        metavar="RED.CLAVE=VALOR",
+        help="fija una perilla del pilar (ej. tiktok.cuenta_atras=8, instagram.publicar_a_las=21:00);"
+        " sin la red va a las dos mitades y le gana a lo que pide el pilar",
     )
     s.add_argument("--forzar", action="store_true", help="reemplaza los guiones si ya existen")
     s.add_argument(

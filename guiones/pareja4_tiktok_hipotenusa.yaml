@@ -5,6 +5,9 @@ nivel: "Enseñanza media"
 molde: reto
 tema: pizarra_acrilica
 camara: quieta
+# La barra de los cinco segundos es del pilar verde, pero la perilla es opt-in por guion: queda escrita
+# acá para que este reto no pierda su cuenta al volver a crearse.
+cuenta_atras: 5
 rotulo: RETO
 
 portada:

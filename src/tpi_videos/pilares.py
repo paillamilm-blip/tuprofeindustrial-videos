@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
@@ -230,6 +230,108 @@ def parametros_de(clave: str, red: Literal["instagram", "tiktok"]) -> Parametros
     """Las conductas declaradas para una red. Ámbar devuelve su horario como dato, no como acción."""
     p = pilar(clave)
     return p.instagram.parametros if red == "instagram" else p.tiktok.parametros
+
+
+# Qué hace cada parámetro al preparar la pareja. «guion» y «publicacion» son campos que el motor
+# escribe en el YAML; «visual» es un dibujo que todavía hay que cablear (Fase 3); «sin_uso» avisa de
+# una clave que el motor no sabe ejecutar.
+CAMPOS_DEL_GUION = {"cuenta_atras_segundos": "cuenta_atras", "zoom_continuo": "zoom_continuo"}
+CAMPOS_DE_PUBLICACION = {"horario_sugerido": "publicar_a_las"}
+DIBUJOS_DEL_PILAR = ("optimizacion_en_vivo", "carrera_ab")
+ROJAS = ("instagram", "tiktok")
+
+
+def _capa(clave: str) -> str:
+    if clave in CAMPOS_DEL_GUION:
+        return "guion"
+    if clave in CAMPOS_DE_PUBLICACION:
+        return "publicacion"
+    if clave in DIBUJOS_DEL_PILAR:
+        return "visual"
+    return "sin_uso"
+
+
+@dataclass(frozen=True)
+class Aplicacion:
+    """Un parámetro que un pilar declaró para una red, y la capa donde cae."""
+
+    pilar: str
+    red: str
+    clave: str
+    valor: Any
+    hace: str  # "guion" | "publicacion" | "visual" | "sin_uso"
+
+
+def _declarados(parametros: Parametros) -> dict[str, Any]:
+    """Lo que el pilar escribió de verdad, sin los falsos y ``None`` del modelo."""
+    return {k: v for k, v in parametros.model_dump().items() if v not in (None, False, "")}
+
+
+def parametros_de_pieza(clave: str, red: Literal["instagram", "tiktok"]) -> dict[str, Any]:
+    """Los parámetros declarados para una pieza de la pareja (``{}`` si el pilar no pidió nada)."""
+    return _declarados(parametros_de(clave, red))
+
+
+def aplicacion_de_parametros(
+    *,
+    molde: str | None = None,
+    pilar: str | None = None,
+    red: Literal["instagram", "tiktok"] | None = None,
+) -> list[Aplicacion]:
+    """La auditoría de la pareja: qué prometía cada pieza y en qué capa se cumple hoy.
+
+    Se pide con el molde (lo que usa ``pareja``) o con el pilar (lo que muestra ``tpi pilares``). No
+    inventa: si el pilar no declaró nada para una red, esa red no aparece.
+    """
+    if bool(molde) == bool(pilar):
+        raise ErrorMotor(
+            "Para auditar los parámetros dime el molde o el pilar (uno solo).",
+            ayuda="«aplicacion_de_parametros(molde='reto')» o «aplicacion_de_parametros(pilar='verde')».",
+        )
+    pilares = cargar_pilares()
+    if molde is not None:
+        clave = normalizar_molde(molde)
+        piezas = [p for p in pilares.values() if p.molde == clave]
+        if not piezas:
+            raise ErrorMotor(
+                f"Ningún pilar sostiene el molde «{molde}».",
+                ayuda="La tabla está en «tpi pilares».",
+            )
+    else:
+        if pilar not in pilares:
+            raise ErrorMotor(
+                f"No conozco el pilar «{pilar}».",
+                ayuda=f"Opciones: {', '.join(pilares)}.",
+            )
+        piezas = [pilares[pilar]]
+    rojas = [red] if red else list(ROJAS)
+    salida: list[Aplicacion] = []
+    for pieza in piezas:
+        for roja in rojas:
+            for clave, valor in _declarados(getattr(pieza, roja).parametros).items():
+                salida.append(Aplicacion(pieza.id, roja, clave, valor, _capa(clave)))
+    return salida
+
+
+def parametros_de_guion(
+    molde: str, red: Literal["instagram", "tiktok"]
+) -> dict[str, tuple[Any, str]]:
+    """Lo que el pilar pide y es campo del guion, con su origen para dejarlo trazado.
+
+    La cuenta atrás y el zoom son del video; el horario del pilar ámbar se anota como hora de
+    publicar. Los visuales (optimización en vivo, carrera A/B) no salen aquí: son Fase 3.
+    """
+    salida: dict[str, tuple[Any, str]] = {}
+    for a in aplicacion_de_parametros(molde=molde, red=red):
+        if a.hace == "guion":
+            campo = CAMPOS_DEL_GUION[a.clave]
+            valor: Any = int(a.valor) if campo == "cuenta_atras" else bool(a.valor)
+        elif a.hace == "publicacion":
+            campo, valor = CAMPOS_DE_PUBLICACION[a.clave], str(a.valor)
+        else:
+            continue
+        salida[campo] = (valor, f"del pilar {a.pilar}")
+    return salida
 
 
 def plan_de_pilar(molde: str | None) -> PlanPilar:
