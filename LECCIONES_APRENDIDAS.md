@@ -582,3 +582,12 @@ Doctrina de diseño visual pedagógico para pizarras animadas en Matemática, F�
    - **Variable de causa y efecto:** qué parámetro cambia y qué consecuencia visual inmediata produce.
    - **Cierre visual:** elemento final que queda destacado (`destello: true` / `bucle: true` debajo del cierre sin solapar).
    - **Filtro de calidad:** rechazar descripciones vagas (*"hacerlo dinámico"*, *"animación moderna"*, *"efecto llamativo"*); reemplazarlas siempre por acciones geométricas, algebraicas o físicas concretas.
+
+
+## Lección 73 — Continuidad visual entre pasos y áreas marcadas al explicar zonas o signos
+
+**Fecha:** 2026-12-08
+
+1. **Nunca desaparecer ni cambiar bruscamente el dibujo principal a mitad de explicación.** Si dos o más pasos trabajan sobre la misma función, gráfica o sistema, todos deben mantener el mismo `visual` base (por ejemplo, `grafico_funcion` con el mismo `rango`), evitando mezclar `recta` en un paso y `grafico_funcion` en el siguiente (que provoca fundidos extraños y atenuación) y prohibiendo dejar pasos posteriores sin `visual:` (lo que borra el gráfico y deja la mitad inferior en negro mientras la voz sigue explicando).
+2. **Pintar las áreas/zonas en vivo cuando la explicación habla de regiones o signos.** Cuando un paso explica dónde una función es positiva (`> 0`), negativa (`< 0`), qué intervalo cumple una condición o el área bajo la curva, **no basta con trazar la línea sola**: se debe usar `movimiento: area` con `desde:` y `hasta:` para barrer y pintar en vivo la zona positiva sobre el eje (`col.acento`) y la zona negativa bajo el eje (`col.error` rojo), sincronizando lo que se ve con lo que se escucha.
+

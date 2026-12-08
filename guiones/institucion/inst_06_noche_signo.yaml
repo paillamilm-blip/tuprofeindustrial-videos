@@ -48,7 +48,7 @@ pasos:
       eje_x: "x"
       eje_y: "f(x)"
       rango: [-3.8, 3.8]
-      marcar: [-2.0, 0.0, 2.0, 3.0]
+      marcar: [-2.0, 2.0]
 
   - nota: "2. Probamos al centro: x = 0"
     tex: 'f(0) = 0^2 - 4 = -4 < 0'
@@ -62,7 +62,10 @@ pasos:
       eje_x: "x"
       eje_y: "f(x)"
       rango: [-3.8, 3.8]
-      marcar: [-2.0, 0.0, 2.0, 3.0]
+      marcar: [-2.0, 0.0, 2.0]
+      movimiento: area
+      desde: -2.0
+      hasta: 2.0
 
   - nota: "3. Probamos los extremos: x = 3"
     tex: 'f(3) = 3^2 - 4 = 5 > 0 \;\Rightarrow\; ]-\infty,-2[\;\cup\;]2,+\infty['
@@ -77,6 +80,9 @@ pasos:
       eje_y: "f(x)"
       rango: [-3.8, 3.8]
       marcar: [-2.0, 0.0, 2.0, 3.0]
+      movimiento: area
+      desde: -3.5
+      hasta: 3.5
 
 resultado:
   tex: 'f(x) < 0 \text{ en } ]-2, 2[\;,\quad f(x) > 0 \text{ fuera}'
