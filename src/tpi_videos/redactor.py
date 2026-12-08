@@ -1703,8 +1703,45 @@ def aplicar_identidad(
     return traza
 
 
+def contexto_diseno_visual(
+    *,
+    disciplina: str | None = None,
+    plataforma: str | None = None,
+    tema_visual: str | None = None,
+    formato: str | None = None,
+    color_acento: str | None = None,
+    regla_camara: str = "quieta",
+) -> str:
+    """Directrices de Dirección de Diseño Visual Pedagógico (Lección 72)."""
+    acento = color_acento or "#38BDF8"
+    return (
+        "DIRECCIÓN DE DISEÑO VISUAL PEDAGÓGICO (Lección 72):\n"
+        f"- Disciplina: {disciplina or 'matematica / fisica / ingenieria'}\n"
+        f"- Plataforma: {plataforma or 'Instagram / TikTok / YouTube Shorts'}\n"
+        f"- Tema visual base: {tema_visual or 'pizarra_acrilica / consola'}\n"
+        f"- Formato del video: {formato or 'paso_a_paso'}\n"
+        f"- Color de acento principal: {acento}\n"
+        f"- Regla de cámara: {regla_camara}\n"
+        "Reglas obligatorias:\n"
+        "1. Cero decoración: cada elemento visual, movimiento o color explica una relación lógica, matemática o física.\n"
+        "2. Construcción progresiva: introduce fórmulas, vectores, ejes o bloques paso a paso sincronizados con la narración.\n"
+        "3. Foco único: cada paso resuelve una sola idea o despeja un solo error frecuente.\n"
+        f"4. Código de color consistente: usa {acento} para la incógnita o variable manipulada, rojo para error o umbral crítico y verde para resultado o estado seguro.\n"
+        "5. Cámara y ritmo: mantén la cámara estable salvo acercamiento indispensable sobre el detalle; sin descripciones vagas como «hacerlo dinámico» o «animación moderna»."
+    )
+
+
 def _contenido_base(
-    entrada: Entrada, materia: str | None, nivel: str | None, pistas: list[str] | None = None
+    entrada: Entrada,
+    materia: str | None,
+    nivel: str | None,
+    pistas: list[str] | None = None,
+    *,
+    plataforma: str | None = None,
+    tema_visual: str | None = None,
+    formato: str | None = None,
+    color_acento: str | None = None,
+    regla_camara: str = "quieta",
 ) -> list[Any]:
     from .niveles import guia_andamiaje
 
@@ -1717,6 +1754,16 @@ def _contenido_base(
     if andamiaje:
         pistas_base.append(andamiaje)
     contenido.append(" ".join(pistas_base))
+    contenido.append(
+        contexto_diseno_visual(
+            disciplina=materia,
+            plataforma=plataforma,
+            tema_visual=tema_visual,
+            formato=formato,
+            color_acento=color_acento,
+            regla_camara=regla_camara,
+        )
+    )
     contenido.extend(pistas or [])
     return contenido
 
@@ -1825,7 +1872,27 @@ def redactar(
                 + (f" y la fórmula {tex}" if tex else "")
                 + ". Solo ajusta gancho_voz para que suene natural."
             )
-    base = _contenido_base(entrada, materia, nivel, pistas)
+    tema_nombre = None
+    color_acento = None
+    try:
+        from .config import cargar_marca
+        from .temas import cargar_tema
+
+        marca = cargar_marca()
+        tema_nombre = marca.tema
+        color_acento = cargar_tema(tema_nombre).colores.acento
+    except Exception:
+        pass
+    base = _contenido_base(
+        entrada,
+        materia,
+        nivel,
+        pistas,
+        plataforma=red,
+        tema_visual=tema_nombre,
+        formato=molde,
+        color_acento=color_acento,
+    )
     revisor = (PLANTILLAS_DIR / "ia" / "revisor.md").read_text(encoding="utf-8")
     historial: list[str] = []
     sin_latex = False

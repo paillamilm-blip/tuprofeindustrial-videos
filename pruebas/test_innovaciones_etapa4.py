@@ -55,10 +55,25 @@ class InnovacionesEtapa4Test(unittest.TestCase):
         self.assertEqual(niveles.modo_andamiaje(None), "estandar")
 
         partes_media = redactor._contenido_base(_EntradaFalsa(), "matematica", "1° medio")
-        self.assertIn("Andamiaje guiado", partes_media[-1])
+        self.assertIn("Andamiaje guiado", partes_media[1])
 
         partes_uni = redactor._contenido_base(_EntradaFalsa(), "fisica", "2° año ingeniería")
-        self.assertIn("Andamiaje sintético", partes_uni[-1])
+        self.assertIn("Andamiaje sintético", partes_uni[1])
+
+    def test_contexto_diseno_visual_leccion_72_en_redactor(self):
+        ctx = redactor.contexto_diseno_visual(
+            disciplina="fisica",
+            plataforma="YouTube Shorts",
+            tema_visual="consola_mito",
+            formato="mito_realidad",
+            color_acento="#A855F7",
+            regla_camara="quieta",
+        )
+        self.assertIn("Disciplina: fisica", ctx)
+        self.assertIn("Plataforma: YouTube Shorts", ctx)
+        self.assertIn("Color de acento principal: #A855F7", ctx)
+        self.assertIn("Cero decoración", ctx)
+        self.assertIn("sin descripciones vagas", ctx)
 
 
 if __name__ == "__main__":
