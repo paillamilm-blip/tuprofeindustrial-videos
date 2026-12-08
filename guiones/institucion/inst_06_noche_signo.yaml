@@ -6,9 +6,11 @@ nivel: Universidad
 camara: quieta
 tema: consola_noche
 rotulo: DATO NOCTURNO
+velocidad: "-6%"
 
 musica:
   archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  outro: 1.0
 
 portada:
   estilo: ambar
@@ -23,28 +25,20 @@ portada:
 
 gancho:
   texto: "El mapa de signos de f(x)"
-  voz: "Saber dónde una función sube sobre el eje equis o cae debajo te ahorra errores en todo Cálculo."
+  voz: '¿Cuándo una función es positiva y cuándo es negativa? <break time="0.5s"/> Aquí tienes el mapa completo para no adivinar.'
   tex: 'f(x) = x^2 - 4'
-  visual:
-    tipo: grafico_funcion
-    funcion: "x**2 - 4"
-    variable: "x"
-    eje_x: "x"
-    eje_y: "f(x)"
-    rango: [-3.5, 3.5]
-    marcar: [-2.0, 2.0]
 
 enunciado:
   texto: "Determina en qué intervalos f(x) = x² − 4 es positiva y dónde es negativa."
-  voz: "Analicemos el signo de equis al cuadrado menos cuatro en la recta real."
+  voz: "Queremos saber en qué zonas de la recta real equis al cuadrado menos cuatro queda arriba o abajo del eje equis."
   destacar:
     - "positiva"
     - "negativa"
 
 pasos:
-  - nota: "1. Encontramos los ceros de la función"
+  - nota: "1. Encontramos los ceros (x² = 4)"
     tex: 'x^2 - 4 = 0 \implies x = -2,\; x = 2'
-    voz: "Primero buscamos dónde vale cero: en menos dos y en dos la curva cruza el eje equis."
+    voz: 'Paso uno: igualamos a cero. Como equis al cuadrado es cuatro, las raíces son menos dos y dos. <break time="0.8s"/> Esos dos cortes dividen la recta en tres tramos.'
     destacar:
       - 'x = -2,\; x = 2'
     visual:
@@ -54,9 +48,9 @@ pasos:
       incluye_a: false
       incluye_b: false
 
-  - nota: "2. Evaluamos entre las raíces: x = 0"
+  - nota: "2. Probamos al centro: x = 0"
     tex: 'f(0) = 0^2 - 4 = -4 < 0'
-    voz: "Entre menos dos y dos, probamos en cero y da menos cuatro: ahí toda la curva está abajo."
+    voz: 'Paso dos: tomamos un número fácil entre menos dos y dos, por ejemplo cero. <break time="0.6s"/> Cero al cuadrado menos cuatro da menos cuatro: negativo, así que en el centro la curva va bajo el eje. <break time="0.8s"/>'
     destacar:
       - '-4 < 0'
     visual:
@@ -68,21 +62,21 @@ pasos:
       rango: [-3.5, 3.5]
       marcar: [-2.0, 0.0, 2.0]
 
-  - nota: "3. En los extremos es positiva"
-    tex: 'f(x) > 0 \;\text{ en }\; ]-\infty,-2[\;\cup\;]2,+\infty['
-    voz: "A la izquierda de menos dos y a la derecha de dos, la parábola queda sobre el eje: positiva."
+  - nota: "3. Probamos los extremos: x = 3"
+    tex: 'f(3) = 3^2 - 4 = 5 > 0 \;\Rightarrow\; ]-\infty,-2[\;\cup\;]2,+\infty['
+    voz: 'Paso tres: probamos fuera del intervalo, por ejemplo en tres. Tres al cuadrado menos cuatro da cinco, positivo. <break time="0.8s"/> Por simetría, a la izquierda de menos dos y a la derecha de dos, toda la parábola sube sobre el eje.'
     destacar:
-      - 'f(x) > 0'
+      - '5 > 0'
 
 resultado:
   tex: 'f(x) < 0 \text{ en } ]-2, 2[\;,\quad f(x) > 0 \text{ fuera}'
-  voz: "Negativa entre menos dos y dos, y positiva en ambos extremos."
+  voz: "En resumen: es negativa entre menos dos y dos, y positiva en ambos extremos."
   destello: true
 
 resumen:
   titulo: "MÉTODO DEL SIGNO"
-  voz: "Halla los ceros y prueba un punto en cada tramo."
-  duracion: 3.0
+  voz: "Siempre igual: primero halla las raíces y luego prueba un punto en cada tramo."
+  duracion: 4.5
   tarjetas:
     - titulo: "1. RAÍCES"
       tex: 'f(x) = 0 \implies \text{cortes}'
@@ -92,3 +86,7 @@ resumen:
 reto:
   texto: "¿Dónde es negativa g(x) = x² − 9?"
   voz: "Ahora tú: ¿en qué intervalo es negativa equis al cuadrado menos nueve?"
+
+cierre:
+  texto: "Guarda este mapa de signos"
+  voz: "Guarda este mapa de signos para tu próximo certamen."
