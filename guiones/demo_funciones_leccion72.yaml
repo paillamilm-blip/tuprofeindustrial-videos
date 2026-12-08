@@ -24,7 +24,7 @@ musica:
   outro: 1.0
 
 gancho:
-  texto: "La raíz √(9 − x²) jamás baja de cero."
+  texto: "¿Esta raíz puede dar negativo?"
   voz: "¿Esta raíz puede dar un número negativo? <break time=\"0.4s\"/> Cuidado: aquí caen casi todos."
   tex: 'f(x) = \sqrt{9 - x^2}'
 
