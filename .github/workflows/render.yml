@@ -8,6 +8,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   render:
     # Fijo: «ubuntu-latest» pasará a Ubuntu 26 y cambiaría los paquetes de TeX sin avisar.
@@ -37,6 +41,11 @@ jobs:
         run: |
           python -m pip install --quiet uv
           uv lock --check
+
+      - name: Lint crítico (F821, B023, F841, F401, UP037)
+        run: |
+          python -m pip install --quiet ruff
+          ruff check --select F821,B023,F841,F401,UP037 src/ pruebas/
 
       - name: Pruebas del motor
         # Cola, hitos, espera de la IA y eventos del panel: sin Manim, sin NiceGUI y sin internet.

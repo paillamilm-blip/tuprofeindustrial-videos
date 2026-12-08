@@ -186,7 +186,7 @@ class PortadaTest(unittest.TestCase):
         im = Image.open(ruta)
         self.assertEqual(im.size[0] * 16, im.size[1] * 9)  # 9:16 de verdad
         gris = im.convert("L")
-        self.assertGreater(len({p for p in gris.getdata() if p > 40}), 1, "la portada no tiene tinta")
+        self.assertGreater(len({p for p in gris.tobytes() if p > 40}), 1, "la portada no tiene tinta")
 
     def test_un_titulo_bajado_no_rompe_la_portada(self):
         from tpi_videos.panel.biblioteca import portada_de_reserva

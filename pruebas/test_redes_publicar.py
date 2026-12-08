@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from pruebas.datos_didacticos import datos_base
 from tpi_videos import publicar
-from tpi_videos.guion import Guion, a_yaml, cargar_guion
+from tpi_videos.guion import Guion, a_yaml
 from tpi_videos.revision import revisar
 
 

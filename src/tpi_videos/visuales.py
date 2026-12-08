@@ -11,7 +11,10 @@ import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from . import simulacion
 
 # Cuánto suma cada dibujo a la duración estimada: se revela mientras se habla, pero el ojo lo sigue mirando.
 SEGUNDOS_VISUAL = {
@@ -1314,7 +1317,7 @@ def analizar_carrera(
 
 def analizar_busqueda(
     velocidad: str, blanco: float, primer_angulo: float, paso_grados: float | None = None
-) -> "simulacion.BusquedaAngulo":
+) -> simulacion.BusquedaAngulo:
     """Los ángulos que se prueban uno por uno hasta que la bola llega al blanco (``simulacion.py``).
 
     Cada alcance lo calcula ``analizar_proyectil``, la misma cuenta del reel: lo que cae en el TikTok es
@@ -2100,7 +2103,7 @@ def analizar_oscilador(
     amplitud: str,
     amortiguamiento: str = "",
     duracion: float | None = None,
-) -> "simulacion.Oscilador":
+) -> simulacion.Oscilador:
     """La curva x(t) de una masa con resorte y amortiguador, integrada con SciPy.
 
     La posición se devuelve en la unidad que escribió el guion: si dice «10 cm», el eje del dibujo
@@ -2132,7 +2135,7 @@ def analizar_pendulo_doble(
     angulo_1: float,
     angulo_2: float,
     duracion: float | None = None,
-) -> "simulacion.PenduloDoble":
+) -> simulacion.PenduloDoble:
     """Dos brazos enganchados, soltados desde el reposo: la traza sale de integrar la ecuación completa."""
     from . import simulacion
 

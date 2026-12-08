@@ -1,6 +1,5 @@
 import unittest
 from tpi_videos.visuales import analizar_triangulo_rectangulo
-from tpi_videos.guion import Guion
 
 class TrianguloRectanguloTest(unittest.TestCase):
     def test_pitagoras_cateto_faltante(self):

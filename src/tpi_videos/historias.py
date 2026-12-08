@@ -439,7 +439,6 @@ def crear_hoja_completa_historias(carpeta_historias: Path, salida_jpg: Path) -> 
 
     cant = len(archivos)
     cols = cant
-    filas = 1
 
     scale = 0.25  # 270 x 480 px por historia
     w_thumb = int(ANCHO * scale)

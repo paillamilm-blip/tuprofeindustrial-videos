@@ -2249,8 +2249,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                         )
                     elif ultima is not None:
                         self.play(Indicate(ultima, color=self.col.acento, scale_factor=1.04), run_time=0.6)
-                    if dibujo_vivo is not None or (eq is not None and paso is not None):
-                        self._indicar_partes_del_dibujo(dibujo_vivo, tr, paso.voz, eq=eq, paso=paso)
+                    if dibujo_vivo is not None:
+                        self._indicar_partes_del_dibujo(dibujo_vivo, tr, paso.voz, paso=paso)
                     if c.gramatica_activa(self.tema):
                         self.hasta(tr, max(0.0, tr.duration - 0.6))
                         self._cerrar_paso_gramatica(i, paso)

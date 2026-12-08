@@ -1597,7 +1597,9 @@ def pedir_json(
         for ronda in range(INTENTOS_POR_PEDIDO):
             try:
                 respuesta = ia.con_limite(
-                    lambda: cliente.models.generate_content(model=intento, contents=contenido, config=config),
+                    lambda m_id=intento: cliente.models.generate_content(
+                        model=m_id, contents=contenido, config=config
+                    ),
                     LIMITE_POR_PEDIDO,
                     f"Gemini ({intento}) no respondió en {LIMITE_POR_PEDIDO:.0f} s.",
                 )

@@ -139,7 +139,7 @@ class ProducirReanudarTest(unittest.TestCase):
             "tema": "Hoja de desarrollo",
         }
         with (
-            patch("tpi_videos.ideas.redactar") as redactar,
+            patch("tpi_videos.ideas.redactar"),
             patch("tpi_videos.render.crear_video") as crear_video,
             patch("tpi_videos.publicar.crear_kit") as crear_kit,
         ):

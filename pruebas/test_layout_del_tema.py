@@ -10,8 +10,6 @@ import unittest
 from contextlib import contextmanager
 from typing import Any
 
-import yaml
-
 from tpi_videos import componentes, temas
 from tpi_videos.escena import Paisaje, franja_del_dibujo
 

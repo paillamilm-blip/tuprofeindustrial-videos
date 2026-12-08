@@ -12,17 +12,13 @@
 #   - Instagram usa el tema del molde.
 #   - TikTok mantiene pizarra_acrilica, siempre, y toma el acento del pilar.
 #
-# Auditoría del mapeo pedido (06-12-2026), sin forzarlo:
-#   - cian → consola_pasos / familia paso_a_paso: calza. OJO: formatos.yaml declara paso_a_paso con
-#     color #FDE047 (amarillo) aunque su tema consola_pasos es cian. Manda el tema (cian).
+# Auditoría del mapeo (actualizado 08-12-2026):
+#   - cian → consola_pasos / familia paso_a_paso (#38BDF8): calza.
 #   - rojo → tres_errores / consola_error: calza.
 #   - morado → mito_realidad / consola_mito: calza.
 #   - verde → reto / consola_reto: calza.
-#   - ámbar → dato_nocturno / consola_noche: calza el tema y el molde, pero dato_nocturno no aparece
-#     en ninguna familia de formatos.yaml (no hay familia de contenido para ámbar).
-#   - azul → hacks / pizarra_acrilica: calza. La familia hacks es azul y lleva pizarra_acrilica; su
-#     primer molde es nadie_te_enseno, el que abre ese tema. El pilar lo declara con `familia: hacks`
-#     porque «hacks» es una familia de contenido, no un molde de moldes.py.
+#   - ámbar → dato_nocturno / consola_noche / familia nocturno (#F59E0B): calza.
+#   - azul → hacks / pizarra_acrilica (#2563EB): calza (declarado con `familia: hacks`).
 #
 # `parametros` son conductas DECLARADAS y consultables (tpi pilares --parametros). El motor no las
 # programa ni las aplica solo: el horario de ámbar es un dato editorial, no un automatismo.

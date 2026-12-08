@@ -7,6 +7,7 @@ La matemática ya viene analizada en ``visuales.py``; aquí sólo se dibuja.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -694,7 +695,7 @@ def _curva_viva(
         for halo, xc in zip(halos, [x for x in criticos if f.y(x) is not None], strict=True):
             cerca = max(0.0, 1.0 - abs(x_actual - xc) / ancho_halo)
             halo.set_stroke(opacity=0.85 * cerca).set_fill(opacity=0.18 * cerca)
-            halo.set_width(0.4 + 0.35 * cerca)
+            halo.scale_to_fit_width(0.4 + 0.35 * cerca)
 
     rotulo_caja = VGroup()  # el valor en vivo, con su papel detrás para que la curva no lo tape
     escrito = [""]
@@ -2906,7 +2907,7 @@ def barras(datos: Barras, col: Any, ancho: float, alto: float, papel: str = "#FF
             barra, rayado = grp_b[0], grp_b[1]
             suelo = float(barra.get_bottom()[1])
             alto = max(float(barra.height) * 0.12, 0.04)
-            barra.set_height(alto)
+            barra.stretch_to_fit_height(alto)
             barra.move_to([float(barra.get_center()[0]), suelo + alto / 2, 0.0])  # crece desde el eje X
             rayado.set_opacity(0)
             lab_v.set_opacity(0)
@@ -4745,7 +4746,6 @@ def dibujar_visual(
     tecnico = visual.tipo == "tolva_3d" or (visual.tipo == "solido_3d" and visual.figura == "cubo")
     afinar_trazo(dibujo.mobs, minimo=1.5 if tecnico else GROSOR_MINIMO)
     if not dibujo.partes:
-        from manim import MathTex, Text
         for m in dibujo.mobs.get_family():
             txt = getattr(m, "text", None) or getattr(m, "tex_string", None)
             if txt and isinstance(txt, str):

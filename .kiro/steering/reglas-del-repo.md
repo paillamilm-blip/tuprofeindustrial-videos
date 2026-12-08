@@ -53,7 +53,7 @@ inclusion: always
   `python3 scripts/doc_a_html.py docs/ANALISIS_TECNICO.md docs/ANALISIS_TECNICO.html` (no editarlo a mano).
   `docs/ESTUDIO_VISUAL_MATEMATICAS.*` es una observación fechada: no se reescribe sin observar de nuevo.
   Cada fase nueva deja su diseño y su plan en `docs/superpowers/`.
-- **Lecciones aprendidas y reglas de oro de producción:** ver `docs/LECCIONES_APRENDIDAS.md`. En particular:
+- **Lecciones aprendidas y reglas de oro de producción:** ver `GEMINI.md` (reglas vivas obligatorias) y `LECCIONES_APRENDIDAS.md` (bitácora completa hasta Lección 73). En particular:
   1) Voz siempre Charon (Gemini TTS) con fallback multi-modelo;
   2) Rotación estricta entre los 5 temas (sin videos consecutivos iguales);
   3) Cámara quieta obligatoria en álgebra;

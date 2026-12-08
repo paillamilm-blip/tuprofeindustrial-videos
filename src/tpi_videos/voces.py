@@ -358,7 +358,8 @@ class ServicioConPausas(SpeechService):
         for texto, pausa in partes:
             if texto:
                 trozo = self.base.generate_from_text(texto, cache_dir=cache_dir, **kwargs)
-                sonido = AudioSegment.from_file(str(Path(cache_dir) / trozo["original_audio"]))
+                with open(Path(cache_dir) / trozo["original_audio"], "rb") as f_audio:
+                    sonido = AudioSegment.from_file(f_audio)
                 desplazamiento = int(len(audio) * RESOLUCION / 1000)  # ms → unidades de 100 ns
                 for m in trozo.get("word_boundaries") or []:
                     marcas.append(
@@ -373,7 +374,8 @@ class ServicioConPausas(SpeechService):
             if pausa:
                 audio += AudioSegment.silent(duration=int(round(pausa * 1000)), frame_rate=audio.frame_rate)
         audio_path = self.get_audio_basename(input_data) + ".wav" if path is None else path_to_string(path)
-        audio.export(str(Path(cache_dir) / audio_path), format="wav")
+        with open(Path(cache_dir) / audio_path, "wb") as f_salida:
+            audio.export(f_salida, format="wav")
         return {
             "input_text": limpio,
             "input_data": input_data,

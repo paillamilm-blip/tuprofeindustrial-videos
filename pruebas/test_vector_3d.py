@@ -187,7 +187,8 @@ class ElVectorNoSeSaleDelCuadroTest(unittest.TestCase):
     def test_formas_extremas_dejan_aire_en_el_borde(self):
         for componentes in ([3, 4, 12], [12, 3, 4], [1, 1, 1], [12, 12, 1], [-3, 4, 12], [1, 12, 12]):
             img = self._cuadro(_vector(componentes))
-            px = list(img.getdata())
+            raw = img.tobytes()
+            px = [raw[k : k + 3] for k in range(0, len(raw), 3)]
             fondo = img.getpixel((2, 2))
             tintados = [
                 (x, y)

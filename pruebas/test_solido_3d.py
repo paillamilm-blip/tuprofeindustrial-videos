@@ -62,7 +62,8 @@ class LasDieciseisCombinacionesTest(unittest.TestCase):
             for vista in ("frente", "ala", "piso", "axonometrica"):
                 im = self._cuadro(_visual(figura, vista))
                 img = im.convert("RGB")
-                px = list(img.getdata())
+                raw = img.tobytes()
+                px = [raw[k : k + 3] for k in range(0, len(raw), 3)]
                 fondo = img.getpixel((2, 2))
                 tintados = [
                     (x, y)
@@ -103,10 +104,11 @@ class LasDieciseisCombinacionesTest(unittest.TestCase):
         acento = tuple(int(str(COLORES.acento).lstrip("#")[i : i + 2], 16) for i in (0, 2, 4))
         for corte, debe_verse in (("mitad", True), ("sin_corte", False)):
             with self.subTest(corte=corte):
-                im = self._cuadro(_visual("cubo", "axonometrica", corte=corte), solo_cuerpo=True).convert("RGB")
+                im_rgb = self._cuadro(_visual("cubo", "axonometrica", corte=corte), solo_cuerpo=True).convert("RGB")
+                raw = im_rgb.tobytes()
                 encontrados = sum(
-                    sum(abs(a - b) for a, b in zip(pixel, acento, strict=True)) < 40
-                    for pixel in im.getdata()
+                    abs(raw[k] - acento[0]) + abs(raw[k + 1] - acento[1]) + abs(raw[k + 2] - acento[2]) < 40
+                    for k in range(0, len(raw), 3)
                 )
                 if debe_verse:
                     self.assertGreater(encontrados, 200, "el rayado del corte no llega al cuadro")

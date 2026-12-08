@@ -355,6 +355,54 @@ def _avisos_de_zoom(guion: Guion) -> list[Aviso]:
     return avisos
 
 
+_PATRON_ZONAS_SIGNO = re.compile(
+    r"\b(?:positiv[oa]s?|negativ[oa]s?|bajo el eje|sobre el eje|arriba del eje|abajo del eje|tramos?|áreas? bajo)\b",
+    re.IGNORECASE,
+)
+
+
+def _avisos_leccion73(guion: Guion) -> list[Aviso]:
+    """Continuidad visual entre pasos y áreas/escáner en gráfico de función (Lección 73)."""
+    avisos: list[Aviso] = []
+    pasos = guion.pasos
+    ultimo_grafico: int | None = None
+    for i, paso in enumerate(pasos, 1):
+        tipo_actual = paso.visual.tipo if paso.visual else None
+        if tipo_actual == "grafico_funcion":
+            ultimo_grafico = i
+            voz_limpia = sin_pausas(paso.voz or "")
+            if not getattr(paso.visual, "movimiento", "") and _PATRON_ZONAS_SIGNO.search(voz_limpia):
+                avisos.append(
+                    Aviso(
+                        "sugerencia",
+                        f"paso {i}",
+                        "Lección 73 (Áreas marcadas): la voz habla de signos, tramos o regiones; "
+                        "agrega `movimiento: area` con `desde:` y `hasta:` para pintarlo en vivo.",
+                    )
+                )
+        elif tipo_actual is None and ultimo_grafico is not None and not (paso.halo or paso.resaltar_cambio):
+            avisos.append(
+                Aviso(
+                    "sugerencia",
+                    f"paso {i}",
+                    "Lección 73 (Continuidad visual): el gráfico del paso anterior desaparece aquí "
+                    "porque este paso no declara `visual:`.",
+                )
+            )
+        if i > 1 and tipo_actual in ("recta", "grafico_funcion"):
+            tipo_prev = pasos[i - 2].visual.tipo if pasos[i - 2].visual else None
+            if tipo_prev in ("recta", "grafico_funcion") and tipo_prev != tipo_actual:
+                avisos.append(
+                    Aviso(
+                        "sugerencia",
+                        f"paso {i}",
+                        "Lección 73 (Continuidad visual): evita cambiar entre `recta` y `grafico_funcion` "
+                        "en pasos seguidos; mantén `grafico_funcion` continuo.",
+                    )
+                )
+    return avisos
+
+
 def _avisos_de_glifos(guion: Guion) -> list[Aviso]:
     """Lo que la tipografía de las láminas no puede imprimir: el carácter desaparece al dibujar."""
     from .carrusel import glifos_perdidos
@@ -674,6 +722,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
             avisos.append(Aviso("advertencia", seccion, "hay un emoji dentro del texto y ahí no se dibuja "
                                 "bien: ponlo en el campo «emoji»."))  # fmt: skip
     avisos.extend(_avisos_de_glifos(guion))
+    avisos.extend(_avisos_leccion73(guion))
     errores = [i for i, p in enumerate(guion.pasos, 1) if p.error]
     if errores and errores[-1] == len(guion.pasos):
         avisos.append(Aviso("advertencia", f"paso {errores[-1]}", "el último paso es un error típico: agrega "

@@ -1703,7 +1703,9 @@ class Guion(_Base):
     def _respuesta_del_reto(self) -> Guion:
         if self.reto is not None:
             if self.red == "tiktok" and self.reto.respuesta is None:
-                raise ValueError("El reto de TikTok necesita respuesta para revelarla tras la cuenta atrás.")
+                raise ValueError(
+                    "El reto de TikTok necesita respuesta para revelarla al cierre (o tras `cuenta_atras`)."
+                )
             if self.red != "tiktok" and (self.reto.respuesta or self.reto.mito):
                 raise ValueError("El mito y la respuesta del reto requieren red: tiktok.")
         return self

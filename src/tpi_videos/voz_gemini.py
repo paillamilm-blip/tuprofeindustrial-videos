@@ -138,12 +138,12 @@ def sintetizar(
     ultimo_error = None
 
     for m in modelos:
-        def pedir(con_estilo: bool = True) -> Any:
+        def pedir(con_estilo: bool = True, modelo_actual: str = m) -> Any:
             bloque: dict[str, Any] = {"type": "text", "text": texto}
             if con_estilo and estilo:
                 bloque["annotations"] = [{"type": "speech_metadata", "style": estilo}]
             return cliente.interactions.create(
-                model=m,
+                model=modelo_actual,
                 input=[{"type": "user_input", "content": [bloque]}],
                 response_format={"type": "audio"},
                 generation_config={"speech_config": [{"voice": voz}]},

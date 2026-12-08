@@ -13,7 +13,6 @@ from tpi_videos.errores import ErrorMotor
 from tpi_videos.guion import Guion, cargar_guion, fijar_tema
 from tpi_videos.moldes import MOLDES
 from tpi_videos.temas import (
-    ARCHIVO_DIR,
     FAMILIA,
     TEMA_DE_ERROR,
     TEMA_DE_PASOS,

@@ -464,7 +464,6 @@ def crear_carrusel(carpeta: Path, guion: Guion) -> list[Path]:
     f_extra = lambda sz: ImageFont.truetype(f["extra"], sz)
     f_semi = lambda sz: ImageFont.truetype(f["semi"], sz)
     f_med = lambda sz: ImageFont.truetype(f["med"], sz)
-    f_caveat = lambda sz: ImageFont.truetype(f["caveat"], sz)
 
     salida_carrusel = carpeta / "carrusel"
     if salida_carrusel.exists():

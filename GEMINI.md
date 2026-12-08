@@ -76,3 +76,11 @@ El motor separa el **molde narrativo** del **tema visual** para maximizar el alg
 ## 8. Estándar Canónico de Animación y Paso a Paso (Lecciones 38 y 39)
 - **Marco TPI Intacto (Lección 38):** Mantener siempre tarjetas, bordes y marca (`ANCHO_UTIL = 7.6` en pizarra; `7.0` en hoja); animar internamente con código de color sincronizado (ecuación ↔ dibujo), piezas físicas móviles y prueba-error visual.
 - **Paso a Paso Canónico (Lección 39):** En ejercicios de desarrollo (`consola_pasos` / `pizarra_acrilica`), mostrar fórmulas en **cascada vertical** (fórmula → reemplazo en color → resultado en caja verde), mantener el **diagrama fijo en la franja inferior estampando resultados parciales**, usar etiqueta compacta de etapa y cerrar con **tarjeta de RESUMEN** para maximizar guardados.
+
+---
+
+## 9. Reglas Vivas de Producción (Lecciones 70–73)
+- **Cero cruces de plataforma (Lección 70):** un guion de IG nunca dice `"TikTok"` ni uno de TikTok dice `"Instagram"`/`"Reels"`; sin frases telegráficas (< 2 s).
+- **Portadas IG minimalistas (Lección 71):** máximo 4 elementos dentro del recorte 3:4 (`badge`, titular gigante, pregunta y sello) sin cajas recargadas ni saltos de línea que partan expresiones.
+- **Dirección visual pedagógica (Lección 72):** cero decoración, construcción progresiva, foco único, código de color consistente y cámara estable (`camara: quieta` en P1–P5).
+- **Continuidad visual y escáner en vivo (Lección 73):** nunca desaparecer `visual:` ni mezclar `recta` con `grafico_funcion` entre pasos seguidos; si la voz explica signos, tramos o regiones (`> 0`, `< 0`), activar `movimiento: area` desde el Paso 1.
