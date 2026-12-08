@@ -6,19 +6,19 @@ marco: hoja
 colores:
   fondo: "#04131F"
   panel: "#FFFFFF"       # tarjetas sobre el papel
-  borde: "#E2D6BE"
-  titulos: "#12324F"     # tinta azul marino
-  texto: "#3B3A34"
-  formulas: "#1A1A1A"
-  tenue: "#8A8474"
-  acento: "#E03E0F"      # el rojo del plumón
-  exito: "#1E7A3C"
+  borde: "#CBD5E1"
+  titulos: "#0F172A"     # tinta negra azulada nítida
+  texto: "#1E293B"       # tinta oscura legible en celular
+  formulas: "#0F172A"
+  tenue: "#64748B"
+  acento: "#2563EB"      # azul plumón base (hereda ACENTO_CLARO por pareja)
+  exito: "#15803D"
   cuadricula: "#CBD8E5"
-  error: "#D32F2F"
+  error: "#B91C1C"
 materias:
-  matematica: "#E03E0F"
-  fisica: "#E03E0F"
-  ingenieria: "#E03E0F"
+  matematica: "#2563EB"
+  fisica: "#2563EB"
+  ingenieria: "#2563EB"
 tipografia:
   titulos: {familia: "Shadows Into Light Two", grosor: NORMAL, mayusculas: false, escala: 1.5}
   texto: {familia: "Shadows Into Light Two", grosor: NORMAL, mayusculas: false, escala: 1.15}
