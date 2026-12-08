@@ -611,3 +611,21 @@ redes:
   Instagram), no como error.
 - Los hashtags propios se respetan tal cual: no se les agrega `#tuprofeindustrial` automáticamente, para
   no pasarse del tope de cada red.
+
+---
+
+## 12. Las 6 Parejas Oficiales (12 videos) y Colores Nítidos
+
+Cada tema semanal se produce como **pareja dual** (1 Reel IG + 1 TikTok) sin fusionar sus moldes:
+
+| Pareja | Color | IG (Consola / Pizarra) | TikTok (`pizarra_acrilica` + `ACENTO_CLARO`) |
+|---|---|---|---|
+| **1 · Cian** | `#38BDF8` / `#0369A1` | `consola_pasos` (`pov`): fórmula → reemplazo → `#22C55E` + diagrama fijo | `#0369A1`: `optimizacion_en_vivo: true` (`% de error` → verde) |
+| **2 · Rojo** | `#EF4444` / `#B91C1C` | `consola_error` (**negro profundo** `#000000`/`#050505`): 3 errores `✗ n de 3` | `#B91C1C`: simulación de fallo cruzando umbral crítico |
+| **3 · Morado** | `#A855F7` / `#7E22CE` | `consola_mito`: mito vs realidad sin pestañas ni panel inferior | `#7E22CE`: `carrera_ab: true` desde cuadro 0 + atenuación 35 % |
+| **4 · Verde** | `#22C55E` / `#15803D` | `consola_reto`: prueba activa `AHORA TÚ` con gráfico | `#15803D`: acertijo con `cuenta_atras: 5` antes de revelar |
+| **5 · Ámbar** | `#F59E0B` / `#B45309` | `consola_noche`: dato nocturno en negro obsidiana (`#F59E0B` en oscuro) | `#B45309`: `¿Sabías qué?` de impacto inmediato desde cuadro 0 |
+| **6 · Azul** | `#2563EB` | `pizarra_acrilica` (`nadie_te_enseno` + carrusel 9 láminas) | `#2563EB`: `zoom_continuo: true` (única excepción a `camara: quieta` P1–P5) |
+
+- **Regla de colores nítidos:** prohibido usar gris carbón lavado o tonos pastel en `consola_error` (`#000000`/`#050505`) y fondos oscuros; textos y fórmulas principales siempre en blanco puro `#FFFFFF` (oscuro) u `#0F172A` (pizarra).
+- **Subtítulos y cámara:** TikTok mantiene `pizarra_acrilica`, subtítulos en `0,82` y `camara: quieta` en P1–P5 (`zoom_continuo: true` aislado en Pareja 6 TikTok).

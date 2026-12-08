@@ -403,6 +403,29 @@ def _avisos_leccion73(guion: Guion) -> list[Aviso]:
     return avisos
 
 
+def _avisos_pareja_y_color(guion: Guion) -> list[Aviso]:
+    """Coherencia de pareja dual (TikTok en pizarra_acrilica + cuenta_atras en reto)."""
+    avisos: list[Aviso] = []
+    if guion.red == "tiktok":
+        if guion.tema and guion.tema != "pizarra_acrilica":
+            avisos.append(
+                Aviso(
+                    "sugerencia",
+                    "tema",
+                    "Parejas IG/TikTok: en TikTok usa `tema: pizarra_acrilica` con `portada: estilo:` de la pareja para mantener fondo claro y acento nítido.",
+                )
+            )
+        if guion.molde == "reto" and guion.cuenta_atras is None:
+            avisos.append(
+                Aviso(
+                    "sugerencia",
+                    "cuenta_atras",
+                    "Pareja 4 (Verde TikTok): el molde `reto` en TikTok suele usar `cuenta_atras: 5` antes de revelar la respuesta.",
+                )
+            )
+    return avisos
+
+
 def _avisos_de_glifos(guion: Guion) -> list[Aviso]:
     """Lo que la tipografía de las láminas no puede imprimir: el carácter desaparece al dibujar."""
     from .carrusel import glifos_perdidos
@@ -723,6 +746,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                                 "bien: ponlo en el campo «emoji»."))  # fmt: skip
     avisos.extend(_avisos_de_glifos(guion))
     avisos.extend(_avisos_leccion73(guion))
+    avisos.extend(_avisos_pareja_y_color(guion))
     errores = [i for i, p in enumerate(guion.pasos, 1) if p.error]
     if errores and errores[-1] == len(guion.pasos):
         avisos.append(Aviso("advertencia", f"paso {errores[-1]}", "el último paso es un error típico: agrega "

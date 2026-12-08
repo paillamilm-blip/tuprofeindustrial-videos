@@ -1,14 +1,14 @@
 # Familia Consola · ERROR (molde Tres errores y guiones con error: true).
-# Versión Neón Moderna: atmósfera carbón volcánico ultra-oscura con rojo carmesí eléctrico (#EF4444).
+# Versión Neón Moderna: negro profundo (#000000 / #050505) con rojo carmesí eléctrico (#EF4444).
 nombre: Consola · Error
-descripcion: 'Carbón volcánico profundo con rojo eléctrico de alta visibilidad: el error se tacha con impacto y la corrección queda clara.'
+descripcion: 'Negro profundo con rojo eléctrico de alta visibilidad: el error se tacha con impacto y la corrección queda clara.'
 rotulo: ERROR
 marco: pizarra
 resplandor: false
 colores:
-  fondo: '#16080A'
-  panel: '#200B0E'
-  borde: '#3A141A'
+  fondo: '#000000'
+  panel: '#0B0B0B'
+  borde: '#3B0D11'
   titulos: '#F8FAFC'
   texto: '#F1F5F9'
   formulas: '#FFFFFF'
@@ -23,7 +23,7 @@ tipografia:
   texto: {familia: Montserrat, grosor: SEMIBOLD}
 nota: {rol: texto, escala: 1.0, color: acento}
 formulas_negrita: true
-fondo: {tipo: degradado, degradado: ['#16080A', '#050102']}
+fondo: {tipo: degradado, degradado: ['#050505', '#000000']}
 subtitulos:
   fuente: Montserrat Black
   tamano: 84
