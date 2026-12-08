@@ -29,7 +29,7 @@ from .moldes import MOLDES, normalizar_molde
 from .temas import FAMILIA_DE_ESTILO, TEMA_POR_MOLDE, existe_tema
 
 PLANTILLA = PLANTILLAS_DIR / "pilares.yaml"
-PIZARRA_TIKTOK = "pizarra_acrilica"
+PIZARRA_TIKTOK = "cuaderno_del_profe"
 PILARES_POR_DEFECTO = ("cian", "rojo", "morado", "verde", "ambar", "azul")
 
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
@@ -43,6 +43,7 @@ class Parametros(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     optimizacion_en_vivo: bool = False
+    simulacion_fallo: bool = False
     carrera_ab: bool = False
     cuenta_atras_segundos: int | None = Field(default=None, ge=1, le=60)
     zoom_continuo: bool = False
@@ -237,7 +238,7 @@ def parametros_de(clave: str, red: Literal["instagram", "tiktok"]) -> Parametros
 # una clave que el motor no sabe ejecutar.
 CAMPOS_DEL_GUION = {"cuenta_atras_segundos": "cuenta_atras", "zoom_continuo": "zoom_continuo"}
 CAMPOS_DE_PUBLICACION = {"horario_sugerido": "publicar_a_las"}
-DIBUJOS_DEL_PILAR = ("optimizacion_en_vivo", "carrera_ab")
+DIBUJOS_DEL_PILAR = ("optimizacion_en_vivo", "simulacion_fallo", "carrera_ab")
 ROJAS = ("instagram", "tiktok")
 
 

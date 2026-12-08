@@ -18,7 +18,7 @@ class PlanDeParejaTest(unittest.TestCase):
     def test_el_molde_elige_el_tema_oscuro_de_ig_y_el_claro_de_tiktok(self):
         plan = plan_de_pareja("tres_errores")
         self.assertEqual(plan.ig.tema, "consola_error")
-        self.assertEqual(plan.tiktok.tema, "pizarra_acrilica")
+        self.assertEqual(plan.tiktok.tema, "cuaderno_del_profe")
         self.assertEqual(plan.familia, "rojo")
         self.assertEqual(plan.ig.red, "instagram")
         self.assertEqual(plan.tiktok.red, "tiktok")
@@ -28,7 +28,7 @@ class PlanDeParejaTest(unittest.TestCase):
         plan = plan_de_pareja("pov")
         self.assertEqual(plan.ig.tema, "consola_pasos")
         self.assertEqual(plan.familia, "cian")
-        self.assertEqual(plan.tiktok.tema, "pizarra_acrilica")
+        self.assertEqual(plan.tiktok.tema, "cuaderno_del_profe")
 
     def test_un_molde_desconocido_no_inventa_pareja(self):
         from tpi_videos.errores import ErrorMotor
@@ -185,7 +185,7 @@ class ProducirParejaTest(unittest.TestCase):
         self.assertEqual(llamadas[0]["red"], "instagram")
         self.assertEqual(llamadas[0]["tema"], "consola_reto")
         self.assertEqual(llamadas[1]["red"], "tiktok")
-        self.assertEqual(llamadas[1]["tema"], "pizarra_acrilica")
+        self.assertEqual(llamadas[1]["tema"], "cuaderno_del_profe")
         self.assertEqual(llamadas[0]["portada_estilo"], "verde")
         self.assertEqual(llamadas[1]["portada_estilo"], "verde")
         self.assertEqual(llamadas[0]["molde"], "reto")

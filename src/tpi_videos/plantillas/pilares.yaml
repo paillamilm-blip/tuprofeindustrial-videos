@@ -10,7 +10,7 @@
 #
 # Reglas por red (las aplica pareja.py):
 #   - Instagram usa el tema del molde.
-#   - TikTok mantiene pizarra_acrilica, siempre, y toma el acento del pilar.
+#   - TikTok mantiene cuaderno_del_profe, siempre, y toma el acento del pilar.
 #
 # Auditoría del mapeo (actualizado 08-12-2026):
 #   - cian → consola_pasos / familia paso_a_paso (#38BDF8): calza.
@@ -43,7 +43,7 @@ pilares:
       parametros: {}
     tiktok:
       descripcion: Optimización en vivo, parte de un cálculo lento y lo depura en tiempo real ahorrando pasos.
-      pizarra: pizarra_acrilica
+      pizarra: cuaderno_del_profe
       acento: cian
       parametros:
         optimizacion_en_vivo: true
@@ -65,9 +65,10 @@ pilares:
       parametros: {}
     tiktok:
       descripcion: Simulación visual del fallo (qué pasa física o matemáticamente al aplicar mal la fórmula o el criterio).
-      pizarra: pizarra_acrilica
+      pizarra: cuaderno_del_profe
       acento: rojo
-      parametros: {}
+      parametros:
+        simulacion_fallo: true
 
   morado:
     id: morado
@@ -86,7 +87,7 @@ pilares:
       parametros: {}
     tiktok:
       descripcion: Carrera A/B, dos formas de resolver en paralelo.
-      pizarra: pizarra_acrilica
+      pizarra: cuaderno_del_profe
       acento: morado
       parametros:
         carrera_ab: true
@@ -108,7 +109,7 @@ pilares:
       parametros: {}
     tiktok:
       descripcion: Acertijo con cuenta atrás de 5 s.
-      pizarra: pizarra_acrilica
+      pizarra: cuaderno_del_profe
       acento: verde
       parametros:
         cuenta_atras_segundos: 5
@@ -131,7 +132,7 @@ pilares:
         horario_sugerido: "21:00"
     tiktok:
       descripcion: «¿Sabías qué?» en menos de 30 s.
-      pizarra: pizarra_acrilica
+      pizarra: cuaderno_del_profe
       acento: ambar
       parametros: {}
 
@@ -153,7 +154,7 @@ pilares:
       parametros: {}
     tiktok:
       descripcion: Explicación dinámica con zoom continuo sobre la pizarra.
-      pizarra: pizarra_acrilica
+      pizarra: cuaderno_del_profe
       acento: azul
       parametros:
         zoom_continuo: true

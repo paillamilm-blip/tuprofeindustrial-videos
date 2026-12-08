@@ -55,7 +55,7 @@ class CatalogoTest(unittest.TestCase):
 
     def test_tiktok_mantiene_la_pizarra_y_toma_el_acento_del_pilar(self):
         for p in cargar_pilares().values():
-            self.assertEqual(p.tiktok.pizarra, "pizarra_acrilica", p.id)
+            self.assertEqual(p.tiktok.pizarra, "cuaderno_del_profe", p.id)
             self.assertEqual(p.tiktok.acento, p.color, p.id)
             self.assertEqual(p.instagram.tema, p.tema, p.id)
 
@@ -80,7 +80,7 @@ class PlanTest(unittest.TestCase):
             self.assertEqual(plan.pilar, p.id)
             self.assertEqual(plan.familia, p.color)
             self.assertEqual(plan.tema_ig, p.tema)
-            self.assertEqual(plan.tema_tiktok, "pizarra_acrilica")
+            self.assertEqual(plan.tema_tiktok, "cuaderno_del_profe")
 
     def test_el_plan_del_azul_declara_la_familia_hacks(self):
         plan = plan_de_pilar("nadie_te_enseno")
@@ -94,7 +94,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(plan.pilar, "rojo")
         self.assertEqual(plan.familia, "rojo")
         self.assertEqual(plan.ig.tema, "consola_error")
-        self.assertEqual(plan.tiktok.tema, "pizarra_acrilica")
+        self.assertEqual(plan.tiktok.tema, "cuaderno_del_profe")
         self.assertEqual(plan.tiktok.portada_estilo, "rojo")
 
     def test_un_molde_desconocido_no_inventa_plan(self):
@@ -184,7 +184,7 @@ class CliTest(unittest.TestCase):
         texto = salida.getvalue()
         for clave in ORDEN:
             self.assertIn(clave, texto)
-        self.assertIn("pizarra_acrilica", texto)
+        self.assertIn("cuaderno_del_profe", texto)
         self.assertIn("familia hacks", texto)
 
     def test_el_comando_pilares_en_json_es_completo(self):
