@@ -1,58 +1,47 @@
-# Estilo Cuaderno del Profe (Hoja de desarrollo cuadriculada modernizada para TikTok).
-# Papel cálido cuadriculado (#FBF6EA) con tinta oscura de alto contraste (#0F172A),
-# tipografía nítida Montserrat y herencia automática de ACENTO_CLARO por pareja.
-nombre: Cuaderno del Profe
-descripcion: 'Hoja de desarrollo cuadriculada con tinta oscura nítida y subtítulos en 0,82: formato clásico de apuntes modernizado para TikTok.'
-rotulo: DESARROLLO
+# Tema propio (esta carpeta la ignora Git: actualizar el motor no lo toca).
+# Letra a mano "Shadows Into Light Two", títulos escritos trazo a trazo y papel cálido sobre degradado profundo.
+nombre: "Cuaderno del profe"
+descripcion: "Papel cálido con letra a mano, títulos que se escriben con plumón y fondo degradado profundo."
 marco: hoja
-resplandor: false
 colores:
-  fondo: '#0B1220'
-  panel: '#FFFFFF'
-  borde: '#CBD5E1'
-  titulos: '#0F172A'
-  texto: '#1E293B'
-  formulas: '#0F172A'
-  tenue: '#64748B'
-  acento: '#2563EB'
-  exito: '#15803D'
-  cuadricula: '#CBD8E5'
-  error: '#B91C1C'
-materias: {matematica: '#2563EB', fisica: '#2563EB', ingenieria: '#2563EB'}
+  fondo: "#04131F"
+  panel: "#FFFFFF"       # tarjetas sobre el papel
+  borde: "#E2D6BE"
+  titulos: "#12324F"     # tinta azul marino
+  texto: "#3B3A34"
+  formulas: "#1A1A1A"
+  tenue: "#8A8474"
+  acento: "#E03E0F"      # el rojo del plumón
+  exito: "#1E7A3C"
+  cuadricula: "#CBD8E5"
+  error: "#D32F2F"
+materias:
+  matematica: "#E03E0F"
+  fisica: "#E03E0F"
+  ingenieria: "#E03E0F"
 tipografia:
-  titulos: {familia: Montserrat, grosor: HEAVY, mayusculas: true}
-  texto: {familia: Montserrat, grosor: SEMIBOLD}
-nota: {rol: texto, escala: 1.0, color: acento}
-formulas_negrita: true
-fondo: {tipo: degradado, degradado: ['#0F172A', '#050911']}
+  titulos: {familia: "Shadows Into Light Two", grosor: NORMAL, mayusculas: false, escala: 1.5}
+  texto: {familia: "Shadows Into Light Two", grosor: NORMAL, mayusculas: false, escala: 1.15}
+nota: {rol: titulos, escala: 1.25, color: acento}
+formulas_negrita: false
+fondo: {tipo: degradado, degradado: ["#0B3B5C", "#04131F"]}
 hoja:
-  encabezado: ''
-  etiqueta: DESARROLLO
-  fecha: ''
-  color: '#FBF6EA'
-  lineas: '#CBD8E5'
+  encabezado: ""
+  etiqueta: "Clase"
+  fecha: ""
+  color: "#FBF6EA"       # el color del PAPEL
+  lineas: "#CBD8E5"      # cuadrícula azul muy tenue
   cuadricula: true
 subtitulos:
-  fuente: Montserrat Black
-  tamano: 84
-  color: '#FFFFFF'
-  color_activo: '#FACC15'
-  borde: 6
-  sombra: 2
-  posicion_y: 0.82
+  fuente: "Bangers"
+  tamano: 124
+  color: "#FFFFFF"
+  color_activo: "#FFD60A"
+  borde: 8
+  sombra: 4
+  posicion_y: 0.8
   mayusculas: true
-  max_palabras: 3
-  max_caracteres: 18
+  max_palabras: 4
+  max_caracteres: 22
   resaltar: true
 animacion: {titulos: plumon}
-emojis: false
-layout:
-  banda_subtitulo: 0.28
-  banda_panel: 1.85
-  y_zona_pasos: -2.2
-gramatica:
-  tabs: false
-  panel: false
-  mapa_color: true
-  micro: true
-  paleta_pasos: ['#2563EB', '#15803D', '#B91C1C', '#7E22CE', '#0369A1', '#B45309']
