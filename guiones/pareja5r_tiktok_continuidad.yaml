@@ -67,7 +67,7 @@ cierre:
 
 metadatos:
   titulo: "El hueco que rompe la gráfica: continuidad en un punto"
-  descripcion: "En f(x) = (x² − 4)/(x − 2) los límites laterales en x = 2 llegan a 4, pero f(2) = 0/0 no existe. Por eso la función no es continua: es una discontinuidad evitable. ¿Y si definimos f(2) = 4? Contenido creado con IA y voz sintética."
+  descripcion: "En f(x) = (x² − 4)/(x − 2) los límites laterales en x = 2 llegan a 4, pero f(2) = 0/0 no existe. Por eso la función no es continua: es una discontinuidad evitable. ¿Y si definimos f(2) = 4? #ejerciciosresuelto"
   hashtags:
     - '#tuprofeindustrial'
     - '#continuidad'

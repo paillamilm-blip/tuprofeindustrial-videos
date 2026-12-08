@@ -93,5 +93,5 @@ cierre:
 
 metadatos:
   titulo: "La trampa del logaritmo ln(x - 2) y su asíntota"
-  descripcion: "Por qué el dominio de ln(x - 2) es abierto en 2 y no cerrado como en las raíces cuadradas. Contenido creado con IA y voz sintética."
+  descripcion: "Por qué el dominio de ln(x - 2) es abierto en 2 y no cerrado como en las raíces cuadradas. #ejerciciosresuelto"
   hashtags: ["#tuprofeindustrial", "#funciones", "#logaritmos", "#calculo", "#ingenieria"]

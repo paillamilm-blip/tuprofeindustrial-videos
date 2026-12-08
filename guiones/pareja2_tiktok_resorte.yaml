@@ -82,5 +82,5 @@ llamado: "Compártelo con quien esté en este ramo."
 
 metadatos:
   titulo: "Sobrecargamos un resorte y retiramos la fuerza"
-  descripcion: "Medidor y límite elástico en un modelo elastoplástico ideal. Comparamos dos resortes inicialmente sanos: 15 cm y 5 cm de extensión máxima. No predice rotura ni representa todos los resortes reales. Contenido creado con IA y voz sintética."
+  descripcion: "Medidor y límite elástico en un modelo elastoplástico ideal. Comparamos dos resortes inicialmente sanos: 15 cm y 5 cm de extensión máxima. No predice rotura ni representa todos los resortes reales. #ejerciciosresuelto"
   hashtags: ["#tuprofeindustrial", "#fisica", "#resortes", "#simulacion"]

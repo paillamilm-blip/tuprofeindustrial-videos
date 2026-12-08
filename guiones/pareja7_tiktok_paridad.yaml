@@ -81,7 +81,7 @@ cierre:
 
 metadatos:
   titulo: "Mito: ¿toda función es par o impar?"
-  descripcion: "La paridad no es obligatoria. En f(x) = x² + x, f(−x) = x² − x no coincide ni con f(x) ni con −f(x): la función es ni par ni impar. Test de 10 segundos para tu examen de Cálculo. Contenido creado con IA y voz sintética."
+  descripcion: "La paridad no es obligatoria. En f(x) = x² + x, f(−x) = x² − x no coincide ni con f(x) ni con −f(x): la función es ni par ni impar. Test de 10 segundos para tu examen de Cálculo. #ejerciciosresuelto"
   hashtags:
     - '#tuprofeindustrial'
     - '#paridad'
