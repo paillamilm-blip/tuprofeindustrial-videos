@@ -1,0 +1,84 @@
+titulo: |-
+  Dominio y Recorrido
+  de √(9 − x²)
+materia: matematica
+nivel: "1° año ingeniería"
+red: youtube
+tema: consola_pasos
+rotulo: "FUNCIONES"
+camara: quieta
+velocidad: "-5%"
+bucle: true
+titulos_ab:
+  - "Dominio y Recorrido de √(9 − x²) sin adivinar"
+  - "El error #1 con raíces en Funciones"
+  - "¿Por qué √(9 − x²) nunca baja de cero?"
+video_relacionado: "Clase completa: Dominio y Recorrido paso a paso"
+
+contenido:
+  intenciones: [dato, error]
+  objetivo: "Determinar el dominio cerrado [-3, 3] y el recorrido [0, 3] de f(x) = √(9 − x²) conectando la condición algebraica con el semicírculo."
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 1.0
+
+gancho:
+  texto: "La raíz √(9 − x²) jamás baja de cero."
+  voz: "¿Esta raíz puede dar un número negativo? <break time=\"0.4s\"/> Cuidado: aquí caen casi todos."
+  tex: 'f(x) = \sqrt{9 - x^2}'
+
+enunciado:
+  texto: "Halla el Dominio y el Recorrido real de f(x) = √(9 − x²)."
+  voz: "Encontremos el dominio y el recorrido real de raíz de nueve menos equis al cuadrado."
+  destacar: ["Dominio", "Recorrido"]
+
+pasos:
+  - nota: "1. Dominio: lo de adentro no puede ser negativo"
+    tex: '9 - x^2 \ge 0 \implies -3 \le x \le 3'
+    voz: "Paso uno, el dominio: lo que está dentro de la raíz debe ser mayor o igual a cero. <break time=\"0.6s\"/> Por eso equis solo vive entre menos tres y tres."
+    destacar: ['-3 \le x \le 3']
+
+  - nota: "2. Recorrido: la gráfica es un semicírculo de radio 3"
+    tex: '\text{Dom}(f) = [-3, 3] \quad\text{y}\quad \text{Rec}(f) = [0, 3]'
+    voz: "Paso dos, el recorrido: en la gráfica ves un semicírculo que parte en cero y sube hasta tres. <break time=\"0.6s\"/> Nunca baja del eje equis."
+    destacar: ['[0, 3]']
+    preentrenar: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(9 - x**2)"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+      marcar: [-3.0, 0.0, 3.0]
+
+resultado:
+  tex: '\text{Dom}(f) = [-3, 3],\quad \text{Rec}(f) = [0, 3]'
+  texto: "Dominio en X: [-3, 3]. Recorrido en Y: [0, 3]."
+  voz: "En resumen: el dominio va de menos tres a tres, y el recorrido de cero a tres."
+  destello: true
+
+reto:
+  texto: "¿Cuál es el Recorrido de g(x) = √(16 − x²)?"
+  voz: "Ahora tú: ¿cuál es el recorrido de raíz de dieciséis menos equis al cuadrado?"
+
+cierre:
+  texto: "Guarda esta gráfica para tu certamen"
+  voz: "Guarda esta gráfica para tu próximo certamen."
+
+llamado: "¿Te dio [0, 4]? Cuéntame en comentarios 👇"
+
+portada:
+  estilo: consola
+  badge: "TRAMPA FUNCIONES"
+  titular: |-
+    DOMINIO Y RECORRIDO
+    DE √(9 − x²)
+  pregunta: "¿BAJA DE CERO?"
+  alerta: "NUNCA ES NEGATIVA"
+
+metadatos:
+  titulo: "Dominio y Recorrido de √(9 − x²) paso a paso"
+  descripcion: "Cómo sacar el dominio [-3, 3] y el recorrido [0, 3] de f(x) = √(9 − x²) viendo su semicírculo. Contenido creado con IA."
+  hashtags: ["#tuprofeindustrial", "#funciones", "#calculo", "#ingenieria"]
