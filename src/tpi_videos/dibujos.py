@@ -501,23 +501,14 @@ def grafico_funcion(
         ),
     )
 
-    todo = VGroup(ejes, VGroup(*curva), numeros, nombres, marcas)
-    if not movimiento:
-        _encajar(todo, ancho, alto)
-
-        def arranque() -> None:
-            """El planteo: ejes, graduación y curva. Lo que hay que descubrir (el punto y su número) se
-            tapa: bajo el enunciado todavía no se sabe dónde corta ni cuánto vale el vértice.
-            """
-            marcas.set_opacity(0)
-
-        dib = Dibujo(
-            mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas], arranque=arranque
-        )
+    def _registrar_partes(dib: Dibujo) -> Dibujo:
         dib.registrar_parte("eje", ejes)
         dib.registrar_parte("ejes", ejes)
+        dib.registrar_parte("eje x", ejes)
+        dib.registrar_parte("eje equis", ejes)
         dib.registrar_parte("curva", VGroup(*curva))
         dib.registrar_parte("parabola", VGroup(*curva))
+        dib.registrar_parte("parábola", VGroup(*curva))
         for pinfo in partes_puntos:
             x_val, y_val = pinfo["x"], pinfo["y"]
             punto_mob = pinfo["dot"]
@@ -525,16 +516,17 @@ def grafico_funcion(
             guia_v = pinfo["guia_v"]
             guia_h = pinfo["guia_h"]
             halo_v = pinfo["halo"]
-            
+
             # Raíz / Corte con eje X (y ≈ 0)
             if abs(y_val) < 0.05:
                 grupo_corte_x = VGroup(*[m for m in (punto_mob, rotulo_mob) if m is not None])
                 dib.registrar_parte("corte x", grupo_corte_x)
                 dib.registrar_parte("corte_x", grupo_corte_x)
-                dib.registrar_parte("eje x", grupo_corte_x)
-                dib.registrar_parte("eje equis", grupo_corte_x)
                 dib.registrar_parte("raiz", grupo_corte_x)
+                dib.registrar_parte("raíz", grupo_corte_x)
+                dib.registrar_parte("raíces", grupo_corte_x)
                 dib.registrar_parte("cero", grupo_corte_x)
+                dib.registrar_parte("ceros", grupo_corte_x)
                 _registrar_numero(dib, x_val, grupo_corte_x)
 
             # Corte con eje Y (x ≈ 0)
@@ -545,6 +537,7 @@ def grafico_funcion(
                 dib.registrar_parte("eje y", grupo_corte_y)
                 dib.registrar_parte("eje y griega", grupo_corte_y)
                 dib.registrar_parte("termino independiente", grupo_corte_y)
+                _registrar_numero(dib, x_val, punto_mob)
                 _registrar_numero(dib, y_val, grupo_corte_y)
 
             # Rótulos de puntos generales y vértices
@@ -578,6 +571,21 @@ def grafico_funcion(
                     dib.registrar_parte("retencion", guia_h)
                     dib.registrar_parte("retención", guia_h)
         return dib
+
+    todo = VGroup(ejes, VGroup(*curva), numeros, nombres, marcas)
+    if not movimiento:
+        _encajar(todo, ancho, alto)
+
+        def arranque() -> None:
+            """El planteo: ejes, graduación y curva. Lo que hay que descubrir (el punto y su número) se
+            tapa: bajo el enunciado todavía no se sabe dónde corta ni cuánto vale el vértice.
+            """
+            marcas.set_opacity(0)
+
+        dib = Dibujo(
+            mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas], arranque=arranque
+        )
+        return _registrar_partes(dib)
     fijo, desplazamiento = _encaje(todo, ancho, alto)
     caja = (izquierda, derecha, abajo, arriba)
     a = x0 if desde is None else float(desde)
@@ -588,14 +596,16 @@ def grafico_funcion(
     )
     todo.add(*vivas.piezas)
     vivas.vivo(0.0)
-    return Dibujo(
-        mobs=todo,
-        trazo=[*ejes, *curva],
-        aparece=[numeros, nombres, marcas, *vivas.aparece],
-        vivo=vivas.vivo,
-        duracion=SEGUNDOS_RECORRIDO,
-        desplazamiento=desplazamiento,
-        fisico=False,
+    return _registrar_partes(
+        Dibujo(
+            mobs=todo,
+            trazo=[*ejes, *curva],
+            aparece=[numeros, nombres, marcas, *vivas.aparece],
+            vivo=vivas.vivo,
+            duracion=SEGUNDOS_RECORRIDO,
+            desplazamiento=desplazamiento,
+            fisico=False,
+        )
     )
 
 
