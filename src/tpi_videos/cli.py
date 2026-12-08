@@ -248,6 +248,25 @@ def cmd_crear(args: argparse.Namespace) -> int:
         consola.print(f"   Subtítulos para YouTube: {_ruta_amigable(resultado.srt)}")
     if resultado.portada:
         consola.print(f"   Portada: {_ruta_amigable(resultado.portada)}")
+    if not getattr(args, "borrador", False):
+        try:
+            from .auditoria import auditar_video
+
+            aud = auditar_video(resultado.video, muestras=6)
+            if aud.hallazgos:
+                consola.print(
+                    f"   [yellow]🔍 Auditoría post-render ({aud.cuadros_revisados} cuadros): "
+                    f"{len(aud.hallazgos)} observación(es)[/]"
+                )
+                for h in aud.hallazgos[:5]:
+                    consola.print(f"      • [{h.leccion}] {h.mensaje}")
+            else:
+                consola.print(
+                    f"   [green]🔍 Auditoría post-render ({aud.cuadros_revisados} cuadros): "
+                    "0 hallazgos (Lecciones OK)[/]"
+                )
+        except Exception:
+            pass
     consola.print(f'   Para verlo: [bold]open "{ruta}"[/]')
     if args.abrir:
         _abrir(resultado.video)
@@ -1617,6 +1636,26 @@ def cmd_publicar(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_auditar(args: argparse.Namespace) -> int:
+    from .auditoria import auditar_video
+
+    res = auditar_video(Path(args.entrada), muestras=args.cuadros)
+    w, h = res.resolucion
+    consola.print(
+        f"🔍 Auditoría post-render: [bold]{_ruta_amigable(res.video)}[/]\n"
+        f"   Técnica: {w}×{h} @ {res.fps} fps · video {res.duracion_video:.2f}s / audio {res.duracion_audio:.2f}s "
+        f"(desfase {res.desfase:.3f}s) · {res.cuadros_revisados} cuadros revisados"
+    )
+    if not res.hallazgos:
+        consola.print("[green bold]✅ Sin hallazgos contra las lecciones aplicables.[/]")
+        return 0
+    for h_item in res.hallazgos:
+        color = "red" if h_item.nivel == "error" else "yellow"
+        icono = "✖" if h_item.nivel == "error" else "⚠"
+        consola.print(f"   [{color}]{icono} [{h_item.leccion}] {h_item.mensaje}[/]")
+    return 0 if res.ok else 1
+
+
 def cmd_metricas(args: argparse.Namespace) -> int:
     from .metricas import RegistroMetrica, registrar_metrica, resumen_metricas
 
@@ -2114,6 +2153,11 @@ def construir_parser() -> argparse.ArgumentParser:
     )
     s.add_argument("--progreso-json", action="store_true", help=argparse.SUPPRESS)
     s.set_defaults(func=cmd_publicar)
+
+    s = sub.add_parser("auditar", help="audita un MP4 terminado, portada y guion contra las lecciones aprendidas")
+    s.add_argument("entrada", help="ruta al .mp4, carpeta en salida/ o guion .yaml")
+    s.add_argument("--cuadros", type=int, default=8, help="cuadros clave a extraer del MP4 (por defecto 8)")
+    s.set_defaults(func=cmd_auditar)
 
     s = sub.add_parser("metricas", help="registra o resume la bitácora a 48 h por pareja")
     s.add_argument("--pareja", help="identificador de pareja, ej. P1, P6")
