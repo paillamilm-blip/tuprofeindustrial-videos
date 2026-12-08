@@ -555,3 +555,30 @@ Si `_acercar_al_paso` retorna animaciones, se combinan con el `FadeIn` en un sol
 1. **Cero tarjetas recargadas en portadas IG.** La caja central con tres líneas pequeñas (`pregunta` + `alerta` + `detalle`) más `pie` quedaba ilegible en miniatura móvil. En `portada.py` (`crear_portada`), la portada oscura de IG usa solo 4 elementos limpios dentro del recorte 3:4: badge superior, titular protagonista (hasta `142 px`), una línea de pregunta directa (`64 px`) y sello de alerta compacto (`48 px`).
 2. **Respetar saltos semánticos y resaltar solo lo que da sentido.** Nunca aplanar `\n` en `portada.titular` antes de envolver (`_envolver_titular`), para que ninguna expresión se parta mal (ej. `¿x ≥ 2` / `O x > 2?`). Además, `_es_clave` pinta en `titular_l2_fill` únicamente números, símbolos matemáticos y palabras de impacto, dejando los conectores en blanco.
 3. **Medir el espacio entre palabras por diferencia, no con `" "`.** En Pillow, `textlength(" ", font=...)` puede devolver `0` y pegar las palabras (`3ERRORES`); medir `max(f_tit.size * 0.28, d.textlength("A B", font=f_tit) - d.textlength("AB", font=f_tit))` garantiza separación limpia e inspeccionar siempre el mockup completo antes de publicar.
+
+
+## Lección 72 — Dirección de Diseño Visual Pedagógico: cero decoración, construcción progresiva, código de color y estructura ejecutable
+
+**Fecha:** 2026-12-08
+
+Doctrina de diseño visual pedagógico para pizarras animadas en Matemática, Física e Ingeniería, integrada directamente con la arquitectura de `tuprofeindustrial-videos`:
+
+1. **Las 5 reglas obligatorias de diseño visual:**
+   - **Cero decoración:** cada elemento visual, movimiento o cambio de color debe explicar una relación lógica, matemática o física; si es solo estético, se elimina. *(Converge con Lección 71 —portadas limpias de 4 elementos— y evita mini-gráficos aplastados en el `gancho` cuando el titular ya llena la pantalla).*
+   - **Construcción progresiva:** nunca mostrar todos los elementos desde el inicio; introducir fórmulas, vectores, ejes o bloques paso a paso sincronizados con la narración (`escena.py` + `preentrenar: true` en `dibujos.py`).
+   - **Foco único:** cada bloque o paso de animación resuelve una sola idea o despeja un solo error frecuente.
+   - **Código de color consistente:** rol fijo en toda la escena — neutro para datos base, acento (`col.acento` / `destacar` / `halo`) para la incógnita o variable manipulada, rojo (`col.error` / `error: true`) para error o umbral crítico, verde (`col.exito`) para resultado o estado seguro. *(Converge con Lección 69 en `Dom(f)` / `Rec(f)` y `mapa` en `guion.py`).*
+   - **Cámara y ritmo:** cámara estable (`camara: quieta` por defecto; `zoom_continuo` solo sobre el dibujo sin mover subtítulos ni rótulo), sin giros ni transiciones bruscas, y con pausas reales (`<break time="..."/>` + `--piso-lectura`) para que la explicación se entienda sin atropellar al estudiante *(converge con Lección 70)*.
+
+2. **Enfoque por disciplina:**
+   - **Matemáticas:** mostrar la lógica detrás de los símbolos (transformación de ecuaciones con `resaltar_cambio`, desplazamiento de curvas al variar parámetros, origen geométrico de una propiedad).
+   - **Física:** conectar la fórmula con el fenómeno real (vectores, fuerzas, resortes, trayectorias o energía evolucionando en el tiempo junto a su expresión).
+   - **Ingeniería:** mostrar comportamiento de sistemas, límites y decisiones (flujos, cuellos de botella, fallas al cruzar un umbral crítico o comparación directa entre dos opciones).
+
+3. **Estructura obligatoria para diseñar o especificar cada animación (y filtro de calidad):**
+   - **Objetivo puntual:** qué concepto o error debe quedar claro al terminar.
+   - **Estado inicial:** elementos exactos que aparecen primero en pantalla y su posición.
+   - **Transformación paso a paso:** qué se mueve, despeja, deforma o resalta en orden secuencial.
+   - **Variable de causa y efecto:** qué parámetro cambia y qué consecuencia visual inmediata produce.
+   - **Cierre visual:** elemento final que queda destacado (`destello: true` / `bucle: true` debajo del cierre sin solapar).
+   - **Filtro de calidad:** rechazar descripciones vagas (*"hacerlo dinámico"*, *"animación moderna"*, *"efecto llamativo"*); reemplazarlas siempre por acciones geométricas, algebraicas o físicas concretas.
