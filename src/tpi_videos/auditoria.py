@@ -1,18 +1,21 @@
-"""Auditoría visual y técnica post-render contra las Lecciones Aprendidas aplicables."""
+"""Auditoría visual y técnica post-render contra todas las Lecciones Aprendidas aplicables."""
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 from PIL import Image
 
 from .entorno import raiz_proyecto
+
+_HASHTAGS_PROHIBIDOS = {"#fyp", "#parati", "#viral", "#foryou", "#paratii", "#lentejas", "#foryoupage"}
 
 
 @dataclass
@@ -51,8 +54,15 @@ def _fondo_esquinas(arr: np.ndarray) -> np.ndarray:
     return np.median(muestras, axis=0)
 
 
-def revisar_bordes_imagen(ruta: Path, *, umbral_diff: float = 42.0, franja_lat: int = 24) -> list[str]:
-    """Detecta contenido (texto/gráfico) pegado o desbordado en los bordes laterales (Lección 71/3)."""
+def revisar_bordes_imagen(
+    ruta: Path,
+    *,
+    umbral_diff: float = 42.0,
+    franja_lat: int = 24,
+    franja_sup: int = 48,
+    franja_inf: int = 110,
+) -> list[str]:
+    """Detecta contenido invadiendo bordes laterales o zonas extremas superior/inferior 9:16."""
     im = Image.open(ruta).convert("RGB")
     arr = np.asarray(im, dtype=np.float32)
     h, w, _ = arr.shape
@@ -60,14 +70,26 @@ def revisar_bordes_imagen(ruta: Path, *, umbral_diff: float = 42.0, franja_lat: 
     dist = np.max(np.abs(arr - fondo), axis=2)
 
     alertas: list[str] = []
-    # Ignorar bandas de fondo decorativo suave; buscar píxeles de alto contraste en bordes extremos
     izq = float(np.mean(dist[int(h * 0.12) : int(h * 0.88), :franja_lat] > umbral_diff))
     der = float(np.mean(dist[int(h * 0.12) : int(h * 0.88), w - franja_lat :] > umbral_diff))
+    sup = float(np.mean(dist[:franja_sup, int(w * 0.08) : int(w * 0.92)] > umbral_diff))
+    inf = float(np.mean(dist[h - franja_inf :, int(w * 0.08) : int(w * 0.92)] > umbral_diff))
     if izq > 0.015:
         alertas.append(f"Contenido invadiendo borde izquierdo ({izq * 100:.1f}% de la franja).")
     if der > 0.015:
         alertas.append(f"Contenido invadiendo borde derecho ({der * 100:.1f}% de la franja).")
+    if sup > 0.03:
+        alertas.append(f"Contenido invadiendo margen superior 9:16 ({sup * 100:.1f}%).")
+    if inf > 0.03:
+        alertas.append(f"Contenido invadiendo zona inferior UI TikTok/Reels ({inf * 100:.1f}%).")
     return alertas
+
+
+def es_cuadro_vacio_o_negro(ruta: Path) -> bool:
+    """Detecta pantallazo negro o lienzo plano sin contenido (Lección 25)."""
+    im = Image.open(ruta).convert("RGB")
+    arr = np.asarray(im, dtype=np.float32)
+    return float(np.std(arr)) < 4.5
 
 
 def _inspeccionar_streams(video: Path) -> tuple[tuple[int, int], float, float, float]:
@@ -96,6 +118,20 @@ def _inspeccionar_streams(video: Path) -> tuple[tuple[int, int], float, float, f
     return (w, h), fps, vd, ad
 
 
+def _volumen_medio_db(video: Path) -> float | None:
+    try:
+        proc = subprocess.run(
+            ["ffmpeg", "-i", str(video), "-af", "volumedetect", "-f", "null", "/dev/null"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        m = re.search(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", proc.stderr)
+        return float(m.group(1)) if m else None
+    except Exception:
+        return None
+
+
 def _resolver_video(entrada: Path) -> Path:
     from .render import slug
 
@@ -115,7 +151,7 @@ def _resolver_video(entrada: Path) -> Path:
 
 
 def auditar_video(entrada: Path, muestras: int = 8) -> ResultadoAuditoria:
-    """Audita un MP4 terminado y su portada/guion usando las lecciones aplicables."""
+    """Audita un MP4 terminado, portada, historias, kit y guion contra todas las lecciones aplicables."""
     video = _resolver_video(entrada)
     carpeta = video.parent
     hallazgos: list[HallazgoAuditoria] = []
@@ -123,29 +159,46 @@ def auditar_video(entrada: Path, muestras: int = 8) -> ResultadoAuditoria:
     (w, h), fps, vd, ad = _inspeccionar_streams(video)
     desfase = round(abs(vd - ad), 3)
 
-    # Lección 3 / Ficha 35: Resolución 9:16, 30 fps y audio en sincronía
+    # Lecciones 1, 3, 32: Resolución 9:16, 30 fps, audio audible y en sincronía
     if (w, h) != (1080, 1920):
         hallazgos.append(HallazgoAuditoria("Lección 3", "error", f"Resolución {w}×{h} distinta de 1080×1920."))
     if abs(fps - 30.0) > 0.5:
         hallazgos.append(HallazgoAuditoria("Lección 3", "aviso", f"FPS {fps} distinto de 30 fps."))
     if ad <= 0.0:
         hallazgos.append(HallazgoAuditoria("Lección 1", "error", "El MP4 no tiene pista de audio."))
-    elif desfase > 0.15:
-        hallazgos.append(
-            HallazgoAuditoria("Lección 32", "aviso", f"Desfase video/audio de {desfase:.3f} s (> 0.15 s).")
-        )
+    else:
+        if desfase > 0.15:
+            hallazgos.append(
+                HallazgoAuditoria("Lección 32", "aviso", f"Desfase video/audio de {desfase:.3f} s (> 0.15 s).")
+            )
+        vol = _volumen_medio_db(video)
+        if vol is not None and vol < -40.0:
+            hallazgos.append(
+                HallazgoAuditoria("Lección 1", "aviso", f"Audio muy bajo o mudo (mean_volume {vol:.1f} dB).")
+            )
 
-    # Lección 71: Portada limpia sin desbordes laterales
+    # Lección 71: Portada limpia sin desbordes ni lienzo vacío
     portada = carpeta / "portada.jpg"
     if portada.exists():
-        for alerta in revisar_bordes_imagen(portada):
+        if es_cuadro_vacio_o_negro(portada):
+            hallazgos.append(HallazgoAuditoria("Lección 71", "error", "Portada vacía o sin contraste."))
+        for alerta in revisar_bordes_imagen(portada, franja_inf=48):
             hallazgos.append(HallazgoAuditoria("Lección 71", "error", f"Portada: {alerta}"))
 
-    # Lección 3 / 27 / 72: Cuadros clave reales del MP4 dentro de márgenes laterales
+    # Lección 34: Historias sincronizadas y distintas entre sí (si existen)
+    h1 = carpeta / "historia_01_encuesta.png"
+    h2 = carpeta / "historia_02_clases.png"
+    if h1.exists() and h2.exists():
+        if hashlib.sha256(h1.read_bytes()).hexdigest() == hashlib.sha256(h2.read_bytes()).hexdigest():
+            hallazgos.append(
+                HallazgoAuditoria("Lección 34", "error", "historia_01_encuesta y historia_02_clases son idénticas.")
+            )
+
+    # Lección 25, 3, 27, 72: Cuadro 0 anti-pantallazo negro + N cuadros clave en zona segura 9:16
     cuadros_ok = 0
     if vd > 0.5:
         with tempfile.TemporaryDirectory() as tmp:
-            tiempos = [round(vd * (i + 0.5) / muestras, 2) for i in range(muestras)]
+            tiempos = [0.0, *(round(vd * (i + 0.5) / muestras, 2) for i in range(muestras))]
             for idx, t in enumerate(tiempos):
                 frame_path = Path(tmp) / f"f_{idx:02d}.jpg"
                 subprocess.run(
@@ -154,12 +207,36 @@ def auditar_video(entrada: Path, muestras: int = 8) -> ResultadoAuditoria:
                 )
                 if frame_path.exists():
                     cuadros_ok += 1
+                    if idx == 0 and es_cuadro_vacio_o_negro(frame_path):
+                        hallazgos.append(
+                            HallazgoAuditoria("Lección 25", "error", "Cuadro 0 negro o vacío (sin portada/contenido).")
+                        )
+                    elif idx > 0 and es_cuadro_vacio_o_negro(frame_path):
+                        hallazgos.append(
+                            HallazgoAuditoria("Lección 25", "aviso", f"Frame t={t:.1f}s sin contenido visible.")
+                        )
                     for alerta in revisar_bordes_imagen(frame_path):
                         hallazgos.append(
-                            HallazgoAuditoria("Lección 72", "aviso", f"Frame t={t:.1f}s: {alerta}")
+                            HallazgoAuditoria("Lección 27/72", "aviso", f"Frame t={t:.1f}s: {alerta}")
                         )
 
-    # Lecciones 70 y 72 sobre el guion YAML asociado (si existe)
+    # Lección 22/30: Kit sin precios públicos ($) ni hashtags genéricos prohibidos
+    pub_md = carpeta / "publicacion.md"
+    if pub_md.exists():
+        txt_pub = pub_md.read_text(encoding="utf-8")
+        if re.search(r"\$\s*\d", txt_pub) or "Valor:" in txt_pub:
+            hallazgos.append(
+                HallazgoAuditoria("Lección 22", "error", "publicacion.md expone precio público ($) o «Valor:».")
+            )
+        encontrados = {h.lower() for h in re.findall(r"#\w+", txt_pub)} & _HASHTAGS_PROHIBIDOS
+        if encontrados:
+            hallazgos.append(
+                HallazgoAuditoria(
+                    "Lección 22", "aviso", f"publicacion.md incluye hashtags genéricos prohibidos: {sorted(encontrados)}"
+                )
+            )
+
+    # Lecciones 69, 70, 72 sobre el guion YAML asociado (si existe)
     linea_path = carpeta / "linea_de_tiempo.json"
     if linea_path.exists():
         try:
@@ -184,6 +261,10 @@ def auditar_video(entrada: Path, muestras: int = 8) -> ResultadoAuditoria:
                             "aviso",
                             "El gancho mezcla texto largo + fórmula + visual; puede aplastar el gráfico.",
                         )
+                    )
+                if re.match(r"pareja[1-5]\b", ruta_guion.stem) and guion.camara != "quieta":
+                    hallazgos.append(
+                        HallazgoAuditoria("Lección 40", "error", "Parejas 1–5 deben mantener camara: quieta.")
                     )
         except Exception:
             pass
