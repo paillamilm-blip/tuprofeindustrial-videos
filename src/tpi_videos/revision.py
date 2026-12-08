@@ -407,12 +407,12 @@ def _avisos_pareja_y_color(guion: Guion) -> list[Aviso]:
     """Coherencia de pareja dual (TikTok en pizarra_acrilica + cuenta_atras en reto)."""
     avisos: list[Aviso] = []
     if guion.red == "tiktok":
-        if guion.tema and guion.tema != "pizarra_acrilica":
+        if guion.tema and guion.tema not in ("pizarra_acrilica", "cuaderno_del_profe"):
             avisos.append(
                 Aviso(
                     "sugerencia",
                     "tema",
-                    "Parejas IG/TikTok: en TikTok usa `tema: pizarra_acrilica` con `portada: estilo:` de la pareja para mantener fondo claro y acento nítido.",
+                    "Parejas IG/TikTok: en TikTok usa `tema: cuaderno_del_profe` o `pizarra_acrilica` con `portada: estilo:` de la pareja para mantener fondo claro y acento nítido.",
                 )
             )
         if guion.molde == "reto" and guion.cuenta_atras is None:

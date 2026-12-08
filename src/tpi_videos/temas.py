@@ -93,6 +93,7 @@ FAMILIA_DE_ESTILO: dict[str, str] = {
     "noche": "ambar",
     "dato_nocturno": "ambar",
     "pizarra_acrilica": "azul",
+    "cuaderno_del_profe": "azul",
     "consola_dato": "azul",
 }
 

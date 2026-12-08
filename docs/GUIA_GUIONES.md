@@ -628,4 +628,4 @@ Cada tema semanal se produce como **pareja dual** (1 Reel IG + 1 TikTok) sin fus
 | **6 · Azul** | `#2563EB` | `pizarra_acrilica` (`nadie_te_enseno` + carrusel 9 láminas) | `#2563EB`: `zoom_continuo: true` (única excepción a `camara: quieta` P1–P5) |
 
 - **Regla de colores nítidos:** prohibido usar gris carbón lavado o tonos pastel en `consola_error` (`#000000`/`#050505`) y fondos oscuros; textos y fórmulas principales siempre en blanco puro `#FFFFFF` (oscuro) u `#0F172A` (pizarra).
-- **Subtítulos y cámara:** TikTok mantiene `pizarra_acrilica`, subtítulos en `0,82` y `camara: quieta` en P1–P5 (`zoom_continuo: true` aislado en Pareja 6 TikTok).
+- **Subtítulos y cámara:** TikTok usa `cuaderno_del_profe` (hoja cuadriculada `#FBF6EA` modernizada para desarrollo, `tres_errores`, `mito_realidad` y `reto`) o `pizarra_acrilica` (datos/atajos), subtítulos en `0,82` y `camara: quieta` en P1–P5 (`zoom_continuo: true` aislado en Pareja 6 TikTok).
