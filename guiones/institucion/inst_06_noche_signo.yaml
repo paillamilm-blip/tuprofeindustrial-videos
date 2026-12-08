@@ -49,6 +49,9 @@ pasos:
       eje_y: "f(x)"
       rango: [-3.8, 3.8]
       marcar: [-2.0, 2.0]
+      movimiento: area
+      desde: -3.5
+      hasta: 3.5
 
   - nota: "2. Probamos al centro: x = 0"
     tex: 'f(0) = 0^2 - 4 = -4 < 0'
