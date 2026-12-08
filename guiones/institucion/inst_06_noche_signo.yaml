@@ -42,11 +42,13 @@ pasos:
     destacar:
       - 'x = -2,\; x = 2'
     visual:
-      tipo: recta
-      extremo_a: -2.0
-      extremo_b: 2.0
-      incluye_a: false
-      incluye_b: false
+      tipo: grafico_funcion
+      funcion: "x**2 - 4"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.8, 3.8]
+      marcar: [-2.0, 0.0, 2.0, 3.0]
 
   - nota: "2. Probamos al centro: x = 0"
     tex: 'f(0) = 0^2 - 4 = -4 < 0'
@@ -59,14 +61,22 @@ pasos:
       variable: "x"
       eje_x: "x"
       eje_y: "f(x)"
-      rango: [-3.5, 3.5]
-      marcar: [-2.0, 0.0, 2.0]
+      rango: [-3.8, 3.8]
+      marcar: [-2.0, 0.0, 2.0, 3.0]
 
   - nota: "3. Probamos los extremos: x = 3"
     tex: 'f(3) = 3^2 - 4 = 5 > 0 \;\Rightarrow\; ]-\infty,-2[\;\cup\;]2,+\infty['
     voz: 'Paso tres: probamos fuera del intervalo, por ejemplo en tres. Tres al cuadrado menos cuatro da cinco, positivo. <break time="0.8s"/> Por simetría, a la izquierda de menos dos y a la derecha de dos, toda la parábola sube sobre el eje.'
     destacar:
       - '5 > 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 4"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.8, 3.8]
+      marcar: [-2.0, 0.0, 2.0, 3.0]
 
 resultado:
   tex: 'f(x) < 0 \text{ en } ]-2, 2[\;,\quad f(x) > 0 \text{ fuera}'
