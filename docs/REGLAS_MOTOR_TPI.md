@@ -255,7 +255,8 @@ Para coordinar con el sistema automatizado de bots de publicación (`scan.cjs`, 
 
 ## 11. Estrategia Dual de Canales: TikTok (Blanco Rápido) vs Instagram (Consola Profunda)
 1. **TikTok (`--tema pizarra_acrilica` o `--tema cuaderno_del_profe`):**
-   - Videos cortos de **20–30 segundos** orientados a curiosidad aplicada (*«¿Sabías que...?»* de matemática, física e ingeniería en la vida real) y trampas algebraicas universales.
+   - Videos cortos de **24–36 segundos** (objetivo `30 s` con tolerancia de ±20 %) orientados a curiosidad aplicada (*«¿Sabías que...?»* de matemática, física e ingeniería en la vida real) y trampas algebraicas universales.
    - Estética de **hoja cuadriculada / pizarra blanca** con un único foco visual gigante en el primer cuadro para frenar el *scroll* en menos de 0,5 segundos.
 2. **Instagram (`consola_pasos`, `consola_error`, `consola_noche`, etc.):**
    - Mantener la estética oscura tecnológica **Consola Neón / Blackprint** y contenido técnico profundo (PAES M1/M2 y Plan Común Universitario) enfocado en **Guardados** y conversión por DM a **Tutorías Personalizadas** y **Programas**.
+   - Reel largo de **72–108 segundos** (objetivo `90 s` con tolerancia de ±20 %). Los dos rangos los revisa `revision.py` según `red`, que es la misma regla de la Lección 37 de `docs/LECCIONES_APRENDIDAS.md`.
