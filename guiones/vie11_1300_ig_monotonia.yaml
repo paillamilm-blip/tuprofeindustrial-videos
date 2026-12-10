@@ -33,7 +33,6 @@ gancho:
     eje_x: "x"
     eje_y: "y"
     rango: [-2.2, 2.2]
-    marcar: [-1.0, 1.0]
 
 enunciado:
   texto: "Analiza f(x) = -x³ + 3x observando el signo de su recta tangente en tres tramos."
