@@ -106,7 +106,7 @@ ACENTO_CLARO: dict[str, str] = {
     "azul": "#2563EB",
     "morado": "#7E22CE",
     "verde": "#15803D",
-    "ambar": "#B45309",
+    "ambar": "#C2410C",
 }
 
 # Las palabras cortas que los guiones usan para nombrar la familia.

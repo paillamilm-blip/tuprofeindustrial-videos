@@ -316,7 +316,7 @@ def aplicacion_de_parametros(
 
 def mecanica_tiktok(guion: Any, tema_clave: str | None) -> str | None:
     """Familia activa solo en la mitad TikTok y en el tema efectivamente renderizado."""
-    if getattr(guion, "red", None) != "tiktok" or tema_clave != PIZARRA_TIKTOK:
+    if getattr(guion, "red", None) != "tiktok" or tema_clave not in (PIZARRA_TIKTOK, "pizarra_acrilica"):
         return None
     molde = getattr(guion, "molde", None)
     pilar = pilar_de_molde(molde)

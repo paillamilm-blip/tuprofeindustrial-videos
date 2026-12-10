@@ -7,6 +7,8 @@ from types import SimpleNamespace
 from tpi_videos.errores import ErrorMotor
 from tpi_videos.voz_gemini import (
     ESTILO_POR_DEFECTO,
+    MATICES_MOLDE,
+    MATICES_RED,
     MODELO_TTS,
     VOZ_POR_DEFECTO,
     es_voz_de_gemini,
@@ -170,3 +172,22 @@ class EdgeConVozDeGeminiTest(unittest.TestCase):
 
         self.assertEqual(voces.crear_servicio("edge", "Charon", "+0%").base.voz, "es-CL-LorenzoNeural")
         self.assertEqual(voces.crear_servicio("edge", "es-CL-CatalinaNeural", "+0%").base.voz, "es-CL-CatalinaNeural")
+
+
+class MaticesPorMoldeYRedTest(unittest.TestCase):
+    def test_estilo_con_ritmo_agrega_matiz_de_molde_y_red(self):
+        estilo = estilo_con_ritmo("Base.", "+0%", molde="reto", red="tiktok")
+        self.assertIn("Base.", estilo)
+        self.assertIn(MATICES_MOLDE["reto"], estilo)
+        self.assertIn(MATICES_RED["tiktok"], estilo)
+
+    def test_crear_servicio_gemini_pasa_matiz_y_mantiene_charon(self):
+        try:
+            from tpi_videos import voces
+        except ModuleNotFoundError:
+            self.skipTest("manim no está instalado")
+
+        servicio = voces.crear_servicio("gemini", "Charon", "+0%", molde="dato_nocturno", red="instagram")
+        self.assertEqual(servicio.base.voz, "Charon")
+        self.assertIn(MATICES_MOLDE["dato_nocturno"], servicio.base.estilo)
+        self.assertIn(MATICES_RED["instagram"], servicio.base.estilo)

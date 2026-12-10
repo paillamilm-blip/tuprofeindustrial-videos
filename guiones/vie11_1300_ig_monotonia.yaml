@@ -96,5 +96,5 @@ cierre:
 
 metadatos:
   titulo: "Reto de Monotonía: crecimiento, decrecimiento y extremos"
-  descripcion: "Cómo leer dónde sube y baja una función observando la pendiente de la tangente en vivo. #ejerciciosresuelto"
+  descripcion: "Cómo leer dónde sube y baja una función observando la pendiente de la tangente en vivo."
   hashtags: ["#tuprofeindustrial", "#funciones", "#calculo", "#monotonia", "#ingenieria"]

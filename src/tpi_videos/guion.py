@@ -185,8 +185,10 @@ class Gancho(_ConTexto):
 
 class Enunciado(_ConTexto):
     etiqueta: str = "PROBLEMA"  # el rótulo de la tarjeta: "PROBLEMA", "LA RESPUESTA"…
+    tex: str | None = None
     destacar: list[str] = []
 
+    _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v) if v is not None else v))
     _lista = field_validator("destacar", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
 
 
@@ -258,6 +260,7 @@ class Visual(_Base):
     variable: str | None = None
     rango: list[float] | None = None
     marcar: list[float] = []
+    hueco: list[float] | None = None  # punto [x, y] de discontinuidad evitable (círculo abierto)
     eje_x: str | None = None  # ej. "tiempo (s)"
     eje_y: str | None = None  # ej. "altura (m)"
     # Matemática viva (opcional): una tangente que recorre la curva o el área que se llena bajo ella

@@ -619,3 +619,19 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   4. **Sincronía Estricta de Rótulos y Prueba del Mudo:**
      - Todo número pronunciado en la locución (*«menos seis»*, *«tres»*, *«nueve de área»*) debe estar explícitamente etiquetado e iluminado en su color temático (Cian en pasos, Rojo en errores, Noche en curiosidades M2).
      - Quien mire el video sin sonido comprende exactamente qué número se calcula, de dónde proviene y a qué elemento geométrico corresponde.
+
+---
+
+## 37. Reglas vigentes para próximas generaciones (fracciones, duración ±20 %, zoom al hueco y voz única)
+
+* **Fracciones completas en todo el guion (`\frac{a}{b}`, nunca `/` inclinado):**
+  * Toda fracción matemática en `gancho`, `enunciado`, `pasos` y `resultado` debe escribirse con `\frac{a}{b}` dentro de `tex` (incluido `enunciado.tex` en la tarjeta de problema) para que la barra horizontal se dibuje completa.
+  * El revisor (`revision.py`) advierte si alguna fórmula `tex` fuera de unidades (`\mathrm{...}` o `\text{...}`) usa `/` inclinado.
+* **Tolerancia de duración de ±20 % según red (`revision.py` e `ideas.md`):**
+  * **TikTok:** objetivo `30 s` con tolerancia de ±20 % → rango válido **`24–36 s`**.
+  * **Instagram:** objetivo `90 s` con tolerancia de ±20 % → rango válido **`72–108 s`**.
+* **Zoom al hueco en gráficas (`hueco: [x, y]` en `grafico_funcion`):**
+  * Cuando un ejercicio trata una discontinuidad evitable o hueco, se declara `hueco: [x, y]` en `visual` para dibujar un círculo abierto visible sobre la curva con líneas de proyección a los ejes.
+  * Al pronunciarse `"hueco"` o `"discontinuidad"`, el motor ejecuta un zoom suave centrado en ese punto dentro del margen de la hoja (sin tapar el texto del gancho ni los subtítulos), evitando depender de fórmulas grandes en el gancho que oculten el gráfico.
+* **Voz única `Charon` con matiz por molde y red (`voces.py` y `voz_gemini.py`):**
+  * Todos los videos oficiales usan exclusivamente la voz **`Charon`** de Gemini TTS (`respaldo=None` en `crear_servicio`, sin degradación silenciosa a Edge TTS), sumando una indicación actoral breve según el molde y la red.

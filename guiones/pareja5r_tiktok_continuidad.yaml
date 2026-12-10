@@ -8,7 +8,7 @@ titulo: |-
 materia: matematica
 nivel: Universidad
 red: tiktok
-tema: consola_pasos
+tema: cuaderno_del_profe
 rotulo: DATO
 camara: quieta
 
@@ -24,26 +24,27 @@ portada:
   pie: "Guárdalo para Cálculo"
 
 gancho:
-  texto: "¿Ves el hueco? Ahí no es continua."
-  voz: "¿Ves el hueco? Ahí la función no es continua."
-  tex: 'f(x) = \frac{x^2 - 4}{x - 2}'
+  texto: "¿Ves el hueco?"
+  voz: "¿Ves ese hueco justo ahí en la gráfica? En ese punto la función se rompe y no es continua."
   visual:
     tipo: grafico_funcion
     funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
     variable: "x"
     eje_x: "x"
     eje_y: "f(x)"
-    rango: [0.0, 4.0]
-    tamano: grande
+    rango: [0.5, 3.5]
+    hueco: [2.0, 4.0]
+    tamano: mediano
 
 enunciado:
-  texto: "Analizamos la función en x = 2."
-  voz: "En equis igual a dos, cero entre cero."
+  texto: "Evaluamos esta función en x = 2."
+  tex: 'f(x) = \frac{x^2 - 4}{x - 2}'
+  voz: "Si evaluamos esta función en equis igual a dos, nos da cero entre cero."
 
 pasos:
   - nota: "Por la izquierda y por la derecha"
     tex: '\lim_{x \to 2} f(x) = 4'
-    voz: "Por la izquierda y por la derecha, los límites laterales llegan a cuatro."
+    voz: "Cuando nos acercamos por la izquierda y por la derecha, los límites laterales llegan hasta cuatro."
     visual:
       tipo: grafico_funcion
       funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
@@ -51,12 +52,24 @@ pasos:
       eje_x: "x"
       eje_y: "f(x)"
       rango: [0.0, 4.0]
-      marcar: [1.9, 2.1]
+      hueco: [2.0, 4.0]
+      marcar: [1.0, 3.0]
+  - nota: "Pero en x = 2 la función no existe"
+    tex: 'f(2) = \frac{0}{0}'
+    voz: "Pero justo en equis igual a dos la función no existe, y por eso queda el hueco abierto."
+    visual:
+      tipo: grafico_funcion
+      funcion: 'Piecewise(((x**2 - 4)/(x - 2), x < 1.98), ((x**2 - 4)/(x - 2), x > 2.02))'
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [0.5, 3.5]
+      hueco: [2.0, 4.0]
 
 resultado:
   tex: '\lim_{x \to 2} f(x) = 4,\quad f(2)\ \text{no existe}'
   texto: "El límite existe, pero f(2) no: discontinuidad evitable."
-  voz: "El límite existe, pero efe de dos no: discontinuidad evitable."
+  voz: "El límite sí existe, pero efe de dos no: a esto se le llama discontinuidad evitable."
   destello: true
 
 llamado: "¿Y si definimos f(2) = 4? Cuéntame en comentarios 👇"
@@ -67,7 +80,7 @@ cierre:
 
 metadatos:
   titulo: "El hueco que rompe la gráfica: continuidad en un punto"
-  descripcion: "En f(x) = (x² − 4)/(x − 2) los límites laterales en x = 2 llegan a 4, pero f(2) = 0/0 no existe. Por eso la función no es continua: es una discontinuidad evitable. ¿Y si definimos f(2) = 4? #ejerciciosresuelto"
+  descripcion: "En f(x) = (x² − 4)/(x − 2) los límites laterales en x = 2 llegan a 4, pero f(2) = 0/0 no existe. Por eso la función no es continua: es una discontinuidad evitable. ¿Y si definimos f(2) = 4?"
   hashtags:
     - '#tuprofeindustrial'
     - '#continuidad'

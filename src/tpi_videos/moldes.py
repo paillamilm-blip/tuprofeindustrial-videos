@@ -57,10 +57,10 @@ MOLDES: dict[str, Molde] = {
     ),
     "reto": Molde(
         clave="reto",
-        nombre="Reto",
+        nombre="Retos y acertijos",
         estructura="Ejercicio resuelto → un desafío parecido para responder",
         regla="reto",
-        pista="El guion termina con el bloque «reto:»: un ejercicio parecido, dicho como pregunta abierta. "
+        pista="El guion termina con el bloque «reto:»: un ejercicio o acertijo parecido, dicho como pregunta abierta. "
         "En la voz nunca se pide comentar ni seguir.",
         ejemplo="«Ahora tú: si la altura fuera el doble, ¿tardaría el doble?»",
     ),
@@ -77,12 +77,12 @@ MOLDES: dict[str, Molde] = {
     ),
     "dato_nocturno": Molde(
         clave="dato_nocturno",
-        nombre="Dato nocturno",
+        nombre="Datos",
         estructura="Curiosidad o secreto matemático → demostración o por qué funciona → resultado visual",
         regla="",
         pista=(
-            "Para consumir de noche (20:30): inicia con tono reflexivo o fascinación («Mientras todos duermen repasando fórmulas...»), "
-            "revela el secreto detrás del concepto con elegancia y cierra con autoridad."
+            "Se divide en dos variantes: «Datos del día» (curiosidad o «¿Sabías qué?» rápido durante el día) "
+            "y «Datos nocturnos» (21:00, tono reflexivo o fascinación para cerrar la jornada). Revela el secreto detrás del concepto con elegancia."
         ),
         ejemplo="«Por qué las potencias negativas no dan números negativos».",
     ),
@@ -92,7 +92,7 @@ _OTRAS_PALABRAS = {
     "mito_realidad": ("mitorealidad", "mito", "mitos", "mitovsrealidad", "mitoyrealidad"),
     "tres_errores": ("treserrores", "3errores", "3error", "errores"),
     "pov": ("pov", "puntodevista"),
-    "reto": ("reto", "desafio", "challenge"),
+    "reto": ("reto", "retos", "acertijo", "acertijos", "retosyacertijos", "desafio", "challenge"),
     "nadie_te_enseno": (
         "nadieteenseno",
         "nadieteensenoesto",
@@ -101,6 +101,10 @@ _OTRAS_PALABRAS = {
         "nadie",
     ),
     "dato_nocturno": (
+        "dato",
+        "datos",
+        "datosdeldia",
+        "datodeldia",
         "datonocturno",
         "datosnocturnos",
         "noche",

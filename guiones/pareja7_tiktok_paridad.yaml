@@ -8,7 +8,8 @@ titulo: |-
 materia: matematica
 nivel: Universidad
 red: tiktok
-tema: consola_mito
+molde: mito_realidad
+tema: cuaderno_del_profe
 rotulo: MITO
 camara: quieta
 
@@ -42,9 +43,22 @@ enunciado:
   voz: "Probemos con esta función."
 
 pasos:
+  - error: true
+    tex: 'f(-x) = \pm f(x)'
+    voz: "Mito: toda función es par o impar."
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 + x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 2.5]
+      marcar: [-1.0, 0.0]
+      tamano: grande
+
   - nota: "Evaluamos f(−x)"
-    tex: 'f(-x) = (-x)^2 + (-x) = x^2 - x'
-    voz: "Evaluamos efe de menos equis: queda equis cuadrado menos equis."
+    tex: 'f(-x) = x^2 - x'
+    voz: "Evaluamos efe de menos equis y da equis cuadrado menos equis."
     destacar:
       - 'x^2 - x'
     visual:
@@ -55,17 +69,22 @@ pasos:
       eje_y: "f(x)"
       rango: [-3.0, 2.5]
       marcar: [-1.0, 0.0]
+      tamano: grande
 
-  - nota: "No es par ni impar"
-    error: true
-    tex: 'x^2 - x \neq \pm(x^2 + x)'
-    voz: "No coincide con la original ni con su opuesto."
+  - nota: "No coincide"
+    tex: 'f(-x) \neq \pm f(x)'
+    voz: "No coincide con efe ni con menos efe: no es par ni impar."
     destacar:
       - '\neq'
-
-  - nota: "Sin simetría"
-    tex: '\text{Ni eje Y ni origen}'
-    voz: "No tiene simetría de eje ni de origen."
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 + x"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 2.5]
+      marcar: [-1.0, 0.0]
+      tamano: grande
 
 resultado:
   tex: '\text{Ni par ni impar}'
@@ -81,7 +100,7 @@ cierre:
 
 metadatos:
   titulo: "Mito: ¿toda función es par o impar?"
-  descripcion: "La paridad no es obligatoria. En f(x) = x² + x, f(−x) = x² − x no coincide ni con f(x) ni con −f(x): la función es ni par ni impar. Test de 10 segundos para tu examen de Cálculo. #ejerciciosresuelto"
+  descripcion: "La paridad no es obligatoria. En f(x) = x² + x, f(−x) = x² − x no coincide ni con f(x) ni con −f(x): la función es ni par ni impar. Test de 10 segundos para tu examen de Cálculo."
   hashtags:
     - '#tuprofeindustrial'
     - '#paridad'

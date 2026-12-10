@@ -281,6 +281,7 @@ def _fuentes() -> dict[str, str]:
         "extra": str(carpeta / "Montserrat-ExtraBold.ttf"),
         "semi": str(carpeta / "Montserrat-SemiBold.ttf"),
         "med": str(carpeta / "Montserrat-Medium.ttf"),
+        "cuaderno": str(carpeta / "ShadowsIntoLightTwo-Regular.ttf"),
     }
 
 
@@ -763,6 +764,9 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
     tema_limpio = (guion.tema or "").lower().strip()
     if usa_portada_limpia(tema_limpio, nombre_paleta, paleta):
         paleta_clara = PALETAS.get(tema_limpio, PALETAS["pizarra_acrilica"]) if not paleta.get("modo_claro") else paleta
+        if tema_limpio == "cuaderno_del_profe":
+            f_cuaderno = lambda sz: ImageFont.truetype(f["cuaderno"], sz)
+            return _crear_portada_tiktok_limpia(carpeta, guion, paleta_clara, f_cuaderno, f_cuaderno, f_semi)
         return _crear_portada_tiktok_limpia(carpeta, guion, paleta_clara, f_black, f_extra, f_semi)
 
     # 2. Primero se mide la pila; después el fondo y el resplandor se ajustan al titular real.

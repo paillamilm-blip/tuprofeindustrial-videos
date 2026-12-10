@@ -35,7 +35,7 @@ class ParametrosDePiezaTest(unittest.TestCase):
         self.assertEqual(parametros_de_pieza("ambar", "tiktok"), {})
 
     def test_un_pilar_sin_parametros_no_inventa_nada(self):
-        self.assertEqual(parametros_de_pieza("rojo", "tiktok"), {})
+        self.assertEqual(parametros_de_pieza("rojo", "instagram"), {})
 
     def test_un_pilar_desconocido_avisa_en_vez_de_devolver_vacio(self):
         from tpi_videos.errores import ErrorMotor

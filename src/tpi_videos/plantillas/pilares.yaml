@@ -38,11 +38,11 @@ pilares:
     molde: pov
     tema: consola_pasos
     instagram:
-      descripcion: Paso a paso ordenado, validando cada línea hasta el resultado.
+      descripcion: Paso a paso con avance progresivo, validando cada línea y cerrando con regla de oro guardable.
       tema: consola_pasos
       parametros: {}
     tiktok:
-      descripcion: Optimización en vivo, parte de un cálculo lento y lo depura en tiempo real ahorrando pasos.
+      descripcion: Optimización en vivo, contrasta método largo vs atajo depurando pasos en tiempo real.
       pizarra: cuaderno_del_profe
       acento: cian
       parametros:
@@ -60,11 +60,11 @@ pilares:
     molde: tres_errores
     tema: consola_error
     instagram:
-      descripcion: Tres errores típicos, marcando cada falla y la versión corregida.
+      descripcion: Tres errores en semáforo (leve → frecuente → fatal), con corrección y resumen Mal/Bien.
       tema: consola_error
       parametros: {}
     tiktok:
-      descripcion: Simulación visual del fallo (qué pasa física o matemáticamente al aplicar mal la fórmula o el criterio).
+      descripcion: Simulación visual del fallo (muestra qué se rompe en la gráfica o la física al errar la fórmula).
       pizarra: cuaderno_del_profe
       acento: rojo
       parametros:
@@ -82,11 +82,11 @@ pilares:
     molde: mito_realidad
     tema: consola_mito
     instagram:
-      descripcion: Mito vs realidad, desmentir con fundamento y cálculo.
+      descripcion: Mito vs realidad con contraejemplo numérico en 1 s y demostración visual.
       tema: consola_mito
       parametros: {}
     tiktok:
-      descripcion: Carrera A/B, dos formas de resolver en paralelo.
+      descripcion: Carrera A/B en duelo simultáneo comparando dos caminos hasta el resultado.
       pizarra: cuaderno_del_profe
       acento: morado
       parametros:
@@ -104,11 +104,11 @@ pilares:
     molde: reto
     tema: consola_reto
     instagram:
-      descripcion: Reto práctico para responder en comentarios.
+      descripcion: Retos y acertijos prácticos (con opciones A/B/C) para responder en comentarios.
       tema: consola_reto
       parametros: {}
     tiktok:
-      descripcion: Acertijo con cuenta atrás de 5 s.
+      descripcion: Acertijo visual con barra de cuenta atrás de 5 s antes de revelar.
       pizarra: cuaderno_del_profe
       acento: verde
       parametros:
@@ -126,12 +126,12 @@ pilares:
     molde: dato_nocturno
     tema: consola_noche
     instagram:
-      descripcion: Dato nocturno a las 21:00 conectando un concepto con la industria o la vida diaria.
+      descripcion: Datos nocturnos a las 21:00 conectando escena cotidiana/industrial con la fórmula (duración flexible según IG o TikTok).
       tema: consola_noche
       parametros:
         horario_sugerido: "21:00"
     tiktok:
-      descripcion: «¿Sabías qué?» en menos de 30 s.
+      descripcion: Datos del día («¿Sabías qué?»), con dato clave en naranja vivo (#C2410C) y duración flexible según IG o TikTok.
       pizarra: cuaderno_del_profe
       acento: ambar
       parametros: {}
@@ -149,11 +149,11 @@ pilares:
     tema: pizarra_acrilica
     familia: hacks
     instagram:
-      descripcion: Atajo o formulario en ficha/carrusel guardable.
+      descripcion: Atajo o formulario en ficha guardable estilo hoja de referencia para certamen.
       tema: pizarra_acrilica
       parametros: {}
     tiktok:
-      descripcion: Explicación dinámica con zoom continuo sobre la pizarra.
+      descripcion: Mapa completo desde el inicio con zoom continuo progresivo sobre la pizarra.
       pizarra: cuaderno_del_profe
       acento: azul
       parametros:

@@ -8,7 +8,8 @@ titulo: |-
 materia: matematica
 nivel: Universidad
 red: tiktok
-tema: consola_noche
+molde: dato_nocturno
+tema: cuaderno_del_profe
 rotulo: DATO
 camara: quieta
 
@@ -39,24 +40,26 @@ gancho:
 
 enunciado:
   texto: "Analizamos f(x) = x² − 4."
-  voz: "Los ceros están en menos dos y en dos."
+  voz: "Analicemos esta parábola paso a paso."
 
 pasos:
-  - nota: "Los ceros: x = −2 y x = 2"
+  - nota: "Paso 1: cortes con el eje X"
     tex: 'x^2 - 4 = 0 \implies x = -2,\; x = 2'
-    voz: "Los ceros están en menos dos y en dos."
+    voz: "Igualamos a cero y hallamos los cortes en menos dos y en dos positivo."
     destacar:
       - 'x = -2,\; x = 2'
     visual:
-      tipo: recta
-      extremo_a: -2.0
-      extremo_b: 2.0
-      incluye_a: false
-      incluye_b: false
+      tipo: grafico_funcion
+      funcion: "x**2 - 4"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.5, 3.5]
+      marcar: [-2.0, 2.0]
 
-  - nota: "Un punto de prueba: x = 0"
+  - nota: "Paso 2: prueba en el centro (x = 0)"
     tex: 'f(0) = 0^2 - 4 = -4 < 0'
-    voz: "Probamos cero: menos cuatro, negativa."
+    voz: "Probamos cero: da menos cuatro, así que bajo el eje es negativa."
     destacar:
       - '-4 < 0'
     visual:
@@ -67,6 +70,26 @@ pasos:
       eje_y: "f(x)"
       rango: [-3.5, 3.5]
       marcar: [-2.0, 0.0, 2.0]
+      movimiento: area
+      desde: -2.0
+      hasta: 2.0
+
+  - nota: "Paso 3: ramas exteriores positivas"
+    tex: 'f(3) = 3^2 - 4 = +5 > 0'
+    voz: "Fuera de ese tramo la curva sube y es positiva."
+    destacar:
+      - '+5 > 0'
+    visual:
+      tipo: grafico_funcion
+      funcion: "x**2 - 4"
+      variable: "x"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.5, 3.5]
+      marcar: [-2.0, 2.0, 3.0]
+      movimiento: area
+      desde: 2.0
+      hasta: 3.5
 
 resultado:
   tex: 'f(x) < 0 \text{ en } ]-2, 2[\;,\quad f(x) > 0 \text{ fuera}'
@@ -82,7 +105,7 @@ cierre:
 
 metadatos:
   titulo: "Signo de una función: positiva o negativa sin adivinar"
-  descripcion: "El método del signo en 20 segundos: halla los ceros de f(x) = x² − 4 en −2 y 2, prueba x = 0 y descubre que es negativa entre −2 y 2 y positiva fuera. ¿Dónde es negativa x² − 9? #ejerciciosresuelto"
+  descripcion: "El método del signo en 20 segundos: halla los ceros de f(x) = x² − 4 en −2 y 2, prueba x = 0 y descubre que es negativa entre −2 y 2 y positiva fuera. ¿Dónde es negativa x² − 9?"
   hashtags:
     - '#tuprofeindustrial'
     - '#signodeunafuncion'

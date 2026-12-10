@@ -459,25 +459,43 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     segundos += sum(v.segundos for v in dibujos if v)  # el dibujo se mira un rato más
     palabras = sum(len(sin_pausas(t).split()) for _, t in voces)
 
-    # Duración total
-    # Claro antes que corto: los divulgadores que mejor explican usan 90–115 s sin perder a nadie.
+    # Duración total por red:
+    # - TikTok: ~30 s con tolerancia de ±20 % (24–36 s).
+    # - Instagram: ~90 s con tolerancia de ±20 % (72–108 s).
+    objetivo = 30 if guion.red == "tiktok" else 90
+    min_seg = round(objetivo * 0.8)  # 24 s en TikTok, 72 s en Instagram
+    max_seg = round(objetivo * 1.2)  # 36 s en TikTok, 108 s en Instagram
+    tiene_vivo_largo = any(v and v.tipo == "optimizacion_en_vivo" for v in dibujos)
+    if guion.red == "tiktok" and tiene_vivo_largo:
+        max_seg = 80
+    nombre_red = "TikTok" if guion.red == "tiktok" else "Instagram"
     if segundos > 120:
         avisos.append(
             Aviso(
                 "advertencia",
                 "duración",
-                f"~{segundos:.0f} s es largo para un video corto; "
-                "lo ideal es 45–100 s. Considera dividirlo en 'Parte 1' y 'Parte 2'.",
+                f"~{segundos:.0f} s supera la tolerancia de {nombre_red} (~{objetivo} s ±20 %, máximo {max_seg} s); "
+                "recorta o divide el ejercicio.",
             )
         )
-    elif segundos > 100:
+    elif segundos > max_seg:
         avisos.append(
             Aviso(
-                "sugerencia", "duración", f"~{segundos:.0f} s está bien, pero bajo 100 s suele retener mejor."
+                "sugerencia",
+                "duración",
+                f"~{segundos:.0f} s supera la tolerancia de {nombre_red} (~{objetivo} s ±20 %, máximo {max_seg} s); "
+                "recorta o divide el ejercicio.",
             )
         )
-    elif segundos < (20 if guion.red == "tiktok" else 25):
-        avisos.append(Aviso("sugerencia", "duración", f"~{segundos:.0f} s es muy corto; ¿falta algún paso?"))
+    elif segundos < min_seg:
+        avisos.append(
+            Aviso(
+                "sugerencia",
+                "duración",
+                f"~{segundos:.0f} s es muy corto para {nombre_red} (~{objetivo} s ±20 %, mínimo {min_seg} s); "
+                "¿falta algún paso?",
+            )
+        )
 
     # El dibujo acompaña la explicación: en un ejercicio, el mismo dibujo en cada paso que se puede ver.
     tiene_visual = (
@@ -660,6 +678,26 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                         f"Lección 70 (Cero cruces de red): guion de {guion.red or 'IG'} menciona «{m_cruce.group(0)}».",
                     )
                 )
+
+    # Fracciones completas: nunca '/' en fórmulas LaTeX (fuera de unidades en \mathrm/\text).
+    formulas_tex: list[tuple[str, str | None]] = [
+        ("gancho", guion.gancho.tex),
+        ("enunciado", getattr(guion.enunciado, "tex", None)),
+        *((f"paso {i}", p.tex) for i, p in enumerate(guion.pasos, start=1)),
+        ("resultado", guion.resultado.tex),
+    ]
+    for seccion, tex in formulas_tex:
+        if not tex:
+            continue
+        limpio = re.sub(r"\\(?:mathrm|text)\{[^{}]*\}", "", tex)
+        if "/" in limpio:
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    seccion,
+                    "fracción con '/': usa \\frac{a}{b} para que la fracción se muestre completa (no inclinada).",
+                )
+            )
 
     # Pedagogía
     if len(guion.pasos) > 7:

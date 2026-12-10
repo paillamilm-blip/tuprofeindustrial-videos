@@ -60,7 +60,10 @@ class FamiliaTest(unittest.TestCase):
     """Todo video es de la familia Consola neón: la forma del contenido elige la variante."""
 
     def test_el_catalogo_es_solo_la_familia_y_en_su_orden(self):
-        self.assertEqual(tuple(clave for clave, _t, propio in listar_temas() if not propio), FAMILIA)
+        self.assertEqual(
+            tuple(clave for clave, _t, propio in listar_temas() if not propio),
+            (*FAMILIA, "cuaderno_del_profe"),
+        )
 
     def test_cada_variante_comparte_la_base_y_dice_que_es(self):
         marca = cargar_marca()

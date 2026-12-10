@@ -43,7 +43,7 @@ class HerenciaTest(unittest.TestCase):
 
     def test_la_familia_del_par_se_pide_por_su_nombre_o_por_el_nombre_del_estilo(self):
         for pedido in ("ambar", "noche", "consola_noche", "dato_nocturno", "oro"):
-            self.assertEqual(acento_heredado(_guion(estilo=pedido), "pizarra_acrilica"), "#B45309", pedido)
+            self.assertEqual(acento_heredado(_guion(estilo=pedido), "pizarra_acrilica"), "#C2410C", pedido)
 
     def test_un_estilo_oscuro_no_pide_prestado_su_propio_color(self):
         self.assertIsNone(acento_heredado(_guion(estilo="ambar"), "consola_noche"))
@@ -53,9 +53,9 @@ class HerenciaTest(unittest.TestCase):
         marca = cargar_marca()
         base = cargar_tema("pizarra_acrilica", marca)
         prestado = heredar_acento(base, _guion(estilo="ambar"), "pizarra_acrilica")
-        self.assertEqual(prestado.colores.acento, "#B45309")
-        self.assertEqual(prestado.subtitulos.color_activo, "#B45309")
-        self.assertEqual(prestado.materias.matematica, "#B45309")
+        self.assertEqual(prestado.colores.acento, "#C2410C")
+        self.assertEqual(prestado.subtitulos.color_activo, "#C2410C")
+        self.assertEqual(prestado.materias.matematica, "#C2410C")
         # el fondo blanco obligatorio y los colores que significan algo (✗, cuadrícula) no se tocan
         self.assertEqual(prestado.colores.fondo, base.colores.fondo)
         self.assertEqual(prestado.colores.error, base.colores.error)
@@ -93,7 +93,7 @@ class HerenciaTest(unittest.TestCase):
         base.materias = base.materias.model_copy(update={"fisica": "#0D9488"})
         prestado = heredar_acento(base, _guion(estilo="ambar"), "pizarra_acrilica")
         self.assertEqual(prestado.materias.fisica, "#0D9488")
-        self.assertEqual(prestado.materias.matematica, "#B45309")
+        self.assertEqual(prestado.materias.matematica, "#C2410C")
 
 
 class LegibilidadTest(unittest.TestCase):
@@ -128,7 +128,7 @@ class PortadaTest(unittest.TestCase):
                 return crear_portada(destino, {}, _guion(**kw))
 
             ruta_ambar = para("ambar", estilo="ambar")
-            con_ambar = _pixeles_de(ruta_ambar, "#B45309")
+            con_ambar = _pixeles_de(ruta_ambar, "#C2410C")
             sin_pedido = _pixeles_de(para("propio"), "#2563EB")
             self.assertGreater(con_ambar, 2000, "el remate debía salir en ámbar de la serie nocturna")
             self.assertEqual(_pixeles_de(ruta_ambar, "#2563EB"), 0)

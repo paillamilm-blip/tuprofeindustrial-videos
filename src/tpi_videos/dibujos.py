@@ -377,6 +377,7 @@ def grafico_funcion(
     desde: float | None = None,
     hasta: float | None = None,
     anotar: list[str] | None = None,
+    hueco: list[float] | tuple[float, float] | None = None,
 ) -> Dibujo:
     """Ejes con numeración, la curva trazada y un punto en cada raíz y en el vértice.
 
@@ -502,6 +503,22 @@ def grafico_funcion(
         ),
     )
 
+    hueco_grupo: VGroup | None = None
+    hueco_foco: VGroup | None = None
+    if hueco is not None and len(hueco) >= 2:
+        hx, hy = float(hueco[0]), float(hueco[1])
+        punto_h = p(hx, hy)
+        guia_hv = DashedLine([punto_h[0], horizontal, 0], punto_h, dash_length=0.08, buff=0).set_stroke(
+            col.tenue, 2.5, 0.7
+        )
+        guia_hh = DashedLine([vertical, punto_h[1], 0], punto_h, dash_length=0.08, buff=0).set_stroke(
+            col.tenue, 2.5, 0.7
+        )
+        aro_h = Circle(radius=0.14).set_fill(papel, 1).set_stroke(col.acento, 5).move_to(punto_h).set_z_index(2)
+        halo_h = Circle(radius=0.26).set_stroke(col.acento, 2.8, opacity=0.75).move_to(punto_h).set_z_index(2)
+        hueco_foco = VGroup(halo_h, aro_h)
+        hueco_grupo = VGroup(guia_hv, guia_hh, hueco_foco)
+
     def _registrar_partes(dib: Dibujo) -> Dibujo:
         dib.registrar_parte("eje", ejes)
         dib.registrar_parte("ejes", ejes)
@@ -571,9 +588,14 @@ def grafico_funcion(
                     dib.registrar_parte("ganancia", guia_h)
                     dib.registrar_parte("retencion", guia_h)
                     dib.registrar_parte("retención", guia_h)
+        if hueco_foco is not None:
+            dib.registrar_parte("hueco", hueco_foco)
+            dib.registrar_parte("discontinuidad", hueco_foco)
         return dib
 
     todo = VGroup(ejes, VGroup(*curva), numeros, nombres, marcas)
+    if hueco_grupo is not None:
+        todo.add(hueco_grupo)
     if not movimiento:
         _encajar(todo, ancho, alto)
 
@@ -583,8 +605,11 @@ def grafico_funcion(
             """
             marcas.set_opacity(0)
 
+        aparece_lista: list[Mobject] = [numeros, nombres, marcas]
+        if hueco_grupo is not None:
+            aparece_lista.append(hueco_grupo)
         dib = Dibujo(
-            mobs=todo, trazo=[*ejes, *curva], aparece=[numeros, nombres, marcas], arranque=arranque
+            mobs=todo, trazo=[*ejes, *curva], aparece=aparece_lista, arranque=arranque
         )
         return _registrar_partes(dib)
     fijo, desplazamiento = _encaje(todo, ancho, alto)
@@ -4771,6 +4796,7 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
             visual.desde,
             visual.hasta,
             visual.anotar,
+            visual.hueco,
         )
     if visual.tipo == "diagrama_fuerzas":
         return diagrama_fuerzas(

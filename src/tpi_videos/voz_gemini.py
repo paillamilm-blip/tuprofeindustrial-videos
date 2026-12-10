@@ -47,6 +47,20 @@ ESTILO_POR_DEFECTO = (
     "ideas, sube el ánimo en los descubrimientos y nunca suena a locutor de radio."
 )
 
+MATICES_MOLDE: dict[str, str] = {
+    "reto": "Tono ágil y desafiante, como lanzando un reto rápido en clase.",
+    "tres_errores": "Tono cómplice al advertir el error típico y firme al mostrar la corrección.",
+    "mito_realidad": "Contrasta el mito con ligera duda y la realidad con seguridad.",
+    "pov": "Tono cercano y empático, como acompañando al estudiante antes de la prueba.",
+    "dato_nocturno": "Ritmo tranquilo y reflexivo, con tono de dato curioso que invita a pensar.",
+    "nadie_te_enseno": "Tono revelador y práctico, como compartiendo un atajo clave.",
+}
+
+MATICES_RED: dict[str, str] = {
+    "tiktok": "Ritmo ágil y directo.",
+    "instagram": "Ritmo claro y pausado para seguir cada paso.",
+}
+
 
 def es_voz_de_gemini(nombre: str | None) -> bool:
     nombre = (nombre or "").strip()
@@ -58,9 +72,18 @@ def voz_de_gemini(nombre: str | None) -> str:
     return nombre.strip() if es_voz_de_gemini(nombre) else VOZ_POR_DEFECTO  # type: ignore[union-attr]
 
 
-def estilo_con_ritmo(estilo: str | None, velocidad: str | None) -> str:
-    """Gemini no tiene un control de velocidad en porcentaje: el ritmo se le pide con palabras."""
+def estilo_con_ritmo(
+    estilo: str | None,
+    velocidad: str | None,
+    molde: str | None = None,
+    red: str | None = None,
+) -> str:
+    """Gemini no tiene un control de velocidad en porcentaje: el ritmo y matiz se piden con palabras."""
     texto = (estilo or "").strip() or ESTILO_POR_DEFECTO
+    if molde and molde in MATICES_MOLDE:
+        texto += f" {MATICES_MOLDE[molde]}"
+    if red and red in MATICES_RED:
+        texto += f" {MATICES_RED[red]}"
     m = re.fullmatch(r"([+-])(\d{1,3})%", (velocidad or "").strip())
     if m:
         cuanto = int(m.group(2)) * (1 if m.group(1) == "+" else -1)

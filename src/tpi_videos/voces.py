@@ -400,7 +400,14 @@ def precargar_voz(servicio: SpeechService, voces: list[str]) -> bool:
     return base.precargar([t for v in voces if v and v.strip() for t in _lo_que_pide(v)])
 
 
-def crear_servicio(proveedor: str, voz: str, velocidad: str, tono: str = "+0Hz") -> SpeechService:
+def crear_servicio(
+    proveedor: str,
+    voz: str,
+    velocidad: str,
+    tono: str = "+0Hz",
+    molde: str | None = None,
+    red: str | None = None,
+) -> SpeechService:
     if proveedor == "edge":
         from .config import Voz
         from .voz_gemini import es_voz_de_gemini
@@ -410,13 +417,13 @@ def crear_servicio(proveedor: str, voz: str, velocidad: str, tono: str = "+0Hz")
             voz = Voz.model_fields["nombre"].default
         return ServicioConPausas(EdgeTTSService(voz=voz, velocidad=velocidad, tono=tono), "edge-tts")
     if proveedor == "gemini":
-        from .config import Voz, cargar_marca
+        from .config import cargar_marca
         from .voz_gemini import estilo_con_ritmo, voz_de_gemini
 
-        estilo = estilo_con_ritmo(cargar_marca().voz.estilo, velocidad)
-        respaldo = EdgeTTSService(voz=Voz.model_fields["nombre"].default, velocidad=velocidad, tono=tono)
+        estilo = estilo_con_ritmo(cargar_marca().voz.estilo, velocidad, molde=molde, red=red)
+        # Regla oficial: todos los videos usan la misma voz Charon; sin respaldo silencioso a Edge TTS.
         return ServicioConPausas(
-            GeminiTTSService(voz=voz_de_gemini(voz), estilo=estilo, respaldo=respaldo),
+            GeminiTTSService(voz=voz_de_gemini(voz), estilo=estilo, respaldo=None),
             "gemini-tts",
         )
     if proveedor == "gtts":

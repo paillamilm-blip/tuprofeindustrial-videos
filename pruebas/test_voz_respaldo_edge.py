@@ -20,11 +20,9 @@ class _RespaldoFalso:
 
 
 class VozRespaldoEdgeTest(unittest.TestCase):
-    def test_crear_servicio_gemini_conecta_respaldo_edge(self):
+    def test_crear_servicio_gemini_no_usa_respaldo_edge_por_defecto(self):
         servicio = voces.crear_servicio("gemini", "Charon", "+0%")
-        self.assertIsNotNone(servicio.base._respaldo)
-        self.assertIsInstance(servicio.base._respaldo, voces.EdgeTTSService)
-        self.assertEqual(servicio.base._respaldo.voz, "es-CL-LorenzoNeural")
+        self.assertIsNone(servicio.base._respaldo)
 
     def test_fallback_automatico_a_edge_cuando_gemini_agota_cuota(self):
         respaldo = _RespaldoFalso()

@@ -41,6 +41,7 @@ from manim import (
     UR,
     Animation,
     Arrow,
+    Circle,
     Circumscribe,
     Create,
     Dot,
@@ -1208,6 +1209,32 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if isinstance(mob[0], (Rectangle, RoundedRectangle)):
                     target = mob[1]
 
+            if clave in ("hueco", "discontinuidad") and dibujo is not None:
+                duracion_zoom = min(1.1, max(0.65, tr.duration - t))
+                factor = min(1.38, max(1.0, (c.ANCHO_UTIL + 0.1) / max(float(dibujo.mobs.width), 1e-6)))
+                anims_hueco: list[Animation] = [
+                    Indicate(
+                        target,
+                        color=self.col.acento,
+                        scale_factor=1.35,
+                        rate_func=rate_functions.there_and_back,
+                        run_time=duracion_zoom,
+                    ),
+                    Circumscribe(
+                        target,
+                        color=self.col.acento,
+                        shape=Circle,
+                        buff=0.08,
+                        run_time=duracion_zoom,
+                    ),
+                ]
+                if factor > 1.04:
+                    anims_hueco.append(
+                        dibujo.mobs.animate.scale(factor, about_point=target.get_center())
+                    )
+                self.play(*anims_hueco, run_time=duracion_zoom)
+                continue
+
             duracion_resalte = min(0.55, max(0.32, tr.duration - t))
             # L40: resalte sutil y suave exclusivamente sobre el componente, sin mover la cámara de la escena
             animaciones: list[Animation] = [
@@ -1260,7 +1287,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
     def construct(self) -> None:
         c.usar_estilo(self.tema)
-        servicio = crear_servicio(self.op.proveedor, self.op.voz, self.op.velocidad, self.op.tono)
+        servicio = crear_servicio(
+            self.op.proveedor,
+            self.op.voz,
+            self.op.velocidad,
+            self.op.tono,
+            molde=getattr(self.guion, "molde", None),
+            red=getattr(self.guion, "red", None),
+        )
         self.set_speech_service(servicio, create_subcaption=False)
         # Toda la voz del video en un solo pedido (si la voz lo permite): una frase que se traba ya no
         # traba el video. Si no se puede, cada bloque la pide como siempre.
@@ -1531,7 +1565,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             destacar=e.destacar,
             color_destacado=self.col.acento,
         )
-        contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.28)
+        eq_enun = None
+        partes_enun: list[Mobject] = [etiqueta, cuerpo]
+        if getattr(e, "tex", None):
+            eq_enun = c.ecuacion(e.tex, c.TAM_ECUACION * 0.85, self.col.formulas)
+            if eq_enun.width > c.ANCHO_UTIL - 0.6:
+                eq_enun.scale_to_fit_width(c.ANCHO_UTIL - 0.6)
+            partes_enun.append(eq_enun)
+        contenido = VGroup(*partes_enun).arrange(DOWN, buff=0.22)
         # Ancla visual de la intro: el objeto del ejercicio (sólido 3D, circuito, gráfico…) aparece
         # junto al enunciado, antes de la matemática. Si no hay dibujo, el texto usa toda la zona.
         ancla = ancla_del_enunciado(self.guion.pasos, self.guion.gancho)
@@ -1557,14 +1598,20 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     color_destacado=self.col.acento,
                 )
 
+            def _armar_contenido(c_mob: Paragraph) -> VGroup:
+                items: list[Mobject] = [etiqueta, c_mob]
+                if eq_enun is not None:
+                    items.append(eq_enun)
+                return VGroup(*items).arrange(DOWN, buff=0.22)
+
             while contenido.height > alto_disp and tam_actual * 0.93 >= c.TAM_CUERPO * 0.65:
                 tam_actual *= 0.93
                 cuerpo = _armar_cuerpo(tam_actual)
-                contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.24)
+                contenido = _armar_contenido(cuerpo)
             while contenido.height < alto_disp * 0.80 and tam_actual * 1.07 <= c.TAM_CUERPO * 1.28:
                 cand_tam = tam_actual * 1.07
                 cand_cuerpo = _armar_cuerpo(cand_tam)
-                cand_cont = VGroup(etiqueta, cand_cuerpo).arrange(DOWN, buff=0.26)
+                cand_cont = _armar_contenido(cand_cuerpo)
                 if cand_cont.height <= alto_disp and cand_cuerpo.width <= c.ANCHO_UTIL - 0.55:
                     tam_actual, cuerpo, contenido = cand_tam, cand_cuerpo, cand_cont
                 else:
@@ -1611,6 +1658,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 LaggedStart(*[FadeIn(linea, shift=RIGHT * 0.12) for linea in cuerpo], lag_ratio=0.25),
                 run_time=min(1.6, 0.3 * len(cuerpo) + 0.4),
             )
+            if eq_enun is not None:
+                self.play(Write(eq_enun), run_time=0.65)
             eventos_texto = [
                 (t, "texto", frase, c.frase_en_parrafo(cuerpo, frase), None)
                 for frase in e.destacar
@@ -1762,7 +1811,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             sale, self._chip_vivo = self._chip_vivo, None
             self.play(FadeOut(sale), *([FadeIn(materia)] if materia is not None else []))
             return
-        chip = c.chip(f"✗ {numero} de {total}", self.col.error, tam=21)
+        semaforo = {
+            (1, 3): ("✗ 1/3 · Leve", "#D97706"),
+            (2, 3): ("✗ 2/3 · Frecuente", "#EA580C"),
+            (3, 3): ("✗ 3/3 · Fatal", self.col.error),
+        }
+        texto_chip, color_chip = semaforo.get((numero, total), (f"✗ {numero} de {total}", self.col.error))
+        chip = c.chip(texto_chip, color_chip, tam=21)
         chip.move_to([0, c.Y_CABECERA, 0]).to_edge(RIGHT, buff=0.6)
         sale = self._chip_vivo if self._chip_vivo is not None else materia
         self._chip_vivo = chip
@@ -1870,7 +1925,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         papel = self.tema.hoja.color if hoja else self.col.panel
         # Con el tablero partido el dibujo vive dentro de un casillero: si ocupara el ancho de la hoja,
         # la toma de la mitad lo cortaría por los lados.
-        ancho = ANCHO_CASILLERO - 0.3 if self.receta.partida == "mitades" else c.ANCHO_UTIL
+        ancho = c.ANCHO_UTIL - 0.6 if self.receta.partida == "mitades" else c.ANCHO_UTIL
         desde = (
             (*previo.vista_final, previo.separado_final)
             if previo is not None and previo.vista_final is not None
@@ -2176,10 +2231,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # El «✗ 2 de 3» solo tiene sentido si hay racha que contar: un error suelto no es un marcador.
         errores_total = sum(1 for p in self.guion.pasos if p.error) if receta.contador == "errores" else 0
         errores_vistos = 0
+        mitades = receta.partida == "mitades"
         tope = getattr(self, "y_inicio_pasos", c.Y_ZONA_SUPERIOR - 0.2)
+        if mitades and getattr(self, "datos_fijos", None) is None:
+            tope = max(tope, c.Y_ZONA_SUPERIOR + 0.45)
         self.tope_pasos = tope
         portes = self._portes_de_las_series(tope)
-        mitades = receta.partida == "mitades"
         con_dibujo = any(p.visual is not None for p in self.guion.pasos)
         reserva = d.ALTO_DIBUJO + aire_dibujo() if con_dibujo else 0.0
         casilleros = casilleros_de_mitades(tope, c.Y_ZONA_INFERIOR + (reserva if mitades else 0.0))
@@ -2267,7 +2324,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 # El emoji va a la derecha de la fila entera (nota + fórmula), centrado en su alto: junto a
                 # la nota sola, un emoji más alto que ella se montaba sobre la fórmula de abajo y tapaba
                 # sus números («30·000», «= 15000 pesos»). Se le hace espacio a las dos líneas.
-                emoji = self._emoji(paso.emoji or ("alerta" if paso.error else None), 0.78)
+                emoji = self._emoji(
+                    paso.emoji or ("alerta" if paso.error and not mitades else None), 0.78
+                )
                 ancho_emoji = emoji.width if emoji is not None else 0.0
                 hueco = ancho_emoji + c.BUFF_EMOJI if emoji is not None else 0.0
                 # El halo (+0.26/lado) y el recuadro van por fuera de la fórmula: se descuentan del
@@ -2288,7 +2347,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     y_rotulo, y_linea, alto_max = casilleros[mitad]
                     # El emoji va al lado: la fila entera (fórmula + emoji) tiene que caber en el casillero,
                     # porque la toma de la mitad se cierra a su ancho y cortaría lo que sobre.
-                    ancho_casillero = c.ancho_para_fila(ANCHO_CASILLERO, ancho_emoji)
+                    base_casillero = 6.2 if self.modo_camara == "quieta" else ANCHO_CASILLERO
+                    ancho_casillero = c.ancho_para_fila(base_casillero, ancho_emoji)
                     if nueva.width > ancho_casillero:
                         nueva.scale_to_fit_width(ancho_casillero)
                     if nueva.height > alto_max:
@@ -2911,9 +2971,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
         def contar(mob: VGroup, alpha: float) -> None:
             restante = max(0.0, 1.0 - alpha)
-            mob[0].become(base.copy().set_fill(self.col.acento, 1 if restante else 0)
+            color_vivo = (
+                self.col.acento
+                if restante > 0.45
+                else "#F59E0B"
+                if restante > 0.25
+                else "#EF4444"
+            )
+            mob[0].become(base.copy().set_fill(color_vivo, 1 if restante else 0)
                           .stretch_to_fit_width(max(0.0001, ancho * restante)).align_to(base, LEFT))
-            mob[1].become(numeros[math.ceil(segundos * restante)])
+            mob[1].become(numeros[math.ceil(segundos * restante)].copy().set_color(color_vivo))
 
         inicio = self.renderer.time
         self.play(UpdateFromAlphaFunc(reloj, contar), run_time=segundos,

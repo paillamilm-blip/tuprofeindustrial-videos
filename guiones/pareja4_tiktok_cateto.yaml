@@ -67,5 +67,5 @@ cierre:
 
 metadatos:
   titulo: "¿Cuánto mide el cateto que falta?"
-  descripcion: "Con la hipotenusa conocida, se restan los cuadrados. Tienes cinco segundos para probarlo. #ejerciciosresuelto"
+  descripcion: "Con la hipotenusa conocida, se restan los cuadrados. Tienes cinco segundos para probarlo."
   hashtags: ["#Pitagoras", "#Geometria", "#Matematicas", "#TuProfeIndustrial"]

@@ -17,6 +17,13 @@ Antes de escribir nada más, llena idea_central (la UNA cosa que el estudiante t
 - Cada dibujo o cambio debe demostrar la frase que se dice, no adornar el fondo.
 - El tiempo sigue la explicación y el movimiento físico; no rellenes con pausas.
 
+### Sinergia visual, contigüidad y ritmo en mudo
+- **Gancho directo (primeros 1–3 s):** entra al conflicto, pregunta, error o contraste sin saludos ni rodeos.
+- **Animación por capas (nunca todo resuelto de golpe):** suma componentes paso a paso solo cuando entran en juego.
+- **Contigüidad espacial/temporal y cero detalles seductores:** ubica etiquetas (`mapa`) cerca de la parte exacta que explican, sincroniza la voz con el cambio visual en curso y evita adornos irrelevantes.
+- **Voz que aporta sentido (no copia literal):** explica el *porqué*, la condición o la relación clave en simultáneo con la animación, sin recitar mecánicamente lo que ya se ve si compite con un gráfico denso.
+- **Autosuficiente en mudo y duración ágil:** señales claras (`✗`, tachados, contadores, barras, cuenta atrás o zoom acotado) para seguir la secuencia sin audio y sin relleno innecesario.
+
 ## 1. Resolución (lo más importante)
 - Resuelve el ejercicio completo y verifica cada cálculo dos veces antes de escribir.
 - Usa el método más simple que entienda un estudiante del nivel indicado.

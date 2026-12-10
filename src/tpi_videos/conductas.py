@@ -38,50 +38,53 @@ _CONDUCTA: dict[tuple[str, str], str] = {
 # conducta depende de datos del contenido; el video se produce igual si no calza.
 _PISTA: dict[tuple[str, str], str] = {
     ("cian", "instagram"): (
-        "Ordena el desarrollo paso a paso, validando cada línea hasta el resultado; no marques pasos "
-        "como error."
+        "Ordena el desarrollo paso a paso con barra de avance (Paso 1/N), validando cada línea hasta el "
+        "resultado, sin marcar errores, y cierra con regla de oro en 1 línea para guardar."
     ),
     ("cian", "tiktok"): (
         "Si el contenido lo permite, incluye un paso con visual «optimizacion_en_vivo» (velocidad, "
-        "blanco y primer_angulo): muestra un cálculo lento que se depura y ahorra pasos. No inventes "
-        "el cálculo; si no calza, no lo fuerces."
+        "blanco y primer_angulo): muestra el método largo, táchalo rápido y pasa al atajo ahorrando "
+        "pasos. No inventes el cálculo; si no calza, no lo fuerces."
     ),
     ("rojo", "instagram"): (
-        "Marca exactamente tres pasos con «error: true», cada uno con su versión corregida. Si el "
-        "contenido no trae tres errores, no inventes."
+        "Marca exactamente tres pasos con «error: true» en escala progresiva (leve → frecuente → fatal), "
+        "cada uno con su versión corregida y un resumen final Mal/Bien. No inventes errores si no existen."
     ),
     ("rojo", "tiktok"): (
-        "Marca exactamente tres pasos con «error: true», cada uno con su versión corregida. Si el "
-        "contenido no trae tres errores, no inventes."
+        "Marca los pasos con «error: true» mostrando en simulación visual qué se rompe en la gráfica o "
+        "en la física al aplicar mal la fórmula, junto con su corrección."
     ),
     ("morado", "instagram"): (
-        "Contrasta el mito con la realidad en pasos separados y declara la intención «mito» en "
-        "«contenido». No inventes el mito si el contenido no lo trae."
+        "Abre con un contraejemplo numérico mínimo en 1 s, contrasta el mito con la realidad en pasos "
+        "separados y declara intención «mito» en «contenido» sin inventar el mito."
     ),
     ("morado", "tiktok"): (
-        "Si hay dos creencias comparables, usa el visual «carrera_ab» con altura y dos rivales; si "
-        "no, no lo fuerces."
+        "Si hay dos creencias comparables, usa «carrera_ab» en duelo simultáneo (camino A vs camino B) "
+        "mostrando cuál llega directo al resultado; si no, no lo fuerces."
     ),
     ("verde", "instagram"): (
-        "Cierra con un reto práctico para comentarios, sin revelar la respuesta en el video."
+        "Cierra con un reto práctico (con 2 o 3 opciones A/B/C si calza) para comentarios, sin revelar "
+        "la respuesta en el video."
     ),
     ("verde", "tiktok"): (
-        "Cierra con un reto y su respuesta: la pareja verde declara la cuenta atrás del reto con "
-        f"«cuenta_atras: {cuenta_atras_por_defecto()}» en el guion."
+        "Cierra con un acertijo visual y barra de cuenta atrás con «cuenta_atras: "
+        f"{cuenta_atras_por_defecto()}» en el guion, revelando la respuesta solo al final."
     ),
     ("ambar", "instagram"): (
-        "Dato nocturno que conecte el concepto con la industria o la vida diaria. Las 21:00 son una "
-        "sugerencia de publicación; no las digas en la voz."
+        "Datos nocturnos: abre conectando el concepto con una escena cotidiana o industrial real antes "
+        "de mostrar la fórmula, con duración flexible según el tema (IG o TikTok). Las 21:00 son sugerencia de publicación; no las digas en la voz."
     ),
     ("ambar", "tiktok"): (
-        "Formato «¿Sabías qué?» en menos de 30 s, sin contexto previo."
+        "Datos del día: formato «¿Sabías qué?» con duración flexible según el tema (IG o TikTok), "
+        "destacando un dato numérico grande en naranja vivo (#C2410C) y curva limpia sin texto denso."
     ),
     ("azul", "instagram"): (
-        "Cierra con un resumen o ficha guardable (atajo o formulario) usando «resumen»."
+        "Cierra con una ficha/formulario guardable («resumen») estilo hoja de referencia lista para "
+        "captura antes del certamen."
     ),
     ("azul", "tiktok"): (
-        "Deja un dibujo claro en al menos un paso. El zoom continuo se revisa al final: si el dibujo "
-        "lo permite, el guion puede activar «zoom_continuo»."
+        "Deja el mapa completo visible desde el inicio con un dibujo claro y activa «zoom_continuo» si "
+        "el dibujo permite acercarse por partes."
     ),
 }
 

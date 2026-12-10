@@ -551,13 +551,17 @@ def numero_en_palabras(frase: str) -> str | None:
     escrito con puntos de miles no se inventa, porque ahí el resaltado tiene más chances de
     equivocarse que de acertar.
     """
-    cifra = re.fullmatch(r"(\d{1,6})(?:,(\d+))?°?", frase.strip())
+    limpia = frase.strip()
+    es_negativo = limpia.startswith(("-", "−"))
+    if es_negativo:
+        limpia = limpia[1:].strip()
+    cifra = re.fullmatch(r"(\d{1,6})(?:,(\d+))?°?", limpia)
     if not cifra:
         return None
     dicho = _hasta_el_millon(int(cifra.group(1)))
     if cifra.group(2):
         dicho += " coma " + " ".join(_HASTA_VEINTINUEVE[int(d)] for d in cifra.group(2))
-    return dicho
+    return f"menos {dicho}" if es_negativo else dicho
 
 
 def busca_en_la_voz(texto: str, frase: str) -> int:
@@ -574,9 +578,18 @@ def busca_en_la_voz(texto: str, frase: str) -> int:
     if dicho is None:
         return -1
     # «1» se dice «un» cuando acompaña: «avanza un centímetro», no «avanza uno centímetro».
-    encontrada = re.search(rf"\b{re.escape(sin_tildes(dicho))}\b", base)
-    if encontrada:
-        return encontrada.start()
+    dicho_limpio = sin_tildes(dicho)
+    patron = rf"\b{re.escape(dicho_limpio)}\b"
+    if not dicho_limpio.startswith("menos "):
+        for m in re.finditer(patron, base):
+            prefijo = base[: m.start()].rstrip()
+            if prefijo.endswith("menos"):
+                continue
+            return m.start()
+    else:
+        encontrada = re.search(patron, base)
+        if encontrada:
+            return encontrada.start()
     if dicho != "uno":
         return -1
     # Con más de un «un» no hay forma de saber cuál es el número («Un vector avanza 1 cm» tiene

@@ -117,7 +117,7 @@ cierre:
 
 metadatos:
   titulo: "Continuidad y límites laterales: el hueco que rompe la gráfica"
-  descripcion: "Cómo saber si una función es continua en un punto: valor, límite y límites laterales que coinciden. Con f(x) = (x² − 4)/(x − 2), el límite en x = 2 vale 4 pero f(2) no existe: es una discontinuidad evitable. #ejerciciosresuelto"
+  descripcion: "Cómo saber si una función es continua en un punto: valor, límite y límites laterales que coinciden. Con f(x) = (x² − 4)/(x − 2), el límite en x = 2 vale 4 pero f(2) no existe: es una discontinuidad evitable."
   hashtags:
     - '#tuprofeindustrial'
     - '#continuidad'

@@ -80,5 +80,5 @@ portada:
 
 metadatos:
   titulo: "Dominio y Recorrido de √(9 − x²) paso a paso"
-  descripcion: "Cómo sacar el dominio [-3, 3] y el recorrido [0, 3] de f(x) = √(9 − x²) viendo su semicírculo. Contenido #ejerciciosresuelto"
+  descripcion: "Cómo sacar el dominio [-3, 3] y el recorrido [0, 3] de f(x) = √(9 − x²) viendo su semicírculo. Contenido"
   hashtags: ["#tuprofeindustrial", "#funciones", "#calculo", "#ingenieria"]

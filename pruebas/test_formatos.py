@@ -96,9 +96,9 @@ class AlineacionDeColorTest(unittest.TestCase):
             self.assertEqual(f.color.upper(), acentos[f.tema], clave)
 
     def test_el_cian_de_tiktok_y_el_ambar_de_papel_salen_del_catalogo(self):
-        """#0369A1 y #B45309 son los ÁCENTOS CLAROS que ya usa el motor: no se copian en formatos.yaml."""
+        """#0369A1 y #C2410C son los ÁCENTOS CLAROS que ya usa el motor: no se copian en formatos.yaml."""
         self.assertEqual(acento_claro("paso_a_paso"), "#0369A1")
-        self.assertEqual(acento_claro("nocturno"), "#B45309")
+        self.assertEqual(acento_claro("nocturno"), "#C2410C")
 
     def test_una_familia_sin_tema_conocido_no_inventa_acento_claro(self):
         from unittest import mock

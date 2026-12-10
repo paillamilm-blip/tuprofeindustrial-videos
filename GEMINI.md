@@ -59,8 +59,8 @@ Los cambios de regla, signo o estado nunca deben ocurrir como un corte estático
 ## 7. Estrategia Dual de Canales (TikTok Blanco Limpio vs Instagram Consola)
 El motor separa el **molde narrativo** del **tema visual** para maximizar el algoritmo de cada red social:
 
-### A. TikTok (Top of Funnel — Alcance Masivo y Curiosidad en 20–30 s)
-- **Contenido ligado al reel del día:** el video de TikTok es un *«¿Sabías que…?»* del **mismo tema** del reel de Instagram, no un tema aparte. La idea se reconoce entre canales; lo que cambia es la profundidad (20–30 s, sin el desarrollo paso a paso).
+### A. TikTok (alcance masivo y curiosidad en 24–36 s)
+- **Contenido ligado al reel del día:** el video de TikTok es un *«¿Sabías que…?»* del **mismo tema** del reel de Instagram, no un tema aparte. La idea se reconoce entre canales; lo que cambia es la profundidad (24–36 s, tolerancia de ±20 % respecto a 30 s; en Instagram, 72–108 s respecto a 90 s).
 - **Temas obligatorios (fondo claro siempre):** `cuaderno_del_profe` (hoja de desarrollo cuadriculada `#FBF6EA` modernizada con `Montserrat`, `0,82` y `ACENTO_CLARO`, oficial para moldes `tres_errores`, `mito_realidad`, `reto` y ejercicios de desarrollo en TikTok) y `pizarra_acrilica` (datos, física/ingeniería real, `nadie_te_enseno`).
 - **El color se hereda del reel de Instagram:** se pide en `portada: estilo:` con la familia del par (`ambar`, `morado`, `rojo`, `verde`, `cian`) y el motor lo aplica al **video y a la portada** a la vez (acento, materias y resaltado del subtítulo). Nunca se copian los hex de la Consola sobre blanco: el oro `#F59E0B` da 2,05:1 y desaparece. `ACENTO_CLARO` en `temas.py` guarda la versión legible de cada familia (todas ≥4,5:1 sobre `#F8FAFC`, medido en `pruebas/test_acento_heredado.py`). Sin `estilo:` pedido, la pieza sigue el color de su propio tema.
 - **Regla de los primeros 0.5 s:** Portada limpia en fondo claro con tres bloques grandes y legibles de lejos: pastilla de alerta, foco (la ecuación o el dibujo de la función) y **remate gigante**. Todo dentro del recorte 3:4 del perfil (filas 240 a 1680 de 1920): nada esencial por encima de la línea de corte y el `@` por debajo. Cero flyers oscuros, cero cajas recargadas.
@@ -70,6 +70,11 @@ El motor separa el **molde narrativo** del **tema visual** para maximizar el alg
 ### B. Instagram Reels (Autoridad, Guardados y Conversión a Tutorías)
 - **Temas obligatorios:** Familia `consola_*` (`consola_pasos`, `consola_error`, `consola_mito`, `consola_reto`, `consola_noche` Blackprint).
 - **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 9 láminas con Slide 7 Formulario de Bolsillo, Slide 8 Acertijo y Slide 9 CTA por DM con palabra clave hacia **Tutorías Personalizadas** y **Programas de Nivelación e Intensivo de Ingeniería**.
+
+
+### C. YouTube Shorts y Facebook (Activados 8 Diciembre 2026)
+- **YouTube Shorts:** Reutiliza el render Consola (`consola_*`) o Pizarra Blanca junto al `.srt` automático generado por el motor; titular orientado a búsqueda SEO (ej. *"Cómo resolver X en 30 segundos"*) y enlace directo a web/WhatsApp en comentario fijado.
+- **Facebook (Página + Reels):** Reutiliza los Reels de Instagram con copy orientado a **apoderados y universitarios** (incluyendo enlace directo a web/WhatsApp, sin penalización de link en grupos/página).
 
 ---
 

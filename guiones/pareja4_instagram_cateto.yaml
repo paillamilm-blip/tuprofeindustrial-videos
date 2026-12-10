@@ -71,5 +71,5 @@ cierre:
 
 metadatos:
   titulo: "El cateto no se suma: se resta"
-  descripcion: "Con la hipotenusa conocida, el otro cateto sale restando cuadrados. Guarda el despeje para tu próxima prueba. #ejerciciosresuelto"
+  descripcion: "Con la hipotenusa conocida, el otro cateto sale restando cuadrados. Guarda el despeje para tu próxima prueba."
   hashtags: ["#Pitagoras", "#Geometria", "#Matematicas", "#TuProfeIndustrial"]
