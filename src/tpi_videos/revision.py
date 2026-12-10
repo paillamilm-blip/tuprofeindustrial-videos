@@ -699,6 +699,24 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                 )
             )
 
+    # Chequeos preventivos de encuadre y cámara (Lecciones 3 y 36)
+    if guion.camara == "fuerte" and any(tex and len(tex) > 38 for _, tex in formulas_tex):
+        avisos.append(
+            Aviso(
+                "sugerencia",
+                "cámara",
+                "camara: fuerte con ecuaciones largas puede recortar en 9:16; prefiere camara: quieta + resalte magnético.",
+            )
+        )
+    if guion.gancho.visual is not None and guion.gancho.tex and len(guion.gancho.texto) > 28:
+        avisos.append(
+            Aviso(
+                "sugerencia",
+                "gancho",
+                "gancho con texto largo + tex + visual puede dejar sin espacio al gráfico; acorta el texto o mueve tex al enunciado.",
+            )
+        )
+
     # Pedagogía
     if len(guion.pasos) > 7:
         avisos.append(

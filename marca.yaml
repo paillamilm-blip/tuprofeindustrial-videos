@@ -28,9 +28,9 @@ usuario: "@tuprofeindustrial"
 #    (restando, dividiendo, etc.), el paso debe desglosarse con resaltar_cambio: true y transformar: true
 #    para que Manim anime el viaje del término cruzando el signo igual. Nunca empaquetar todo el despeje
 #    en una sola línea estática con flechas si la voz narra el movimiento.
-# 8. Cámara dinámica: en ejercicios y desarrollos paso a paso se usa camara: suave (o fuerte) para
-#    acompañar con zoom y seguimiento visual los términos activos. Evitar camara: quieta salvo estricta
-#    excepción estática.
+# 8. Cámara quieta y lupa de objeto: usa camara: quieta por defecto para evitar recortar ecuaciones
+#    largas o tarjetas en 9:16 (Lecciones 3 y 36). Para enfatizar términos usa resalte magnético
+#    (color + pulso + Flash), y para acercar un punto de gráfica usa lupa de objeto (hueco/enfocar).
 # 9. Cero mención a apps externas (Anti-Shadowban): queda estrictamente prohibido decir en voz o
 #    subtítulos palabras como «WhatsApp», «link» o nombres de apps externas para evitar bloqueos
 #    o penalización del algoritmo en TikTok e Instagram. El llamado oficial es invitar al mensaje por
