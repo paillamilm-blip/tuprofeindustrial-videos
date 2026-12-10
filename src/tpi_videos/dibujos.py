@@ -641,11 +641,14 @@ def grafico_funcion(
     )
     todo.add(*vivas.piezas)
     vivas.vivo(0.0)
+    aparece_vivo = [numeros, nombres, marcas, *vivas.aparece]
+    if enfocar_grupo is not None:
+        aparece_vivo.append(enfocar_grupo)
     return _registrar_partes(
         Dibujo(
             mobs=todo,
             trazo=[*ejes, *curva],
-            aparece=[numeros, nombres, marcas, *vivas.aparece],
+            aparece=aparece_vivo,
             vivo=vivas.vivo,
             duracion=SEGUNDOS_RECORRIDO,
             desplazamiento=desplazamiento,

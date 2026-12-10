@@ -635,3 +635,12 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
   * Al pronunciarse `"hueco"` o `"discontinuidad"`, el motor ejecuta un zoom suave centrado en ese punto dentro del margen de la hoja (sin tapar el texto del gancho ni los subtítulos), evitando depender de fórmulas grandes en el gancho que oculten el gráfico.
 * **Voz única `Charon` con matiz por molde y red (`voces.py` y `voz_gemini.py`):**
   * Todos los videos oficiales usan exclusivamente la voz **`Charon`** de Gemini TTS (`respaldo=None` en `crear_servicio`, sin degradación silenciosa a Edge TTS), sumando una indicación actoral breve según el molde y la red.
+
+---
+
+## 38. Monotonía con tangente por tramos, lupa de objeto y avisos sin falsos positivos
+
+* **El signo de la pendiente no es el signo de `f(x)`:** en crecimiento y decrecimiento el dibujo correcto es `movimiento: tangente` acotado con `desde:` y `hasta:` al tramo que narra la voz, más `anotar: ["pendiente"]` para leer `m` en vivo con su color (acento subiendo, rojo bajando). `movimiento: area` pinta el signo de `f(x)`: en monotonía mostraría colores contradictorios con la voz. Con un solo `marcar:` por paso se evita la pila de rótulos sobre los ejes.
+* **Lupa de objeto `enfocar: [x, y]` (`dibujos.py`, `escena.py`):** punto con halo que entra con la voz que lo nombra —también cuando el gráfico tiene `movimiento`— y se resalta con pulso y cerco sin mover la cámara, compatible con `camara: quieta`. Claves registradas: `enfocar`, `foco` y `punto clave`.
+* **Avisos preventivos sin falsos positivos (`revision.py`):** Lección 73 (áreas marcadas) también vigila `movimiento: tangente` y `horizontal`, pero se calla cuando la voz habla de `pendiente`, `tangente` o `derivada` (el signo es de `m`, no de `f`). El aviso de gancho saturado aplica solo a `grafico_funcion`: una tarjeta ancha y baja convive con pregunta larga y fórmula, como se ve en la pareja 1 entregada.
+* **Límites conocidos del motor (quedan pendientes):** la barra de `cuenta_atras` solo corre en las rutas de TikTok (`_reto_tiktok`); en Instagram el campo se ignora, así que no se declara en guiones IG. El gráfico del gancho se traza al final de su bloque y puede no alcanzar a verse; el rótulo CONCLUSIÓN puede pisar un título de dos líneas. El reto de monotonía IG queda en ~45–48 s, por debajo del mínimo de 72 s de la Lección 37: decisión explícita de pulir el dibujo conservando la voz y los textos.

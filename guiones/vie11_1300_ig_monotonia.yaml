@@ -52,7 +52,10 @@ pasos:
       eje_y: "y"
       rango: [-2.2, 2.2]
       movimiento: tangente
-      marcar: [-1.5]
+      desde: -2.2
+      hasta: -1.0
+      marcar: [-1.0]
+      anotar: ["pendiente"]
 
   - nota: "2. Entre -1 y 1: pendiente positiva"
     tex: '-1 < x < 1 \implies m > 0 \quad (\text{sube})'
@@ -66,7 +69,10 @@ pasos:
       eje_y: "y"
       rango: [-2.2, 2.2]
       movimiento: tangente
-      marcar: [0.0, 1.0]
+      desde: -1.0
+      hasta: 1.0
+      marcar: [1.0]
+      anotar: ["pendiente"]
 
   - nota: "3. Después de 1: vuelve a bajar"
     tex: 'x > 1 \implies m < 0 \quad (\text{baja})'
@@ -78,7 +84,10 @@ pasos:
       eje_y: "y"
       rango: [-2.2, 2.2]
       movimiento: tangente
-      marcar: [1.5]
+      desde: 1.0
+      hasta: 2.2
+      marcar: [1.0]
+      anotar: ["pendiente"]
 
 resultado:
   tex: '\text{Crece en } ]-1,\,1['

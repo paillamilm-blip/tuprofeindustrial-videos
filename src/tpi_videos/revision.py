@@ -360,6 +360,10 @@ _PATRON_ZONAS_SIGNO = re.compile(
     re.IGNORECASE,
 )
 
+# En monotonía el signo es de la pendiente, no de f(x): pintar el área bajo la curva enseñaría
+# lo contrario de lo que dice la voz, así que la tangente en vivo es el dibujo correcto.
+_PATRON_PENDIENTE = re.compile(r"\b(?:pendiente|tangente|derivada)\b", re.IGNORECASE)
+
 
 def _avisos_leccion73(guion: Guion) -> list[Aviso]:
     """Continuidad visual entre pasos y áreas/escáner en gráfico de función (Lección 73)."""
@@ -371,13 +375,18 @@ def _avisos_leccion73(guion: Guion) -> list[Aviso]:
         if tipo_actual == "grafico_funcion":
             ultimo_grafico = i
             voz_limpia = sin_pausas(paso.voz or "")
-            if not getattr(paso.visual, "movimiento", "") and _PATRON_ZONAS_SIGNO.search(voz_limpia):
+            movimiento = getattr(paso.visual, "movimiento", "") or ""
+            if (
+                movimiento != "area"
+                and _PATRON_ZONAS_SIGNO.search(voz_limpia)
+                and not _PATRON_PENDIENTE.search(voz_limpia)
+            ):
                 avisos.append(
                     Aviso(
                         "sugerencia",
                         f"paso {i}",
                         "Lección 73 (Áreas marcadas): la voz habla de signos, tramos o regiones; "
-                        "agrega `movimiento: area` con `desde:` y `hasta:` para pintarlo en vivo.",
+                        "usa `movimiento: area` con `desde:` y `hasta:` para pintarlo en vivo.",
                     )
                 )
         elif tipo_actual is None and ultimo_grafico is not None and not (paso.halo or paso.resaltar_cambio):
@@ -708,7 +717,14 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                 "camara: fuerte con ecuaciones largas puede recortar en 9:16; prefiere camara: quieta + resalte magnético.",
             )
         )
-    if guion.gancho.visual is not None and guion.gancho.tex and len(guion.gancho.texto) > 28:
+    # Solo el gráfico de función es alto: una tarjeta ancha (mecánica en vivo, proyectil) convive
+    # con la misma pregunta y fórmula, como se ve en la pareja 1 entregada.
+    if (
+        guion.gancho.visual is not None
+        and guion.gancho.visual.tipo == "grafico_funcion"
+        and guion.gancho.tex
+        and len(guion.gancho.texto) > 28
+    ):
         avisos.append(
             Aviso(
                 "sugerencia",
