@@ -1,0 +1,104 @@
+titulo: |-
+  Trilogía de la tuerca (3 de 3):
+  a los treinta grados vuelca
+red: instagram
+materia: ingenieria
+nivel: "Universidad"
+carrera: industrial
+molde: reto
+tema: consola_reto
+camara: quieta
+rotulo: RETO 3 DE 3
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Investigative Zoom.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "ESTÁTICA · RETO 3/3"
+  titular: |-
+    ¿A CUÁNTOS
+    GRADOS VUELCA?
+  pregunta: "Placa hexagonal sobre una rampa"
+  alerta: "EL CENTRO DE GRAVEDAD DECIDE"
+  detalle: "tan θ = 1 sobre √3"
+  pie: "Parte 3 de 3 · guárdalo"
+
+gancho:
+  texto: "El centro de gravedad manda"
+  voz: "El vuelco lo decide el centro de gravedad. ¿A cuántos grados cae esta placa?"
+  tex: '\theta = \,?'
+  visual:
+    tipo: poligono_regular
+    lados: 6
+    lado: "20 mm"
+    anotar: ["apotema", "radio"]
+
+enunciado:
+  texto: "La rampa sube despacio: ¿cuándo vuelca?"
+  voz: "Retomamos el hexágono de veinte milímetros y su centroide, un milímetro fuera del centro. La rampa sube despacio."
+  tex: '\tan\theta = \frac{b}{2h}'
+
+pasos:
+  - nota: "La vertical del peso"
+    tex: '\text{vuelca si la vertical sale de la base}'
+    voz: "Mientras la vertical del peso cae dentro de la base, la placa se sostiene. El vuelco llega cuando cruza el borde de apoyo."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "radio"]
+
+  - nota: "Las dos distancias"
+    tex: 'b = \frac{s}{2} = 10\ \text{mm}, \qquad h = a = 17{,}32\ \text{mm}'
+    voz: "Del centro de la cara al borde hay media base: diez milímetros. La altura del centroide es la apotema: diecisiete coma tres."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "radio"]
+
+  - nota: "Tangente del ángulo"
+    tex: '\tan\theta = \frac{s}{2\cdot\frac{\sqrt{3}}{2}\,s} = \frac{1}{\sqrt{3}}'
+    voz: "La tangente del ángulo es media base sobre altura del centroide. El lado aparece arriba y abajo: se cancela."
+    visual:
+      tipo: diagrama_fuerzas
+      cuerpo: bloque
+      angulo: 30
+      vectores: ["P", "N"]
+      descomponer: true
+
+  - nota: "Sale el ángulo"
+    tex: '\theta = \arctan\left(\frac{1}{\sqrt{3}}\right) = 30^\circ'
+    voz: "Uno sobre raíz de tres. El arco tangente de ese número son treinta grados exactos."
+    visual:
+      tipo: diagrama_fuerzas
+      cuerpo: bloque
+      angulo: 30
+      vectores: ["P", "N"]
+      descomponer: true
+
+resultado:
+  tex: '\theta = \arctan\left(\frac{1}{\sqrt{3}}\right) = 30^\circ'
+  voz: "Trenta grados. El tamaño no aparece en la fórmula. Vale para esta tuerca y para una placa de dos metros."
+  destello: true
+
+verificacion:
+  texto: "Con el agujero de la parte 2 el vuelco deja de ser parejo"
+  voz: "Y ojo con la parte dos. El agujero corre el centro. El vuelco se vuelve desigual. Por un lado, treinta y tres grados. Por el otro, veintisiete."
+
+reto:
+  texto: "Cilindro de radio r y altura h: ¿a qué ángulo vuelca?"
+  voz: "Tu turno: un cilindro apoyado en su base, de radio r y altura h. ¿A qué ángulo empieza a volcar?"
+
+cierre:
+  texto: "La regla: la vertical fuera de la base"
+  voz: "La regla es una sola: se vuelca cuando la vertical sale de la base. Con esa línea se revisan estibas, andamios y tanques."
+
+llamado: "Trilogía de la tuerca completa: apotema, centroide y vuelco. Guarda las tres para tu próximo cálculo de estabilidad."
+
+metadatos:
+  titulo: "Ángulo de vuelco de una placa hexagonal: treinta grados"
+  descripcion: "Acertijo de estática para ingeniería: ángulo de vuelco de un prisma hexagonal regular apoyado en una cara. Sale de tan θ igual a media base sobre altura del centroide, y con la apotema queda tan θ igual a uno sobre raíz de tres: treinta grados, sin depender del tamaño. Parte 3 de 3."
+  hashtags: ["#TuProfeIndustrial", "#ejerciciosresueltos", "#Estatica", "#Centroide", "#IngenieriaIndustrial"]

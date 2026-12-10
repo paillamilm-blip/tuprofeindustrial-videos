@@ -1,0 +1,103 @@
+titulo: |-
+  Trilogía de la tuerca (1 de 3):
+  la llave mide la apotema
+red: instagram
+materia: ingenieria
+nivel: "Universidad"
+carrera: industrial
+molde: reto
+tema: consola_reto
+camara: quieta
+rotulo: RETO 1 DE 3
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Investigative Zoom.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "ESTÁTICA · RETO 1/3"
+  titular: |-
+    LA LLAVE NO
+    MIDE EL LADO
+  pregunta: "Hexágono de 20 mm de lado"
+  alerta: "SE MIDEN LAS APOTEMAS"
+  detalle: "2a = √3 · s ≈ 34,6 mm"
+  pie: "Guárdalo antes de comprar el dado"
+
+gancho:
+  texto: "Se mide con la apotema"
+  voz: "La apotema, no el lado: eso mide la llave de una tuerca."
+  tex: 's = 20\ \text{mm}'
+  visual:
+    tipo: poligono_regular
+    lados: 6
+    lado: "20 mm"
+    anotar: ["apotema", "radio"]
+
+enunciado:
+  texto: "¿Cuánto mide entre dos caras paralelas?"
+  voz: "Tuerca hexagonal de veinte milímetros de lado. Buscamos la distancia entre dos caras paralelas."
+  tex: '2a = \,?'
+
+pasos:
+  - nota: "El radio iguala al lado"
+    tex: 'R = s = 20\ \text{mm}'
+    voz: "El ángulo central mide sesenta grados. Los seis triángulos son equiláteros: el radio vale lo mismo que el lado."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["radio", "angulo_central"]
+
+  - nota: "La apotema cae a plomo"
+    tex: 'a = \frac{\sqrt{3}}{2}\,s'
+    voz: "La apotema baja del centro a media cara. Con el radio arma un triángulo de treinta, sesenta y noventa."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "radio"]
+
+  - nota: "Entran los números"
+    tex: 'a = \frac{\sqrt{3}}{2}\cdot 20 = 10\sqrt{3} \approx 17{,}32\ \text{mm}'
+    voz: "Raíz de tres medios por veinte. Queda diez raíz de tres: diecisiete coma treinta y dos milímetros."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "radio"]
+
+  - nota: "El dado abraza dos apotemas"
+    tex: '2a = \sqrt{3}\,s \approx 34{,}64\ \text{mm}'
+    voz: "La llave toca dos caras paralelas: son dos apotemas. Entre esquinas serían cuarenta, y ese dado queda grande."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "radio"]
+
+resultado:
+  tex: '2a = \sqrt{3}\,s \approx 34{,}6\ \text{mm}'
+  voz: "Asienta el dado de treinta y cinco. El de treinta y cuatro se queda corto por seis décimas."
+  destello: true
+
+reto:
+  texto: "Lado de 24 mm: ¿dado de 40 o de 42?"
+  voz: "Tu turno, ingeniero: el lado mide veinticuatro milímetros. ¿Dado de cuarenta o de cuarenta y dos?"
+  visual:
+    tipo: poligono_regular
+    lados: 6
+    lado: "24 mm"
+    anotar: ["apotema"]
+
+cierre:
+  texto: "Parte 2: un agujero mueve el centro"
+  voz: "Ese centro que usaste hoy es donde la placa se equilibra. En la parte dos, un agujero lo corre un milímetro."
+
+llamado: "Guarda la trilogía: apotema, centroide y vuelco de una placa hexagonal."
+
+metadatos:
+  titulo: "La llave no mide el lado de la tuerca: mide la apotema"
+  descripcion: "Acertijo de ingeniería: distancia entre caras paralelas de un hexágono regular de 20 mm de lado. La apotema sale de a = raíz de tres sobre dos, por lado, y el dado es dos apotemas: 34,6 mm. Parte 1 de 3."
+  hashtags: ["#TuProfeIndustrial", "#ejerciciosresueltos", "#Estatica", "#Geometria", "#IngenieriaIndustrial"]

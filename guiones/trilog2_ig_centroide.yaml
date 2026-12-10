@@ -1,0 +1,103 @@
+titulo: |-
+  Trilogía de la tuerca (2 de 3):
+  el agujero mueve el centroide
+red: instagram
+materia: ingenieria
+nivel: "Universidad"
+carrera: industrial
+molde: reto
+tema: consola_reto
+camara: quieta
+rotulo: RETO 2 DE 3
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Investigative Zoom.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "ESTÁTICA · RETO 2/3"
+  titular: |-
+    UN AGUJERO
+    MUEVE EL CENTRO
+  pregunta: "Hexágono de 20 mm · agujero de 10 mm"
+  alerta: "EL CENTROIDE SE CORRE"
+  detalle: "x̄ = −1,2 mm"
+  pie: "Parte 2 de 3 · guárdalo"
+
+gancho:
+  texto: "Ayer la apotema: hoy el centroide"
+  voz: "Ayer, la apotema. Hoy, el centroide: un agujero lo corre un milímetro."
+  tex: 'a = 17{,}32\ \text{mm}'
+  visual:
+    tipo: poligono_regular
+    lados: 6
+    lado: "20 mm"
+    anotar: ["apotema", "radio"]
+
+enunciado:
+  texto: "¿Dónde queda el centroide después de perforar?"
+  voz: "La placa hexagonal mide veinte milímetros de lado. Le perforamos un agujero de diez, a quince milímetros del centro. Buscamos el centroide."
+  tex: '\bar{x} = \frac{\sum A_i x_i}{\sum A_i}'
+
+pasos:
+  - nota: "Sin agujero: simetría"
+    tex: '\bar{x} = \frac{1}{6}\sum_{k=1}^{6} x_k = 0'
+    voz: "Sin agujero el centroide cae en el centro, por simetría. El promedio de los seis vértices da coordenada cero."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "radio"]
+
+  - nota: "Área de la placa"
+    tex: 'A_1 = \frac{P \cdot a}{2} = \frac{120 \cdot 17{,}32}{2} \approx 1039\ \text{mm}^2'
+    voz: "El área de la placa es perímetro por apotema, partido por dos. Ciento veinte por diecisiete coma tres, sobre dos."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "perimetro"]
+
+  - nota: "El agujero pesa negativo"
+    tex: 'A_2 = \pi r^2 = 25\pi \approx 78{,}5\ \text{mm}^2'
+    voz: "El agujero es material que ya no está: entra restando. Su área es pi por radio al cuadrado: setenta y ocho coma cinco."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "radio"]
+
+  - nota: "Centroide compuesto"
+    tex: '\bar{x} = \frac{A_1 x_1 - A_2 x_2}{A_1 - A_2} = \frac{0 - 78{,}5 \cdot 15}{1039{,}2 - 78{,}5} \approx -1{,}23\ \text{mm}'
+    voz: "Cada área pesa en su posición. Arriba se resta el momento del agujero y abajo se resta su área."
+    visual:
+      tipo: poligono_regular
+      lados: 6
+      lado: "20 mm"
+      anotar: ["apotema", "radio"]
+
+resultado:
+  tex: '\bar{x} \approx -1{,}2\ \text{mm}'
+  voz: "El centro se corre un milímetro y dos décimas, hacia el lado contrario del agujero."
+  destello: true
+
+reto:
+  texto: "Agujero al borde (x = 20 mm): ¿cuánto se corre?"
+  voz: "Tu turno: el agujero se va al borde, a veinte milímetros del centro. ¿Cuánto se corre el centroide ahora?"
+  visual:
+    tipo: poligono_regular
+    lados: 6
+    lado: "20 mm"
+    anotar: ["radio"]
+
+cierre:
+  texto: "Parte 3: la rampa y el vuelco"
+  voz: "Ese punto no es decorativo: decide cuándo la placa vuelca. En la parte tres, la rampa y los treinta grados."
+
+llamado: "Trilogía de la tuerca: parte 2 de 3. La fórmula del centroide compuesto queda en el primer comentario."
+
+metadatos:
+  titulo: "Centroide de una placa con agujero: el área negativa"
+  descripcion: "Acertijo de estática para ingeniería: centroide de una placa hexagonal regular de 20 mm de lado con un agujero de 10 mm a 15 mm del centro. Se resuelve con áreas negativas: x barrido igual a A1 por x1 menos A2 por x2, sobre A1 menos A2. Parte 2 de 3."
+  hashtags: ["#TuProfeIndustrial", "#ejerciciosresueltos", "#Centroide", "#Estatica", "#IngenieriaIndustrial"]
