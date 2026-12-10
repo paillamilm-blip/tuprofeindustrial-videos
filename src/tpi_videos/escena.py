@@ -656,7 +656,10 @@ def ancla_en_arranque(dibujo) -> None:
     """
     if dibujo.arranque is not None:
         dibujo.arranque()
-    reloj_plantado = dibujo.vivo is not None and dibujo.fisico
+    # Un recorrido sin reloj físico (la tangente que barre, el área que se pinta) también es un recorrido
+    # que acá no corrió: ``pose_final`` en 1.0 haría que el paso 1 lo diera por terminado y lo plantara en
+    # el borde final sin barrerlo nunca.
+    reloj_plantado = dibujo.vivo is not None
     if reloj_plantado:
         dibujo.vivo(0.0)
     if dibujo.arranque is not None or reloj_plantado:
@@ -672,6 +675,10 @@ def hereda_el_recorrido(previo, dibujo) -> bool:
     es la excepción: llega planteada (``pose_final`` 0.0), así que el paso 1 no hereda nada —cae la bola
     recién ahí, con la voz del paso. Un 0,6 es una voz cortada a mitad: se sigue desde ese instante. Un
     cuerpo 3D sí se mueve aunque haya terminado: va a su vista nueva.
+
+    Con un ``grafico_funcion`` no basta: la identidad del dibujo ignora ``desde``/``hasta`` porque describen
+    lo que se muestra, no lo que el dibujo es. La curva del paso 2 es la misma curva, pero el tramo narrado
+    es otro y su barrido nunca corrió; por eso se compara ``recorrido``.
     """
     return (
         dibujo.vivo is not None
@@ -680,6 +687,7 @@ def hereda_el_recorrido(previo, dibujo) -> bool:
         and previo is not None
         and previo.vivo is not None
         and previo.pose_final > 0.0
+        and (previo.recorrido is None or previo.recorrido == dibujo.recorrido)
     )
 
 

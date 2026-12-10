@@ -110,8 +110,14 @@ class AnclaDeLaIntroTest(unittest.TestCase):
         )
         self.assertAlmostEqual(float(dib.partes["barra_a"].height), 0.0, places=3)
 
-    def test_un_dibujo_sin_reloj_fisico_no_se_mueve(self):
-        """Un sólido o un circuito no tienen «final» que esconder: el ancla los deja como están."""
+    def test_un_dibujo_sin_reloj_fisico_tambien_se_planta(self):
+        """Un recorrido que se estira a la voz (tangente, área) también es un recorrido que no corrió.
+
+        Plantarlo era la regla vieja («el ancla los deja como están»), y con esa ``pose_final`` en 1.0 el
+        paso 1 creía que la tangente ya había barrido: la dejaba plana en el borde final. Lo que no tiene
+        recorrido —un sólido, un circuito— queda igual, y eso lo vigila
+        ``test_barrido_desde_el_ancla.test_un_dibujo_sin_recorrido_conserva_su_pose_final``.
+        """
         from manim import Rectangle, VGroup
 
         from tpi_videos.dibujos import Dibujo
@@ -120,7 +126,8 @@ class AnclaDeLaIntroTest(unittest.TestCase):
         marcadas: list[float] = []
         dib = Dibujo(mobs=VGroup(Rectangle()), vivo=lambda p: marcadas.append(p), fisico=False)
         ancla_en_arranque(dib)
-        self.assertEqual(marcadas, [])
+        self.assertEqual(marcadas, [0.0])
+        self.assertEqual(dib.pose_final, 0.0)
 
 
 class AnclaSinSpoilerTest(unittest.TestCase):

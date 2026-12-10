@@ -118,6 +118,9 @@ class Dibujo:
     luz_3d: tuple[float, float, float] | None = None
     # Hasta dónde llegó su recorrido (0..1): si la voz cortó la física, el paso siguiente sigue desde ahí.
     pose_final: float = 1.0
+    # Qué recorrido es (movimiento, desde, hasta): el mismo dibujo con otro tramo es un barrido nuevo, no
+    # uno ya hecho. Se compara en ``hereda_el_recorrido``; None = el recorrido no depende del tramo.
+    recorrido: tuple[str, float, float] | None = None
     partes: dict[str, Mobject] = field(default_factory=dict)  # clave/palabra en minúsculas -> Mobject para indicar
     # Cómo se plantea el dibujo bajo el enunciado, antes de que el paso lo desarrolle. Un gráfico de barras
     # no tiene reloj, pero su pose final sí adelanta la respuesta: el dibujo es el único que sabe qué parte
@@ -651,6 +654,7 @@ def grafico_funcion(
             aparece=aparece_vivo,
             vivo=vivas.vivo,
             duracion=SEGUNDOS_RECORRIDO,
+            recorrido=(movimiento, round(a, 3), round(b, 3)),
             desplazamiento=desplazamiento,
             fisico=False,
         )
@@ -1839,9 +1843,8 @@ def optimizacion_en_vivo(
     def arranque() -> None:
         """El planteo: el primer intento fallido, con el blanco sin tocar. La búsqueda la corre el paso.
 
-        Su reloj no es «físico» (se estira a la voz del paso), así que ``ancla_en_arranque`` no lo devuelve
-        al cero por sí solo: lo pide el dibujo, que es quien sabe que la última prueba entrando al blanco
-        es la respuesta.
+        Su reloj no es «físico» (se estira a la voz del paso), así que el dibujo es quien tiene que pedir
+        el planteo: él sabe que la última prueba entrando al blanco es la respuesta y hay que taparla.
         """
         vivo(0.0)
 
