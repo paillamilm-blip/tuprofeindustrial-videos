@@ -1209,7 +1209,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if isinstance(mob[0], (Rectangle, RoundedRectangle)):
                     target = mob[1]
 
-            if clave in ("hueco", "discontinuidad") and dibujo is not None:
+            if clave in ("hueco", "discontinuidad", "enfocar", "foco", "punto clave") and dibujo is not None:
                 duracion_zoom = min(1.1, max(0.65, tr.duration - t))
                 factor = min(1.38, max(1.0, (c.ANCHO_UTIL + 0.1) / max(float(dibujo.mobs.width), 1e-6)))
                 anims_hueco: list[Animation] = [

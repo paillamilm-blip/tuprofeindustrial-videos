@@ -378,6 +378,7 @@ def grafico_funcion(
     hasta: float | None = None,
     anotar: list[str] | None = None,
     hueco: list[float] | tuple[float, float] | None = None,
+    enfocar: list[float] | tuple[float, float] | None = None,
 ) -> Dibujo:
     """Ejes con numeración, la curva trazada y un punto en cada raíz y en el vértice.
 
@@ -519,6 +520,16 @@ def grafico_funcion(
         hueco_foco = VGroup(halo_h, aro_h)
         hueco_grupo = VGroup(guia_hv, guia_hh, hueco_foco)
 
+    enfocar_foco: VGroup | None = None
+    enfocar_grupo: VGroup | None = None
+    if enfocar is not None and len(enfocar) >= 2:
+        ex, ey = float(enfocar[0]), float(enfocar[1])
+        punto_e = p(ex, ey)
+        dot_e = Dot(punto_e, radius=0.09).set_fill(col.acento, 1).set_stroke(col.formulas, 2).set_z_index(2)
+        halo_e = Circle(radius=0.22).set_stroke(col.acento, 2.5, opacity=0.75).move_to(punto_e).set_z_index(2)
+        enfocar_foco = VGroup(halo_e, dot_e)
+        enfocar_grupo = VGroup(enfocar_foco)
+
     def _registrar_partes(dib: Dibujo) -> Dibujo:
         dib.registrar_parte("eje", ejes)
         dib.registrar_parte("ejes", ejes)
@@ -591,11 +602,17 @@ def grafico_funcion(
         if hueco_foco is not None:
             dib.registrar_parte("hueco", hueco_foco)
             dib.registrar_parte("discontinuidad", hueco_foco)
+        if enfocar_foco is not None:
+            dib.registrar_parte("enfocar", enfocar_foco)
+            dib.registrar_parte("foco", enfocar_foco)
+            dib.registrar_parte("punto clave", enfocar_foco)
         return dib
 
     todo = VGroup(ejes, VGroup(*curva), numeros, nombres, marcas)
     if hueco_grupo is not None:
         todo.add(hueco_grupo)
+    if enfocar_grupo is not None:
+        todo.add(enfocar_grupo)
     if not movimiento:
         _encajar(todo, ancho, alto)
 
@@ -608,6 +625,8 @@ def grafico_funcion(
         aparece_lista: list[Mobject] = [numeros, nombres, marcas]
         if hueco_grupo is not None:
             aparece_lista.append(hueco_grupo)
+        if enfocar_grupo is not None:
+            aparece_lista.append(enfocar_grupo)
         dib = Dibujo(
             mobs=todo, trazo=[*ejes, *curva], aparece=aparece_lista, arranque=arranque
         )
@@ -4797,6 +4816,7 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
             visual.hasta,
             visual.anotar,
             visual.hueco,
+            visual.enfocar,
         )
     if visual.tipo == "diagrama_fuerzas":
         return diagrama_fuerzas(

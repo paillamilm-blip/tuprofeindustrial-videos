@@ -261,6 +261,7 @@ class Visual(_Base):
     rango: list[float] | None = None
     marcar: list[float] = []
     hueco: list[float] | None = None  # punto [x, y] de discontinuidad evitable (círculo abierto)
+    enfocar: list[float] | None = None  # punto [x, y] al que se acerca con lupa de objeto sin mover la cámara
     eje_x: str | None = None  # ej. "tiempo (s)"
     eje_y: str | None = None  # ej. "altura (m)"
     # Matemática viva (opcional): una tangente que recorre la curva o el área que se llena bajo ella
