@@ -50,7 +50,10 @@ pasos:
       eje_y: "y"
       rango: [-2.2, 2.2]
       movimiento: tangente
+      desde: -1.0
+      hasta: 1.0
       marcar: [-1.0, 1.0]
+      anotar: ["pendiente"]
 
 resultado:
   tex: '\text{Mín en } -1 \quad \text{Máx en } 1'
