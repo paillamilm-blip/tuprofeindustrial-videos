@@ -86,7 +86,7 @@ resultado:
 
 verificacion:
   texto: "Con el agujero de la parte 2 el vuelco deja de ser parejo"
-  voz: "Y ojo con la parte dos. El agujero corre el centro. El vuelco se vuelve desigual. Por un lado, treinta y tres grados. Por el otro, veintisiete."
+  voz: "Y ojo con la parte dos: el agujero corre el centro un milímetro. El vuelco se vuelve desigual. Cuesta más hacia el agujero: treinta y dos coma cuatro grados. Hacia el lado contrario, veintisiete coma cinco."
 
 reto:
   texto: "Cilindro de radio r y altura h: ¿a qué ángulo vuelca?"

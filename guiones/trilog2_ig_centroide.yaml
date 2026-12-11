@@ -22,7 +22,7 @@ portada:
     MUEVE EL CENTRO
   pregunta: "Hexágono de 20 mm · agujero de 10 mm"
   alerta: "EL CENTROIDE SE CORRE"
-  detalle: "x̄ = −1,2 mm"
+  detalle: "x̄ = −1,0 mm"
   pie: "Parte 2 de 3 · guárdalo"
 
 gancho:
@@ -33,11 +33,13 @@ gancho:
     tipo: poligono_regular
     lados: 6
     lado: "20 mm"
+    agujero: "10 mm"
+    agujero_en: [12, 0]
     anotar: ["apotema", "radio"]
 
 enunciado:
   texto: "¿Dónde queda el centroide después de perforar?"
-  voz: "La placa hexagonal mide veinte milímetros de lado. Le perforamos un agujero de diez, a quince milímetros del centro. Buscamos el centroide."
+  voz: "La placa hexagonal mide veinte milímetros de lado. Le perforamos un agujero de diez, a doce milímetros del centro. Buscamos el centroide."
   tex: '\bar{x} = \frac{\sum A_i x_i}{\sum A_i}'
 
 pasos:
@@ -66,29 +68,35 @@ pasos:
       tipo: poligono_regular
       lados: 6
       lado: "20 mm"
+      agujero: "10 mm"
+      agujero_en: [12, 0]
       anotar: ["apotema", "radio"]
 
   - nota: "Centroide compuesto"
-    tex: '\bar{x} = \frac{A_1 x_1 - A_2 x_2}{A_1 - A_2} = \frac{0 - 78{,}5 \cdot 15}{1039{,}2 - 78{,}5} \approx -1{,}23\ \text{mm}'
+    tex: '\bar{x} = \frac{A_1 x_1 - A_2 x_2}{A_1 - A_2} = \frac{0 - 78{,}5 \cdot 12}{1039{,}2 - 78{,}5} \approx -1{,}0\ \text{mm}'
     voz: "Cada área pesa en su posición. Arriba se resta el momento del agujero y abajo se resta su área."
     visual:
       tipo: poligono_regular
       lados: 6
       lado: "20 mm"
+      agujero: "10 mm"
+      agujero_en: [12, 0]
       anotar: ["apotema", "radio"]
 
 resultado:
-  tex: '\bar{x} \approx -1{,}2\ \text{mm}'
-  voz: "El centro se corre un milímetro y dos décimas, hacia el lado contrario del agujero."
+  tex: '\bar{x} \approx -1{,}0\ \text{mm}'
+  voz: "El centro se corre un milímetro escaso, hacia el lado contrario del agujero."
   destello: true
 
 reto:
-  texto: "Agujero al borde (x = 20 mm): ¿cuánto se corre?"
-  voz: "Tu turno: el agujero se va al borde, a veinte milímetros del centro. ¿Cuánto se corre el centroide ahora?"
+  texto: "Agujero de 6 mm a 16 mm del centro: ¿cuánto se corre?"
+  voz: "Tu turno: el agujero se achica a seis milímetros y se va a dieciséis del centro. ¿Cuánto se corre el centroide ahora?"
   visual:
     tipo: poligono_regular
     lados: 6
     lado: "20 mm"
+    agujero: "6 mm"
+    agujero_en: [16, 0]
     anotar: ["radio"]
 
 cierre:
@@ -99,5 +107,5 @@ llamado: "Trilogía de la tuerca: parte 2 de 3. La fórmula del centroide compue
 
 metadatos:
   titulo: "Centroide de una placa con agujero: el área negativa"
-  descripcion: "Acertijo de estática para ingeniería: centroide de una placa hexagonal regular de 20 mm de lado con un agujero de 10 mm a 15 mm del centro. Se resuelve con áreas negativas: x barrido igual a A1 por x1 menos A2 por x2, sobre A1 menos A2. Parte 2 de 3."
+  descripcion: "Acertijo de estática para ingeniería: centroide de una placa hexagonal regular de 20 mm de lado con un agujero de 10 mm a 12 mm del centro. Se resuelve con áreas negativas: x barrido igual a A1 por x1 menos A2 por x2, sobre A1 menos A2. Parte 2 de 3."
   hashtags: ["#TuProfeIndustrial", "#ejerciciosresueltos", "#Centroide", "#Estatica", "#IngenieriaIndustrial"]
