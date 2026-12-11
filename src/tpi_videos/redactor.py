@@ -223,7 +223,9 @@ class PasoIA(BaseModel):
     )
     figura: str = Field(
         default="",
-        description='Con dibujo="solido" o "solido3d": cuál cuerpo, entre "cubo", "cilindro", "cono" y "esfera"',
+        description=(
+        'Con dibujo="solido" o "solido3d": cuál cuerpo, entre "cubo", "cilindro", "cono", "esfera" y "tuerca"'
+    ),
     )
     radio: str = Field(
         default="", description='Con dibujo="solido" o "solido3d": el radio con su unidad, ej. "3 cm"'

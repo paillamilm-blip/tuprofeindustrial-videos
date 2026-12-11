@@ -306,7 +306,7 @@ class Visual(_Base):
     hipotenusa: str | None = None
 
     # solido
-    figura: Literal["", "cubo", "cilindro", "cono", "esfera"] = ""
+    figura: Literal["", "cubo", "cilindro", "cono", "esfera", "tuerca"] = ""
     radio: str | None = None  # con su unidad: '3 cm'
     altura: str | None = None  # con su unidad: '5 cm'
 
@@ -677,7 +677,7 @@ class Visual(_Base):
                 )
         elif self.tipo in ("solido", "solido_3d"):
             if not self.figura:
-                raise ValueError("Falta decir qué sólido es: cubo, cilindro, cono o esfera.")
+                raise ValueError("Falta decir qué sólido es: cubo, cilindro, cono, esfera o tuerca.")
             analizar_solido(self.figura, self.lado, self.radio, self.altura)
             if self.tipo == "solido_3d" and self.corte == "mitad" and self.figura != "cubo":
                 raise ValueError(
@@ -912,6 +912,15 @@ class Visual(_Base):
             if (self.agujero or "").strip():
                 # Si el agujero se sale de la placa, el ejercicio está mal antes de empezar a dibujar.
                 analizar_agujero(analizar_poligono(self.lados, self.lado), self.agujero, self.agujero_en)
+            if self.angulo is not None:
+                # La placa también sabe apoyarse en una rampa: el mismo campo del plano inclinado.
+                if not 0 < self.angulo < 90:
+                    raise ValueError(f"el ángulo de la rampa va entre 0 y 90 grados, y dice {self.angulo}")
+            if "vertical" in self.anotar and not self.angulo:
+                raise ValueError(
+                    "la vertical del peso solo se decide sobre una rampa: a la placa plana no le "
+                    "enseña nada — escribe angulo: 20 con tu ángulo de rampa"
+                )
         elif self.tipo == "triangulo_rectangulo":
             analizar_triangulo_rectangulo(self.cateto_a, self.cateto_b, self.hipotenusa, self.anotar)
             desconocidas = [m for m in self.anotar if m not in MARCAS_TRIANGULO]
@@ -1194,6 +1203,17 @@ class Visual(_Base):
             return None
         return analizar_agujero(self.poligono(), self.agujero, self.agujero_en)
 
+    def baricentro(self):
+        """El [x̄, ȳ] al que se corre el centro de la placa perforada, o None si no hay agujero.
+
+        Sirve a la marca `centroide`: el dibujo escribe el número que sale de la geometría, no el que
+        alguien escribió a mano en el guion, así que la voz y la placa no pueden contradecirse.
+        """
+        hueco = self.perforacion()
+        if hueco is None:
+            return None
+        return self.poligono().baricentro(*hueco)
+
     def triangulo_rectangulo(self):
         """El triángulo rectángulo con sus lados, hipotenusa y proporciones de Pitágoras."""
         if self.tipo != "triangulo_rectangulo":
@@ -1280,6 +1300,7 @@ class Resultado(_Base):
     texto: str | None = None
     voz: str = Field(min_length=1)
     emoji: str | None = None
+    visual: Visual | None = None  # la figura donde se ve la respuesta, no solo su fórmula
     destello: StrictBool = False  # un destello de confirmación sale del recuadro al cerrar la respuesta
 
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
@@ -2430,6 +2451,9 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
     lineas.append(f"  voz: {_dobles(guion['resultado']['voz'])}")
     if guion["resultado"].get("emoji"):
         lineas.append(f"  emoji: {_dobles(guion['resultado']['emoji'])}")
+    if guion["resultado"].get("visual"):
+        lineas.append("  visual:")
+        lineas.extend(_visual_yaml(guion["resultado"]["visual"], "    "))
     if guion["resultado"].get("destello"):
         lineas.append("  destello: true")
     if guion.get("verificacion"):

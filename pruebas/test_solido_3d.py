@@ -29,13 +29,18 @@ def _visual(figura, vista, corte="sin_corte"):
         datos["lado"] = "4 cm"
     if figura == "esfera":
         datos.pop("altura", None)
+    if figura == "tuerca":
+        # Una tuerca se escoge por su llave y la boca se le mide en proporción: con las medidas de la
+        # ejemplo (radio 3 sobre un lado que no existe) el hexágono no se arma.
+        datos.update({"lado": "20 mm", "altura": "12 mm", "radio": "5 mm"})
     return Visual.model_validate(datos)
 
 
 @unittest.skipUnless(MANIM, "manim no está instalado")
-class LasDieciseisCombinacionesTest(unittest.TestCase):
+class TodasLasCombinacionesTest(unittest.TestCase):
     """El encuadre es el defecto que hay que evitar: un cuerpo que toca el borde del cuadro se ve
-    cortado en el video y nadie se da cuenta mirando el log del render."""
+    cortado en el video y nadie se da cuenta mirando el log del render. Corren todas las figuras que el
+    motor sabe dibujar por cada vista, así que una figura nueva entra sola a este control."""
 
     def _cuadro(self, visual, solo_cuerpo=False):
         """El mismo camino de 2 líneas de la miniatura: dibujar_visual + Camera a 7,6 x 3,3."""

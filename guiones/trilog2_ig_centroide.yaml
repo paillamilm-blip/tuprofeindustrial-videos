@@ -28,14 +28,14 @@ portada:
 gancho:
   texto: "Ayer la apotema: hoy el centroide"
   voz: "Ayer, la apotema. Hoy, el centroide: un agujero lo corre un milímetro."
-  tex: 'a = 17{,}32\ \text{mm}'
   visual:
-    tipo: poligono_regular
-    lados: 6
+    tipo: solido_3d
+    figura: tuerca
     lado: "20 mm"
-    agujero: "10 mm"
-    agujero_en: [12, 0]
-    anotar: ["apotema", "radio"]
+    altura: "12 mm"
+    radio: "5 mm"
+    vista: axonometrica
+    anotar: ["radio"]
 
 enunciado:
   texto: "¿Dónde queda el centroide después de perforar?"
@@ -50,7 +50,7 @@ pasos:
       tipo: poligono_regular
       lados: 6
       lado: "20 mm"
-      anotar: ["apotema", "radio"]
+      anotar: ["centroide"]
 
   - nota: "Área de la placa"
     tex: 'A_1 = \frac{P \cdot a}{2} = \frac{120 \cdot 17{,}32}{2} \approx 1039\ \text{mm}^2'
@@ -65,12 +65,13 @@ pasos:
     tex: 'A_2 = \pi r^2 = 25\pi \approx 78{,}5\ \text{mm}^2'
     voz: "El agujero es material que ya no está: entra restando. Su área es pi por radio al cuadrado: setenta y ocho coma cinco."
     visual:
-      tipo: poligono_regular
-      lados: 6
+      tipo: solido_3d
+      figura: tuerca
       lado: "20 mm"
-      agujero: "10 mm"
-      agujero_en: [12, 0]
-      anotar: ["apotema", "radio"]
+      altura: "12 mm"
+      radio: "5 mm"
+      vista: piso
+      anotar: ["radio"]
 
   - nota: "Centroide compuesto"
     tex: '\bar{x} = \frac{A_1 x_1 - A_2 x_2}{A_1 - A_2} = \frac{0 - 78{,}5 \cdot 12}{1039{,}2 - 78{,}5} \approx -1{,}0\ \text{mm}'
@@ -81,12 +82,19 @@ pasos:
       lado: "20 mm"
       agujero: "10 mm"
       agujero_en: [12, 0]
-      anotar: ["apotema", "radio"]
+      anotar: ["distancia_agujero", "radio_boca", "centroide"]
 
 resultado:
   tex: '\bar{x} \approx -1{,}0\ \text{mm}'
   voz: "El centro se corre un milímetro escaso, hacia el lado contrario del agujero."
   destello: true
+  visual:
+    tipo: poligono_regular
+    lados: 6
+    lado: "20 mm"
+    agujero: "10 mm"
+    agujero_en: [12, 0]
+    anotar: ["centroide"]
 
 reto:
   texto: "Agujero de 6 mm a 16 mm del centro: ¿cuánto se corre?"
@@ -97,7 +105,7 @@ reto:
     lado: "20 mm"
     agujero: "6 mm"
     agujero_en: [16, 0]
-    anotar: ["radio"]
+    anotar: ["distancia_agujero", "radio_boca"]
 
 cierre:
   texto: "Parte 3: la rampa y el vuelco"

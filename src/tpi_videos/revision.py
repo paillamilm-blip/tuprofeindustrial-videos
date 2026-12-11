@@ -8,7 +8,9 @@ resuelto paso a paso, unidades en el resultado, práctica de recuperación con u
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
+from typing import Any
 
 from .acompanar import PasoParaRevisar, faltas_de_acompanamiento
 from .guion import SEGUNDOS_ZOOM, Guion, Visual
@@ -477,6 +479,252 @@ def _avisos_de_glifos(guion: Guion) -> list[Aviso]:
     return avisos
 
 
+# --- Inventario de cifras: lo que se oye contra lo que se ve --------------------------------------------
+#
+# La voz afirma cantidades y el dibujo es donde el espectador las comprueba. «componentes» tiene el
+# escritor de números a palabras, pero ese módulo levanta Manim y la revisión corre sin él (el panel la
+# importa igual), así que la tabla va acá invertida. La regla es informativa: nunca «advertencia».
+_HASTA_VEINTINUEVE = (
+    "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once",
+    "doce", "trece", "catorce", "quince", "dieciseis", "diecisiete", "dieciocho", "diecinueve", "veinte",
+    "veintiuno", "veintidos", "veintitres", "veinticuatro", "veinticinco", "veintiseis", "veintisiete",
+    "veintiocho", "veintinueve",
+)  # fmt: skip
+_DECENAS = {"treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60, "setenta": 70, "ochenta": 80,
+            "noventa": 90}  # fmt: skip
+_CENTENAS = {"ciento": 100, "doscientos": 200, "trescientos": 300, "cuatrocientos": 400, "quinientos": 500,
+             "seiscientos": 600, "setecientos": 700, "ochocientos": 800, "novecientos": 900}  # fmt: skip
+
+_TABLA_HABLADA: dict[str, float] = {}
+for _i, _palabra in enumerate(_HASTA_VEINTINUEVE):
+    _TABLA_HABLADA[_palabra] = float(_i)
+_TABLA_HABLADA.update(_DECENAS)
+_TABLA_HABLADA.update(_CENTENAS)
+_TABLA_HABLADA["mil"] = 1000.0
+_TABLA_HABLADA["cien"] = 100.0
+# «veintiún milímetros» se escribe apocopado delante del sustantivo; la tabla base dice «veintiuno».
+for _palabra in [k for k in _TABLA_HABLADA if k.endswith("uno") and k != "uno"]:
+    _TABLA_HABLADA[_palabra[: -len("uno")] + "un"] = _TABLA_HABLADA[_palabra] - 1
+
+# «un milímetro» es una cantidad; «un agujero» es una cosa. Solo se cuenta delante de una unidad.
+_UNIDADES_HABLADAS = (
+    "milimetr", "centimetr", "decimetr", "kilometr", "metr", "grad", "segund", "minut", "hor", "newton",
+    "kilogram", "gram", "tonelad", "litr", "mililitr", "volt", "amperi", "ohmi", "juli", "vati", "watt",
+    "pascal", "hertz", "vez",
+)  # fmt: skip
+_PALABRAS_ORDENADAS = sorted(_TABLA_HABLADA, key=len, reverse=True)
+_PATRON_HABLADO = re.compile(
+    r"\b(?:" + "|".join(_PALABRAS_ORDENADAS) + r")(?:\s+(?:y\s+)?(?:" + "|".join(_PALABRAS_ORDENADAS) + r"))*\b"
+)
+_PATRON_ARTICULO = re.compile(
+    r"\b(?:un|una)\s+(?:" + "|".join(_UNIDADES_HABLADAS) + r")\w*\b", re.IGNORECASE
+)
+_PATRON_CIFRA = re.compile(r"\d+(?:[.,]\d+)?")
+_PATRON_COMA_HABLADA = re.compile(r"(\d+)\s+coma\s+(\d+)")
+
+
+def _normalizado(texto: str) -> str:
+    """Minúsculas y sin tildes: «dieciséis» y «dieciseis» son la misma cifra para esta regla."""
+    descompuesto = unicodedata.normalize("NFKD", texto.lower())
+    return "".join(c for c in descompuesto if not unicodedata.combining(c))
+
+
+def _numero_hablado(span: str) -> float:
+    """«ciento veinte», «treinta y uno», «dos mil cuatrocientos»: la suma de sus palabras."""
+    total, actual = 0.0, 0.0
+    for palabra in span.replace(" y ", " ").split():
+        valor = _TABLA_HABLADA.get(palabra)
+        if valor is None:
+            continue
+        if valor in (100.0, 1000.0):
+            actual = (actual or 1.0) * valor
+        else:
+            actual += valor
+        if valor == 1000.0:
+            total, actual = total + actual, 0.0
+    return total + actual
+
+
+def cantidades_de_la_voz(texto: str) -> list[float]:
+    """Las cantidades que se oyen en una voz, escritas en cifra («17,32») o en palabra («veinte»)."""
+    plano = _normalizado(texto)
+    cifras = [1.0] if _PATRON_ARTICULO.search(plano) else []
+    plano = _PATRON_HABLADO.sub(lambda m: f" {_entero_o_decimal(_numero_hablado(m.group()))} ", plano)
+    plano = _PATRON_COMA_HABLADA.sub(r"\1.\2", plano)
+    for cifra in _PATRON_CIFRA.findall(plano):
+        cifras.append(float(cifra.replace(",", ".")))
+    salida: list[float] = []
+    for valor in cifras:
+        if not any(_misma_cifra(valor, visto) for visto in salida):
+            salida.append(valor)
+    return salida
+
+
+def _entero_o_decimal(valor: float) -> str:
+    """«nueve coma ocho» tiene que quedar «9 coma 8», no «9.0 coma 8.0»: el decimal se arma después."""
+    return str(int(valor)) if float(valor).is_integer() else f"{valor:g}"
+
+
+def _cifra_de(texto: str | None) -> float | None:
+    """El primer número de un campo del guion: «20 mm» → 20, «» → None."""
+    if not texto:
+        return None
+    encontrada = _PATRON_CIFRA.search(_normalizado(str(texto)))
+    return float(encontrada.group().replace(",", ".")) if encontrada else None
+
+
+def _cifras_de_formula(tex: str | None) -> list[float]:
+    """Los números que se leen en la fórmula del bloque; los índices (A_1, x_2) no son cantidades."""
+    if not tex:
+        return []
+    limpio = re.sub(r"[_^]\{?[a-zA-Z0-9]+\}?", " ", tex).replace("{,}", ".")
+    return [float(c.replace(",", ".")) for c in _PATRON_CIFRA.findall(limpio)]
+
+
+def _cifras_del_poligono(visual: Visual) -> tuple[list[float], list[float]]:
+    """(lo que el papel muestra, lo que el motor calcula y estampa) para un polígono regular."""
+    from .visuales import analizar_poligono
+
+    try:
+        figura = analizar_poligono(visual.lados or 0, visual.lado or "")
+    except (ValueError, ZeroDivisionError):
+        return [], []
+    # Lo que el guion declara ya está en el papel: el lado se lee, los lados se cuentan, el agujero se ve.
+    entradas = [figura.lado, float(figura.lados)]
+    calculadas: list[float] = []
+    diametro = _cifra_de(visual.agujero)
+    boca = (diametro / 2.0) if diametro else None
+    coords = list(visual.agujero_en or [])
+    x, y = (float(coords[0]), float(coords[1])) if len(coords) == 2 else (0.0, 0.0)
+    if diametro:
+        entradas += [diametro, boca or 0.0]
+    entradas += [c for c in (x, y) if c]
+    if visual.angulo:
+        # La rampa también se estampa: el arco del ángulo lleva su grado escrito junto al suelo.
+        entradas.append(float(visual.angulo))
+    for marca in visual.anotar:
+        if marca == "apotema":
+            calculadas.append(figura.apotema)
+        elif marca == "radio":
+            calculadas.append(figura.radio)
+        elif marca == "angulo_central":
+            calculadas.append(figura.angulo_central)
+        elif marca == "angulo_interior":
+            calculadas.append(figura.angulo_interior)
+        elif marca == "perimetro":
+            calculadas.append(figura.lados * figura.lado)
+        elif marca == "area":
+            calculadas.append(figura.area())
+        elif marca in ("altura", "entre_caras"):
+            calculadas.append(2 * figura.apotema)
+        elif marca == "entre_esquinas":
+            calculadas.append(2 * figura.radio)
+        elif marca == "centroide" and diametro:
+            try:
+                baricentro = figura.baricentro(diametro, x, y)
+            except ValueError:
+                baricentro = (0.0, 0.0)
+            calculadas += [abs(c) for c in baricentro if c]
+    # Una marca que repite un dato de entrada (el radio circunscrito de un hexágono es su lado) no aporta
+    # un número nuevo: no se le puede exigir a la voz que lo nombre dos veces.
+    nuevas = [c for c in calculadas if not any(_misma_cifra(c, e) for e in entradas)]
+    return entradas + calculadas, nuevas
+
+
+# Los tipos cuyo dibujo se puede inventariar sin abrir Manim. Añadir uno aquí obliga a enseñarle sus marcas.
+_TIPOS_LEGIBLES = {"poligono_regular"}
+
+
+def cantidades_del_dibujo(visual: Visual) -> list[float]:
+    """Los números que van a quedar escritos sobre la figura, incluidos los que el motor deduce."""
+    if visual.tipo == "poligono_regular":
+        return _cifras_del_poligono(visual)[0]
+    return []
+
+
+def figura_legible(visual: Visual) -> bool:
+    """Si la revisión puede decir qué números quedan estampados sobre esa figura. Si no, calla."""
+    return visual.tipo in _TIPOS_LEGIBLES
+
+
+def formula_repetida_en_el_dibujo(tex: str | None, visual: Visual | None) -> bool:
+    """Si cada cifra de la fórmula la estampa también la figura: la letra no aporta un número nuevo.
+
+    Lo usa el gancho para soltar su fórmula y devolverle esa franja al dibujo, que es justo donde el número se
+    ve con la mirada. Una fórmula con una cifra que la figura no anota (un área, un ángulo) se queda: ahí la
+    letra sí dice algo que el cuadro no dice.
+    """
+    if visual is None or not tex or not figura_legible(visual):
+        return False
+    visibles = cantidades_del_dibujo(visual)
+    cifras = _cifras_de_formula(tex)
+    return bool(cifras) and bool(visibles) and all(
+        any(_misma_cifra(c, v) for v in visibles) for c in cifras
+    )
+
+
+def _misma_cifra(a: float, b: float) -> bool:
+    """«un milímetro» dicho por la voz y «0,98» anotado por el motor: la misma cifra redondeada."""
+    return abs(a - b) <= max(0.02 * max(abs(a), abs(b)), 0.01)
+
+
+def _cifras_escritas(valores: list[float]) -> str:
+    """Como se escriben en el informe: «0,98», no «0,981042» — el aviso se lee en voz alta."""
+    return ", ".join(f"{round(v, 2):g}".replace(".", ",") for v in valores[:4])
+
+
+def _avisos_de_cantidades(guion: Guion) -> list[Aviso]:
+    """Qué nombra la voz y qué estampa el cuadro, bloque por bloque. Informativo, no bloquea un render.
+
+    Dos huecos: la cifra que se oye y no está en la figura ni en la fórmula (el espectador la tiene que
+    creer de memoria) y el valor que el dibujo calcula y nadie nombra (la marca es adorno). Los datos que
+    el guion declara y no se recalculan —el lado de la placa— no se cuentan en el segundo hueco: la cifra
+    de entrada se repite en varios bloques y la voz no tiene por qué decirla dos veces.
+
+    Solo se juzgan las figuras que la revisión sabe leer. Un proyectil estampa su ángulo y su alcance sin
+    que nadie se los haya contado acá: acusar a ese cuadro de no mostrar la cifra sería mentirle al guion.
+    """
+    bloques: list[tuple[str, Any]] = [("gancho", guion.gancho)]
+    bloques += [(f"paso {i}", p) for i, p in enumerate(guion.pasos, 1)]
+    bloques.append(("resultado", guion.resultado))
+    if guion.reto is not None:
+        bloques.append(("reto", guion.reto))
+    avisos: list[Aviso] = []
+    for donde, bloque in bloques:
+        visual = getattr(bloque, "visual", None)
+        if visual is None or not figura_legible(visual):
+            continue
+        habladas = cantidades_de_la_voz(getattr(bloque, "voz", "") or "")
+        mostradas, calculadas = (
+            _cifras_del_poligono(visual) if visual.tipo == "poligono_regular" else ([], [])
+        )
+        formula = _cifras_de_formula(getattr(bloque, "tex", None) or "")
+        visibles = mostradas + formula
+        sin_cuadro = [c for c in habladas if not any(_misma_cifra(c, v) for v in visibles)]
+        # Una marca que la fórmula ya estampa no es adorno: el valor se ve dos veces, no cero.
+        sin_voz = [
+            c
+            for c in calculadas
+            if not any(_misma_cifra(c, h) for h in habladas) and not any(_misma_cifra(c, f) for f in formula)
+        ]
+        if not sin_cuadro and not sin_voz:
+            continue
+        partes = []
+        if sin_cuadro:
+            partes.append(f"la voz dice {_cifras_escritas(sin_cuadro)} y ni la figura ni la fórmula lo muestran")
+        if sin_voz:
+            partes.append(f"la figura anota {_cifras_escritas(sin_voz)} y la voz no lo nombra")
+        avisos.append(
+            Aviso(
+                "sugerencia",
+                f"{donde} (visual)",
+                "inventario de cifras: " + "; ".join(partes) + ". No bloquea nada: una cifra que se ve se "
+                "cree, una que solo se oye hay que memorizarla.",
+            )  # fmt: skip
+        )
+    return avisos
+
+
 def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     avisos: list[Aviso] = []
     voces = guion.textos_de_voz(cierre_por_defecto)
@@ -484,7 +732,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     if guion.red == "tiktok" and guion.reto and guion.cuenta_atras:
         # La cuenta solo cuenta en el QC si el guion la declaró: sin perilla no hay barra en escena.
         segundos += guion.cuenta_atras
-    dibujos = [guion.gancho.visual, *(p.visual for p in guion.pasos)]
+    dibujos = [guion.gancho.visual, *(p.visual for p in guion.pasos), guion.resultado.visual]
     segundos += sum(v.segundos for v in dibujos if v)  # el dibujo se mira un rato más
     palabras = sum(len(sin_pausas(t).split()) for _, t in voces)
 
@@ -839,6 +1087,7 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     avisos.extend(_avisos_de_glifos(guion))
     avisos.extend(_avisos_leccion73(guion))
     avisos.extend(_avisos_pareja_y_color(guion))
+    avisos.extend(_avisos_de_cantidades(guion))
     errores = [i for i, p in enumerate(guion.pasos, 1) if p.error]
     if errores and errores[-1] == len(guion.pasos):
         avisos.append(Aviso("advertencia", f"paso {errores[-1]}", "el último paso es un error típico: agrega "

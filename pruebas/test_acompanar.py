@@ -23,6 +23,23 @@ class AcompanarTest(unittest.TestCase):
         ]
         self.assertEqual(faltas_de_acompanamiento(pasos, ejercicio=True), [])
 
+    def test_los_grados_de_la_rampa_no_son_un_dato_nuevo_de_la_placa(self):
+        """Ladear la placa paso a paso ES la explicación del vuelco: lo que hace «la misma placa» son sus lados."""
+        placa = {"tipo": "poligono_regular", "lados": 6, "lado": "20 mm", "anotar": ["vertical"]}
+        pasos = [_paso(visual={**placa, "angulo": 20}), _paso(visual={**placa, "angulo": 30})]
+        self.assertEqual(faltas_de_acompanamiento(pasos, ejercicio=True), [])
+
+    def test_cambiarle_el_lado_a_la_placa_entre_pasos_sigue_avisandose(self):
+        placa = {"tipo": "poligono_regular", "lados": 6, "lado": "20 mm", "angulo": 20}
+        pasos = [_paso(visual=placa), _paso(visual={**placa, "lado": "25 mm"})]
+        self.assertEqual([f.donde for f in faltas_de_acompanamiento(pasos, True)], ["paso 2 (visual)"])
+
+    def test_en_un_diagrama_de_fuerzas_el_angulo_si_es_un_dato_del_ejercicio(self):
+        """El plano inclinado del enunciado no puede cambiar a mitad del desarrollo: esa regla sigue viva."""
+        fuerzas = {"tipo": "diagrama_fuerzas", "cuerpo": "bloque", "angulo": 30, "vectores": ["P", "N"]}
+        pasos = [_paso(visual=fuerzas), _paso(visual={**fuerzas, "angulo": 45})]
+        self.assertEqual([f.donde for f in faltas_de_acompanamiento(pasos, True)], ["paso 2 (visual)"])
+
     def test_un_paso_con_formula_sin_dibujo_se_avisa(self):
         pasos = [_paso(visual=CUBO), _paso(tex="A = 6a^2"), _paso(visual=CUBO)]
         faltas = faltas_de_acompanamiento(pasos, ejercicio=True)

@@ -79,8 +79,8 @@ class VerificacionTrasConclusionTest(unittest.TestCase):
         medidas = {}
 
         class Midiendo(escena.VideoEjercicio):
-            def _verificacion_bajo_conclusion(self, v, etiqueta, bloque):
-                super()._verificacion_bajo_conclusion(v, etiqueta, bloque)
+            def _verificacion_bajo_resultado_grande(self, v, etiqueta, bloque):
+                super()._verificacion_bajo_resultado_grande(v, etiqueta, bloque)
                 medidas["verificacion"] = _pantalla(bloque, self.camera.frame)
                 medidas["resultado_arriba"] = self.bloque_resultado.get_top()[1]
                 medidas["techo"] = self.tope_pasos

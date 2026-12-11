@@ -71,8 +71,23 @@ FLUJOS = ("couette", "poiseuille")
 MARCAS_PLACA = ("centro", "isotermas")
 MARCAS_FLUJO = ("esfuerzo",)
 
-# Lo que se puede anotar en un polígono regular.
-MARCAS_POLIGONO = ("apotema", "radio", "angulo_central", "angulo_interior", "perimetro", "area", "altura")
+# Lo que se puede anotar en un polígono regular. «vertical» es la plomada del peso: pide rampa (angulo:),
+# porque sobre una placa plana cae justo al medio de la base y no enseña nada.
+MARCAS_POLIGONO = (
+    "apotema",
+    "radio",
+    "angulo_central",
+    "angulo_interior",
+    "perimetro",
+    "area",
+    "altura",
+    "centroide",
+    "distancia_agujero",
+    "radio_boca",
+    "entre_caras",
+    "entre_esquinas",
+    "vertical",
+)
 
 # Lo que se puede anotar en un triángulo rectángulo.
 MARCAS_TRIANGULO = ("angulo_recto", "catetos", "hipotenusa", "pitagoras")
@@ -93,7 +108,7 @@ MARCAS_SOLIDO = ("volumen", "area", "area_base", "altura", "radio", "lado", "gen
 MARCAS_VECTOR_3D = ("ejes", "piso", "norma")
 
 # Los cuerpos que el motor sabe dibujar como lámina de libro.
-SOLIDOS = ("cubo", "cilindro", "cono", "esfera")
+SOLIDOS = ("cubo", "cilindro", "cono", "esfera", "tuerca")
 
 # Lo que se puede anotar en un diagrama de Venn y en una urna de probabilidad.
 MARCAS_VENN = ("total",)
@@ -214,7 +229,13 @@ CAMPOS: dict[str, CampoVisual] = {
             "El sólido",
             "opcion",
             "",
-            (("cubo", "Cubo"), ("cilindro", "Cilindro"), ("cono", "Cono"), ("esfera", "Esfera")),
+            (
+                ("cubo", "Cubo"),
+                ("cilindro", "Cilindro"),
+                ("cono", "Cono"),
+                ("esfera", "Esfera"),
+                ("tuerca", "Tuerca (prisma hexagonal perforado)"),
+            ),
         ),
         CampoVisual("radio", "Radio", "texto", "3 cm"),
         CampoVisual("altura", "Altura", "texto", "5 cm   ·   20 m (la carrera)"),
@@ -350,7 +371,7 @@ VISUALES: dict[str, TipoVisual] = {
             "Polígono regular",
             "matematica",
             "⬡",
-            ("lados", "lado", "anotar"),
+            ("lados", "lado", "anotar", "angulo"),
             MARCAS_POLIGONO,
             ejemplo={"lados": 6, "lado": "12 cm", "anotar": ["apotema", "angulo_interior"]},
         ),
@@ -842,6 +863,24 @@ class Poligono:
     angulo_interior: float
     angulo_central: float
     vertices: list[tuple[float, float]] = field(default_factory=list)
+
+    def area(self) -> float:
+        """Perímetro por apotema partido por dos: el lado al cuadrado solamente vale en el cuadrado."""
+        return self.lados * self.lado * self.apotema / 2.0
+
+    def baricentro(self, diametro: float, x: float, y: float) -> tuple[float, float]:
+        """Adónde se corre el centro de una placa regular al perforarle un agujero de `diametro` en (x, y).
+
+        La placa simétrica tiene su baricentro en el origen; el hueco es área negativa, así que el promedio
+        se va hacia el lado contrario. Se escribe [x̄, ȳ] en las mismas unidades del lado del guion.
+        """
+        sobrante = self.area() - math.pi * (diametro / 2.0) ** 2
+        if sobrante <= 0:
+            raise ValueError("el agujero se come la placa: no queda material de qué calcular un baricentro")
+        return (
+            -math.pi * (diametro / 2.0) ** 2 * x / sobrante,
+            -math.pi * (diametro / 2.0) ** 2 * y / sobrante,
+        )
 
 
 @dataclass
@@ -1391,7 +1430,7 @@ def analizar_angulo(grados: float) -> AnguloTrig:
 class Solido:
     """Un cuerpo de los de siempre, con su volumen y su área ya resueltos."""
 
-    figura: str  # cubo, cilindro, cono o esfera
+    figura: str  # cubo, cilindro, cono, esfera o tuerca
     unidad: str  # la de las medidas: de «3 cm» sale «cm»
     volumen: float
     area: float  # el área total de su superficie
@@ -1478,6 +1517,19 @@ def analizar_solido(
         exigir("radio", "altura")
         r, h = medidas["radio"], medidas["altura"]
         volumen, area, base = math.pi * r * r * h, 2 * math.pi * r * (r + h), math.pi * r * r
+    elif figura == "tuerca":
+        # El cuerpo del perno: un prisma hexagonal con su boca abierta. La sección es el hexágono menos el
+        # círculo, y al área le toca también la pared del agujero, que es superficie de verdad.
+        exigir("lado", "altura", "radio")
+        s, e, rb = medidas["lado"], medidas["altura"], medidas["radio"]
+        apotema = s * math.sqrt(3) / 2
+        if rb >= apotema:
+            raise ValueError(
+                f"una boca de radio {rb:g} se comería la pared de la tuerca: un hexágono de lado {s:g} mm "
+                f"solo tiene {apotema:g} mm hasta su cara plana"
+            )
+        cara = (3 * math.sqrt(3) / 2) * s * s - math.pi * rb * rb
+        volumen, area, base = cara * e, 6 * s * e + 2 * cara + 2 * math.pi * rb * e, cara
     else:
         exigir("radio", "altura")
         r, h = medidas["radio"], medidas["altura"]

@@ -179,6 +179,14 @@ def _medidas(visual: Any) -> tuple[float, float, float]:
         return 1.0, 1.0, 2.6
     if cuerpo.figura == "esfera":
         return 1.5, 0.0, 0.0
+    if cuerpo.figura == "tuerca":
+        # Acá el lado manda, no el radio: una tuerca se escoge por su llave y el espesor y la boca se le
+        # miden en proporción. El techo de la boca (0,49) es la pared: más abierta, la tuerca se parte.
+        lado = float(cuerpo.lado) if cuerpo.lado else 20.0
+        espesor = float(cuerpo.altura) / lado if cuerpo.altura else 0.6
+        boca = float(cuerpo.radio) / lado if cuerpo.radio else 0.25
+        s = 2.6
+        return s * min(max(boca, 0.05), 0.49), s * min(max(espesor, 0.12), 1.6), s
     r = 3.0 * float(cuerpo.radio) / float(cuerpo.altura) if cuerpo.radio and cuerpo.altura else 1.15
     return min(max(r, 0.35), 1.9), 3.0, 0.0
 
@@ -362,9 +370,77 @@ def _anillo(radio: float, z: float, lados: int) -> np.ndarray:
     return np.stack([radio * np.cos(angulos), radio * np.sin(angulos), np.full(lados, z)], axis=1)
 
 
+def _radio_del_hexagono(theta: float, lado: float, fase: float) -> float:
+    """Hasta dónde llega la pared de un hexágono regular mirando a `theta`.
+
+    Entre dos esquinas la frontera no es un arco: es una raya. A `fase` le corresponden las esquinas, así que
+    el desvío dentro de su sector de 60° dice cuánto más cerca queda la cara plana que el vértice.
+    """
+    desvio = (theta - fase) % (math.pi / 3) - math.pi / 6
+    return lado * math.cos(math.pi / 6) / math.cos(desvio)
+
+
+def _piezas_tuerca(r: float, h: float, a: float, despiece: bool) -> list[_Pieza]:
+    """El prisma hexagonal con su boca abierta de lado a lado: seis paredes, dos anillos y el fondo del agujero.
+
+    La fase deja una cara plana mirando a +x: así la cota del lado se apoya en una cara y no en una esquina,
+    que es como se dibuja una tuerca en cualquier plano. La boca se abre en 24 tramos —el mismo círculo que
+    el cilindro de al lado, partido a la mitad para que el barrido no cueste el doble por fotograma—, y sus
+    normales miran hacia adentro: por eso, con las caras de espalda descartadas, el agujero se ve hueco.
+    """
+    fase = -math.pi / 6
+    tramos = 24
+    z0, z1 = -h / 2.0, h / 2.0
+
+    def pared(theta: float, z: float) -> np.ndarray:
+        radio = _radio_del_hexagono(theta, a, fase)
+        return np.array([radio * math.cos(theta), radio * math.sin(theta), z])
+
+    def boca(theta: float, z: float) -> np.ndarray:
+        return np.array([r * math.cos(theta), r * math.sin(theta), z])
+
+    costado: list[_Cara] = []
+    for i in range(6):
+        t0, t1 = fase + i * math.pi / 3, fase + (i + 1) * math.pi / 3
+        p, q = np.array([a * math.cos(t0), a * math.sin(t0)]), np.array([a * math.cos(t1), a * math.sin(t1)])
+        normal = _unitario(np.array([(p + q)[0] / 2, (p + q)[1] / 2, 0.0]))
+        pts = np.array([[p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]])
+        costado.append(_Cara(pts, normal, "cuerpo"))
+
+    tapa: list[_Cara] = []
+    fondo: list[_Cara] = []
+    paso = 2 * math.pi / tramos
+    # La cara de tope se parte por los seis lados del hexágono, no por cada tramo de la boca: cada sector
+    # se lleva sus cuatro cuerdas pegadas a la pared, y así el pintador solo ve el borde del hexágono, el
+    # de la boca, y no un abanico de veinticuatro facetas planas.
+    for i in range(6):
+        t0, t1 = fase + i * math.pi / 3, fase + (i + 1) * math.pi / 3
+        cuerdas = [t0 + k * paso for k in range(int(round((t1 - t0) / paso)) + 1)]
+        for z, hacia in ((z1, 1.0), (z0, -1.0)):
+            pts = np.array([pared(t0, z), pared(t1, z), *(boca(t, z) for t in reversed(cuerdas))])
+            tapa.append(_Cara(pts, np.array([0.0, 0.0, hacia]), "anillo"))
+    for i in range(tramos):
+        t0, t1 = 2 * math.pi * i / tramos, 2 * math.pi * (i + 1) / tramos
+        adentro = -_unitario(np.array([np.cos((t0 + t1) / 2), np.sin((t0 + t1) / 2), 0.0]))
+        fondo.append(_Cara(np.array([boca(t0, z0), boca(t1, z0), boca(t1, z1), boca(t0, z1)]), adentro, "interior"))
+
+    arriba = [c for c in tapa if c.normal[2] > 0]
+    abajo = [c for c in tapa if c.normal[2] < 0]
+    if not despiece:
+        return [_Pieza([*costado, *tapa, *fondo], np.zeros(3), True, True)]
+    # En el despiece la tuerca se abre por su eje: las dos caras anulares se van y queda el tubo hexagonal.
+    return [
+        _Pieza(abajo, np.array([0.0, 0.0, -0.5 * h]), False, True),
+        _Pieza([*costado, *fondo], np.zeros(3), True, True),
+        _Pieza(arriba, np.array([0.0, 0.0, 0.5 * h]), False, True),
+    ]
+
+
 def _piezas_vivas(figura: str, corte: str, despiece: bool, r: float, h: float, a: float) -> list[_Pieza]:
     """La malla del cuerpo, centrada en el origen y partida en las piezas que se separan."""
     lados = 48
+    if figura == "tuerca":
+        return _piezas_tuerca(r, h, a, despiece)
     if figura == "cubo":
         s = a / 2
         hz = s * (h if h > 0 else 1.0)
@@ -510,6 +586,28 @@ def dibujar_solido_3d(visual: Any, col: Any, ancho: float, alto: float, papel: s
             g_val = math.hypot(cuerpo.radio or 0.0, cuerpo.altura or 0.0)
             seg_g = ([0.0, 0.0, h / 2], [r, 0.0, -h / 2])
             medidas.append((mide("g", g_val), [r / 2, 0, 0], 1 if despiece else 0, "derecha", destaca_g, seg_g))
+    elif cuerpo.figura == "tuerca":
+        # Las tres cotas de la maqueta aprobada: la cara (el lado de la llave), el espesor y la boca, que se
+        # lee con su diámetro. La cara plana mira a +x, así que sus esquinas son ±30° sobre el circunradio.
+        canto = a * math.sqrt(3) / 2
+        mitad = a / 2
+        seg_a = ([canto, -mitad, -h / 2], [canto, mitad, -h / 2])
+        seg_h = ([canto, mitad, -h / 2], [canto, mitad, h / 2])
+        seg_b = ([-r, 0.0, h / 2], [r, 0.0, h / 2])
+        medidas = [
+            (mide("a", cuerpo.lado or a), [canto, 0.0, -h / 2 - 0.30], 0, "abajo",
+             destaca_a, seg_a),
+            (mide("h", cuerpo.altura or h), [canto + 0.30, mitad, 0.0], 1 if despiece else 0, "derecha",
+             destaca_h, seg_h),
+            (
+                f"Ø {d._numero_latex(2 * (cuerpo.radio or r))} {unidad}".strip(),
+                [0.0, 0.0, h / 2 + 0.26],
+                2 if despiece else 0,
+                "arriba",
+                destaca_r,
+                seg_b,
+            ),
+        ]
     else:
         seg_r = ([0.0, 0.0, 0.0], [r, 0.0, 0.0])
         medidas = [(mide("r", cuerpo.radio or 0.0), [r / 2, 0, 0], 0, "arriba", destaca_r, seg_r)]
@@ -528,6 +626,9 @@ def dibujar_solido_3d(visual: Any, col: Any, ancho: float, alto: float, papel: s
         piezas, visual.vista, corte == "mitad" or despiece, col, ancho, alto, papel,
         medidas, notas, cotas=cotas,
         figura=cuerpo.figura,
+        # La boca de la tuerca es el hueco del que habla la voz: se registra como parte «agujero» para que
+        # la lupa entre ahí. En el despiece el agujero se queda con el manto, no con la tapa que se va.
+        boca=(r, h / 2, 1 if despiece else 0) if cuerpo.figura == "tuerca" else None,
         r_geom=r,
         h_geom=h,
         destaca_base=destaca_base,
@@ -550,6 +651,7 @@ def _cuerpo_vivo(
     ancho_cuerpo: float = 0.50,
     cotas: list[tuple[str, list[float], list[float], int, str]] | None = None,
     figura: str = "",
+    boca: tuple[float, float, int] | None = None,
     r_geom: float = 0.0,
     h_geom: float = 0.0,
     destaca_base: bool = False,
@@ -639,6 +741,17 @@ def _cuerpo_vivo(
     tiene_escuadra = figura == "cono" and r_geom > 0 and h_geom > 0
     escuadra_recta = VMobject() if tiene_escuadra else None
     s_esc = min(r_geom, h_geom) * 0.16 if tiene_escuadra else 0.0
+
+    # La boca de una pieza perforada: un aro invisible que sigue al hueco cuadro a cuadro. No se pinta —el
+    # agujero ya se ve por su pared y su silueta—, pero es el blanco de la lupa cuando la voz lo nombra.
+    aro_boca = None
+    if boca is not None:
+        radio_b, cota_b, pieza_b = boca
+        angulos_boca = np.linspace(0.0, 2 * np.pi, 33)
+        pts_boca = np.stack(
+            [radio_b * np.cos(angulos_boca), radio_b * np.sin(angulos_boca), np.full(33, cota_b)], axis=1
+        )
+        aro_boca = VMobject().set_fill(opacity=0.0).set_stroke(width=0.0)
     pts_escuadra_3d = (
         np.array([
             [0.0, 0.0, -h_geom / 2 + s_esc],
@@ -775,6 +888,11 @@ def _cuerpo_vivo(
             escuadra_recta.set_stroke(color_esc, width=2.2, opacity=0.85)
             escuadra_recta.set_fill(opacity=0.0)
 
+        if aro_boca is not None and boca is not None:
+            salida_boca = piezas[pieza_b].salida * sep
+            aro_boca.set_points_as_corners([pantalla(p + salida_boca) for p in [*pts_boca, pts_boca[0]]])
+            aro_boca.z_index = 0.54
+
         # El orden de pintado va en z_index y no en el orden de los hijos: Manim fija la lista de lo
         # que pinta al empezar cada animación, pero la reordena por z_index en cada cuadro. Todo el
         # cuerpo cabe bajo 0,5 para que los rótulos (0,55) y las fórmulas (1) queden siempre encima.
@@ -826,7 +944,8 @@ def _cuerpo_vivo(
             grupo_seg = VGroup(linea_dest, dot_a, dot_b)
             lineas_destacadas.add(grupo_seg)
             elementos_destacados.append(
-                (linea_dest, dot_a, dot_b, np.array(p_ini, dtype=float), np.array(p_fn, dtype=float), pieza, destacada)
+                (linea_dest, dot_a, dot_b, fondo, rotulo, np.array(p_ini, dtype=float),
+                 np.array(p_fn, dtype=float), pieza, destacada)
             )
 
     lineas_cota = VGroup()
@@ -863,17 +982,28 @@ def _cuerpo_vivo(
             x, y = (p3 @ der - centro_2d[0]) * k, (p3 @ arr - centro_2d[1]) * k
             return llevar(np.array([x, y, 0.0]))
 
-        for linea_dest, dot_a, dot_b, p_ini_3d, p_fn_3d, pz, dest in elementos_destacados:
+        for linea_dest, dot_a, dot_b, fondo, rotulo, p_ini_3d, p_fn_3d, pz, dest in elementos_destacados:
             salida = piezas[pz].salida * sep if pz is not None else 0.0
             pt_a = proy(p_ini_3d + salida)
             pt_b = proy(p_fn_3d + salida)
-            if np.linalg.norm(pt_b - pt_a) < 1e-5:
+            largo = float(np.linalg.norm(pt_b - pt_a))
+            # La vista aplana una dimensión cuando la mira de canto: la raya se cierra a un punto y el
+            # número ya no tiene a qué apuntar. Se van juntos —raya, tachas, cartón y rótulo—, como las
+            # cotas de libro, que se desvanecen cuando su línea no alcanza a medir un renglón.
+            alto = float(rotulo.height) or 1e-6
+            opacidad = d._suave((largo - alto) / alto)
+            if largo < 1e-5:
                 linea_dest.set_stroke(opacity=0.0)
             else:
-                linea_dest.set_stroke(opacity=0.95 if dest else 0.60)
+                linea_dest.set_stroke(opacity=(0.95 if dest else 0.60) * opacidad)
                 linea_dest.put_start_and_end_on(pt_a, pt_b)
             dot_a.move_to(pt_a)
             dot_b.move_to(pt_b)
+            dot_a.set_opacity(opacidad)
+            dot_b.set_opacity(opacidad)
+            if opacidad < 1.0:
+                fondo.set_fill(opacity=opacidad)
+                rotulo.set_opacity(opacidad)
 
         for fondo, rotulo, punto, pieza, lado, destacada in viajeros:
             p3 = punto + (piezas[pieza].salida * sep if pieza is not None else 0.0)
@@ -961,7 +1091,10 @@ def _cuerpo_vivo(
     lineas_cota.set_z_index(0.52)
     parches.set_z_index(0.55)
     rótulos.set_z_index(0.56)
-    todo = VGroup(cuerpo_mob, lineas_cota, lineas_destacadas, parches, rótulos)
+    todo = VGroup(
+        cuerpo_mob, lineas_cota, lineas_destacadas, parches, rótulos,
+        *([aro_boca] if aro_boca is not None else []),
+    )
     envolvente = None
     if tecnico:
         extremos = []
@@ -1022,6 +1155,7 @@ def _cuerpo_vivo(
         vivo=vivo,
         duracion=d.SEGUNDOS_RECORRIDO,
         fisico=False,
+        partes_fijas=({"agujero": aro_boca} if aro_boca is not None else {}),
         desplazamiento=desplazamiento,
         vista_final=(phi_f, theta_f),
         separado_final=separa,

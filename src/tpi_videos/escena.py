@@ -92,7 +92,12 @@ from .errores import ErrorMotor
 from .guion import SEGUNDOS_ZOOM, Bloque, Guion, Reto
 from .pausas import sin_pausas
 from .rodaje import rodaje_de_guion
-from .revision import PISO_LECTURA, espera_de_lectura, piso_adaptativo
+from .revision import (
+    PISO_LECTURA,
+    espera_de_lectura,
+    formula_repetida_en_el_dibujo,
+    piso_adaptativo,
+)
 from .temas import BANDA_PANEL_POR_DEFECTO
 from .pilares import mecanica_tiktok
 from .voces import RESOLUCION, crear_servicio, precargar_voz
@@ -135,6 +140,8 @@ MINIMA_PRIMER_PLANO = 0.46
 ESCALA_GANCHO_LLENO = 1.35
 Y_GANCHO_LLENO = 2.3
 ALTO_GANCHO_LLENO = 6.4  # el techo del bloque: desde aquí la letra cede antes que el encuadre
+# Y con figura declarada, la banda del dibujo tampoco baja de esto: la pregunta cede letra antes.
+ALTO_MINIMO_BANDA = 1.2
 
 # Cámara en mano. La pausa del video no se congela: el cuadro se desliza despacio sobre su encuadre
 # de reposo. El alcance es la separación máxima del reposo y la mínima, la pausa más corta que vale
@@ -248,7 +255,16 @@ PISO_DIBUJO = 2.0
 # Las partes de un dibujo que se miran de cerca: cuando la voz nombra una de estas claves, la escena
 # hace la lupa de objeto (Indicate + Circumscribe) en vez del resaltado común. Un agujero, un hueco de
 # rosca o un punto clave son todos lo mismo: un sitio pequeño que hay que señalar con zoom.
-CLAVES_DE_ZOOM = ("hueco", "discontinuidad", "enfocar", "foco", "punto clave", "agujero", "perforación")
+CLAVES_DE_ZOOM = (
+    "hueco",
+    "discontinuidad",
+    "enfocar",
+    "foco",
+    "punto clave",
+    "agujero",
+    "perforación",
+    "centroide",
+)
 
 # Los dibujos que son la prueba de la idea (no su ilustración): se trazan antes que la fórmula del paso.
 DIBUJOS_QUE_DEMUESTRAN = frozenset({"escala"})
@@ -304,6 +320,47 @@ def franja_del_dibujo(
     piso = max(filo, paisaje.centro_y - (0.5 - banda_subtitulo()) * alto_cuadro * escala_reposo)
     arriba = min(tope, fondo if techo is None else techo)
     return fondo, piso + (arriba - aire - piso) / 2, arriba - aire - piso  # fmt: skip
+
+
+def reparto_del_resultado(
+    paisaje: Paisaje,
+    alto_cuadro: float,
+    escala: float,
+    *,
+    alto_caja: float,
+    techo_zona: float,
+    piso_zona: float,
+    aire: float,
+) -> tuple[float, tuple[float, float]]:
+    """(centro de la caja, (centro y alto del dibujo)) cuando el resultado trae su figura.
+
+    La caja se apoya en el techo de la zona y el dibujo se queda con lo que queda debajo, hasta el filo
+    del subtítulo. Ese filo se mide con la escala a la que la cámara va a quedar en el resultado, no con
+    la de reposo: acercada, el subtítulo cubre más mundo y la banda calculada en reposo se tapaba.
+    """
+    centro_caja = techo_zona - alto_caja / 2
+    _, centro_dibujo, alto_dibujo = franja_del_dibujo(
+        paisaje,
+        alto_cuadro,
+        escala,
+        piso_zona,
+        techo_zona,
+        techo=centro_caja - alto_caja / 2,
+        borde_papel=paisaje.centro_y - paisaje.medio_alto,
+    )
+    return centro_caja, (centro_dibujo, alto_dibujo)
+
+
+def piso_del_gancho(
+    alto_bloque: float, *, techo_zona: float, piso_zona: float, aire: float, banda: float
+) -> float:
+    """Hasta dónde puede bajar la pregunta del gancho sin dejar a su figura sin banda donde caer.
+
+    Si la zona sobra sale el fondo natural (el techo menos su alto) y el gancho no cede nada de letra; si la
+    pregunta es larga sale el mínimo garantizado, porque una banda de menos de un mundo no es un dibujo: son
+    cuarenta píxeles de hexágono aplastado debajo de la pregunta.
+    """
+    return max(piso_zona + aire + banda, techo_zona - 0.15 - alto_bloque)
 
 
 @dataclass(frozen=True)
@@ -753,6 +810,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.ancho_cuadro = float(config.frame_width)
         self._camara_escala = 1.0
         self._con_conclusion = False  # el resultado cerró con una conclusión en texto
+        self.dibujo_resultado: d.Dibujo | None = None  # la figura del bloque de respuesta, si el guion la pidió
+        self.dibujo_gancho: d.Dibujo | None = None  # la figura del gancho, que se va con la pregunta
+        self.formula_gancho = None  # la línea de letra del gancho, nula si su figura ya estampa lo mismo
         self._camara_ancho = 1.0  # la escala que realmente está en pantalla (la deriva la respira)
         self._camara_centro = 0.0
         self._camara_centro_x = 0.0
@@ -1467,7 +1527,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             mayus=self.mayus,
         )
         emoji = None if g.visual is not None else self._emoji(g.emoji, 1.7 * k)
-        formula = c.ecuacion(g.tex, c.TAM_ECUACION, self.col.formulas).set_z_index(1) if g.tex else None
+        # Con figura declarada, la fórmula que estampa el mismo número le roba banda al dibujo: se suelta.
+        formula = None
+        if g.tex and not formula_repetida_en_el_dibujo(g.tex, g.visual):
+            formula = c.ecuacion(g.tex, c.TAM_ECUACION, self.col.formulas).set_z_index(1)
+        self.formula_gancho = formula
         if p.width > c.ANCHO_UTIL - 0.3:
             p.scale_to_fit_width(c.ANCHO_UTIL - 0.3)
         if formula is not None and formula.width > c.ANCHO_UTIL - 0.4:
@@ -1485,8 +1549,19 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             # si no entra, cede la letra, nunca el encuadre.
             bloque.scale_to_fit_height(ALTO_GANCHO_LLENO)
         if g.visual is not None:
-            # El dibujo manda: la pregunta se sube al techo de la zona y la banda de abajo queda libre.
-            bloque.move_to([0, c.Y_ZONA_SUPERIOR - bloque.height / 2 - 0.15, 0])
+            # El dibujo manda: la pregunta se sube al techo de la zona y, si es tan larga que se come la
+            # banda, cede letra antes que dejar la figura sin dónde caer.
+            tope = c.Y_ZONA_SUPERIOR - 0.15
+            fondo = piso_del_gancho(
+                bloque.height,
+                techo_zona=c.Y_ZONA_SUPERIOR,
+                piso_zona=c.Y_ZONA_INFERIOR,
+                aire=aire_dibujo(),
+                banda=ALTO_MINIMO_BANDA,
+            )
+            if tope - bloque.height < fondo:
+                bloque.scale_to_fit_height(tope - fondo)
+            bloque.move_to([0, tope - bloque.height / 2, 0])
             piso_pregunta = bloque.get_bottom()[1]
             _, centro_dibujo, alto_dibujo = self._franja_del_dibujo(g, piso_pregunta, techo=piso_pregunta)
         else:
@@ -1536,6 +1611,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if not inmediato:
                     dibujo = self._trazar_dibujo(g, centro_dibujo, alto_dibujo, tr, mover_camara=False)
                 if dibujo is not None:
+                    self.dibujo_gancho = dibujo
                     self._indicar_partes_del_dibujo(dibujo, tr, g.voz_final)
                 # El gancho no sostiene su dibujo (se va con la pregunta): que su «listo» no lo herede
                 # el primer paso, que esperaría en silencio por un dibujo que ya no está.
@@ -2129,7 +2205,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         from .didactica import SEPARACION, piso_de_lectura
 
         foco = getattr(dibujo, "foco_zoom", dibujo.mobs)
-        margen = 0.1  # el mismo aire de ``_encajar_conclusion``: nada roza el borde de la banda
+        margen = 0.1  # el mismo aire de ``_encajar_en_el_cuadro``: nada roza el borde de la banda
         quadro = self.camera.frame.width / self.ancho_cuadro
         camara = 1.0 / max(quadro, 1e-6)  # lo que ve el celular, no lo que mide el lienzo
         centro = float(foco.get_center()[1]) * camara
@@ -2643,7 +2719,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             entero = 2 * max(abs(visible.get_left()[0]), abs(visible.get_right()[0])) + 2 * HOLGURA_ANCHO
             entero = min(1.0, entero / self.ancho_cuadro)
             escala = max(entero, escala_del_resultado(self._camara_escala, self.modo_camara))
-            objetivo = self._encajar_conclusion(Group(grupo, *([emoji] if emoji is not None else [])), escala)
+            objetivo = self._encajar_en_el_cuadro(Group(grupo, *([emoji] if emoji is not None else [])), escala)
             golpe = self._animaciones_camara(
                 objetivo,
                 escala,
@@ -2672,8 +2748,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             VGroup(cabeza, caja, cuerpo) if emoji is None else Group(cabeza, caja, cuerpo, emoji)
         )
 
-    def _encajar_conclusion(self, bloque: Mobject, escala: float) -> float:
-        """Deja la conclusión entera entre el subtítulo y el techo, ya con la cámara acercada.
+    def _encajar_en_el_cuadro(self, bloque: Mobject, escala: float) -> float:
+        """Deja el bloque entero entre el subtítulo y el techo, ya con la cámara acercada.
 
         Mide en pantalla (lo que ve el celular): si no cabe se achica; si la cámara no puede ir más
         allá del fondo, se corre el bloque. Devuelve el ``objetivo_y`` para la cámara.
@@ -2705,6 +2781,46 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             bloque.shift(DOWN * (arriba_pantalla - techo) / k)
         return cy
 
+    def _dibujo_del_resultado(self, r: Any, grupo: VGroup, papel: str) -> d.Dibujo | None:
+        """La figura del resultado, en la banda que queda bajo su caja; None si no hay sitio.
+
+        La caja sube para dejársela: plantar el dibujo sobre la zona sin correrla lo montaría encima de
+        la fórmula, y dejarla centrada lo cortaría contra el subtítulo.
+        """
+        if r.visual is None:
+            return None
+        # La banda se calcula con la cámara más cerrada que el resultado puede alcanzar. Si al final
+        # queda más abierta, abajo sobra papel; al revés, el subtítulo se comería el dibujo.
+        escala = escala_del_resultado(self._camara_escala, self.modo_camara)
+        centro_caja, (centro, alto) = reparto_del_resultado(
+            self.paisaje,
+            self.alto_cuadro,
+            escala,
+            alto_caja=grupo.height,
+            techo_zona=self.tope_pasos + 0.3,
+            piso_zona=c.Y_ZONA_INFERIOR,
+            aire=aire_dibujo(),
+        )
+        if alto <= 0:
+            return None
+        grupo.move_to([0, centro_caja, 0])
+        ancho = c.ANCHO_UTIL
+        dibujo = d.dibujar_visual(r.visual, self.col, ancho, alto, papel, mecanica=self.mecanica)
+        dibujo.place(0, centro)
+        c.ajustar_a_zona(dibujo.mobs, alto=alto, ancho=ancho, centro_y=centro)
+        if self.tema.marco != "hoja":  # en la pizarra el dibujo entra con su tarjeta, como los pasos
+            tarjeta = (
+                RoundedRectangle(corner_radius=0.28, width=ancho, height=alto)
+                .set_fill(papel, 0.94)
+                .set_stroke(self.col.borde, 2.5)
+                .set_z_index(c.CAPA_CAJA)
+                .move_to([0, centro, 0])
+            )
+            # Al fondo del grupo: el dibujo se agrega entero a la escena y una tarjeta puesta al final
+            # quedaría pintada encima, tapándolo al 94 %.
+            dibujo.mobs.add_to_back(tarjeta)
+        return dibujo
+
     def _resultado(self) -> None:
         r = self.guion.resultado
         if r.texto:
@@ -2722,13 +2838,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         cabeza.arrange(RIGHT, buff=0.2)
         grupo = VGroup(cabeza, VGroup(caja, eq)).arrange(DOWN, buff=0.32)
         grupo.move_to([0, (self.tope_pasos + c.Y_ZONA_INFERIOR) / 2 + 0.3, 0])
+        papel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+        self.dibujo_resultado = self._dibujo_del_resultado(r, grupo, papel)
         emoji = self._emoji(r.emoji, 1.0)
         if emoji is not None:  # como sticker pegado en la esquina del recuadro
             self._pegar_en_esquina(emoji, caja, giro=-0.2)
         # La tapa (``tapar_resultado: tapada``): una nota pegada baja sobre la caja y se levanta cuando
         # la voz llega al número. En la hoja es papel sobre papel (se ve la letra desaparecer); en la
         # pizarra es una tarjeta del color del panel.
-        papel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
         barra = (
             self._nota_tapa(caja.width + 0.34, caja.height + 0.34, papel, caja.get_center() + UP * 1.15)
             if self.receta.tapar_resultado == "tapada"
@@ -2746,6 +2863,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if salen:
                 self._con_pendientes(*[FadeOut(m) for m in salen], *self._tomar_aire(), run_time=0.35)
             aparecer = [FadeIn(caja), Write(eq)]
+            if self.dibujo_resultado is not None:
+                # La figura llega con la respuesta: la voz afirma sobre ella, no sobre la fórmula suelta.
+                aparecer.append(FadeIn(self.dibujo_resultado.mobs, shift=UP * 0.1))
             if barra is not None:
                 self.add(barra)
                 aparecer.append(barra.animate.move_to(caja))
@@ -2755,11 +2875,20 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self.play(*aparecer, run_time=0.6)
             # La cámara entra al resultado, pero nunca tanto como para cortar el recuadro ni su sticker.
             visible = Group(caja, *([emoji] if emoji is not None else []))
+            if self.dibujo_resultado is not None:
+                visible.add(self.dibujo_resultado.mobs)
             entero = (2 * max(abs(visible.get_left()[0]), abs(visible.get_right()[0])) + 2 * HOLGURA_ANCHO)
             entero = min(1.0, entero / self.ancho_cuadro)
+            escala = max(entero, escala_del_resultado(self._camara_escala, self.modo_camara))
+            objetivo = float(grupo.get_center()[1])
+            if self.dibujo_resultado is not None:
+                # Con dibujo el bloque es alto: se encaja entero entre el subtítulo y el techo, y la cámara
+                # va al centro de ese bloque, no al de la caja (si no, la figura se queda colgando abajo).
+                bloque = Group(grupo, self.dibujo_resultado.mobs, *([barra] if barra is not None else []))
+                objetivo = self._encajar_en_el_cuadro(bloque, escala)
             golpe = self._animaciones_camara(
-                grupo.get_center()[1],
-                max(entero, escala_del_resultado(self._camara_escala, self.modo_camara)),
+                objetivo,
+                escala,
                 run_time=0.55,
                 pico=max(entero, pico_del_golpe(self.paisaje, self.ancho_cuadro, self.modo_camara)),
             )
@@ -2783,7 +2912,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.play(self._rebote(emoji))
             self._da_lectura(tr, completa_desde, tex=r.tex)
         # Sin emoji, el mismo grupo vectorial de siempre (idéntico al estilo original)
-        self.bloque_resultado = VGroup(cabeza, caja, eq) if emoji is None else Group(cabeza, caja, eq, emoji)
+        base = VGroup(cabeza, caja, eq) if emoji is None else Group(cabeza, caja, eq, emoji)
+        # El dibujo es parte del bloque: lo que se ancle debajo (la verificación) tiene que caer bajo él.
+        self.bloque_resultado = base if self.dibujo_resultado is None else Group(base, self.dibujo_resultado.mobs)
 
     def _verificacion(self) -> None:
         v = self.guion.verificacion
@@ -2791,8 +2922,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         cuerpo = c.parrafo(v.texto, 30, MEDIUM, self.col.texto, ancho_max=c.ANCHO_UTIL - 0.3)
         bloque = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.2)
         bloque.next_to(self.bloque_resultado, DOWN, buff=0.55)
-        if self._con_conclusion:
-            self._verificacion_bajo_conclusion(v, etiqueta, bloque)
+        # Bajo una conclusión larga o un resultado con su figura no cabe la toma de siempre: se achican
+        # las dos juntas.
+        if self._con_conclusion or self.dibujo_resultado is not None:
+            self._verificacion_bajo_resultado_grande(v, etiqueta, bloque)
             return
         subir = max(0.0, Y_SOBRE_SUBTITULOS - bloque.get_bottom()[1])
         emoji = self._emoji(v.emoji, 0.6)
@@ -2805,9 +2938,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 emoji.next_to(etiqueta, RIGHT, buff=0.15)
                 self.play(self._rebote(emoji))
 
-    def _verificacion_bajo_conclusion(self, v: Bloque, etiqueta: Mobject, bloque: Mobject) -> None:
-        """La verificación después de una conclusión en texto: las dos caben entre el techo de la zona
-        de trabajo (bajo el título y los datos) y el subtítulo; si no caben, se achican juntas."""
+    def _verificacion_bajo_resultado_grande(self, v: Bloque, etiqueta: Mobject, bloque: Mobject) -> None:
+        """La verificación bajo un resultado que ocupa media hoja (conclusión en texto o con su figura):
+        las dos caben entre el techo de la zona de trabajo (bajo el título y los datos) y el subtítulo;
+        si no caben, se achican juntas."""
         from .didactica import piso_de_lectura
 
         juntos = Group(self.bloque_resultado, bloque)

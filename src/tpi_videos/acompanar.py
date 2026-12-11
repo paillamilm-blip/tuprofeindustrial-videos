@@ -31,6 +31,13 @@ CAMPOS_DE_LO_QUE_SE_MUESTRA = frozenset(
 )
 
 
+# Lo que un dibujo puede cambiar entre pasos según de qué figura se trate. En la placa de la trilogía los
+# grados de la rampa son la pose, no el dato: el video ladearla paso a paso ES la explicación del vuelco, y
+# lo que la hace «la misma placa» son sus lados. En el diagrama de fuerzas el ángulo sí viene en el
+# enunciado, así que ahí cambia la identidad y se sigue avisando.
+CAMPOS_DE_LA_POSE: dict[str, frozenset] = {"poligono_regular": frozenset({"angulo"})}
+
+
 @dataclass(frozen=True)
 class PasoParaRevisar:
     tex: str  # vacío = paso solo hablado
@@ -62,8 +69,9 @@ def _identidad(visual: Mapping[str, Any]) -> dict[str, Any]:
             }
         except Exception:
             pass
+    excluidos = CAMPOS_DE_LO_QUE_SE_MUESTRA | CAMPOS_DE_LA_POSE.get(tipo, frozenset())
     return {
-        k: v for k, v in visual.items() if k not in CAMPOS_DE_LO_QUE_SE_MUESTRA and v not in (None, "", [])
+        k: v for k, v in visual.items() if k not in excluidos and v not in (None, "", [])
     }
 
 

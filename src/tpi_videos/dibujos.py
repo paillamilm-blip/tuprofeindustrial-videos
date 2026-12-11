@@ -122,6 +122,10 @@ class Dibujo:
     # uno ya hecho. Se compara en ``hereda_el_recorrido``; None = el recorrido no depende del tramo.
     recorrido: tuple[str, float, float] | None = None
     partes: dict[str, Mobject] = field(default_factory=dict)  # clave/palabra en minúsculas -> Mobject para indicar
+    # Las partes que el dibujante autoró y que quieren convivir con las palabras de los rótulos. El repaso
+    # léxico de ``dibujar_visual`` solo corre cuando el dibujo no trajo ninguna, así que una parte obligada
+    # —la boca de una tuerca, que la voz nombra pero ningún rótulo escribe— entra por acá y no borra las otras.
+    partes_fijas: dict[str, Mobject] = field(default_factory=dict)
     # Cómo se plantea el dibujo bajo el enunciado, antes de que el paso lo desarrolle. Un gráfico de barras
     # no tiene reloj, pero su pose final sí adelanta la respuesta: el dibujo es el único que sabe qué parte
     # es spoiler, así que lo dice él. None = no hay nada que esconder (un circuito, una máquina térmica).
@@ -168,6 +172,25 @@ def _numero_latex(valor: float) -> str:
     n = round(float(valor), 2)
     n = 0.0 if n == 0 else n
     return str(int(n)) if n == int(n) else str(n).replace(".", ",")
+
+
+def _numero_firmado(valor: float) -> str:
+    """−0,98 y no -0,98: en la placa el signo es un menos, no el guion de un rango."""
+    return _numero_latex(valor).replace("-", "−")
+
+
+def _numero_firmado_a_voz(valor: float) -> str:
+    """−1,0 y no −0,98: el rótulo se escribe como la voz lo dice, para que el cuadro no la desmienta.
+
+    Un salto de unas decimas no se puede escribir «0»: ahí la placa se corrió y el número lo niega, así que
+    baja a dos decimales. Cero exacto (la placa sin agujero) sigue diciendo «0», no «0,0».
+    """
+    v = float(valor)
+    if v == 0:
+        return "0"
+    redondeado = round(v, 1)
+    escrito = f"{redondeado:.1f}" if redondeado != 0 else f"{v:.2f}"
+    return escrito.replace(".", ",").replace("-", "−")
 
 
 def _numero_de_a_voz(valor: float) -> str:
@@ -1165,6 +1188,11 @@ def circuito(
 # ------------------------------------------------------------------------------------------
 
 
+# Cuántas veces se estira el salto del centroide al dibujarlo: la lupa entra después sobre el mismo
+# punto, pero en el plano general el corrimiento real desaparece. El dibujo escribe el factor.
+SALTO_AMPLIFICADO = 5
+
+
 def poligono_regular(
     figura: Poligono,
     marcas: list[str],
@@ -1173,6 +1201,7 @@ def poligono_regular(
     alto: float,
     papel: str = "#FFFFFF",
     agujero: tuple[float, float, float] | None = None,
+    angulo: float | None = None,
 ) -> Dibujo:
     """La figura cerrada de un solo trazo, con la medida del lado escrita y las marcas del guion.
 
@@ -1182,6 +1211,10 @@ def poligono_regular(
 
     `agujero` es el (diámetro, x, y) que devolvió `Visual.perforacion()`, en las unidades del lado:
     lo que sale es una placa perforada, con el círculo abierto para que el centro se vea vacío.
+
+    `angulo` inclina la placa sobre una rampa, en grados: la lámina gira sobre su arista de apoyo y el
+    plano y la vertical del peso (`vertical` en `marcas`) se dibujan derechos, porque el vuelco se decide
+    contra el suelo y no contra la placa.
     """
     puntas = [np.array([x / figura.radio, y / figura.radio, 0.0]) for x, y in figura.vertices]
     xs, ys = [p[0] for p in puntas], [p[1] for p in puntas]
@@ -1198,15 +1231,77 @@ def poligono_regular(
     )
     punta, vecino = esquinas[i_punta], esquinas[i_punta - 1]  # el vecino gira hacia la derecha
 
+    # El giro de la rampa se declara acá y se aplica al final: las marcas se calculan en el marco de la
+    # placa, derechas como siempre, y después la lámina y sus números viajan juntos. Con `angulo` en cero
+    # todo esto es la identidad y el dibujo plano sale exacto como salía.
+    apoyo = (izq_base + der_base) / 2.0  # la arista que pisa: sobre ella rueda la placa
+    raso = PI * float(angulo or 0.0) / 180.0
+    cos_r, sin_r = float(np.cos(raso)), float(np.sin(raso))
+    cuesta = np.array([cos_r, -sin_r, 0.0])  # por acá se baja: la rampa cae a la derecha, como en fuerzas
+
+    def ladea(p: np.ndarray) -> np.ndarray:
+        """Un punto del dibujo plano, ya con la placa girada (su identidad si la rampa está en cero)."""
+        v = np.asarray(p, dtype=float) - apoyo
+        return apoyo + np.array([cos_r * v[0] + sin_r * v[1], -sin_r * v[0] + cos_r * v[1], 0.0])
+
     contorno = Polygon(*esquinas, color=col.formulas, stroke_width=6).set_fill(col.formulas, 0.07)
     rayas, parches, rótulos = [contorno], VGroup(), VGroup()
     puntos = [Dot(p, radius=0.045, color=col.formulas) for p in esquinas]
 
-    def medida(texto: str, donde: np.ndarray, tam: float = 24) -> None:
-        rotulo = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
+    # La boca se calcula una sola vez: las marcas del agujero la necesitan antes de que el trazo la dibuje.
+    centro_h = radio_h = None
+    diametro = x_h = y_h = 0.0
+    if agujero is not None:
+        diametro, x_h, y_h = agujero
+        centro_h = np.array([x_h / figura.radio, y_h / figura.radio, 0.0]) * escala
+        radio_h = max((diametro / 2.0) / figura.radio * escala, 0.05)
+
+    pares: list[VGroup] = []  # cada número con su parche, para moverlos juntos si la placa se ladea
+
+    def _poner(rotulo) -> None:
         fondo, rotulo = _parche(rotulo, papel, 0.16)
         parches.add(fondo)
         rótulos.add(rotulo)
+        pares.append(VGroup(fondo, rotulo))
+
+    def medida(texto: str, donde: np.ndarray, tam: float = 24) -> None:
+        _poner(c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde))
+
+    banda: list[dict[str, Any]] = []
+
+    def medida_banda(texto: str, x_deseada: float, tam: float = 21, guía=None) -> None:
+        """Encarga un número para la banda sobre la placa; la fila se asienta al final, centrada.
+
+        Los guiones piden varias marcas en el mismo cuadro y todas quieren esa franja: ancladas a su x
+        natural se escriben unas encima de otras, y corridas siempre a la derecha se salen del panel.
+        Guardando el pedido y repartiendo la fila al cerrar, los números quedan centrados y cada guía
+        se dibuja hacia el sitio donde terminó su número.
+        """
+        banda.append({"texto": texto, "x": x_deseada, "tam": tam, "guía": guía})
+
+    def _asentar_banda() -> None:
+        if not banda:
+            return
+        pedidos = [(p, c.texto(p["texto"], p["tam"], SEMIBOLD, col.texto)) for p in banda]
+        aire = 0.24
+        filas: list[list] = []
+        for pedido, rotulo in pedidos:
+            if filas:
+                lleno = sum(r.width for _, r in filas[-1]) + aire * len(filas[-1])
+                if lleno + rotulo.width > ancho * 0.94:
+                    filas.append([])
+            if not filas:
+                filas.append([])
+            filas[-1].append((pedido, rotulo))
+        for n, fila in enumerate(filas):
+            total = sum(r.width for _, r in fila) + aire * (len(fila) - 1)
+            x = -total / 2.0
+            for pedido, rotulo in fila:
+                centro = x + rotulo.width / 2.0
+                _poner(rotulo.move_to([centro, arriba + 0.42 + 0.53 * n, 0.0]))
+                if pedido["guía"] is not None:
+                    pedido["guía"](centro, n)
+                x += rotulo.width + aire
 
     def medida_afuera(texto: str, ancla: np.ndarray, rumbo: np.ndarray, tam: float = 24) -> None:
         """La etiqueta arranca apenas pasada una ancla, con su borde mirando hacia la figura.
@@ -1220,51 +1315,55 @@ def poligono_regular(
         # siempre queda más allá de la ancla.
         paso = 0.23 / max(abs(float(rumbo[0])), abs(float(rumbo[1])), 1e-6)
         rotulo.move_to(np.asarray(ancla, dtype=float) + rumbo * paso, aligned_edge=-rumbo)
-        fondo, rotulo = _parche(rotulo, papel, 0.16)
-        parches.add(fondo)
-        rótulos.add(rotulo)
+        _poner(rotulo)
 
     def raya(tinta: str, p, q) -> None:
         linea = DashedLine(p, q, buff=0).set_stroke(tinta, 4)
         rayas.append(linea)
 
     # La medida del lado, colgada de la base: es el dato que el guion trajo de casa.
-    medida(
-        f"{_numero_latex(figura.lado)}{_sufijo(figura)}",
-        [(izq_base[0] + der_base[0]) / 2, abajo - 0.36, 0.0],
-        26,
-    )
-
-    if figura.lados == 4 or "altura" in marcas:
-        # En el cuadrado o cuando se pide altura: muestra el lado vertical izquierdo bien afuera para no topar con el centro
+    if raso:
+        # Con rampa, debajo de la placa vive el plano con su arco y su grado: el lado sube a la banda.
+        medida_banda(f"{_numero_latex(figura.lado)}{_sufijo(figura)}", 0.0, 26)
+    else:
         medida(
             f"{_numero_latex(figura.lado)}{_sufijo(figura)}",
-            [izq_base[0] - 0.75, (abajo + arriba) / 2, 0.0],
-            22,
+            [(izq_base[0] + der_base[0]) / 2, abajo - 0.36, 0.0],
+            26,
         )
 
-    if "area" in marcas:
-        total_area = round(figura.lado * figura.lado, 2)
+    if figura.lados == 4 or "altura" in marcas:
+        # En el cuadrado o cuando se pide altura: muestra el lado vertical izquierdo bien afuera para no topar con el centro.
+        # Se mide contra el punto más ancho de la placa, no contra la base: en el hexágono la esquina izquierda
+        # avanza más que el pie y el parche se comería las dos aristas que llegan a ella.
         medida(
-            f"A = {_numero_latex(total_area)}{_sufijo(figura)}²",
-            [0.0, (abajo + arriba) / 2, 0.0],
-            21,
+            f"{_numero_latex(figura.lado)}{_sufijo(figura)}",
+            [min(p[0] for p in esquinas) - 0.85, (abajo + arriba) / 2, 0.0],
+            22,
         )
 
     if "perimetro" in marcas:
         # Arriba, donde no hay nada: n lados iguales dan la vuelta entera.
         total = figura.lados * figura.lado
-        medida(
+        medida_banda(
             f"P = {figura.lados} · {_numero_latex(figura.lado)} = {_numero_latex(total)}{_sufijo(figura)}",
-            [0.0, arriba + 0.42, 0.0],
+            0.0,
             24,
         )
+
+    if "area" in marcas:
+        # El área no cabe adentro de un hexágono: «A = 1039,23 mm²» mide casi lo que la placa de lado a
+        # lado, y el parche se comería las dos esquinas. Vive en la banda, como el perímetro.
+        medida_banda(f"A = {_numero_latex(figura.area())}{_sufijo(figura)}²", 0.0)
     if "apotema" in marcas:
         pie = (izq_base + der_base) / 2  # la apotema baja recta desde el centro hasta el medio de la base
         raya(col.acento, centro, pie)
         # El número, colgado del pie y no encima de la raya: adentro de la figura no hay papel limpio
         # para un «a ≈ 17,32 mm» en un pentágono, y el parche se comería las dos aristas vecinas.
-        medida(f"a ≈ {_numero_latex(figura.apotema)}{_sufijo(figura)}", [pie[0], abajo - 0.78, 0.0])
+        if raso:
+            medida_banda(f"a ≈ {_numero_latex(figura.apotema)}{_sufijo(figura)}", 0.0)
+        else:
+            medida(f"a ≈ {_numero_latex(figura.apotema)}{_sufijo(figura)}", [pie[0], abajo - 0.78, 0.0])
         # La escuadra del pie dice, sin palabras, que la apotema cae a plomo sobre el lado.
         canto = min(0.15, float(np.linalg.norm(pie - centro)) * 0.3)
         escuadra = VMobject(color=col.acento, stroke_width=3)
@@ -1290,9 +1389,11 @@ def poligono_regular(
         giro = 2 * PI / figura.lados
         rayas.append(Arc(radius=radio_arco, start_angle=arranque, angle=giro).set_stroke(col.tenue, 4))
         bisección = arranque + giro / 2
+        # Pegado al arco y no 0,3 más allá: el número vive dentro de la cuña, y si se aleja termina
+        # apoyando el parche sobre la arista que une las dos puntas del ángulo.
         medida(
             f"{_numero_latex(figura.angulo_central)}°",
-            centro + np.array([np.cos(bisección), np.sin(bisección), 0.0]) * (radio_arco + 0.3),
+            centro + np.array([np.cos(bisección), np.sin(bisección), 0.0]) * (radio_arco + 0.13),
         )
     if "angulo_interior" in marcas:
         giro = PI * (figura.lados - 2) / figura.lados
@@ -1302,13 +1403,11 @@ def poligono_regular(
         rincon = izq_base + np.array([np.cos(giro / 2), np.sin(giro / 2), 0.0]) * (radio_arco + 0.3)
         medida(f"{_numero_latex(figura.angulo_interior)}°", rincon)
 
-    # El agujero entra en el mismo trazo que la placa: círculo abierto (papel adentro, tinta el borde)
-    # con su halo, para que la lupa de objeto tenga un sitio chico que señalar cuando la voz lo nombra.
     partes: dict[str, Any] = {}
+
+    # El agujero entra primero, antes que las marcas: el círculo va relleno de papel, y si viniera después
+    # se comería la raya de la distancia y el radio de la boca que tienen que verse atravesándolo.
     if agujero is not None:
-        diametro, x_h, y_h = agujero
-        centro_h = np.array([x_h / figura.radio, y_h / figura.radio, 0.0]) * escala
-        radio_h = max((diametro / 2.0) / figura.radio * escala, 0.05)
         aro = Circle(radius=radio_h).set_fill(papel, 1).set_stroke(col.acento, 5).move_to(centro_h)
         halo = (
             Circle(radius=radio_h + 0.13)
@@ -1319,7 +1418,138 @@ def poligono_regular(
         rayas.extend([aro, halo])
         partes["agujero"] = VGroup(aro, halo)
 
-    todo = VGroup(contorno, *rayas[1:], parches, *puntos, rótulos)
+    def exige_boca(marca: str) -> np.ndarray:
+        """Las marcas del agujero no tienen qué medir en una placa sana: el guion tiene que perforarla."""
+        if centro_h is None:
+            raise ValueError(
+                f"«{marca}» le mide al agujero y la placa del guion no está perforada: "
+                'escribe agujero: "10 mm" con su agujero_en'
+            )
+        return centro_h
+
+    if "distancia_agujero" in marcas:
+        # Del medio de la placa a la boca: es el brazo que la voz va a multiplicar por el área del hueco.
+        boca = exige_boca("distancia_agujero")
+        raya(col.tenue, centro, boca)
+        # Adentro no hay papel limpio: entre el medio y la boca caben 12 mm y el número mide 16, así que
+        # se escribe arriba de la placa, sobre la misma banda que usa el perímetro.
+        medida_banda(
+            f"d = {_numero_latex(x_h)}{_sufijo(figura)}",
+            boca[0] / 2,
+            # El testigo sube del brazo a su número: la fila puede correrlo y el brazo queda lejos del borde.
+            guía=lambda x, n: raya(col.tenue, np.array([x, 0.0, 0.0]), np.array([x, arriba + 0.20 + 0.53 * n, 0.0])),
+        )
+
+    if "radio_boca" in marcas:
+        # Se anota la boca con su «r» para que la «R» de la placa quede sola: dos radios en el mismo
+        # cuadro es exactamente la frase que este video no puede decir.
+        boca = exige_boca("radio_boca")
+        borde = boca + np.array([0.0, radio_h, 0.0])
+        raya(col.tenue, boca, borde)  # el radio, de la boca a su centro
+        medida_banda(
+            f"r = {_numero_latex(diametro / 2.0)}{_sufijo(figura)}",
+            borde[0],
+            # La fila puede correr el número a la derecha: la guía dobla y lo va a buscar, si no flota.
+            guía=lambda x, n: raya(col.tenue, borde, np.array([x, arriba + 0.20 + 0.53 * n, 0.0])),
+        )
+
+    if "centroide" in marcas:
+        x_bar, y_bar = figura.baricentro(diametro, x_h, y_h) if agujero is not None else (0.0, 0.0)
+        salto = np.array([x_bar / figura.radio, y_bar / figura.radio, 0.0]) * escala
+        if agujero is None:
+            corrida = centro
+        else:
+            # Un milímetro en una placa de cuarenta son nueve píxeles: el punto se corre amplificado y
+            # el dibujo lo declara, porque si no la lámina miente sobre cuánto se corrió de verdad.
+            corrida = centro + salto * SALTO_AMPLIFICADO
+        bloques: list[Any] = []
+        if agujero is not None:
+            # El anillo tenue es el centro de antes: sin él, «se corrió» no se puede ver contra nada.
+            fantasma = Circle(radius=0.085).set_stroke(col.tenue, 3).set_fill(opacity=0).move_to(centro)
+            rayas.append(fantasma)
+            bloques.append(fantasma)
+            # La flecha se detiene antes del punto: si le llega encima, la punta se come el punto de después.
+            flecha = Arrow(
+                centro, corrida - (corrida - centro) * 0.30, buff=0.02, max_tip_length_to_length_ratio=0.35
+            )
+            rayas.append(flecha.set_stroke(col.acento, 4))
+            bloques.append(flecha)
+            medida(f"×{SALTO_AMPLIFICADO}", corrida + np.array([0.0, -0.42, 0.0]), 17)
+        señal = Dot(corrida, radius=0.075, color=col.acento)
+        puntos.append(señal)  # va en los puntos, no solo en la parte: si no, nunca se pinta
+        bloques.append(señal)
+        partes["centroide"] = VGroup(*bloques)
+        # El número sale por el lado contrario al agujero, afuera de la placa: la flecha ya apunta hacia
+        # allá y adentro no hay banda limpia entre el medio y la boca.
+        borde_izq = min(p[0] for p in esquinas)
+        medida(
+            f"x̄ = {_numero_firmado_a_voz(x_bar)}{_sufijo(figura)}",
+            [borde_izq - 1.12, corrida[1], 0.0],
+            21,
+        )
+
+    if "entre_caras" in marcas:
+        if figura.lados % 2:
+            raise ValueError(
+                f"un polígono de {figura.lados} lados no tiene caras paralelas: anota la apotema y "
+                "duplica ese número a mano, o usa una placa de lados pares"
+            )
+        pie = (izq_base + der_base) / 2
+        raya(col.acento, pie, -pie)  # por simetría, el opuesto del pie es el centro de la cara de arriba
+        medida(f"2a = {_numero_latex(2 * figura.apotema)}{_sufijo(figura)}", [0.0, arriba + 0.42, 0.0], 21)
+
+    if "entre_esquinas" in marcas:
+        if figura.lados % 2:
+            raise ValueError(
+                f"un polígono de {figura.lados} lados no tiene esquinas opuestas: anota el radio y "
+                "duplica ese número a mano, o usa una placa de lados pares"
+            )
+        raya(col.acento, punta, -punta)
+        medida(
+            f"2R = {_numero_latex(2 * figura.radio)}{_sufijo(figura)}",
+            [punta[0] + 0.45, arriba + 0.42, 0.0],
+            21,
+        )
+
+    # La rampa: la lámina gira sobre su arista de apoyo. El giro vale cero sin `angulo`, así que el resto
+    # del dibujo —incluida la plomada— se calcula una sola vez y la placa plana sale exacta como siempre.
+    if raso:
+        VGroup(contorno, *rayas[1:], *puntos).rotate(-raso, about_point=apoyo)
+        for par in pares:
+            # Dos giros que se anulan en el glifo y se suman en el sitio: el número acompaña a su arista
+            # sin chuecarse, que es lo que un «20 mm» torcido a veinte grados no puede hacer.
+            par.rotate(-raso, about_point=apoyo)
+            par.rotate(raso, about_point=par.get_center())
+        izq_r, der_r = ladea(izq_base), ladea(der_base)
+        canto = float(np.linalg.norm(der_r - izq_r))
+        ribera = der_r + cuesta * canto * 0.9  # el extremo bajo, donde se abre el ángulo
+        rayas.append(Line(izq_r - cuesta * canto * 0.3, ribera, buff=0).set_stroke(col.tenue, 5))
+        rayas.append(DashedLine(ribera, ribera + LEFT * canto, buff=0).set_stroke(col.tenue, 3))
+        radio_rampa = min(0.42, escala * 0.30)
+        rayas.append(
+            Arc(radius=radio_rampa, start_angle=PI - raso, angle=raso, arc_center=ribera).set_stroke(col.tenue, 3)
+        )
+        # El grado no se estampa en la cuña entre el plano y su horizontal: a la escala del cuadro ese hueco
+        # mide menos que el papel del número y la raya sale cortada. Va en la banda, en la misma fila del lado.
+        medida_banda(f"rampa {_numero_latex(angulo)}°", 0.0, 21)
+        arriba = max(ladea(p)[1] for p in esquinas)  # la banda de números sube sobre la placa ladeada
+
+    if "vertical" in marcas:
+        # La plomada del peso: baja a plomo desde el centro de la placa hasta el plano. Si su pie cae
+        # entre las dos esquinas de apoyo la lámina se sostiene; si se pasa, vuelca. Eso es lo que se ve.
+        colgante = ladea(centro)
+        pie = apoyo + cuesta * ((colgante[0] - apoyo[0]) / cos_r)
+        plomo = DashedLine(colgante, pie, buff=0).set_stroke(col.error, 5)
+        señal = Dot(pie, radius=0.055, color=col.error)
+        rayas.append(plomo)
+        puntos.append(señal)
+        partes["vertical"] = VGroup(plomo, señal)
+
+    _asentar_banda()
+    # Las guías se pintan sobre los parches: un número que roza una raya no puede borrarla, y el trazo que
+    # pasa por detrás del glifo se lee como la línea cortada de un plano. El contorno de la placa no: ese
+    # queda bajo el papel, y por eso las etiquetas se colocan aparte de las aristas.
+    todo = VGroup(contorno, parches, *rayas[1:], *puntos, rótulos)
     _encajar(todo, ancho, alto)
     return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos], partes=partes)
 
@@ -4845,6 +5075,8 @@ def dibujar_visual(
                 for palabra in limpio.split():
                     if len(palabra) >= 2 or palabra in ("a", "b", "c", "x", "y", "r", "h"):
                         dibujo.registrar_parte(palabra, m)
+    for clave, mob in dibujo.partes_fijas.items():
+        dibujo.registrar_parte(clave, mob)
     return dibujo
 
 
@@ -4872,7 +5104,14 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         )
     if visual.tipo == "poligono_regular":
         return poligono_regular(
-            visual.poligono(), visual.anotar, col, ancho, alto, papel, agujero=visual.perforacion()
+            visual.poligono(),
+            visual.anotar,
+            col,
+            ancho,
+            alto,
+            papel,
+            agujero=visual.perforacion(),
+            angulo=visual.angulo,
         )
     if visual.tipo == "triangulo_rectangulo":
         return triangulo_rectangulo(visual.triangulo_rectangulo(), visual.anotar, col, ancho, alto, papel)

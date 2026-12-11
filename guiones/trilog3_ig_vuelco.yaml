@@ -28,12 +28,12 @@ portada:
 gancho:
   texto: "El centro de gravedad manda"
   voz: "El vuelco lo decide el centro de gravedad. ¿A cuántos grados cae esta placa?"
-  tex: '\theta = \,?'
   visual:
     tipo: poligono_regular
     lados: 6
     lado: "20 mm"
-    anotar: ["apotema", "radio"]
+    angulo: 25
+    anotar: ["vertical"]
 
 enunciado:
   texto: "La rampa sube despacio: ¿cuándo vuelca?"
@@ -48,7 +48,8 @@ pasos:
       tipo: poligono_regular
       lados: 6
       lado: "20 mm"
-      anotar: ["apotema", "radio"]
+      angulo: 20
+      anotar: ["vertical"]
 
   - nota: "Las dos distancias"
     tex: 'b = \frac{s}{2} = 10\ \text{mm}, \qquad h = a = 17{,}32\ \text{mm}'
@@ -57,7 +58,8 @@ pasos:
       tipo: poligono_regular
       lados: 6
       lado: "20 mm"
-      anotar: ["apotema", "radio"]
+      angulo: 30
+      anotar: ["apotema", "vertical"]
 
   - nota: "Tangente del ángulo"
     tex: '\tan\theta = \frac{s}{2\cdot\frac{\sqrt{3}}{2}\,s} = \frac{1}{\sqrt{3}}'
