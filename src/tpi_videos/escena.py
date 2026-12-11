@@ -245,6 +245,11 @@ ANCHO_CASILLERO = 3.9
 # cae, los cubos llenos o la traza del péndulo se tienen que poder mirar, no solo ver pasar.
 PISO_DIBUJO = 2.0
 
+# Las partes de un dibujo que se miran de cerca: cuando la voz nombra una de estas claves, la escena
+# hace la lupa de objeto (Indicate + Circumscribe) en vez del resaltado común. Un agujero, un hueco de
+# rosca o un punto clave son todos lo mismo: un sitio pequeño que hay que señalar con zoom.
+CLAVES_DE_ZOOM = ("hueco", "discontinuidad", "enfocar", "foco", "punto clave", "agujero", "perforación")
+
 # Los dibujos que son la prueba de la idea (no su ilustración): se trazan antes que la fórmula del paso.
 DIBUJOS_QUE_DEMUESTRAN = frozenset({"escala"})
 AIRE_CASILLERO = 0.5
@@ -1217,7 +1222,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if isinstance(mob[0], (Rectangle, RoundedRectangle)):
                     target = mob[1]
 
-            if clave in ("hueco", "discontinuidad", "enfocar", "foco", "punto clave") and dibujo is not None:
+            if clave in CLAVES_DE_ZOOM and dibujo is not None:
                 duracion_zoom = min(1.1, max(0.65, tr.duration - t))
                 factor = min(1.38, max(1.0, (c.ANCHO_UTIL + 0.1) / max(float(dibujo.mobs.width), 1e-6)))
                 anims_hueco: list[Animation] = [

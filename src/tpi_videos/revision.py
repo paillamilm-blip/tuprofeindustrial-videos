@@ -28,6 +28,10 @@ CARACTERES_POR_SEGUNDO = 15.0
 PAUSA_POR_BLOQUE = 0.35
 SEGUNDOS_ANIMACION_EXTRA = 2.0  # transiciones que ocurren fuera de la voz
 
+# La voz nombra el agujero de dos maneras distintas: lo pide («el agujero pesa negativo») o lo niega
+# («sin agujero cae en el centro»). Solo la primera merece un dibujo perforado.
+_PERFORACION_NOMBRADA = re.compile(r"\b(sin\s+un\s+|sin\s+|no\s+hay\s+)?(agujero|perfor\w*)", re.IGNORECASE)
+
 # Cuánto queda una fórmula completa y quieta con la voz que tenemos. Los tres números salen del render:
 # escena.py escribe la fórmula durante ~45 % del bloque (entre 0,8 y 1,6 s) y saca la línea anterior con
 # un fundido de 0,45 s. Verificado contra la línea de tiempo real de «El error al despejar x al cuadrado».
@@ -259,6 +263,22 @@ def _avisos_de_visuales(guion: Guion) -> list[Aviso]:
                         "aprietan; deja 2 y lo demás lo dice la voz.",
                     )
                 )
+            # Un paso que habla del agujero sin declararlo sale con la placa entera: el círculo que la
+            # voz señala no se dibujó nunca y la lupa no tiene a dónde ir.
+            if not (v.agujero or "").strip():
+                pedido = next(
+                    (m for m in _PERFORACION_NOMBRADA.finditer(paso.voz) if not m.group(1)), None
+                )
+                if pedido:
+                    avisos.append(
+                        Aviso(
+                            "advertencia",
+                            donde,
+                            f"la voz habla del «{pedido.group(2).lower()}» pero la figura no está perforada; "
+                            "escribí agujero con su diámetro y, si no va al centro, agujero_en con sus "
+                            "dos coordenadas.",
+                        )
+                    )
             continue
         if v.tipo == "proyectil":
             if len(v.anotar) > 2:

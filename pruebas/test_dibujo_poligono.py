@@ -89,8 +89,12 @@ class DibujoPoligonoTest(unittest.TestCase):
         con_medidas = self._dibujar(3, anotar=["apotema", "radio"])
         solo_lado = self._dibujar(3, anotar=[])
         self.assertEqual(len(con_medidas.aparece) - len(solo_lado.aparece), 3, "centro + 2 rótulos")
+        # Se mide contra el centro de la propia figura: con las dos etiquetas fuera, el grupo ya no
+        # queda centrado en el origen, pero el punto tiene que caer donde se cruzan las dos rayas.
+        eje = np.array(con_medidas.trazo[0].get_anchors()).mean(axis=0)
         distancias = [
-            float(np.linalg.norm(np.array(d.get_anchors()).mean(axis=0))) for d in con_medidas.aparece[:4]
+            float(np.linalg.norm(np.array(d.get_anchors()).mean(axis=0) - eje))
+            for d in con_medidas.aparece[:4]
         ]
         self.assertLess(min(distancias), 1e-6, "ningún punto cae encima del centro de la figura")
         self.assertEqual(len(solo_lado.aparece), 4, "los tres vértices y la medida del lado")

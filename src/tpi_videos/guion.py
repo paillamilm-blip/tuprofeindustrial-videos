@@ -58,6 +58,7 @@ from .visuales import (
     MARCAS_VIGA,
     SEGUNDOS_VISUAL,
     TIPOS_3D,
+    analizar_agujero,
     analizar_angulo,
     analizar_barras,
     analizar_bloques,
@@ -296,6 +297,8 @@ class Visual(_Base):
     lados: int | None = None  # de 3 a 8
     lado: str | None = None  # la medida de un lado, con su unidad: '12 cm' (también la arista del cubo)
     anotar: list[str] = []  # ej. ['apotema', 'angulo_interior']
+    agujero: str | None = None  # diámetro del agujero con su unidad, ej. '10 mm'
+    agujero_en: list[float] | None = None  # su centro [x, y] desde el medio de la placa; vacío = al centro
 
     # triangulo_rectangulo
     cateto_a: str | None = None
@@ -904,6 +907,11 @@ class Visual(_Base):
                     f"«{desconocidas[0]}» no es una marca de un polígono; "
                     f"el motor sabe anotar {', '.join(MARCAS_POLIGONO)}"
                 )
+            if self.agujero_en is not None and not (self.agujero or "").strip():
+                raise ValueError("agujero_en dice dónde, pero falta el agujero, ej. agujero: '10 mm'")
+            if (self.agujero or "").strip():
+                # Si el agujero se sale de la placa, el ejercicio está mal antes de empezar a dibujar.
+                analizar_agujero(analizar_poligono(self.lados, self.lado), self.agujero, self.agujero_en)
         elif self.tipo == "triangulo_rectangulo":
             analizar_triangulo_rectangulo(self.cateto_a, self.cateto_b, self.hipotenusa, self.anotar)
             desconocidas = [m for m in self.anotar if m not in MARCAS_TRIANGULO]
@@ -1173,6 +1181,18 @@ class Visual(_Base):
         if self.tipo != "poligono_regular":
             raise ValueError(f"«{self.tipo}» no es un polígono")
         return analizar_poligono(self.lados or 0, self.lado)
+
+    def perforacion(self):
+        """El agujero de la placa como (diámetro, x, y); None si el guion no perforó nada.
+
+        El sitio se escribe en las mismas unidades del lado y desde el medio de la placa, que es como
+        el guion habla de «a quince milímetros del centro».
+        """
+        if self.tipo != "poligono_regular":
+            raise ValueError(f"«{self.tipo}» no es una placa que se pueda perforar")
+        if not (self.agujero or "").strip():
+            return None
+        return analizar_agujero(self.poligono(), self.agujero, self.agujero_en)
 
     def triangulo_rectangulo(self):
         """El triángulo rectángulo con sus lados, hipotenusa y proporciones de Pitágoras."""
@@ -2096,6 +2116,10 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
     elif tipo == "poligono_regular":
         campos.append(("lados", _numero(v.get("lados") or 0)))
         campos.append(("lado", _simples(v.get("lado") or "")))
+        if v.get("agujero"):
+            campos.append(("agujero", _simples(v["agujero"])))
+        if v.get("agujero_en") is not None:
+            campos.append(("agujero_en", _numeros(v["agujero_en"])))
         if v.get("anotar"):
             campos.append(("anotar", "[" + ", ".join(_simples(m) for m in v["anotar"]) + "]"))
     elif tipo == "triangulo_rectangulo":

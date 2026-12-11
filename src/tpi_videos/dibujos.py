@@ -1172,12 +1172,16 @@ def poligono_regular(
     ancho: float,
     alto: float,
     papel: str = "#FFFFFF",
+    agujero: tuple[float, float, float] | None = None,
 ) -> Dibujo:
     """La figura cerrada de un solo trazo, con la medida del lado escrita y las marcas del guion.
 
     Se dibuja con circunradio 1 y se agranda hasta la franja, así el tamaño en pantalla no depende
     de si el lado del guion mide 4 cm o 4 km. Cada medida va encima de su línea con su parche de
     papel (el mismo truco de las resistencias): en el cuaderno el número se escribe pegado a la raya.
+
+    `agujero` es el (diámetro, x, y) que devolvió `Visual.perforacion()`, en las unidades del lado:
+    lo que sale es una placa perforada, con el círculo abierto para que el centro se vea vacío.
     """
     puntas = [np.array([x / figura.radio, y / figura.radio, 0.0]) for x, y in figura.vertices]
     xs, ys = [p[0] for p in puntas], [p[1] for p in puntas]
@@ -1200,6 +1204,22 @@ def poligono_regular(
 
     def medida(texto: str, donde: np.ndarray, tam: float = 24) -> None:
         rotulo = c.texto(texto, tam, SEMIBOLD, col.texto).move_to(donde)
+        fondo, rotulo = _parche(rotulo, papel, 0.16)
+        parches.add(fondo)
+        rótulos.add(rotulo)
+
+    def medida_afuera(texto: str, ancla: np.ndarray, rumbo: np.ndarray, tam: float = 24) -> None:
+        """La etiqueta arranca apenas pasada una ancla, con su borde mirando hacia la figura.
+
+        Se alinea por el borde y no por el centro porque el rumbo puede ser diagonal: centrada, la
+        mitad del número vuelve a caer sobre las aristas que quería dejar libres.
+        """
+        rotulo = c.texto(texto, tam, SEMIBOLD, col.texto)
+        # El aire no es un número fijo: contra más diagonal el rumbo, menos avanza por eje, y el
+        # parche de papel mide 0,16 por lado. Con 0,23 sobre el eje dominante el borde del parche
+        # siempre queda más allá de la ancla.
+        paso = 0.23 / max(abs(float(rumbo[0])), abs(float(rumbo[1])), 1e-6)
+        rotulo.move_to(np.asarray(ancla, dtype=float) + rumbo * paso, aligned_edge=-rumbo)
         fondo, rotulo = _parche(rotulo, papel, 0.16)
         parches.add(fondo)
         rótulos.add(rotulo)
@@ -1242,7 +1262,9 @@ def poligono_regular(
     if "apotema" in marcas:
         pie = (izq_base + der_base) / 2  # la apotema baja recta desde el centro hasta el medio de la base
         raya(col.acento, centro, pie)
-        medida(f"a ≈ {_numero_latex(figura.apotema)}{_sufijo(figura)}", pie / 2)
+        # El número, colgado del pie y no encima de la raya: adentro de la figura no hay papel limpio
+        # para un «a ≈ 17,32 mm» en un pentágono, y el parche se comería las dos aristas vecinas.
+        medida(f"a ≈ {_numero_latex(figura.apotema)}{_sufijo(figura)}", [pie[0], abajo - 0.78, 0.0])
         # La escuadra del pie dice, sin palabras, que la apotema cae a plomo sobre el lado.
         canto = min(0.15, float(np.linalg.norm(pie - centro)) * 0.3)
         escuadra = VMobject(color=col.acento, stroke_width=3)
@@ -1252,7 +1274,10 @@ def poligono_regular(
         rayas.append(escuadra)
     if "radio" in marcas:
         raya(col.acento, centro, punta)
-        medida(f"R ≈ {_numero_latex(figura.radio)}{_sufijo(figura)}", punta / 2)
+        # Más allá de la punta, sobre la misma raya: adentro de la figura no hay papel limpio para el
+        # número en ningún polígono de menos de seis lados, y el parche se comería dos aristas.
+        afuera = punta / float(np.linalg.norm(punta))
+        medida_afuera(f"R ≈ {_numero_latex(figura.radio)}{_sufijo(figura)}", punta, afuera)
     if "apotema" in marcas or "radio" in marcas:
         # En un triángulo el radio a la punta y la apotema caen en la misma raya: el punto marca el corte.
         puntos.append(Dot(centro, radius=0.06, color=col.acento))
@@ -1277,9 +1302,26 @@ def poligono_regular(
         rincon = izq_base + np.array([np.cos(giro / 2), np.sin(giro / 2), 0.0]) * (radio_arco + 0.3)
         medida(f"{_numero_latex(figura.angulo_interior)}°", rincon)
 
+    # El agujero entra en el mismo trazo que la placa: círculo abierto (papel adentro, tinta el borde)
+    # con su halo, para que la lupa de objeto tenga un sitio chico que señalar cuando la voz lo nombra.
+    partes: dict[str, Any] = {}
+    if agujero is not None:
+        diametro, x_h, y_h = agujero
+        centro_h = np.array([x_h / figura.radio, y_h / figura.radio, 0.0]) * escala
+        radio_h = max((diametro / 2.0) / figura.radio * escala, 0.05)
+        aro = Circle(radius=radio_h).set_fill(papel, 1).set_stroke(col.acento, 5).move_to(centro_h)
+        halo = (
+            Circle(radius=radio_h + 0.13)
+            .set_fill(papel, 0)
+            .set_stroke(col.acento, 2.8, opacity=0.75)
+            .move_to(centro_h)
+        )
+        rayas.extend([aro, halo])
+        partes["agujero"] = VGroup(aro, halo)
+
     todo = VGroup(contorno, *rayas[1:], parches, *puntos, rótulos)
     _encajar(todo, ancho, alto)
-    return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos])
+    return Dibujo(mobs=todo, trazo=rayas, aparece=[*puntos, *rótulos], partes=partes)
 
 
 def _puntos_copo_koch(radio: float = 1.6, iteraciones: int = 3) -> list[np.ndarray]:
@@ -4829,7 +4871,9 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
             visual.vectores, col, ancho, alto, visual.cuerpo, visual.angulo, visual.descomponer, papel
         )
     if visual.tipo == "poligono_regular":
-        return poligono_regular(visual.poligono(), visual.anotar, col, ancho, alto, papel)
+        return poligono_regular(
+            visual.poligono(), visual.anotar, col, ancho, alto, papel, agujero=visual.perforacion()
+        )
     if visual.tipo == "triangulo_rectangulo":
         return triangulo_rectangulo(visual.triangulo_rectangulo(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "proyectil":

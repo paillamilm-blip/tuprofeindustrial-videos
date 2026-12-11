@@ -1140,6 +1140,37 @@ def analizar_poligono(lados: int, lado: str | None) -> Poligono:
     )
 
 
+def analizar_agujero(
+    figura: Poligono, diametro: str | None, sitio: Any = None
+) -> tuple[float, float, float]:
+    """El diámetro del agujero y su centro [x, y], en las mismas unidades del lado del polígono.
+
+    No basta comparar el radio con la apotema: corrido hacia un vértice, el círculo puede salirse por
+    las dos aristas que se juntan allí aunque su centro quede adentro. Se mide la distancia a cada
+    arista, y si el agujero la cruza, el guion pidió algo que ninguna placa tiene.
+    """
+    d, _ = _medida_solido(diametro, "diámetro del agujero")
+    x, y = 0.0, 0.0
+    if sitio is not None:
+        coords = [float(v) for v in sitio]
+        if len(coords) != 2:
+            raise ValueError(f"agujero_en son dos coordenadas [x, y] y el guion dio {len(coords)}")
+        x, y = coords
+    radio = d / 2.0
+
+    borde = min(
+        abs((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]))
+        / math.hypot(b[0] - a[0], b[1] - a[1])
+        for a, b in zip(figura.vertices, [*figura.vertices[1:], figura.vertices[0]])
+    )
+    if borde < radio - 1e-6:
+        raise ValueError(
+            f"en ese sitio la placa deja un agujero de {_bonito(2 * borde)} como mucho: "
+            f"con «{diametro}» asoma por una arista"
+        )
+    return d, _bonito(x), _bonito(y)
+
+
 def analizar_triangulo_rectangulo(
     cateto_a: Any = None,
     cateto_b: Any = None,

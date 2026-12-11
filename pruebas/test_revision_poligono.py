@@ -40,6 +40,27 @@ class RevisorPoligonoTest(unittest.TestCase):
         self.assertTrue(avisos, "cuatro marcas en una figura de 3,3 de alta merecen un aviso")
         self.assertIn("2", avisos[0].mensaje)
 
+    def test_la_voz_que_nombra_el_agujero_pide_una_placa_perforada(self):
+        """Si el paso habla del agujero, el dibujo tiene que tenerlo: sin círculo no hay nada que señalar."""
+        datos = guion()
+        datos["pasos"][0]["voz"] = "El agujero es material que ya no está: entra restando."
+        revision = revisar(Guion.model_validate(datos), "Sígueme.")
+        mensajes = " | ".join(a.mensaje for a in revision.avisos if "visual" in a.donde)
+        self.assertIn("agujero", mensajes)
+
+    def test_un_agujero_declarado_no_molesta_al_revisor(self):
+        datos = guion(agujero="6 mm")
+        datos["pasos"][0]["voz"] = "El agujero es material que ya no está: entra restando."
+        revision = revisar(Guion.model_validate(datos), "Sígueme.")
+        self.assertEqual([a for a in revision.avisos if "visual" in a.donde], [])
+
+    def test_un_paso_que_niega_el_agujero_no_pide_perforar(self):
+        """«Sin agujero cae en el centro» es el paso de la placa entera: ahí no hay que dibujar ningún círculo."""
+        datos = guion()
+        datos["pasos"][0]["voz"] = "Sin agujero el centroide cae en el centro, por simetría."
+        revision = revisar(Guion.model_validate(datos), "Sígueme.")
+        self.assertEqual([a for a in revision.avisos if "visual" in a.donde], [])
+
 
 if __name__ == "__main__":
     unittest.main()
