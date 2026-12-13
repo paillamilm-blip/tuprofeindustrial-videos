@@ -627,9 +627,9 @@ Cada estilo debe contar con **sinergia 360°** entre su paleta, música, tipo de
 * **Fracciones completas en todo el guion (`\frac{a}{b}`, nunca `/` inclinado):**
   * Toda fracción matemática en `gancho`, `enunciado`, `pasos` y `resultado` debe escribirse con `\frac{a}{b}` dentro de `tex` (incluido `enunciado.tex` en la tarjeta de problema) para que la barra horizontal se dibuje completa.
   * El revisor (`revision.py`) advierte si alguna fórmula `tex` fuera de unidades (`\mathrm{...}` o `\text{...}`) usa `/` inclinado.
-* **Tolerancia de duración de ±20 % según red (`revision.py` e `ideas.md`):**
-  * **TikTok:** objetivo `30 s` con tolerancia de ±20 % → rango válido **`24–36 s`**.
-  * **Instagram:** objetivo `90 s` con tolerancia de ±20 % → rango válido **`72–108 s`**.
+* **Ventanas de duración según red (`revision.py` e `ideas.md`):**
+  * **TikTok / Shorts:** **`18–36 s`** (`18–25 s` en trucos mentales y `24–36 s` estándar).
+  * **Instagram / FB Reels:** **`40–108 s`** (`40–55 s` en piezas ágiles y `72–108 s` en desarrollos profundos).
 * **Zoom al hueco en gráficas (`hueco: [x, y]` en `grafico_funcion`):**
   * Cuando un ejercicio trata una discontinuidad evitable o hueco, se declara `hueco: [x, y]` en `visual` para dibujar un círculo abierto visible sobre la curva con líneas de proyección a los ejes.
   * Al pronunciarse `"hueco"` o `"discontinuidad"`, el motor ejecuta un zoom suave centrado en ese punto dentro del margen de la hoja (sin tapar el texto del gancho ni los subtítulos), evitando depender de fórmulas grandes en el gancho que oculten el gráfico.

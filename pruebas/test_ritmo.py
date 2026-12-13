@@ -173,15 +173,15 @@ class PisoAdaptativoTest(unittest.TestCase):
 
 class DuracionTikTokTest(unittest.TestCase):
     def test_tolerancia_veinte_por_ciento_segun_red(self):
-        # TikTok: ~30 s ±20 % (24–36 s); Instagram / sin red: ~90 s ±20 % (72–108 s).
+        # TikTok: 18–36 s (incluye trucos mentales 18–25 s); Instagram / sin red: 40–108 s.
         for red, largo, espera_corto, espera_largo in (
-            ("tiktok", 48, True, False),   # ~19.7 s < 24 s
-            ("tiktok", 70, False, False),  # ~28.5 s (en 24–36 s)
+            ("tiktok", 30, True, False),   # ~14.0 s < 18 s
+            ("tiktok", 55, False, False),  # ~23.5 s (en 18–36 s)
             ("tiktok", 110, False, True),  # ~40.5 s > 36 s
-            ("instagram", 110, True, False),   # ~40.5 s < 72 s
-            ("instagram", 240, False, False),  # ~87.0 s (en 72–108 s)
+            ("instagram", 85, True, False),    # ~32.5 s < 40 s
+            ("instagram", 130, False, False),  # ~47.0 s (en 40–108 s)
             ("instagram", 330, False, True),   # ~117.0 s > 108 s
-            (None, 110, True, False),          # sin red usa rango IG (< 72 s)
+            (None, 85, True, False),           # sin red usa rango IG (< 40 s)
         ):
             with self.subTest(red=red, caracteres=largo):
                 voz = "a" * largo

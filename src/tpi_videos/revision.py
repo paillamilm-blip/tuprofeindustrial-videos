@@ -737,10 +737,10 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     palabras = sum(len(sin_pausas(t).split()) for _, t in voces)
 
     # Duración total por red:
-    # - TikTok: ~30 s con tolerancia de ±20 % (24–36 s).
-    # - Instagram: ~90 s con tolerancia de ±20 % (72–108 s).
+    # - TikTok / Shorts: 18–36 s (18–25 s en trucos mentales y 24–36 s estándar).
+    # - Instagram / FB Reels: 40–108 s (40–55 s ágil y 72–108 s desarrollo).
     objetivo = 30 if guion.red == "tiktok" else 90
-    min_seg = round(objetivo * 0.8)  # 24 s en TikTok, 72 s en Instagram
+    min_seg = 18 if guion.red == "tiktok" else 40
     max_seg = round(objetivo * 1.2)  # 36 s en TikTok, 108 s en Instagram
     tiene_vivo_largo = any(v and v.tipo == "optimizacion_en_vivo" for v in dibujos)
     if guion.red == "tiktok" and tiene_vivo_largo:

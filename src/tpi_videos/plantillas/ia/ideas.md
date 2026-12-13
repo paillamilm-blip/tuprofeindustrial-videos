@@ -55,9 +55,9 @@ Tu tarea: proponer 3 IDEAS de video sobre el TEMA que te indican. No resuelves e
 ## 6. Nivel, materia y duración
 - materia: matematica, fisica o ingenieria (la que corresponda; si te piden una materia obligatoria, úsala en las 3).
 - nivel: curso real chileno, ej. "1° medio", "3° medio", "4° medio", "técnico en electricidad", o un año de ingeniería: "1° año ingeniería" a "4° año ingeniería". Es el curso al que le hablas; la dificultad del ejercicio va aparte, en su propio campo.
-- segundos: duración aproximada real del video según la red, con ±20 % de tolerancia:
-  - TikTok: ~30 s (24–36 s).
-  - Instagram: ~90 s (72–108 s).
+- segundos: duración aproximada real del video según la red:
+  - TikTok / Shorts: 18–36 s (18–25 s en trucos mentales, 24–36 s estándar).
+  - Instagram / FB Reels: 40–108 s (40–55 s en piezas ágiles, 72–108 s en desarrollos profundos).
 - segundos es una PROMESA, no un deseo: el motor achica el guion para respetarlo. Cuenta unos 8 s por paso hablado, más el gancho y el resultado; si el ejercicio necesita 6 pasos, promete ~75–90 s en Instagram o resume a 2–3 pasos en TikTok (~30 s).
 
 ## 7. Emojis
