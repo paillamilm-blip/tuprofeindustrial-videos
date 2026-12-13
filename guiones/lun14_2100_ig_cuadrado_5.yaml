@@ -1,0 +1,86 @@
+titulo: |-
+  Truco mental:
+  ¿por qué 35² = 1225?
+red: instagram
+materia: matematica
+nivel: "Nivelación matemática"
+tema: consola_reto
+molde: reto
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "NIVELACIÓN · RETO MENTAL"
+  titular: |-
+    ¿35² EN 2 SEGUNDOS
+    SIN CALCULADORA?
+  pregunta: "¿1225 o 1025?"
+  alerta: "MIRA EL TRUCO"
+  detalle: "Cuadrados terminados en 5"
+  pie: "Comenta tu respuesta"
+
+gancho:
+  texto: "¿35² en dos segundos: 1225 o 1025?"
+  voz: "Calcula treinta y cinco al cuadrado sin calculadora: ¿mil doscientos veinticinco o mil veinticinco?"
+  tex: '35^2 = \text{¿?}'
+
+enunciado:
+  texto: "Demostramos por qué cualquier número terminado en 5 sale directo."
+  voz: "Veamos por qué funciona este atajo en nivelación matemática y PAES invierno."
+
+pasos:
+  - nota: "1. Escribimos 10n + 5 al cuadrado"
+    tex: '(10n + 5)^2 = 100n^2 + 100n + 25'
+    voz: "Escribimos diez ene más cinco al cuadrado y desarrollamos el binomio."
+    visual:
+      tipo: barras
+      categorias:
+        - "100n(n+1) 1200"
+        - "Cierre 25"
+
+  - nota: "2. Factorizamos 100n"
+    tex: '100\,n(n + 1) + 25'
+    voz: "Al factorizar cien ene, aparece ene por ene más uno delante del veinticinco."
+    visual:
+      tipo: barras
+      categorias:
+        - "3x4x100 1200"
+        - "Cierre 25"
+
+  - nota: "3. Probamos con 35² y 65²"
+    tex: '3 \cdot 4 = 12 \implies 1225,\quad 6 \cdot 7 = 42 \implies 4225'
+    voz: "Por eso tres por cuatro da doce y treinta y cinco al cuadrado es mil doscientos veinticinco."
+    visual:
+      tipo: barras
+      categorias:
+        - "35² 1225"
+        - "65² 4225"
+
+resultado:
+  tex: '(10n + 5)^2 \to n(n + 1)\,\vert\,25'
+  texto: "Multiplica n por (n + 1) y cierra en 25."
+  voz: "Multiplica la decena por su siguiente y pega veinticinco."
+  destello: true
+
+reto:
+  texto: "Ahora tú: ¿75² es 5625 o 4925?"
+  voz: "Ahora tú: ¿setenta y cinco al cuadrado es cinco mil seiscientos veinticinco o cuatro mil novecientos veinticinco?"
+
+llamado: "Comenta: ¿5625 o 4925? 👇"
+
+cierre:
+  texto: "Guárdalo para nivelación y PAES"
+  voz: "Guárdalo para repasar antes de tu prueba."
+
+metadatos:
+  titulo: "Por qué 35² = 1225: truco algebraico para cuadrados terminados en 5"
+  descripcion: "Nivelación matemática y PAES invierno: demostración algebraica de por qué (10n + 5)² = 100n(n + 1) + 25 con ejercicios resueltos."
+  hashtags:
+    - '#nivelacionmatematica'
+    - '#paesinvierno'
+    - '#ejerciciosresueltos'
+    - '#tuprofeindustrial'

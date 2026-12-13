@@ -259,4 +259,14 @@ Para coordinar con el sistema automatizado de bots de publicación (`scan.cjs`, 
    - Estética de **hoja cuadriculada / pizarra blanca** con un único foco visual gigante en el primer cuadro para frenar el *scroll* en menos de 0,5 segundos.
 2. **Instagram (`consola_pasos`, `consola_error`, `consola_noche`, etc.):**
    - Mantener la estética oscura tecnológica **Consola Neón / Blackprint** y contenido técnico profundo (PAES M1/M2 y Plan Común Universitario) enfocado en **Guardados** y conversión por DM a **Tutorías Personalizadas** y **Programas**.
-   - Reel largo de **72–108 segundos** (objetivo `90 s` con tolerancia de ±20 %). Los dos rangos los revisa `revision.py` según `red`, que es la misma regla de la Lección 37 de `docs/LECCIONES_APRENDIDAS.md`.
+   - Reel largo de **72–108 segundos** (objetivo `90 s` con tolerancia de ±20 %; `revision.py` admite desde `40 s` en piezas ágiles y desde `18 s` en trucos mentales de TikTok). Los dos rangos los revisa `revision.py` según `red`, en coherencia con la Lección 37 de `docs/LECCIONES_APRENDIDAS.md`.
+
+---
+
+## 12. Reglas vigentes de fracciones, zoom al hueco, portada y voz única
+
+1. **Fracciones completas (`\frac{a}{b}`):** toda fracción matemática en fórmulas (`gancho.tex`, `enunciado.tex`, `pasos[].tex`, `resultado.tex`) se escribe con `\frac{a}{b}`. `revision.py` advierte si aparece `/` inclinado fuera de unidades (`\mathrm` / `\text`).
+2. **Huecos y lupa de objeto (`hueco: [x, y]` / `enfocar: [x, y]`):** en `grafico_funcion`, el motor dibuja un círculo abierto y ejecuta un zoom suave acotado dentro de la hoja (`camara: quieta`), sin mover la cámara global ni invadir subtítulos o cabecera.
+3. **Márgenes y portada en `cuaderno_del_profe`:** la auditoría post-render usa `umbral_diff=64.0` en `portada.jpg` para distinguir las líneas grises de cuadrícula del papel frente a desbordes reales de texto o tinta.
+4. **Voz oficial `Charon` sin respaldo silencioso a Edge TTS:** `crear_servicio("gemini", ...)` mantiene `respaldo=None` y añade matices actorales según molde y red (`voz_gemini.py`, `voces.py`).
+5. **Subtítulos y restricciones:** máximo `4` palabras o `22` caracteres por bloque (`3` / `18` en consolas y `pizarra_acrilica`), cero menciones de aplicaciones externas o enlaces en voz/subtítulos y uso de `#ejerciciosresuelto` cuando corresponda sin menciones innecesarias de IA.

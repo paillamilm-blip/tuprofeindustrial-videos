@@ -1,0 +1,72 @@
+titulo: |-
+  ¿Cuánto es 35²
+  sin calculadora?
+red: tiktok
+materia: matematica
+nivel: "Nivelación matemática"
+tema: cuaderno_del_profe
+molde: reto
+camara: quieta
+cuenta_atras: 5
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "RETO MENTAL · 5 SEGUNDOS"
+  titular: |-
+    ¿CUÁNTO ES 35²
+    SIN CALCULADORA?
+  pregunta: "¿1225 o 1025?"
+  alerta: "NO MULTIPLIQUES"
+  detalle: "Truco mental en 3 s"
+  pie: "Comenta antes que termine"
+
+gancho:
+  texto: "¿35²: 1225 o 1025?"
+  voz: "¿Cuánto es treinta y cinco al cuadrado sin calculadora: mil doscientos veinticinco o mil veinticinco?"
+  tex: '35^2 = \text{¿?}'
+
+enunciado:
+  texto: "Aplica el truco de números terminados en 5."
+  voz: "Usa el truco para cualquier número terminado en cinco."
+
+pasos:
+  - nota: "Multiplica el primer dígito por su siguiente"
+    tex: '3 \cdot (3 + 1) = 12 \quad\text{y cierra con}\quad 25'
+    voz: "Multiplica tres por cuatro, que da doce, y pon veinticinco al final."
+    visual:
+      tipo: barras
+      categorias:
+        - "3x4 12"
+        - "Cierre 25"
+
+resultado:
+  tex: '35^2 = 1225'
+  texto: "35 al cuadrado es 1225."
+  voz: "Te da mil doscientos veinticinco al instante."
+  destello: true
+
+reto:
+  texto: "Ahora tú: ¿75² es 5625 o 4925?"
+  voz: "Ahora tú: ¿setenta y cinco al cuadrado es cinco mil seiscientos veinticinco o cuatro mil novecientos veinticinco?"
+  respuesta:
+    texto: "7 × 8 = 56 → 5625"
+    voz: "Siete por ocho cincuenta y seis: cinco mil seiscientos veinticinco."
+
+llamado: "Comenta: ¿5625 o 4925? 👇"
+
+cierre:
+  texto: "Guárdalo para nivelación"
+  voz: "Guárdalo para nivelación matemática."
+
+metadatos:
+  titulo: "Cómo elevar al cuadrado números terminados en 5 sin calculadora (35²)"
+  descripcion: "Truco mental rápido de nivelación matemática y PAES invierno para calcular 35 al cuadrado sin calculadora."
+  hashtags:
+    - '#nivelacionmatematica'
+    - '#paesinvierno'
+    - '#calculomental'
+    - '#tuprofeindustrial'

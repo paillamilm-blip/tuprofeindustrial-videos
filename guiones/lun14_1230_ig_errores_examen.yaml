@@ -1,0 +1,105 @@
+titulo: |-
+  3 errores al derivar
+  en examen de repetición
+red: instagram
+materia: matematica
+nivel: "Cálculo 1"
+tema: consola_error
+molde: tres_errores
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: rojo
+  badge: "CÁLCULO 1 · EXAMEN DE REPETICIÓN"
+  titular: |-
+    3 ERRORES AL
+    DERIVAR EN EXAMEN
+  pregunta: "Producto · Cadena · Integral"
+  alerta: "NO LOS COMETAS"
+  detalle: "Ejercicios resueltos Cálculo 1"
+  pie: "Guárdalo antes de rendir"
+
+gancho:
+  texto: "3 errores al derivar en examen"
+  voz: "Estos tres errores en derivadas e integrales te botan el examen de repetición de cálculo uno."
+  visual:
+    tipo: grafico_funcion
+    funcion: "sqrt(x**2 + 1)"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.0, 3.0]
+
+enunciado:
+  texto: "Revisa estos tres fallos clásicos en cálculo 1 antes de entregar."
+  voz: "Revisa estos tres fallos clásicos de cálculo uno antes de entregar tu prueba."
+
+pasos:
+  - nota: "1. Derivar un producto por separado"
+    tex: '(x \cdot e^x)^\prime \neq 1 \cdot e^x'
+    voz: "Primer error: derivar equis por e a la equis multiplicando cada derivada suelta; falta la regla del producto."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x**2 + 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+
+  - nota: "2. Olvidar la cadena en raíz"
+    tex: '(\sqrt{x^2 + 1})^\prime \neq \frac{1}{2\sqrt{x^2 + 1}}'
+    voz: "Segundo error: derivar raíz de equis cuadrado más uno olvidando multiplicar por dos equis."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x**2 + 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+
+  - nota: "3. Integrar sin constante C"
+    tex: '\int \frac{1}{x}\,dx \neq \ln(x)'
+    voz: "Tercer error: integrar uno sobre equis sin valor absoluto ni constante ce."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x**2 + 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+
+  - nota: "4. Forma correcta con cadena"
+    tex: '(\sqrt{x^2 + 1})^\prime = \frac{2x}{2\sqrt{x^2 + 1}} = \frac{x}{\sqrt{x^2 + 1}}'
+    voz: "Forma correcta: aplica regla de la cadena y simplifica el dos."
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x**2 + 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+      movimiento: tangente
+
+resultado:
+  tex: '\text{Producto} \to \text{Cadena} \to +C'
+  texto: "Aplica producto, cadena y +C siempre."
+  voz: "Si rindes examen de repetición en cálculo uno, escríbeme EXAMEN por interno."
+  destello: true
+
+llamado: "Guárdalo y escribe «EXAMEN» por interno."
+
+cierre:
+  texto: "Guárdalo antes de tu examen"
+  voz: "Guárdalo para repasar antes de tu examen."
+
+metadatos:
+  titulo: "3 errores en derivadas paso a paso: examen de repetición Cálculo 1"
+  descripcion: "Ejercicios resueltos de cálculo 1 para examen de repetición: cómo evitar los 3 errores más comunes en regla del producto, derivada de raíz con regla de la cadena e integral indefinida."
+  hashtags:
+    - '#calculo1'
+    - '#derivadas'
+    - '#examenderepeticion'
+    - '#ejerciciosresueltos'
+    - '#tuprofeindustrial'

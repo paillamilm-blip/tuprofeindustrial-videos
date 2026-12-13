@@ -1,0 +1,107 @@
+titulo: |-
+  El error al derivar
+  una raíz en tu examen
+red: tiktok
+materia: matematica
+nivel: "Cálculo 1"
+tema: cuaderno_del_profe
+molde: tres_errores
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: rojo
+  badge: "CÁLCULO 1 · REPETICIÓN"
+  titular: |-
+    NO DERIVES LA
+    RAÍZ ASÍ
+  pregunta: "Regla de la cadena"
+  alerta: "ERROR DE EXAMEN"
+  detalle: "Ejercicio resuelto Cálculo 1"
+  pie: "Guárdalo para repasar"
+
+gancho:
+  texto: "¿Derivas raíces así?"
+  voz: "En examen de repetición de cálculo uno, no derives raíces cometiendo estos fallos."
+  visual:
+    tipo: grafico_funcion
+    funcion: "sqrt(x**2 + 1)"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.0, 3.0]
+    tamano: mediano
+
+enunciado:
+  texto: "Calculamos la derivada de:"
+  tex: 'f(x) = \sqrt{x^2 + 1}'
+  voz: "Derivamos raíz de equis cuadrado más uno."
+
+pasos:
+  - nota: "1. Olvidar el 2 de la raíz"
+    tex: '(\sqrt{u})^\prime \neq \frac{1}{\sqrt{u}}'
+    voz: "Primero: no olvides el dos abajo."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x**2 + 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+
+  - nota: "2. Olvidar la derivada interna"
+    tex: '\frac{1}{2\sqrt{x^2 + 1}} \quad (\text{incompleto})'
+    voz: "Segundo: falta multiplicar por la derivada interna."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x**2 + 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+
+  - nota: "3. Dejar sin simplificar"
+    tex: '\frac{2x}{2\sqrt{x^2 + 1}}'
+    voz: "Tercero: no dejes el dos sin cancelar."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x**2 + 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+
+  - nota: "4. Forma correcta"
+    tex: 'f^\prime(x) = \frac{x}{\sqrt{x^2 + 1}}'
+    voz: "Multiplica por dos equis y simplifica."
+    visual:
+      tipo: grafico_funcion
+      funcion: "sqrt(x**2 + 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-3.0, 3.0]
+      movimiento: tangente
+
+resultado:
+  tex: '(\sqrt{u})^\prime = \frac{u^\prime}{2\sqrt{u}}'
+  texto: "Siempre multiplica por u prima."
+  voz: "Si rindes repetición, escríbeme EXAMEN por interno."
+  destello: true
+
+llamado: "Guárdalo o escribe «EXAMEN» por interno."
+
+cierre:
+  texto: "Guárdalo para tu examen"
+  voz: "Guárdalo antes de rendir."
+
+metadatos:
+  titulo: "Cómo derivar una raíz paso a paso: regla de la cadena Cálculo 1"
+  descripcion: "Ejercicio resuelto de derivadas con raíz cuadrada para examen de repetición de cálculo 1 usando regla de la cadena."
+  hashtags:
+    - '#calculo1'
+    - '#derivadas'
+    - '#examenderepeticion'
+    - '#ejerciciosresueltos'
+    - '#tuprofeindustrial'
