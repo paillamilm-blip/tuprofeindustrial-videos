@@ -53,6 +53,28 @@ class AuditoriaVisualTest(unittest.TestCase):
         self.assertGreaterEqual(res.cuadros_revisados, 7)  # cuadro 0 + 6 muestras
         self.assertEqual(cli.main(["auditar", str(mp4), "--cuadros", "4"]), 0)
 
+    def test_portada_cuadriculada_no_marca_grilla_sutil_pero_si_desborde_real(self):
+        import tempfile
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "portada.jpg"
+            im = Image.new("RGB", (1080, 1920), (250, 246, 234))
+            px = im.load()
+            # Líneas de cuadrícula sutiles (diferencia <= 54) en los bordes: no deben disparar alerta con umbral 64
+            for x in range(0, 1080, 36):
+                for y in range(1920):
+                    px[x, y] = (205, 200, 190)
+            im.save(ruta)
+            self.assertEqual(auditoria.revisar_bordes_imagen(ruta, franja_inf=48, umbral_diff=64.0), [])
+            # Tinta oscura invadiendo el borde izquierdo: sí debe detectarse
+            for y in range(400, 900):
+                for x in range(0, 20):
+                    px[x, y] = (20, 25, 35)
+            im.save(ruta)
+            alertas = auditoria.revisar_bordes_imagen(ruta, franja_inf=48, umbral_diff=64.0)
+            self.assertTrue(any("izquierdo" in a for a in alertas))
+
 
 if __name__ == "__main__":
     unittest.main()

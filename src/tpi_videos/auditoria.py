@@ -182,7 +182,7 @@ def auditar_video(entrada: Path, muestras: int = 8) -> ResultadoAuditoria:
     if portada.exists():
         if es_cuadro_vacio_o_negro(portada):
             hallazgos.append(HallazgoAuditoria("Lección 71", "error", "Portada vacía o sin contraste."))
-        for alerta in revisar_bordes_imagen(portada, franja_inf=48):
+        for alerta in revisar_bordes_imagen(portada, franja_inf=48, umbral_diff=64.0):
             hallazgos.append(HallazgoAuditoria("Lección 71", "error", f"Portada: {alerta}"))
 
     # Lección 34: Historias sincronizadas y distintas entre sí (si existen)

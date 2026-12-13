@@ -224,6 +224,28 @@ class DuracionTikTokTest(unittest.TestCase):
         })
         self.assertTrue(any(a.donde == "respuesta del reto" for a in revisar(g, "Guárdalo.").avisos))
 
+    def test_fraccion_con_slash_y_chequeos_preventivos_de_encuadre(self):
+        g = Guion.model_validate({
+            "titulo": "Fracciones y cámara",
+            "materia": "matematica",
+            "red": "tiktok",
+            "camara": "fuerte",
+            "gancho": {
+                "texto": "Esta pregunta es demasiado larga para convivir con fórmula y dibujo",
+                "voz": "Esta pregunta es larga.",
+                "tex": "f(x) = x^2",
+                "visual": {"tipo": "grafico_funcion", "funcion": "x**2", "variable": "x", "rango": [-2, 2]},
+            },
+            "enunciado": {"texto": "Evaluamos la expresión.", "tex": "1/2 + x", "voz": "Evaluamos."},
+            "pasos": [{"voz": "Paso.", "tex": r"a + b + c + d + e + f + g + h + i + j + k + l = 0"}],
+            "resultado": {"tex": r"v = 5\,\mathrm{m/s}", "voz": "Cinco metros por segundo."},
+        })
+        avisos = revisar(g, "Guárdalo.").avisos
+        self.assertTrue(any(a.nivel == "advertencia" and "fracción con '/'" in a.mensaje for a in avisos))
+        self.assertFalse(any(a.donde == "resultado" and "fracción con '/'" in a.mensaje for a in avisos))
+        self.assertTrue(any(a.donde == "cámara" and "camara: fuerte" in a.mensaje for a in avisos))
+        self.assertTrue(any(a.donde == "gancho" and "sin espacio al gráfico" in a.mensaje for a in avisos))
+
 
 if __name__ == "__main__":
     unittest.main()
