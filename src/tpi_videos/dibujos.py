@@ -8,6 +8,7 @@ La matemática ya viene analizada en ``visuales.py``; aquí sólo se dibuja.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -35,9 +36,11 @@ from manim import (
     Ellipse,
     Line,
     ManimColor,
+    MathTex,
     Mobject,
     Polygon,
     Rectangle,
+    RoundedRectangle,
     Sector,
     TracedPath,
     VGroup,
@@ -3248,6 +3251,66 @@ def barras(datos: Barras, col: Any, ancho: float, alto: float, papel: str = "#FF
 
 
 # ------------------------------------------------------------------------------------------
+# 9b · Tarjeta de movimientos: el truco escrito en el orden en que lo dice la voz
+# ------------------------------------------------------------------------------------------
+
+
+_OPERADORES_DE_FICHA = frozenset(
+    {"=", "+", "-", "\\times", "\\cdot", "\\div", "\\rightarrow", "\\to", "×", "·", "→", ":"}
+)
+
+
+def _ficha_de_movimiento(texto: str, color: str, tinta: str) -> VGroup:
+    """Una ficha: su contenido en LaTeX dentro de una caja redondeada del color de la tarjeta."""
+    contenido = MathTex(texto).set_color(tinta)
+    caja = RoundedRectangle(corner_radius=0.18, width=contenido.width + 0.44, height=contenido.height + 0.30)
+    caja.set_fill(color, 0.14).set_stroke(color, 2, 0.9).set_z_index(1)
+    contenido.move_to(caja).set_z_index(2)
+    return VGroup(caja, contenido)
+
+
+def tarjeta_de_movimientos(visual: Any, col: Any, ancho: float, alto: float, papel: str = "#FFFFFF") -> Dibujo:
+    """Tarjeta de fichas en fila: lo que la voz dice queda escrito en el orden en que lo dice.
+
+    Dos fichas seguidas sin operador entre medianas quedan pegadas: ese pegue es el truco
+    («12» junto a «25» da «1225») y se lee antes de que la voz lo nombre.
+    """
+    filas: list[VGroup] = []
+    for fila in visual.fichas:
+        fichas = [
+            _ficha_de_movimiento(
+                t, col.tenue if t.strip() in _OPERADORES_DE_FICHA else col.acento, col.formulas
+            )
+            for t in fila
+        ]
+        cursor = 0.0
+        for j, ficha in enumerate(fichas):
+            ficha.shift(RIGHT * cursor)
+            if j + 1 < len(fichas):
+                pega = (
+                    fila[j].strip() not in _OPERADORES_DE_FICHA
+                    and fila[j + 1].strip() not in _OPERADORES_DE_FICHA
+                )
+                cursor += float(ficha.width) + (0.10 if pega else 0.32)
+        filas.append(VGroup(*fichas))
+    todo = VGroup(*filas).arrange(DOWN, buff=0.45)
+    todo.shift(-todo.get_center())
+    objetivo = ancho * 0.82  # la tarjeta del paso mide «ancho»: la fila necesita aire dentro de su borde
+    if todo.width > objetivo:
+        todo.scale(objetivo / todo.width)
+    _encajar(todo, ancho, alto)
+    cajas = [ficha[0] for fila in filas for ficha in fila]
+    numeros = [ficha[1] for fila in filas for ficha in fila]
+    dib = Dibujo(mobs=todo, trazo=cajas, aparece=numeros)
+    for fila, grupo in zip(visual.fichas, filas, strict=True):
+        for texto, ficha in zip(fila, grupo, strict=True):
+            for token in re.findall(r"\d+", texto):
+                if token not in dib.partes:
+                    _registrar_numero(dib, float(token), ficha)
+    return dib
+
+
+# ------------------------------------------------------------------------------------------
 # 10 · Física: onda transversal y barra de energía
 # ------------------------------------------------------------------------------------------
 
@@ -5143,6 +5206,8 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         return torta(visual.torta(), col, ancho, alto, papel)
     if visual.tipo == "barras":
         return barras(visual.barras(), col, ancho, alto, papel)
+    if visual.tipo == "tarjeta_de_movimientos":
+        return tarjeta_de_movimientos(visual, col, ancho, alto, papel)
     if visual.tipo == "onda":
         return onda(visual.onda(), visual.anotar, col, ancho, alto, papel)
     if visual.tipo == "energia":

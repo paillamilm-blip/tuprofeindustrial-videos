@@ -23,7 +23,9 @@ class TablaTest(unittest.TestCase):
     def test_todo_campo_del_catalogo_tiene_etiqueta(self):
         for clave, campo in CAMPOS.items():
             self.assertTrue(campo.etiqueta, clave)
-            self.assertIn(campo.forma, ("texto", "numero", "numeros", "lista", "opcion", "booleano"), clave)
+            self.assertIn(
+                campo.forma, ("texto", "numero", "numeros", "lista", "filas", "opcion", "booleano"), clave
+            )
         for tipo in VISUALES.values():
             for clave in tipo.campos:
                 self.assertIn(clave, CAMPOS, f"{tipo.clave} pide {clave}, que no está en CAMPOS")

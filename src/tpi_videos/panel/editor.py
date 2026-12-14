@@ -64,6 +64,8 @@ def _visual_vacio() -> dict[str, Any]:
         si_no_tocado = getattr(modelo, clave)
         if campo.forma == "lista":
             salida[clave] = []
+        elif campo.forma == "filas":
+            salida[clave] = ""  # el área de texto: una fila del dibujo por línea
         elif campo.forma == "booleano":
             salida[clave] = bool(si_no_tocado)
         elif campo.forma in ("numero", "numeros"):
@@ -103,6 +105,8 @@ def _visual_al_formulario(v: dict[str, Any]) -> dict[str, Any]:
             salida[clave] = _texto_numero(valor) if valor not in (None, "") else ""
         elif forma == "lista":
             salida[clave] = [str(x) for x in (valor or [])]
+        elif forma == "filas":
+            salida[clave] = "\n".join("; ".join(str(c) for c in fila) for fila in (valor or []))
     return salida
 
 
@@ -128,6 +132,13 @@ def _visual_al_guardar(v: dict[str, Any]) -> dict[str, Any] | None:
         elif forma == "lista":
             if limpia := [str(x).strip() for x in (valor or []) if str(x).strip()]:
                 salida[clave] = limpia
+        elif forma == "filas":
+            celdas = (
+                [c.strip() for c in str(linea).split(";") if c.strip()]
+                for linea in str(valor or "").splitlines()
+            )
+            if filas := [fila for fila in celdas if fila]:
+                salida[clave] = filas
         elif str(valor or "").strip():
             salida[clave] = str(valor).strip()
     return salida
@@ -317,6 +328,8 @@ class EditorGuion:
                     )
                 elif campo.forma == "booleano":
                     w = ui.switch(campo.etiqueta).props("dense").bind_value(v, clave)
+                elif campo.forma == "filas":
+                    w = self._texto(v, clave, campo.etiqueta, campo.ayuda, largo=True)
                 elif campo.forma == "lista":
                     w = self._chips(v, clave, campo.etiqueta, None)
                 else:

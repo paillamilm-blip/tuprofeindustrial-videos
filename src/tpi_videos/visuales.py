@@ -36,6 +36,7 @@ SEGUNDOS_VISUAL = {
     "escala": 3.5,  # las piezas entran de a una y se cuentan: es la demostración, no se apura
     "torta": 3.0,
     "barras": 2.5,
+    "tarjeta_de_movimientos": 2.5,  # se lee en el orden en que la voz lo dice: no se apura
     "onda": 3.0,
     "energia": 2.5,
     "optica": 3.0,
@@ -296,6 +297,12 @@ CAMPOS: dict[str, CampoVisual] = {
         CampoVisual("favorables", "Casos favorables", "numero", "3"),
         CampoVisual("totales", "Casos totales", "numero", "8"),
         CampoVisual("categorias", "Categorías con su valor", "lista", "Fútbol 12, Básquetbol 8"),
+        CampoVisual(
+            "fichas",
+            "Filas de fichas, en el orden en que las dice la voz",
+            "filas",
+            "una fila por línea y cada ficha separada por «; »:  3 \\times 4; =; 12; 25; =; 1225",
+        ),
         CampoVisual("amplitud", "Amplitud", "texto", "0,5 m"),
         CampoVisual("longitud_onda", "Longitud de onda (λ)", "texto", "2 m"),
         CampoVisual("periodo", "Periodo en segundos", "numero", "0,4"),
@@ -470,6 +477,15 @@ VISUALES: dict[str, TipoVisual] = {
             ("categorias",),
             (),
             ejemplo={"categorias": ["2023 40", "2024 55", "2025 70"]},
+        ),
+        TipoVisual(
+            "tarjeta_de_movimientos",
+            "Tarjeta de movimientos",
+            "matematica",
+            "🎴",
+            ("fichas",),
+            (),
+            ejemplo={"fichas": [["3 \\times 4", "=", "12", "25", "=", "1225"]]},
         ),
         TipoVisual(
             "diagrama_fuerzas",

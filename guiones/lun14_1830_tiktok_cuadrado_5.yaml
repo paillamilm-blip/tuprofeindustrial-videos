@@ -38,10 +38,10 @@ pasos:
     tex: '3 \cdot (3 + 1) = 12 \quad\text{y cierra con}\quad 25'
     voz: "Multiplica tres por cuatro, que da doce, y pon veinticinco al final."
     visual:
-      tipo: barras
-      categorias:
-        - "3x4 12"
-        - "Cierre 25"
+      tipo: tarjeta_de_movimientos
+      fichas:
+        - ['3 \times 4', '=', '12']
+        - ['12', '25']
 
 resultado:
   tex: '35^2 = 1225'

@@ -232,6 +232,7 @@ class Visual(_Base):
         "probabilidad",
         "torta",
         "barras",
+        "tarjeta_de_movimientos",
         "onda",
         "energia",
         "optica",
@@ -352,6 +353,10 @@ class Visual(_Base):
 
     # torta / barras: categorías con su valor al final, ej. ['Fútbol 12', 'Básquetbol 8']
     categorias: list[str] = []
+
+    # tarjeta_de_movimientos: filas de fichas que se leen en orden, ej.
+    # fichas: [['3', '\times', '4', '=', '12', '25', '=', '1225']]
+    fichas: list[list[str]] = []
 
     # onda
     amplitud: str | None = None  # con su unidad: '0,5 m'
@@ -743,6 +748,12 @@ class Visual(_Base):
             analizar(
                 self.categorias
             )  # rechaza menos de 2, más de 6, valores no positivos y textos sin número
+        elif self.tipo == "tarjeta_de_movimientos":
+            if not self.fichas or any(not fila for fila in self.fichas):
+                raise ValueError(
+                    "la tarjeta de movimientos necesita sus filas de fichas, "
+                    "ej. fichas: [['3', '\\times', '4', '=', '12', '25', '=', '1225']]"
+                )
         elif self.tipo == "onda":
             if not (self.amplitud or "").strip() or not (self.longitud_onda or "").strip():
                 raise ValueError(

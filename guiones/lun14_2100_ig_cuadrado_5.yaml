@@ -37,28 +37,25 @@ pasos:
     tex: '(10n + 5)^2 = 100n^2 + 100n + 25'
     voz: "Escribimos diez ene más cinco al cuadrado y desarrollamos el binomio."
     visual:
-      tipo: barras
-      categorias:
-        - "100n(n+1) 1200"
-        - "Cierre 25"
+      tipo: tarjeta_de_movimientos
+      fichas:
+        - ['(10n + 5)^2', '=', '100n^2 + 100n + 25']
 
   - nota: "2. Factorizamos 100n"
     tex: '100\,n(n + 1) + 25'
     voz: "Al factorizar cien ene, aparece ene por ene más uno delante del veinticinco."
     visual:
-      tipo: barras
-      categorias:
-        - "3x4x100 1200"
-        - "Cierre 25"
+      tipo: tarjeta_de_movimientos
+      fichas:
+        - ['100n^2 + 100n + 25', '=', '100\,n(n + 1) + 25']
 
   - nota: "3. Probamos con 35² y 65²"
     tex: '3 \cdot 4 = 12 \implies 1225,\quad 6 \cdot 7 = 42 \implies 4225'
     voz: "Por eso tres por cuatro da doce y treinta y cinco al cuadrado es mil doscientos veinticinco."
     visual:
-      tipo: barras
-      categorias:
-        - "35² 1225"
-        - "65² 4225"
+      tipo: tarjeta_de_movimientos
+      fichas:
+        - ['3 \times 4', '=', '12', '25', '=', '1225']
 
 resultado:
   tex: '(10n + 5)^2 \to n(n + 1)\,\vert\,25'
