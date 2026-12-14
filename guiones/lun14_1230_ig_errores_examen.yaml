@@ -44,10 +44,10 @@ pasos:
     error: true
     visual:
       tipo: grafico_funcion
-      funcion: "sqrt(x**2 + 1)"
+      funcion: "x*exp(x)"
       eje_x: "x"
       eje_y: "f(x)"
-      rango: [-3.0, 3.0]
+      rango: [-2.0, 2.0]
 
   - nota: "2. Olvidar la cadena en raíz"
     tex: '(\sqrt{x^2 + 1})^\prime \neq \frac{1}{2\sqrt{x^2 + 1}}'
@@ -66,10 +66,10 @@ pasos:
     error: true
     visual:
       tipo: grafico_funcion
-      funcion: "sqrt(x**2 + 1)"
+      funcion: "1/x"
       eje_x: "x"
       eje_y: "f(x)"
-      rango: [-3.0, 3.0]
+      rango: [0.3, 4.0]
 
   - nota: "4. Forma correcta con cadena"
     tex: '(\sqrt{x^2 + 1})^\prime = \frac{2x}{2\sqrt{x^2 + 1}} = \frac{x}{\sqrt{x^2 + 1}}'

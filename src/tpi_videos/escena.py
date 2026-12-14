@@ -693,13 +693,17 @@ def olvida_en_ancla(pila: list[Linea], ultima: Any) -> list[Linea]:
     return [linea for linea in pila if linea.eq is not ultima]
 
 
-def ancla_del_enunciado(pasos: Any, gancho: Any) -> Any:
-    """El objeto visual que ancla la intro: el primer dibujo del desarrollo, o el de la promesa.
+def ancla_del_enunciado(pasos: Any, gancho: Any, enunciado: Any = None) -> Any:
+    """El objeto visual que ancla la intro: el dibujo del enunciado, el primer dibujo del desarrollo
+    o el de la promesa.
 
     Es el cuerpo que se va a estudiar (un sólido 3D, un circuito, un gráfico), no la matemática:
     aparece junto al enunciado, antes de los datos y los pasos. Si el ejercicio no tiene ningún
     dibujo no se inventa un ancla: el enunciado queda solo con su texto, como siempre.
     """
+    propio = getattr(enunciado, "visual", None)
+    if propio is not None:
+        return propio
     for paso in pasos:
         visual = getattr(paso, "visual", None)
         if visual is not None:
@@ -1441,9 +1445,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.tabs_gram.scale_to_fit_height(0.36)
             if self.tabs_gram.width > 3.0:
                 self.tabs_gram.scale_to_fit_width(3.0)
-            derecha = CENTRO_X_FIJOS + ANCHO_FIJOS / 2 - 0.15
             techo = PISO_PANEL + banda_de_fijos(self.tema) - 0.15
-            self.tabs_gram.move_to([derecha - self.tabs_gram.width / 2, techo - self.tabs_gram.height / 2, 0])
+            self.tabs_gram.move_to([CENTRO_X_FIJOS, techo - self.tabs_gram.height / 2, 0])
             self._fijar_gramatica(self.tabs_gram)
             self.tabs_gram.set_z_index(31)
         if self.panel_gram is not None:
@@ -1454,8 +1457,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         animaciones: list[Animation] = []
         nuevo: VGroup | None = None
         if self.tema.gramatica.panel:
-            if paso.tex and not paso.error:
-                self.cerrados_gram.append(paso.tex)
+            if paso.tex:
+                self.cerrados_gram.append(
+                    paso.tex if not paso.error else rf"\times\ {paso.tex}"
+                )
             nuevo = c.panel_persistente(
                 len(self.guion.pasos), self.cerrados_gram, self.tema.gramatica.paleta(self.col),
                 min(c.ancho_util_de(self.tema), ANCHO_FIJOS), self.col.panel, self.col.borde, completados=i,
@@ -1664,7 +1669,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         contenido = VGroup(*partes_enun).arrange(DOWN, buff=0.22)
         # Ancla visual de la intro: el objeto del ejercicio (sólido 3D, circuito, gráfico…) aparece
         # junto al enunciado, antes de la matemática. Si no hay dibujo, el texto usa toda la zona.
-        ancla = ancla_del_enunciado(self.guion.pasos, self.guion.gancho)
+        ancla = ancla_del_enunciado(self.guion.pasos, self.guion.gancho, self.guion.enunciado)
         ancla_mobs = None
         if ancla is not None:
             (centro_t, alto_t), (centro_a, alto_a) = c.reparto_de_intro(

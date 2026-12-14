@@ -1,0 +1,95 @@
+titulo: |-
+  Cómo leer el Círculo de Mohr
+  sin memorizar fórmulas
+red: instagram
+materia: fisica
+nivel: "Ingeniería"
+tema: consola_pasos
+molde: nadie_te_enseno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Investigative Zoom.mp3"
+  outro: 2.0
+
+portada:
+  estilo: azul
+  badge: "EXPERIMENTO VISUAL · INGENIERÍA"
+  titular: |-
+    CÍRCULO DE MOHR
+    PASO A PASO
+  pregunta: "σx = 80 · σy = 20 · τ = 40 MPa"
+  alerta: "PURA GEOMETRÍA"
+  detalle: "Resistencia de materiales"
+  pie: "Escribe INFO por interno"
+
+gancho:
+  texto: "Círculo de Mohr con pura geometría"
+  voz: "En ingeniería, el círculo de Mohr reemplaza media hoja de fórmulas por un dibujo geométrico simple."
+  visual:
+    tipo: mohr
+    sigma_x: "80 MPa"
+    sigma_y: "20 MPa"
+    cortante: "40 MPa"
+
+enunciado:
+  texto: "Calcula los esfuerzos principales para σx = 80, σy = 20 y τxy = 40 MPa."
+  voz: "Construyamos el círculo en cuatro pasos para encontrar el esfuerzo máximo que soporta la pieza."
+
+pasos:
+  - nota: "1. Centro sobre el eje horizontal"
+    tex: 'C = \frac{\sigma_x + \sigma_y}{2} = \frac{80 + 20}{2} = 50\text{ MPa}'
+    voz: "Paso uno: el centro del círculo es el promedio de los esfuerzos normales, cincuenta megapascales."
+    visual:
+      tipo: mohr
+      sigma_x: "80 MPa"
+      sigma_y: "20 MPa"
+      cortante: "40 MPa"
+
+  - nota: "2. Catetos desde el centro"
+    tex: '\Delta\sigma = \frac{80 - 20}{2} = 30, \qquad \tau = 40'
+    voz: "Paso dos: la distancia horizontal desde el centro hasta el punto vale treinta y el cortante vertical vale cuarenta."
+    visual:
+      tipo: mohr
+      sigma_x: "80 MPa"
+      sigma_y: "20 MPa"
+      cortante: "40 MPa"
+
+  - nota: "3. Radio con trío 3-4-5"
+    tex: 'R = \sqrt{30^2 + 40^2} = 50\text{ MPa}'
+    voz: "Paso tres: aplicas Pitágoras con el trío tres cuatro cinco multiplicado por diez: el radio mide cincuenta."
+    visual:
+      tipo: mohr
+      sigma_x: "80 MPa"
+      sigma_y: "20 MPa"
+      cortante: "40 MPa"
+
+  - nota: "4. Esfuerzos principales extremos"
+    tex: '\sigma_1 = 50 + 50 = 100\text{ MPa}, \quad \sigma_2 = 50 - 50 = 0\text{ MPa}'
+    voz: "Paso cuatro: sumas y restas el radio al centro; el esfuerzo máximo llega a cien y el mínimo a cero."
+    visual:
+      tipo: mohr
+      sigma_x: "80 MPa"
+      sigma_y: "20 MPa"
+      cortante: "40 MPa"
+
+resultado:
+  tex: '\sigma_1 = 100\text{ MPa}, \quad \tau_{\max} = 50\text{ MPa}'
+  texto: "Centro y radio resuelven Mohr al instante."
+  voz: "Si estás cursando ingeniería y necesitas apoyo en tus ramos, escribe INFO por mensaje."
+  destello: true
+
+llamado: "Escribe «INFO» por interno 👇"
+
+cierre:
+  texto: "Escribe INFO por DM"
+  voz: "Escribe INFO por mensaje."
+
+metadatos:
+  titulo: "Círculo de Mohr paso a paso sin memorizar fórmulas (Ingeniería)"
+  descripcion: "Explicación visual del círculo de Mohr en ingeniería: centro, radio por Pitágoras y esfuerzos principales."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#ingenieria'
+    - '#fisicauniversitaria'
+    - '#tuprofeindustrial'

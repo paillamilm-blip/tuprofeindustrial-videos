@@ -37,7 +37,9 @@ class RecursosTest(unittest.TestCase):
         for campo in ("gramatica", "colores", "tipografia", "fondo", "marco", "nombre"):
             self.assertEqual(getattr(copia, campo), getattr(tema, campo), campo)
         sub = subtitulos_de(copia)
-        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96, -3.75 + 1.9 + 0.3)
+        from tpi_videos.didactica import PISO_PANEL
+
+        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96, PISO_PANEL + 1.9 + 0.3)
         self.assertEqual(tema.model_dump(), antes)
         self.assertIsNot(copia, tema)
 
@@ -173,7 +175,7 @@ class ComposicionTest(unittest.TestCase):
         self.assertEqual(compuesto.layout.y_zona_pasos, 2.0)
 
     def test_panel_nuevo_sube_el_subtitulo_solo_lo_justo(self):
-        from tpi_videos.didactica import SEPARACION, alto_subtitulo
+        from tpi_videos.didactica import PISO_PANEL, SEPARACION, alto_subtitulo
 
         marca = cargar_marca()
         g = _con_pasos(3, recursos={"panel": True})
@@ -183,7 +185,7 @@ class ComposicionTest(unittest.TestCase):
                 efectivo = subtitulos_de(compuesto)
                 centro = 8.0 - efectivo.posicion_y * 16.0
                 medio = alto_subtitulo(efectivo.tamano) / 2
-                techo_resumen = -3.75 + compuesto.layout.banda_panel
+                techo_resumen = PISO_PANEL + compuesto.layout.banda_panel
                 self.assertGreaterEqual(centro - medio - techo_resumen, SEPARACION - 1e-6)
                 # nunca más arriba de donde estaba sin resumen, salvo lo necesario
                 original = 8.0 - tema.subtitulos.posicion_y * 16.0
@@ -206,11 +208,13 @@ class ComposicionTest(unittest.TestCase):
         self.assertEqual(componer_tema(tema, g).layout, tema.layout)
 
     def test_tabs_sin_panel_reservan_fila_segura_sin_acumular(self):
+        from tpi_videos.didactica import BANDA_SOLO_TABS, PISO_PANEL
+
         tema = Tema(nombre="T", gramatica={"tabs": True})
         g = _con_pasos(3, recursos={"panel": False})
         copia = componer_tema(tema, g)
         sub = subtitulos_de(copia)
-        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96, -3.1 + 0.3)
+        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96, PISO_PANEL + BANDA_SOLO_TABS + 0.3)
         self.assertFalse(copia.gramatica.panel)
         self.assertEqual(copia.layout.banda_panel, 0)
         self.assertEqual(copia, componer_tema(copia, g))

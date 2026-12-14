@@ -1,0 +1,104 @@
+titulo: |-
+  Si sube 20 % y baja 20 %,
+  ¿vuelve a 100?
+red: instagram
+materia: matematica
+nivel: "Nivelación matemática"
+tema: consola_reto
+molde: reto
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Clockwork Teaser.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "RETO · PORCENTAJES"
+  titular: |-
+    SUBE 20% Y BAJA 20%
+    ¿VUELVE A $100?
+  pregunta: "¿$100 o $96?"
+  alerta: "NO ES IGUAL"
+  detalle: "La trampa de la base"
+  pie: "Comenta tu alternativa"
+
+gancho:
+  texto: "Sube 20 % y baja 20 %: ¿vuelve a 100?"
+  voz: "Si un producto cuesta cien pesos, sube veinte por ciento y luego baja veinte por ciento, ¿vuelve a costar cien?"
+  visual:
+    tipo: barras
+    categorias:
+      - "Inicio 100"
+      - "+20% 120"
+      - "-20% 96"
+
+enunciado:
+  texto: "Calcula el precio final de $100 tras +20 % y -20 %."
+  voz: "Calcula el precio final paso a paso sin dejarte llevar por la intuición."
+
+pasos:
+  - nota: "1. Base inicial del problema"
+    tex: 'P_0 = 100'
+    voz: "Partimos con un precio base exacto de cien pesos."
+    visual:
+      tipo: barras
+      categorias:
+        - "Inicio 100"
+        - "+20% 120"
+        - "-20% 96"
+
+  - nota: "2. Aumento del 20 % sobre 100"
+    tex: 'P_1 = 100 \cdot 1.20 = 120'
+    voz: "Al subir veinte por ciento sobre cien, sumamos veinte pesos y llegamos a ciento veinte."
+    visual:
+      tipo: barras
+      categorias:
+        - "Inicio 100"
+        - "+20% 120"
+        - "-20% 96"
+
+  - nota: "3. Rebaja del 20 % sobre 120"
+    tex: 'P_2 = 120 \cdot 0.80 = 96'
+    voz: "Aquí está el truco: la rebaja del veinte por ciento se aplica sobre ciento veinte, restando veinticuatro pesos."
+    visual:
+      tipo: barras
+      categorias:
+        - "Inicio 100"
+        - "+20% 120"
+        - "-20% 96"
+
+  - nota: "4. Comparación final"
+    tex: '100 \to 120 \to 96 \neq 100'
+    voz: "Por eso nunca vuelves a cien: terminas en noventa y seis pesos, cuatro por ciento más abajo."
+    visual:
+      tipo: barras
+      categorias:
+        - "Inicio 100"
+        - "+20% 120"
+        - "-20% 96"
+
+resultado:
+  tex: 'P_2 = \$96'
+  texto: "Queda en $96 porque cambia la base."
+  voz: "Siempre revisa sobre qué base se calcula cada porcentaje."
+  destello: true
+
+reto:
+  texto: "Ahora tú: si baja 20 % y luego sube 20 %, ¿da 96 o 100?"
+  voz: "Ahora te toca a ti: si primero baja veinte por ciento y después sube veinte por ciento, ¿da noventa y seis o cien?"
+
+llamado: "Comenta tu alternativa 👇"
+
+cierre:
+  texto: "Comenta $96 o $100"
+  voz: "Guarda este reto para repasarlo antes de tu prueba."
+
+metadatos:
+  titulo: "Por qué subir 20% y bajar 20% no vuelve al mismo valor (Reto)"
+  descripcion: "Reto matemático de porcentajes sucesivos para PAES invierno y nivelación matemática: por qué +20% y -20% da 96%."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#nivelacionmatematica'
+    - '#paesinvierno'
+    - '#tuprofeindustrial'

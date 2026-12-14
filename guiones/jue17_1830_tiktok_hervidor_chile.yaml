@@ -1,0 +1,68 @@
+titulo: |-
+  ¿Cuánto gasta tu
+  hervidor en Chile?
+red: tiktok
+materia: fisica
+nivel: "Física Universitaria"
+tema: cuaderno_del_profe
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Side-by-Side Momentum.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO APLICADO · CHILE"
+  titular: |-
+    ¿CUÁNTO GASTA TU
+    HERVIDOR EN CHILE?
+  pregunta: "2000 W en 3 minutos"
+  alerta: "FÍSICA EN LA CUENTA"
+  detalle: "Energía y kWh reales"
+  pie: "Comparte este dato"
+
+gancho:
+  texto: "¿Cuánto cuesta hervir agua en Chile?"
+  voz: "¿Cuánto cuesta en pesos chilenos prender un hervidor de dos mil watts por tres minutos?"
+  visual:
+    tipo: circuito
+    arreglo: "serie"
+    fuente: "220 V"
+    resistencias: ["22 Ω (Hervidor)", "2 Ω (Red)"]
+
+enunciado:
+  texto: "Calcula E = P · t en kWh con 220 V y tarifa $180/kWh."
+  voz: "Calcula energía eléctrica real en kilowatt hora."
+
+pasos:
+  - nota: "Energía consumida en kWh"
+    tex: 'E = 2\text{ kW} \cdot \frac{3}{60}\text{ h} = 0.1\text{ kWh}'
+    voz: "Dos kilowatts por tres minutos son cero coma un kilowatt hora, es decir, apenas dieciocho pesos."
+    visual:
+      tipo: circuito
+      arreglo: "serie"
+      fuente: "220 V"
+      resistencias: ["22 Ω (Hervidor)", "2 Ω (Red)"]
+
+resultado:
+  tex: '0.1\text{ kWh} \times \$180 = \$18'
+  texto: "Cada hervida cuesta cerca de $18."
+  voz: "Cada hervida cuesta unos dieciocho pesos; el gasto real sube cuando lo hierves diez veces al día."
+  destello: true
+
+llamado: "Compártelo con tu casa 👇"
+
+cierre:
+  texto: "Física aplicada a Chile"
+  voz: "Compártelo para que sepan calcular la cuenta."
+
+metadatos:
+  titulo: "Cuánto gasta realmente un hervidor eléctrico en Chile (kWh)"
+  descripcion: "Cálculo práctico de potencia y energía eléctrica en Chile: cuántos pesos cuesta usar un hervidor de 2000 W."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#fisicauniversitaria'
+    - '#chile'
+    - '#tuprofeindustrial'

@@ -779,6 +779,7 @@ class Funcion:
     rango_x: tuple[float, float]
     puntos: list[float] = field(default_factory=list)  # marcas sobre la curva (raíces y vértice)
     vertice: tuple[float, float] | None = None
+    ventana_y: tuple[float, float] | None = None  # altura fija del cuadro; None = la que ajusta el motor
 
     def y(self, x: float) -> float | None:
         try:
@@ -791,6 +792,8 @@ class Funcion:
 
     def rango_y(self) -> tuple[float, float]:
         """Altura del cuadro: si hay una asíntota, se recorta el disparo para que la curva se vea."""
+        if self.ventana_y is not None:
+            return self.ventana_y
         ys = sorted(v for v in (self.y(x) for x in self._muestras()) if v is not None)
         if not ys:
             return -1.0, 1.0
@@ -1038,6 +1041,7 @@ def analizar_funcion(
     variable: str | None = None,
     rango: list[float] | None = None,
     marcar: list[float] | None = None,
+    rango_y: list[float] | None = None,
 ) -> Funcion:
     """Lee `funcion:` del guion y calcula raíces, vértice y un rango que se entienda en el celular."""
     from sympy import lambdify
@@ -1065,6 +1069,15 @@ def analizar_funcion(
         if not (math.isfinite(x0) and math.isfinite(x1)) or x0 >= x1:
             raise ValueError(f"el rango de {nombre} no sirve: [{rango[0]}, {rango[1]}]")
         ventana = (x0, x1)
+
+    alto: tuple[float, float] | None = None
+    if rango_y:
+        if len(rango_y) != 2:
+            raise ValueError("el rango_y son dos números: el mínimo y el máximo, ej. rango_y: [0, 1.15]")
+        y0, y1 = float(rango_y[0]), float(rango_y[1])
+        if not (math.isfinite(y0) and math.isfinite(y1)) or y0 >= y1:
+            raise ValueError(f"el rango_y de {nombre} no sirve: [{rango_y[0]}, {rango_y[1]}]")
+        alto = (y0, y1)
 
     pares = _muestrear(ventana or (-10.0, 10.0), evaluar)
     if len(pares) < 2:
@@ -1096,6 +1109,7 @@ def analizar_funcion(
         rango_x=ventana,
         puntos=_sin_repetidos(marcas),
         vertice=vertice,
+        ventana_y=alto,
     )
 
 

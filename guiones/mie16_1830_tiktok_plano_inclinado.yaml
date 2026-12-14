@@ -1,0 +1,70 @@
+titulo: |-
+  POV: Plano inclinado
+  en examen de repetición
+red: tiktok
+materia: fisica
+nivel: "Física Universitaria"
+tema: cuaderno_del_profe
+molde: pov
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Analytical Mind.mp3"
+  outro: 2.0
+
+portada:
+  estilo: cian
+  badge: "EXAMEN DE REPETICIÓN"
+  titular: |-
+    PLANO INCLINADO
+    SIN CONFUNDIR SEN/COS
+  pregunta: "Física Universitaria"
+  alerta: "SITUACIÓN DE EXAMEN"
+  detalle: "Regla visual infalible"
+  pie: "Escribe EXAMEN por DM"
+
+gancho:
+  texto: "POV: bloque en plano inclinado en examen"
+  voz: "Estás en el examen de repetición de física y dudas si la componente del peso lleva seno o coseno."
+  visual:
+    tipo: diagrama_fuerzas
+    cuerpo: "bloque"
+    vectores: ["P", "N", "a"]
+    angulo: 30.0
+    descomponer: true
+
+enunciado:
+  texto: "Halla la aceleración de un bloque sin roce en 30°."
+  voz: "Usa la regla límite de ángulo cero para no confundirlos nunca más."
+
+pasos:
+  - nota: "Descompón el peso sin memorizar"
+    tex: 'P_x = mg\sin(30^\circ), \quad N = mg\cos(30^\circ)'
+    voz: "Si el plano fuera horizontal, teta sería cero y el bloque no caería; el único que da cero ahí es el seno."
+    visual:
+      tipo: diagrama_fuerzas
+      cuerpo: "bloque"
+      vectores: ["P", "N", "a"]
+      angulo: 30.0
+      descomponer: true
+
+resultado:
+  tex: 'a = g\sin(30^\circ) = \frac{g}{2}'
+  texto: "La aceleración es g·sen(30°) = 4.9 m/s²."
+  voz: "Por eso la componente paralela siempre usa seno y la aceleración da la mitad de g."
+  destello: true
+
+llamado: "Escribe «EXAMEN» por interno 👇"
+
+cierre:
+  texto: "Prepara tu examen"
+  voz: "Escribe EXAMEN por mensaje si rindes física."
+
+metadatos:
+  titulo: "Plano inclinado sin confundir seno y coseno (Física Universitaria)"
+  descripcion: "Cómo descomponer el peso en un plano inclinado en examen de repetición de física universitaria."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#fisicauniversitaria'
+    - '#examenderepeticion'
+    - '#tuprofeindustrial'

@@ -1,0 +1,100 @@
+titulo: |-
+  Límites al infinito
+  en 10 segundos
+red: instagram
+materia: matematica
+nivel: "Cálculo 1"
+tema: pizarra_acrilica
+molde: nadie_te_enseno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Academic Focus.mp3"
+  outro: 2.0
+
+portada:
+  estilo: azul
+  badge: "MÉTODO RÁPIDO · CÁLCULO 1"
+  titular: |-
+    LÍMITES AL INFINITO
+    EN 10 SEGUNDOS
+  pregunta: "Sin dividir todo por xⁿ"
+  alerta: "TÉRMINO DOMINANTE"
+  detalle: "Tres reglas directas"
+  pie: "Comenta qué ramo rindes"
+
+gancho:
+  texto: "Límites al infinito en 10 segundos"
+  voz: "Deja de dividir cada término por equis al cubo en los límites al infinito: mira el método del término dominante."
+  visual:
+    tipo: grafico_funcion
+    funcion: "(3*x**2 + 5)/(2*x**2 - 1)"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-5.0, 5.0]
+
+enunciado:
+  texto: "Calcula lim (3x² + 5) / (2x² - 1) cuando x → ∞."
+  voz: "Resolvamos este límite clásico de cálculo uno mirando solo los grados más altos."
+
+pasos:
+  - nota: "1. Identifica la mayor potencia"
+    tex: '\text{Arriba: } 3x^2, \qquad \text{Abajo: } 2x^2'
+    voz: "Cuando equis crece hacia infinito, las constantes cinco y menos uno se vuelven despreciables frente a equis cuadrado."
+    visual:
+      tipo: grafico_funcion
+      funcion: "(3*x**2 + 5)/(2*x**2 - 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-5.0, 5.0]
+
+  - nota: "2. Conserva solo el término líder"
+    tex: '\lim_{x\to\infty} \frac{3x^2 + 5}{2x^2 - 1} = \lim_{x\to\infty} \frac{3x^2}{2x^2}'
+    voz: "Por eso te quedas únicamente con tres equis cuadrado arriba y dos equis cuadrado abajo."
+    visual:
+      tipo: grafico_funcion
+      funcion: "(3*x**2 + 5)/(2*x**2 - 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-5.0, 5.0]
+
+  - nota: "3. Simplifica potencias"
+    tex: '\lim_{x\to\infty} \frac{3x^2}{2x^2} = \frac{3}{2}'
+    voz: "Simplificas equis cuadrado y el límite da exactamente tres medios, que es la asíntota horizontal."
+    visual:
+      tipo: grafico_funcion
+      funcion: "(3*x**2 + 5)/(2*x**2 - 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-5.0, 5.0]
+
+  - nota: "4. Regla de los tres casos"
+    tex: '\text{Igual grado: } \frac{a}{b}, \quad \text{Abajo mayor: } 0'
+    voz: "Si empatan en grado, divides coeficientes; si el denominador tiene mayor grado, el límite siempre da cero."
+    visual:
+      tipo: grafico_funcion
+      funcion: "(3*x**2 + 5)/(2*x**2 - 1)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-5.0, 5.0]
+
+resultado:
+  tex: '\lim_{x\to\infty} \frac{3x^2 + 5}{2x^2 - 1} = \frac{3}{2}'
+  texto: "Término dominante resuelve en 10 segundos."
+  voz: "Así verificas cualquier límite racional al instante antes de entregar tu prueba."
+  destello: true
+
+llamado: "Guárdalo y comenta qué ramo rindes 👇"
+
+cierre:
+  texto: "Comenta tu ramo"
+  voz: "Guárdalo para repasar antes de tu prueba."
+
+metadatos:
+  titulo: "Cómo calcular límites al infinito en 10 segundos (Cálculo 1)"
+  descripcion: "Método rápido del término dominante para resolver límites al infinito de fracciones racionales en cálculo 1."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#calculo1'
+    - '#limites'
+    - '#tuprofeindustrial'

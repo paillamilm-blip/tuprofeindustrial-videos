@@ -1,0 +1,105 @@
+titulo: |-
+  El ángulo que maximiza
+  el alcance parabólico
+red: instagram
+materia: fisica
+nivel: "Física Universitaria"
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  outro: 2.0
+
+portada:
+  estilo: ambar
+  badge: "DATO VISUAL · FÍSICA"
+  titular: |-
+    ¿POR QUÉ 45°
+    LLEGA MÁS LEJOS?
+  pregunta: "Cinemática + Cálculo"
+  alerta: "EXPERIMENTO VISUAL"
+  detalle: "Simetría de 30° y 60°"
+  pie: "Escribe INFO por interno"
+
+gancho:
+  texto: "¿Por qué 45° logra el alcance máximo?"
+  voz: "Si lanzas un proyectil con la misma rapidez inicial a treinta, cuarenta y cinco y sesenta grados, solo uno alcanza la distancia máxima."
+  visual:
+    tipo: proyectil
+    angulo: 45
+    velocidad: "20 m/s"
+    primer_angulo: 30.0
+    paso_grados: 15.0
+    blanco: 40.8
+
+enunciado:
+  texto: "Analiza R(θ) = (v₀² · sen(2θ)) / g sin roce."
+  voz: "Veamos matemáticamente por qué cuarenta y cinco grados gana y qué ocurre con ángulos complementarios."
+
+pasos:
+  - nota: "Descomposición de la velocidad"
+    tex: 'v_{0x} = v_0 \cos\theta, \quad v_{0y} = v_0 \sin\theta'
+    voz: "Primero descompones la velocidad: el coseno da el avance horizontal y el seno controla el tiempo en el aire."
+    visual:
+      tipo: proyectil
+      angulo: 45
+      velocidad: "20 m/s"
+      primer_angulo: 30.0
+      paso_grados: 15.0
+      blanco: 40.8
+
+  - nota: "Tiempo total de vuelo"
+    tex: 't_{\text{vuelo}} = \frac{2 v_0 \sin\theta}{g}'
+    voz: "El tiempo de vuelo crece con el seno del ángulo, por eso ángulos muy bajos caen demasiado pronto."
+    visual:
+      tipo: proyectil
+      angulo: 45
+      velocidad: "20 m/s"
+      primer_angulo: 30.0
+      paso_grados: 15.0
+      blanco: 40.8
+
+  - nota: "Alcance horizontal"
+    tex: 'R(\theta) = \frac{v_0^2 \cdot 2\sin\theta\cos\theta}{g} = \frac{v_0^2 \sin(2\theta)}{g}'
+    voz: "Al multiplicar la velocidad horizontal por el tiempo de vuelo, aparece la identidad trigonométrica del seno doble."
+    visual:
+      tipo: proyectil
+      angulo: 45
+      velocidad: "20 m/s"
+      primer_angulo: 30.0
+      paso_grados: 15.0
+      blanco: 40.8
+
+  - nota: "Máximo en 45° y simetría"
+    tex: '\sin(2\theta) = 1 \;\Rightarrow\; \theta = 45^\circ'
+    voz: "El seno vale uno cuando dos teta es noventa grados, es decir, cuarenta y cinco. Y treinta con sesenta caen exactamente igual."
+    visual:
+      tipo: proyectil
+      angulo: 45
+      velocidad: "20 m/s"
+      primer_angulo: 30.0
+      paso_grados: 15.0
+      blanco: 40.8
+
+resultado:
+  tex: 'R_{\max} = \frac{v_0^2}{g} \quad (\theta = 45^\circ)'
+  texto: "45° equilibra tiempo de vuelo y avance horizontal."
+  voz: "Así conectas física universitaria con trigonometría y optimización en segundos."
+  destello: true
+
+llamado: "Escribe «INFO» por interno 👇"
+
+cierre:
+  texto: "Escribe INFO por DM"
+  voz: "Escribe INFO por mensaje si quieres preparar física universitaria con nosotros."
+
+metadatos:
+  titulo: "Por qué 45° logra el alcance máximo en tiro parabólico (Física)"
+  descripcion: "Demostración visual de cinemática en física universitaria: alcance horizontal, seno del ángulo doble y simetría entre 30 y 60 grados."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#fisicauniversitaria'
+    - '#ingenieria'
+    - '#tuprofeindustrial'

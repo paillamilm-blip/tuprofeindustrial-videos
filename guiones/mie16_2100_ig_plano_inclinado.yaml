@@ -1,0 +1,100 @@
+titulo: |-
+  Plano inclinado sin
+  confundir seno y coseno
+red: instagram
+materia: fisica
+nivel: "Física Universitaria"
+tema: consola_pasos
+molde: pov
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Analytical Mind.mp3"
+  outro: 2.0
+
+portada:
+  estilo: cian
+  badge: "EXAMEN DE REPETICIÓN"
+  titular: |-
+    PLANO INCLINADO
+    EN 4 PASOS CLAROS
+  pregunta: "¿Seno o Coseno?"
+  alerta: "FÍSICA UNIVERSITARIA"
+  detalle: "Diagrama de cuerpo libre"
+  pie: "Escribe EXAMEN por interno"
+
+gancho:
+  texto: "¿Seno o coseno en el plano inclinado?"
+  voz: "Es el clásico bloqueo de examen de repetición: dibujas el peso hacia abajo y dudas cuál eje lleva seno y cuál coseno."
+  visual:
+    tipo: diagrama_fuerzas
+    cuerpo: "bloque"
+    vectores: ["P", "N", "a"]
+    angulo: 30.0
+    descomponer: true
+
+enunciado:
+  texto: "Calcula la aceleración en un plano de 30° sin roce."
+  voz: "Resolvamos este diagrama de cuerpo libre paso a paso con un truco mental que nunca falla."
+
+pasos:
+  - nota: "1. Rota los ejes al plano"
+    tex: '\text{Eje } x \parallel \text{plano}, \qquad \text{Eje } y \perp \text{plano}'
+    voz: "Paso uno: alinea el eje equis con la rampa y el eje i con la normal; así solo tienes que descomponer el peso."
+    visual:
+      tipo: diagrama_fuerzas
+      cuerpo: "bloque"
+      vectores: ["P", "N", "a"]
+      angulo: 30.0
+      descomponer: true
+
+  - nota: "2. Regla límite cuando θ → 0°"
+    tex: '\theta \to 0^\circ \;\Rightarrow\; P_x \to 0 \;\Rightarrow\; P_x = mg\sin\theta'
+    voz: "Paso dos: imagina que bajas la rampa a cero grados. El bloque deja de resbalar, así que la fuerza paralela usa seno."
+    visual:
+      tipo: diagrama_fuerzas
+      cuerpo: "bloque"
+      vectores: ["P", "N", "a"]
+      angulo: 30.0
+      descomponer: true
+
+  - nota: "3. Normal perpendicular"
+    tex: 'N - mg\cos(30^\circ) = 0 \;\Rightarrow\; N = mg\cos(30^\circ)'
+    voz: "Paso tres: como no salta del plano, la normal equilibra la componente perpendicular con coseno."
+    visual:
+      tipo: diagrama_fuerzas
+      cuerpo: "bloque"
+      vectores: ["P", "N", "a"]
+      angulo: 30.0
+      descomponer: true
+
+  - nota: "4. Segunda ley de Newton"
+    tex: 'm a = m g \sin(30^\circ) \;\Rightarrow\; a = \frac{9.8}{2} = 4.9\text{ m/s}^2'
+    voz: "Paso cuatro: aplicas masa por aceleración, se cancela la masa y queda cuatro coma nueve metros por segundo cuadrado."
+    visual:
+      tipo: diagrama_fuerzas
+      cuerpo: "bloque"
+      vectores: ["P", "N", "a"]
+      angulo: 30.0
+      descomponer: true
+
+resultado:
+  tex: 'a = g\sin\theta'
+  texto: "La aceleración no depende de la masa."
+  voz: "Si estás preparando examen de repetición en física universitaria, escribe EXAMEN por interno."
+  destello: true
+
+llamado: "Escribe «EXAMEN» por interno 👇"
+
+cierre:
+  texto: "Escribe EXAMEN por DM"
+  voz: "Escribe EXAMEN por mensaje para preparar tu prueba."
+
+metadatos:
+  titulo: "Plano inclinado paso a paso sin confundir seno y coseno"
+  descripcion: "Guía de física universitaria para examen de repetición: diagrama de cuerpo libre, descomposición del peso y segunda ley de Newton."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#fisicauniversitaria'
+    - '#examenderepeticion'
+    - '#tuprofeindustrial'

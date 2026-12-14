@@ -1,0 +1,78 @@
+titulo: |-
+  Sube 20 % y baja 20 %:
+  ¿vuelve a 100?
+red: tiktok
+materia: matematica
+nivel: "Nivelación matemática"
+tema: cuaderno_del_profe
+molde: reto
+camara: quieta
+cuenta_atras: 5
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Clockwork Teaser.mp3"
+  outro: 2.0
+
+portada:
+  estilo: verde
+  badge: "RETO · 5 SEGUNDOS"
+  titular: |-
+    SUBE 20% Y BAJA 20%
+    ¿$100 O $96?
+  pregunta: "La base cambia"
+  alerta: "NO ADIVINES"
+  detalle: "Porcentajes sucesivos"
+  pie: "Comenta qué elegiste"
+
+gancho:
+  texto: "¿$100 o $96 tras +20 % y -20 %?"
+  voz: "Un precio de cien sube veinte por ciento y luego baja veinte por ciento: ¿queda en cien o en noventa y seis?"
+  visual:
+    tipo: barras
+    categorias:
+      - "Inicio 100"
+      - "Sube 120"
+      - "Final 96"
+
+enunciado:
+  texto: "Calcula 100 → +20 % → -20 %."
+  voz: "Calcula cada porcentaje sobre su base real."
+
+pasos:
+  - nota: "Aumento y descuento sucesivos"
+    tex: '100 \cdot 1.20 = 120 \;\longrightarrow\; 120 \cdot 0.80 = 96'
+    voz: "Primero sube a ciento veinte, y luego baja veinte por ciento de ciento veinte, quedando en noventa y seis."
+    visual:
+      tipo: barras
+      categorias:
+        - "Inicio 100"
+        - "Sube 120"
+        - "Final 96"
+
+resultado:
+  tex: 'P_2 = 96'
+  texto: "Queda en 96."
+  voz: "Nunca vuelve a cien."
+  destello: true
+
+reto:
+  texto: "¿Y si primero baja 20 % y luego sube 20 %?"
+  voz: "Cinco segundos: ¿y si primero baja veinte por ciento y luego sube veinte por ciento?"
+  respuesta:
+    texto: "También da 96 (0.8 · 1.2 = 0.96)"
+    voz: "También da noventa y seis, porque cero ocho por uno dos es cero noventa y seis."
+
+llamado: "Comenta qué alternativa elegiste 👇"
+
+cierre:
+  texto: "Comenta tu respuesta"
+  voz: "Guárdalo para repasar antes de tu prueba."
+
+metadatos:
+  titulo: "Reto de porcentajes: sube 20% y baja 20% (Nivelación)"
+  descripcion: "Aprende por qué subir 20% y bajar 20% siempre da 96% del valor original."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#paesinvierno'
+    - '#nivelacionmatematica'
+    - '#tuprofeindustrial'

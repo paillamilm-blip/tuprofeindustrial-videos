@@ -188,6 +188,9 @@ class Enunciado(_ConTexto):
     etiqueta: str = "PROBLEMA"  # el rótulo de la tarjeta: "PROBLEMA", "LA RESPUESTA"…
     tex: str | None = None
     destacar: list[str] = []
+    # El dibujo que acompaña la tarjeta. Sin él, el motor usa el del primer paso (que casi siempre
+    # es el objeto del ejercicio); con él, el enunciado muestra lo que el ejercicio pide derivar.
+    visual: "Visual | None" = None
 
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v) if v is not None else v))
     _lista = field_validator("destacar", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
@@ -260,6 +263,9 @@ class Visual(_Base):
     funcion: str | None = None
     variable: str | None = None
     rango: list[float] | None = None
+    # Altura fija del cuadro [mínimo, máximo]: dos gráficos con el mismo rango_y se comparan a ojo.
+    # Sin él, el motor ajusta la altura a cada curva y dos curvas distintas pueden verse iguales.
+    rango_y: list[float] | None = None
     marcar: list[float] = []
     hueco: list[float] | None = None  # punto [x, y] de discontinuidad evitable (círculo abierto)
     enfocar: list[float] | None = None  # punto [x, y] al que se acerca con lupa de objeto sin mover la cámara
@@ -426,6 +432,7 @@ class Visual(_Base):
 
     _listas = field_validator(
         "rango",
+        "rango_y",
         "marcar",
         "vectores",
         "resistencias",
@@ -475,7 +482,7 @@ class Visual(_Base):
                     f"la marca «{marca}» va con movimiento: {pide[marca]}, y este gráfico dice "
                     f"movimiento: {self.movimiento}"
                 )
-        f = analizar_funcion(self.funcion or "", self.variable, self.rango, self.marcar)
+        f = analizar_funcion(self.funcion or "", self.variable, self.rango, self.marcar, self.rango_y)
         x0, x1 = f.rango_x
         a = x0 if self.desde is None else float(self.desde)
         b = x1 if self.hasta is None else float(self.hasta)
@@ -606,6 +613,8 @@ class Visual(_Base):
                 raise ValueError("un gráfico de función necesita la fórmula, ej. funcion: '-x^2 + 4x'")
             if self.rango is not None and len(self.rango) != 2:
                 raise ValueError("el rango son dos números, ej. rango: [0, 5]")
+            if self.rango_y is not None and len(self.rango_y) != 2:
+                raise ValueError("el rango_y son dos números: el mínimo y el máximo, ej. rango_y: [0, 1.15]")
             self._validar_movimiento()
         elif self.tipo == "diagrama_fuerzas":
             self.vectores = normalizar_vectores(self.vectores)
@@ -1009,7 +1018,7 @@ class Visual(_Base):
         """La función lista para trazar (raíces, vértice y rango). Sólo en los gráficos."""
         if self.tipo != "grafico_funcion":
             raise ValueError(f"«{self.tipo}» no tiene una función que analizar")
-        return analizar_funcion(self.funcion or "", self.variable, self.rango, self.marcar)
+        return analizar_funcion(self.funcion or "", self.variable, self.rango, self.marcar, self.rango_y)
 
     def proyectil(self):
         """El vuelo ya resuelto (tiempo, alcance y altura). Sólo en los proyectiles."""
@@ -1219,6 +1228,9 @@ class Visual(_Base):
         if self.tipo != "triangulo_rectangulo":
             raise ValueError(f"«{self.tipo}» no es un triángulo rectángulo")
         return analizar_triangulo_rectangulo(self.cateto_a, self.cateto_b, self.hipotenusa, self.anotar)
+
+
+Enunciado.model_rebuild()  # «Visual» se define después de Enunciado
 
 
 class MapaColor(_Base):
@@ -2067,6 +2079,8 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
             campos.append(("variable", _dobles(v["variable"])))
         if v.get("rango"):
             campos.append(("rango", _numeros(v["rango"])))
+        if v.get("rango_y"):
+            campos.append(("rango_y", _numeros(v["rango_y"])))
         if v.get("marcar"):
             campos.append(("marcar", _numeros(v["marcar"])))
         for clave in ("eje_x", "eje_y"):

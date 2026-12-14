@@ -1,0 +1,81 @@
+titulo: |-
+  ¿√(x²) = x?
+  La trampa clásica
+red: tiktok
+materia: matematica
+nivel: "Cálculo 1"
+tema: cuaderno_del_profe
+molde: mito_realidad
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Curious Circuitry.mp3"
+  outro: 2.0
+
+portada:
+  estilo: morado
+  badge: "MITO vs REALIDAD"
+  titular: |-
+    ¿√(x²) = x?
+    ¡FALSO!
+  pregunta: "La trampa de Cálculo 1"
+  alerta: "OJO CON EL SIGNO"
+  detalle: "Valor absoluto |x|"
+  pie: "Envíalo antes del examen"
+
+gancho:
+  texto: "¿√(x²) = x? Falso"
+  voz: "Mito clásico en cálculo uno: raíz de equis cuadrado es igual a equis."
+  visual:
+    tipo: grafico_funcion
+    funcion: "abs(x)"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-4.0, 4.0]
+
+enunciado:
+  texto: "Evalúa √(x²) en x = -3."
+  voz: "Prueba con equis igual menos tres."
+
+pasos:
+  - nota: "El mito: cancelar raíz y cuadrado"
+    tex: '\sqrt{x^2} = x \quad \text{en } x = -3 \Rightarrow -3'
+    voz: "El mito dice que tachas la raíz con el cuadrado y te da menos tres."
+    error: true
+    visual:
+      tipo: grafico_funcion
+      funcion: "abs(x)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-4.0, 4.0]
+
+  - nota: "La realidad: calcula paso a paso"
+    tex: '\sqrt{(-3)^2} = \sqrt{9} = 3 \neq -3'
+    voz: "En la realidad, menos tres al cuadrado da nueve positivo y su raíz es tres, jamás menos tres."
+    visual:
+      tipo: grafico_funcion
+      funcion: "abs(x)"
+      eje_x: "x"
+      eje_y: "f(x)"
+      rango: [-4.0, 4.0]
+
+resultado:
+  tex: '\sqrt{x^2} = |x|'
+  texto: "La identidad real es |x|."
+  voz: "Por eso la regla exacta es valor absoluto de equis."
+  destello: true
+
+llamado: "Envíalo a quien rinde examen 👇"
+
+cierre:
+  texto: "No caigas en la trampa"
+  voz: "Envíaselo a un compañero que rinde examen."
+
+metadatos:
+  titulo: "Mito de raíces: √(x²) = |x|, no x"
+  descripcion: "Evita la trampa más común de cálculo 1 y álgebra universitaria con raíz cuadrada y valor absoluto."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#calculo1'
+    - '#nivelacionmatematica'
+    - '#tuprofeindustrial'

@@ -58,6 +58,24 @@ class DerivadaYAreaTest(unittest.TestCase):
         self.assertIsNone(f.tramo_sin_huecos(0.5, 2.0))
 
 
+class AlturaFijaTest(unittest.TestCase):
+    def test_dos_curvas_con_la_misma_altura_se_comparan_a_ojo(self):
+        alta = analizar_funcion("1/sqrt(x**2 + 1)", "x", [-3, 3], [], [0, 1.15])
+        baja = analizar_funcion("1/(2*sqrt(x**2 + 1))", "x", [-3, 3], [], [0, 1.15])
+        self.assertEqual(alta.rango_y(), (0.0, 1.15))
+        self.assertEqual(baja.rango_y(), (0.0, 1.15))
+
+    def test_sin_altura_fija_cada_curva_ajusta_la_suya(self):
+        alta = analizar_funcion("1/sqrt(x**2 + 1)", "x", [-3, 3], [])
+        baja = analizar_funcion("1/(2*sqrt(x**2 + 1))", "x", [-3, 3], [])
+        self.assertNotEqual(alta.rango_y(), baja.rango_y())
+
+    def test_una_altura_fija_mal_escrita_se_rechaza(self):
+        with self.assertRaises(ValueError):
+            _grafico(rango_y=[1])
+        with self.assertRaises(ValueError):
+            _grafico(rango_y=[2, 1]).funcion_analizada()
+
 class ValidacionDelMovimientoTest(unittest.TestCase):
     def test_sin_movimiento_el_grafico_es_el_de_siempre(self):
         v = _grafico()

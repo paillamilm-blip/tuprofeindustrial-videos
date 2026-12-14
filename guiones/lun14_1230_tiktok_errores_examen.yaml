@@ -38,6 +38,12 @@ enunciado:
   texto: "Calculamos la derivada de:"
   tex: 'f(x) = \sqrt{x^2 + 1}'
   voz: "Derivamos raíz de equis cuadrado más uno."
+  visual:
+    tipo: grafico_funcion
+    funcion: "sqrt(x**2 + 1)"
+    eje_x: "x"
+    eje_y: "f(x)"
+    rango: [-3.0, 3.0]
 
 pasos:
   - nota: "1. Olvidar el 2 de la raíz"
@@ -46,10 +52,11 @@ pasos:
     error: true
     visual:
       tipo: grafico_funcion
-      funcion: "sqrt(x**2 + 1)"
+      funcion: "1/sqrt(x**2 + 1)"
       eje_x: "x"
-      eje_y: "f(x)"
+      eje_y: "f'(x)"
       rango: [-3.0, 3.0]
+      rango_y: [0.0, 1.15]
 
   - nota: "2. Olvidar la derivada interna"
     tex: '\frac{1}{2\sqrt{x^2 + 1}} \quad (\text{incompleto})'
@@ -57,10 +64,11 @@ pasos:
     error: true
     visual:
       tipo: grafico_funcion
-      funcion: "sqrt(x**2 + 1)"
+      funcion: "1/(2*sqrt(x**2 + 1))"
       eje_x: "x"
-      eje_y: "f(x)"
+      eje_y: "f'(x)"
       rango: [-3.0, 3.0]
+      rango_y: [0.0, 1.15]
 
   - nota: "3. Dejar sin simplificar"
     tex: '\frac{2x}{2\sqrt{x^2 + 1}}'
@@ -68,19 +76,20 @@ pasos:
     error: true
     visual:
       tipo: grafico_funcion
-      funcion: "sqrt(x**2 + 1)"
+      funcion: "2*x/(2*sqrt(x**2 + 1))"
       eje_x: "x"
-      eje_y: "f(x)"
+      eje_y: "f'(x)"
       rango: [-3.0, 3.0]
+      marcar: [0.0, 1.0]
 
   - nota: "4. Forma correcta"
     tex: 'f^\prime(x) = \frac{x}{\sqrt{x^2 + 1}}'
     voz: "Multiplica por dos equis y simplifica."
     visual:
       tipo: grafico_funcion
-      funcion: "sqrt(x**2 + 1)"
+      funcion: "x/sqrt(x**2 + 1)"
       eje_x: "x"
-      eje_y: "f(x)"
+      eje_y: "f'(x)"
       rango: [-3.0, 3.0]
       movimiento: tangente
 

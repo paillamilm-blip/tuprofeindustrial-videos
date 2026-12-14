@@ -33,11 +33,11 @@ _PISO_CON_PANEL = -2.2
 # Aire mínimo (unidades de pantalla) entre lo escrito, el subtítulo y el resumen.
 SEPARACION = 0.3
 # Área común conservadora para fijos en Reels/TikTok (cuadro 9 × 16).
-# Respeta 15 % arriba, 25 % abajo y 15 % a la derecha para controles.
-PISO_PANEL = -3.75
+# Respeta 15 % arriba, ~23 % abajo (descripción/controles) y ~20 % a la derecha para interacción.
+PISO_PANEL = -4.35
 BANDA_SOLO_TABS = 0.65
-ANCHO_FIJOS = 6.6
-CENTRO_X_FIJOS = -0.2
+ANCHO_FIJOS = 6.2
+CENTRO_X_FIJOS = -0.45
 
 
 @dataclass(frozen=True)

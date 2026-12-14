@@ -1,0 +1,100 @@
+titulo: |-
+  La curva exponencial de
+  preparar PAES con tiempo
+red: instagram
+materia: matematica
+nivel: "PAES invierno"
+tema: consola_pasos
+molde: pov
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Study Guide.mp3"
+  outro: 2.0
+
+portada:
+  estilo: cian
+  badge: "PAES INVIERNO · NIVELACIÓN"
+  titular: |-
+    ESTUDIAR CON TIEMPO
+    VS ÚLTIMA HORA
+  pregunta: "Modelo N(t) = 1.05^t"
+  alerta: "EFECTO COMPUESTO"
+  detalle: "Plan de verano 30 días"
+  pie: "Escribe VERANO por DM"
+
+gancho:
+  texto: "La matemática de estudiar a última hora"
+  voz: "Si alguna vez dejaste cálculo o la PAES para la última semana, esta curva explica por qué se vuelve cuesta arriba."
+  visual:
+    tipo: grafico_funcion
+    funcion: "1.05**x"
+    eje_x: "Días"
+    eje_y: "Nivel"
+    rango: [0.0, 30.0]
+
+enunciado:
+  texto: "Analiza N(t) = 1.05^t durante 30 días de estudio."
+  voz: "Comparemos avanzar cinco por ciento al día contra estudiar recién el último día."
+
+pasos:
+  - nota: "1. Primeros 10 días: despegue suave"
+    tex: '1.05^{10} \approx 1.63'
+    voz: "En los primeros diez días parece que avanzas lento, pero ya estás sesenta y tres por ciento sobre tu punto de partida."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1.05**x"
+      eje_x: "Días"
+      eje_y: "Nivel"
+      rango: [0.0, 30.0]
+
+  - nota: "2. Día 20: los temas se conectan"
+    tex: '1.05^{20} \approx 2.65'
+    voz: "Al día veinte empiezas a conectar álgebra con funciones y tu nivel ya supera el doble y medio."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1.05**x"
+      eje_x: "Días"
+      eje_y: "Nivel"
+      rango: [0.0, 30.0]
+
+  - nota: "3. Día 30: salto exponencial"
+    tex: '1.05^{30} \approx 4.32'
+    voz: "Al completar el mes multiplicas por cuatro coma treinta y dos tu dominio, mientras quien estudió al final sigue en uno."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1.05**x"
+      eje_x: "Días"
+      eje_y: "Nivel"
+      rango: [0.0, 30.0]
+
+  - nota: "4. Hábito sostenible de verano"
+    tex: '20\text{ min/día} \;\Rightarrow\; \text{cero colapso}'
+    voz: "Veinte minutos diarios con guía ordenada superan cualquier maratón de trasnoche antes de la prueba."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1.05**x"
+      eje_x: "Días"
+      eje_y: "Nivel"
+      rango: [0.0, 30.0]
+
+resultado:
+  tex: '1.05^{30} = 4.32 \quad (+332\%)'
+  texto: "Constancia diaria supera al último minuto."
+  voz: "Si quieres preparar PAES invierno o tu nivelación de verano con plan claro, escribe VERANO por mensaje."
+  destello: true
+
+llamado: "Escribe «VERANO» por interno 👇"
+
+cierre:
+  texto: "Escribe VERANO por DM"
+  voz: "Si quieres preparar tu prueba con orden este verano, escríbeme VERANO por mensaje."
+
+metadatos:
+  titulo: "La curva matemática de preparar PAES invierno y nivelación con tiempo"
+  descripcion: "Explicación con función exponencial 1.05^t de por qué estudiar con anticipación para PAES invierno y nivelación de verano."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#paesinvierno'
+    - '#nivelacionmatematica'
+    - '#tuprofeindustrial'

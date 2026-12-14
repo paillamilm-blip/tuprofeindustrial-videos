@@ -1,0 +1,69 @@
+titulo: |-
+  Círculo de Mohr en
+  20 segundos
+red: tiktok
+materia: fisica
+nivel: "Ingeniería"
+tema: cuaderno_del_profe
+molde: nadie_te_enseno
+camara: quieta
+zoom_continuo: true
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Investigative Zoom.mp3"
+  outro: 2.0
+
+portada:
+  estilo: azul
+  badge: "INGENIERÍA VISUAL"
+  titular: |-
+    CÍRCULO DE MOHR
+    SIN FÓRMULAS LARGAS
+  pregunta: "Esfuerzo máximo en vigas"
+  alerta: "MIRA EL RADIO"
+  detalle: "Geometría 3-4-5"
+  pie: "Escribe INFO por DM"
+
+gancho:
+  texto: "Dónde falla una pieza según Mohr"
+  voz: "Este círculo le muestra al ingeniero dónde falla una pieza sin memorizar fórmulas largas."
+  visual:
+    tipo: mohr
+    sigma_x: "80 MPa"
+    sigma_y: "20 MPa"
+    cortante: "40 MPa"
+
+enunciado:
+  texto: "Halla σ₁ con σx = 80, σy = 20 y τxy = 40 MPa."
+  voz: "Encuentra el esfuerzo principal máximo con pura geometría."
+
+pasos:
+  - nota: "Centro y radio 3-4-5"
+    tex: 'C = \frac{80+20}{2} = 50, \quad R = \sqrt{30^2 + 40^2} = 50'
+    voz: "El centro es el promedio cincuenta, y con triángulo treinta cuarenta el radio mide cincuenta megapascales."
+    visual:
+      tipo: mohr
+      sigma_x: "80 MPa"
+      sigma_y: "20 MPa"
+      cortante: "40 MPa"
+
+resultado:
+  tex: '\sigma_1 = 50 + 50 = 100\text{ MPa}'
+  texto: "Esfuerzo máximo σ₁ = 100 MPa."
+  voz: "Sumas centro más radio y obtienes cien megapascales al instante."
+  destello: true
+
+llamado: "Escribe «INFO» por interno 👇"
+
+cierre:
+  texto: "Escribe INFO por DM"
+  voz: "Escribe INFO por mensaje."
+
+metadatos:
+  titulo: "Círculo de Mohr rápido sin memorizar fórmulas (Ingeniería)"
+  descripcion: "Cómo calcular el esfuerzo principal máximo con el círculo de Mohr usando centro promedio y Pitágoras."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#ingenieria'
+    - '#fisicauniversitaria'
+    - '#tuprofeindustrial'

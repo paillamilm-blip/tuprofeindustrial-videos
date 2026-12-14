@@ -1,0 +1,78 @@
+titulo: |-
+  Mito: 3 N + 4 N
+  siempre dan 7 N
+red: tiktok
+materia: fisica
+nivel: "Física Universitaria"
+tema: cuaderno_del_profe
+molde: mito_realidad
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Sonar Pulse.mp3"
+  outro: 2.0
+
+portada:
+  estilo: morado
+  badge: "MITO vs REALIDAD"
+  titular: |-
+    ¿3 N + 4 N = 7 N?
+    ¡FALSO A 90°!
+  pregunta: "Suma de vectores"
+  alerta: "USA PITÁGORAS"
+  detalle: "Física Universitaria"
+  pie: "Guárdalo para repasar"
+
+gancho:
+  texto: "Mito: 3 N + 4 N = 7 N"
+  voz: "Mito clásico en física: tres newtons más cuatro newtons siempre dan siete."
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: "3 N"
+    cateto_b: "4 N"
+    hipotenusa: "5 N"
+
+enunciado:
+  texto: "Suma dos fuerzas perpendiculares de 3 N y 4 N."
+  voz: "Cuando forman noventa grados no puedes sumar los números directo."
+
+pasos:
+  - nota: "El mito: sumar sin dirección"
+    tex: 'F_{\text{total}} = 3 + 4 = 7\text{ N}'
+    voz: "El mito es sumar los números directo como si empujaran hacia el mismo lado."
+    error: true
+    visual:
+      tipo: triangulo_rectangulo
+      cateto_a: "3 N"
+      cateto_b: "4 N"
+      hipotenusa: "5 N"
+
+  - nota: "Realidad: aplica Pitágoras"
+    tex: '\|\vec{F}\| = \sqrt{3^2 + 4^2} = 5\text{ N} \neq 7\text{ N}'
+    voz: "Como forman un triángulo rectángulo, aplicas Pitágoras y la fuerza resultante mide cinco newtons."
+    visual:
+      tipo: triangulo_rectangulo
+      cateto_a: "3 N"
+      cateto_b: "4 N"
+      hipotenusa: "5 N"
+
+resultado:
+  tex: 'F_{\text{total}} = 5\text{ N}'
+  texto: "Resultante a 90° es 5 N."
+  voz: "Los vectores siempre respetan la dirección."
+  destello: true
+
+llamado: "Guárdalo para repasar 👇"
+
+cierre:
+  texto: "Guárdalo para repasar"
+  voz: "Guárdalo para repasar física."
+
+metadatos:
+  titulo: "Mito de vectores: 3 N + 4 N a 90 grados dan 5 N"
+  descripcion: "Suma de vectores perpendiculares en física universitaria usando el teorema de Pitágoras."
+  hashtags:
+    - '#ejerciciosresuelto'
+    - '#fisicauniversitaria'
+    - '#vectores'
+    - '#tuprofeindustrial'
