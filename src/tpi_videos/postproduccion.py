@@ -392,3 +392,31 @@ def emparejar_audio(video: Path) -> Path:
     except ErrorMotor:
         arreglado.unlink(missing_ok=True)
     return video
+
+
+def fijar_titulo(video: Path, titulo: str) -> Path:
+    """Guarda el título legible en la metadata del MP4 sin re-codificar."""
+    limpio = " ".join(str(titulo or "").splitlines()).strip()
+    if not limpio or not video.exists():
+        return video
+    ffmpeg = entorno.ffmpeg_cualquiera()
+    if ffmpeg is None:
+        return video
+    etiquetado = video.with_name(".titulo_mp4.mp4")
+    try:
+        _ejecutar(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-i", str(video.resolve()),
+                "-c", "copy", "-movflags", "+faststart",
+                "-metadata", f"title={limpio}",
+                str(etiquetado.resolve()),
+            ],
+            cwd=video.parent,
+            que="guardar el título en la metadata del video",
+        )
+        if etiquetado.exists():
+            etiquetado.replace(video)
+    except ErrorMotor:
+        etiquetado.unlink(missing_ok=True)
+    return video

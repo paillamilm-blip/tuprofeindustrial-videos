@@ -365,6 +365,9 @@ def crear_video(
             from .subtitulos import desplazar_srt
 
             desplazar_srt(resultado.srt, resultado.duracion - antes)
+    from .postproduccion import fijar_titulo
+
+    fijar_titulo(final, guion.titulo)
     # Hoja de contactos 3×3 automática para auditar la Prueba del Mudo sin ver todo el video (#7).
     try:
         from .postproduccion import crear_hoja_contactos
