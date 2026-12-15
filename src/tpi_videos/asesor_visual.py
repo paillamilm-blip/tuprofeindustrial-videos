@@ -61,6 +61,16 @@ _PATRON_TRAMOS_AREA = re.compile(
     re.IGNORECASE,
 )
 
+_PATRON_PENDIENTE = re.compile(
+    r"\b(?:pendientes?|derivadas?|recta\s+tangente|raz[oó]n\s+de\s+cambio|tasa\s+de\s+cambio)\b",
+    re.IGNORECASE,
+)
+
+_PATRON_COMPONENTES_FIS = re.compile(
+    r"\b(?:componentes?|descompon\w*|velocidad\s+en\s+[xy]|seno|coseno)\b",
+    re.IGNORECASE,
+)
+
 
 class VisualSugeridoIA(BaseModel):
     tipo: str = Field(default="grafico_funcion", description="Tipo de visual del catálogo del motor")
@@ -74,6 +84,7 @@ class VisualSugeridoIA(BaseModel):
     enfocar: list[float] = Field(default_factory=list, description="Punto clave [x, y] con halo focal en el gráfico")
     hueco: list[float] = Field(default_factory=list, description="Punto abierto [x, y] si hay discontinuidad")
     anotar: list[str] = Field(default_factory=list, description="Marcas activas del visual")
+    descomponer: bool | None = Field(default=None, description="En diagrama_fuerzas con ángulo, descomponer peso")
 
 
 class DecisionEscenaIA(BaseModel):
@@ -345,6 +356,30 @@ def depurar_visuales_por_relato(datos: dict[str, Any]) -> list[DecisionEscenaIA]
                 func_anterior, rango_anterior = sugerencia_comp.funcion, list(sugerencia_comp.rango)
                 continue
 
+            # Si el relato describe pendiente/derivada pero el gráfico está quieto (sin tangente):
+            if not vis.get("movimiento") and _PATRON_PENDIENTE.search(voz):
+                decisiones.append(
+                    DecisionEscenaIA(
+                        escena=nombre_escena,
+                        accion="cambiar_visual",
+                        motivo="Sinergia visual: la voz habla de pendiente/derivada; activar 'movimiento: tangente' muestra la pendiente en vivo.",
+                        visual=VisualSugeridoIA(
+                            tipo="grafico_funcion",
+                            funcion=func_actual,
+                            eje_x=str(vis.get("eje_x") or "x"),
+                            eje_y=str(vis.get("eje_y") or "f(x)"),
+                            rango=rango_actual,
+                            movimiento="tangente",
+                            desde=float(rango_actual[0]),
+                            hasta=float(rango_actual[1]),
+                            anotar=["pendiente"],
+                            enfocar=list(vis.get("enfocar") or []),
+                        ),
+                    )
+                )
+                func_anterior, rango_anterior = func_actual, rango_actual
+                continue
+
             # Si el relato describe signos/lados/regiones pero el gráfico está quieto (sin movimiento):
             if not vis.get("movimiento") and _PATRON_TRAMOS_AREA.search(voz):
                 d_ini = 0.0 if _PATRON_RESTRICCION_POSITIVA.search(voz) and rango_actual[1] > 0 else float(rango_actual[0])
@@ -396,6 +431,56 @@ def depurar_visuales_por_relato(datos: dict[str, Any]) -> list[DecisionEscenaIA]
                 continue
 
             func_anterior, rango_anterior = func_actual, rango_actual
+            continue
+
+        # Sinergia determinista para Física e Ingeniería (proyectil, fuerzas, sólidos 3D, polígonos):
+        if isinstance(vis, dict):
+            tipo_v = str(vis.get("tipo") or "")
+            anotar_act = list(vis.get("anotar") or [])
+            if tipo_v == "proyectil":
+                faltan = []
+                if _PATRON_COMPONENTES_FIS.search(voz) and "componentes" not in anotar_act:
+                    faltan.append("componentes")
+                if re.search(r"\balcance\b", voz, re.I) and "alcance" not in anotar_act:
+                    faltan.append("alcance")
+                if re.search(r"\baltura\s+m[aá]xima\b", voz, re.I) and "altura_maxima" not in anotar_act:
+                    faltan.append("altura_maxima")
+                if faltan and len(anotar_act) < 2:
+                    nuevas_marcas = (anotar_act + faltan)[:2]
+                    decisiones.append(
+                        DecisionEscenaIA(
+                            escena=nombre_escena,
+                            accion="cambiar_visual",
+                            motivo=f"Sinergia física: la voz nombra {faltan[0]}; activar 'anotar: {nuevas_marcas}' en el proyectil.",
+                            visual=VisualSugeridoIA(tipo="proyectil", anotar=nuevas_marcas),
+                        )
+                    )
+            elif tipo_v == "diagrama_fuerzas" and vis.get("angulo") is not None and not vis.get("descomponer"):
+                if _PATRON_COMPONENTES_FIS.search(voz):
+                    decisiones.append(
+                        DecisionEscenaIA(
+                            escena=nombre_escena,
+                            accion="cambiar_visual",
+                            motivo="Sinergia física: plano inclinado con componentes/seno/coseno en la voz; activa 'descomponer: true'.",
+                            visual=VisualSugeridoIA(tipo="diagrama_fuerzas", descomponer=True),
+                        )
+                    )
+            elif tipo_v in ("solido_3d", "solido", "poligono_regular"):
+                faltan_geo = []
+                if tipo_v != "poligono_regular" and re.search(r"\bvolumen\b", voz, re.I) and "volumen" not in anotar_act:
+                    faltan_geo.append("volumen")
+                if re.search(r"\b[aá]rea\b", voz, re.I) and "area" not in anotar_act:
+                    faltan_geo.append("area")
+                if faltan_geo and len(anotar_act) < 2:
+                    nuevas_marcas = (anotar_act + faltan_geo)[:2]
+                    decisiones.append(
+                        DecisionEscenaIA(
+                            escena=nombre_escena,
+                            accion="cambiar_visual",
+                            motivo=f"Sinergia geométrica: la voz nombra {faltan_geo[0]}; activa 'anotar: {nuevas_marcas}'.",
+                            visual=VisualSugeridoIA(tipo=tipo_v, anotar=nuevas_marcas),
+                        )
+                    )
 
     return decisiones
 
@@ -406,8 +491,74 @@ def _carpeta_salida_de_guion(ruta_guion: Path) -> Path:
     return raiz_proyecto() / "salida" / slug(ruta_guion.stem)
 
 
-def analizar_espacio_render(carpeta_salida: Path) -> list[str]:
-    """Inspecciona las celdas de ``hoja-contactos.jpg`` (3×3) si existe para detectar vacío espacial."""
+def extraer_cuadros_por_escena(carpeta_salida: Path) -> list[tuple[str, bytes]]:
+    """Extrae 1 cuadro JPEG real por escena usando ``linea_de_tiempo.json`` y el MP4 renderizado.
+
+    Muestrea en ``inicio + duracion * 0.55`` para capturar la escena completa tras sus transiciones.
+    """
+    import json
+    import subprocess
+    import tempfile
+
+    linea_path = carpeta_salida / "linea_de_tiempo.json"
+    if not linea_path.exists():
+        return []
+    mp4 = carpeta_salida / f"{carpeta_salida.name}.mp4"
+    if not mp4.exists():
+        cands = sorted(carpeta_salida.glob("*.mp4"))
+        if not cands:
+            return []
+        mp4 = cands[0]
+    try:
+        linea = json.loads(linea_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    bloques = linea.get("bloques") if isinstance(linea, dict) else None
+    if not isinstance(bloques, list) or not bloques:
+        return []
+
+    cuadros: list[tuple[str, bytes]] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for idx, b in enumerate(bloques):
+            if not isinstance(b, dict):
+                continue
+            sec = str(b.get("seccion") or f"bloque_{idx + 1}")
+            inicio = float(b.get("inicio") or 0.0)
+            dur = float(b.get("duracion") or 0.0)
+            t = round(inicio + max(0.3, dur * 0.55), 2)
+            out = Path(tmp) / f"escena_{idx:02d}.jpg"
+            proc = subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-ss", str(t), "-i", str(mp4), "-vframes", "1", "-q:v", "3", str(out)],
+                capture_output=True,
+                check=False,
+            )
+            if proc.returncode == 0 and out.exists():
+                cuadros.append((f"{sec} @ {t:.1f}s", out.read_bytes()))
+    return cuadros
+
+
+def analizar_espacio_render(
+    carpeta_salida: Path, *, cuadros_escena: list[tuple[str, bytes]] | None = None
+) -> list[str]:
+    """Inspecciona los cuadros reales de cada escena (si existen) o las celdas de ``hoja-contactos.jpg``."""
+    import tempfile
+
+    alertas: list[str] = []
+    if cuadros_escena is None:
+        cuadros_escena = extraer_cuadros_por_escena(carpeta_salida)
+    if cuadros_escena:
+        with tempfile.TemporaryDirectory() as tmp:
+            for idx, (etiqueta, data) in enumerate(cuadros_escena):
+                sec_nombre = etiqueta.split("@")[0].strip().lower()
+                if sec_nombre in ("gancho", "cierre", "llamado"):
+                    continue
+                p_cuadro = Path(tmp) / f"esc_{idx}.jpg"
+                p_cuadro.write_bytes(data)
+                m = medir_ocupacion_cuadro(p_cuadro)
+                if m.desaprovechado:
+                    alertas.append(f"Escena '{etiqueta}': {m.detalle}")
+        return alertas
+
     hoja = carpeta_salida / "hoja-contactos.jpg"
     if not hoja.exists():
         return []
@@ -415,9 +566,6 @@ def analizar_espacio_render(carpeta_salida: Path) -> list[str]:
     w, h = im.size
     cols, filas = 3, 3
     cw, ch = w // cols, h // filas
-    alertas: list[str] = []
-    import tempfile
-
     with tempfile.TemporaryDirectory() as tmp:
         # Omitimos la celda 0 (entrada gancho) y la 8 (cierre de marca) porque son portadas/cierres limpios.
         for idx in range(1, cols * filas - 1):
@@ -431,13 +579,13 @@ def analizar_espacio_render(carpeta_salida: Path) -> list[str]:
     return alertas
 
 
-def _visual_a_dict(v: VisualSugeridoIA) -> dict[str, Any]:
-    d: dict[str, Any] = {"tipo": v.tipo}
+def _visual_a_dict(v: VisualSugeridoIA, previo: dict[str, Any] | None = None) -> dict[str, Any]:
+    d: dict[str, Any] = dict(previo) if isinstance(previo, dict) and previo.get("tipo") == v.tipo else {"tipo": v.tipo}
     if v.tipo == "grafico_funcion":
-        d["funcion"] = v.funcion or "x"
-        d["eje_x"] = v.eje_x or "x"
-        d["eje_y"] = v.eje_y or "f(x)"
-        d["rango"] = v.rango if len(v.rango) == 2 and v.rango[0] < v.rango[1] else [-4.0, 4.0]
+        d["funcion"] = v.funcion or d.get("funcion") or "x"
+        d["eje_x"] = v.eje_x or d.get("eje_x") or "x"
+        d["eje_y"] = v.eje_y or d.get("eje_y") or "f(x)"
+        d["rango"] = v.rango if len(v.rango) == 2 and v.rango[0] < v.rango[1] else list(d.get("rango") or [-4.0, 4.0])
         if v.movimiento:
             d["movimiento"] = v.movimiento
         if v.desde is not None:
@@ -448,6 +596,8 @@ def _visual_a_dict(v: VisualSugeridoIA) -> dict[str, Any]:
             d["enfocar"] = [float(v.enfocar[0]), float(v.enfocar[1])]
         if len(v.hueco) == 2:
             d["hueco"] = [float(v.hueco[0]), float(v.hueco[1])]
+    if v.descomponer is not None:
+        d["descomponer"] = bool(v.descomponer)
     if v.anotar:
         d["anotar"] = list(v.anotar)
     return d
@@ -478,7 +628,7 @@ def aplicar_decisiones_en_dict(datos: dict[str, Any], decisiones: list[DecisionE
             blanco.pop("visual", None)
             cambios += 1
         elif dec.accion in ("poner_visual", "cambiar_visual") and dec.visual is not None:
-            nuevo_vis = _visual_a_dict(dec.visual)
+            nuevo_vis = _visual_a_dict(dec.visual, previo=blanco.get("visual"))
             if blanco.get("visual") != nuevo_vis:
                 blanco["visual"] = nuevo_vis
                 cambios += 1
@@ -526,7 +676,8 @@ def asesorar_guion(
 
     decisiones_locales = depurar_visuales_por_relato(datos)
     carpeta_salida = _carpeta_salida_de_guion(ruta_guion)
-    alertas_espacio = analizar_espacio_render(carpeta_salida)
+    cuadros_escena = extraer_cuadros_por_escena(carpeta_salida)
+    alertas_espacio = analizar_espacio_render(carpeta_salida, cuadros_escena=cuadros_escena)
 
     if not usar_ia:
         penalizacion = 12 * len(decisiones_locales) + 10 * len(alertas_espacio)
@@ -565,13 +716,22 @@ def asesorar_guion(
     contenido: list[Any] = [
         f"GUION YAML ({ruta_guion.name}):\n```yaml\n{texto_yaml}\n```{pistas_previas}"
     ]
-    hoja = carpeta_salida / "hoja-contactos.jpg"
-    if hoja.exists():
+    if cuadros_escena:
         contenido.append(
-            "Adjunto la hoja-contactos.jpg (grilla 3×3 en orden de lectura) del último render para que evalúes "
-            "el aprovechamiento real del espacio por escena:"
+            f"Adjunto {len(cuadros_escena)} cuadros reales extraídos de cada bloque de linea_de_tiempo.json "
+            "para que evalúes escena por escena la sinergia visual y el aprovechamiento del espacio 9:16:"
         )
-        contenido.append(types.Part.from_bytes(data=hoja.read_bytes(), mime_type="image/jpeg"))
+        for etiqueta, data in cuadros_escena:
+            contenido.append(f"[Escena: {etiqueta}]")
+            contenido.append(types.Part.from_bytes(data=data, mime_type="image/jpeg"))
+    else:
+        hoja = carpeta_salida / "hoja-contactos.jpg"
+        if hoja.exists():
+            contenido.append(
+                "Adjunto la hoja-contactos.jpg (grilla 3×3 en orden de lectura) del último render para que evalúes "
+                "el aprovechamiento real del espacio por escena:"
+            )
+            contenido.append(types.Part.from_bytes(data=hoja.read_bytes(), mime_type="image/jpeg"))
 
     modelo_efectivo = modelo
 

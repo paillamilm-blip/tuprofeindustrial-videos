@@ -183,6 +183,57 @@ resultado:
         self.assertNotIn("visual", guion["pasos"][1])
         self.assertIn(r"\neq", guion["pasos"][0]["tex"])
 
+    def test_sinergia_fisica_derivada_y_preserva_campos_existentes(self):
+        guion = {
+            "titulo": "Plano inclinado y derivada",
+            "materia": "fisica",
+            "gancho": {"texto": "Física real", "voz": "Analicemos el movimiento."},
+            "enunciado": {"texto": "Calcula:", "tex": "a = g\\sin\\theta", "voz": "Calcula la aceleración."},
+            "pasos": [
+                {
+                    "nota": "1. Descompone el peso",
+                    "tex": "P_x = m g \\operatorname{sen}(30^\\circ)",
+                    "voz": "Descomponemos el peso en sus componentes con seno y coseno.",
+                    "visual": {
+                        "tipo": "diagrama_fuerzas",
+                        "cuerpo": "bloque",
+                        "vectores": ["P", "N"],
+                        "angulo": 30,
+                    },
+                },
+                {
+                    "nota": "2. Pendiente de velocidad",
+                    "tex": "v(t) = 4.9 t",
+                    "voz": "La derivada nos da la pendiente instantánea en cada punto.",
+                    "visual": {
+                        "tipo": "grafico_funcion",
+                        "funcion": "2.45*x**2",
+                        "eje_x": "t (s)",
+                        "eje_y": "x (m)",
+                        "rango": [0.0, 4.0],
+                    },
+                },
+            ],
+            "resultado": {"tex": "a = 4{,}9\\ \\text{m/s}^2", "voz": "Cuatro coma nueve."},
+        }
+        decs = depurar_visuales_por_relato(guion)
+        aplicar_decisiones_en_dict(guion, decs)
+        self.assertTrue(guion["pasos"][0]["visual"]["descomponer"])
+        self.assertEqual(guion["pasos"][0]["visual"]["angulo"], 30)
+        self.assertEqual(guion["pasos"][0]["visual"]["cuerpo"], "bloque")
+        self.assertEqual(guion["pasos"][1]["visual"]["movimiento"], "tangente")
+        self.assertEqual(guion["pasos"][1]["visual"]["anotar"], ["pendiente"])
+
+    def test_extraer_cuadros_por_escena_devuelve_escenas_reales_si_existe_render(self):
+        from tpi_videos.asesor_visual import extraer_cuadros_por_escena
+
+        carpeta = Path(__file__).resolve().parents[1] / "salida" / "mar15-1230-ig-raiz-valor-absoluto"
+        if (carpeta / "linea_de_tiempo.json").exists() and (carpeta / f"{carpeta.name}.mp4").exists():
+            cuadros = extraer_cuadros_por_escena(carpeta)
+            self.assertGreaterEqual(len(cuadros), 4)
+            etiquetas = [et for et, _ in cuadros]
+            self.assertTrue(any(e.startswith("paso 1") for e in etiquetas))
+
 
 if __name__ == "__main__":
     unittest.main()

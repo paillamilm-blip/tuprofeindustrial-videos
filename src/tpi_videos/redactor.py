@@ -1403,6 +1403,10 @@ def a_guion(g: GuionIA, *, red: str | None = None) -> dict[str, Any]:
             "descripcion": m.descripcion.replace("—", ", ").strip(),
             "hashtags": [h.strip() for h in m.hashtags if h.strip()],
         }
+    from .asesor_visual import aplicar_decisiones_en_dict, depurar_visuales_por_relato
+
+    if decisiones_vis := depurar_visuales_por_relato(guion):
+        aplicar_decisiones_en_dict(guion, decisiones_vis)
     return guion
 
 

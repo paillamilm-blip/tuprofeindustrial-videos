@@ -204,6 +204,24 @@ def cmd_crear(args: argparse.Namespace) -> int:
 
     proveedor, voz = _dividir_voz(args.voz)
 
+    if getattr(args, "asesorar", False):
+        from . import ia
+        from .asesor_visual import aplicar_decisiones, asesorar_guion
+
+        usar_ia = bool(ia.obtener_clave())
+        res_as = asesorar_guion(
+            Path(args.guion),
+            usar_ia=usar_ia,
+            avisar=lambda msg, _m: consola.print(f"[yellow]↻ {msg}[/]"),
+        )
+        if res_as.decisiones:
+            n_as = aplicar_decisiones(Path(args.guion), res_as.decisiones)
+            consola.print(
+                f"[green]🎨 Asesor Visual ({res_as.puntaje_visual}/100): {n_as} ajuste(s) aplicados antes de renderizar.[/]"
+            )
+        else:
+            consola.print(f"[green]🎨 Asesor Visual ({res_as.puntaje_visual}/100): sin ajustes necesarios.[/]")
+
     if not getattr(args, "revisado", False):  # redactar ya mostró la revisión
         _mostrar_revision(args.guion)
     calidad = "borrador" if args.borrador else "final"
@@ -1863,6 +1881,11 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--tema", help="estilo visual, ej. consola_dato (ver ./tpi temas)")
     s.add_argument("--abrir", action="store_true", help="abre el video al terminar")
     s.add_argument("--kit", action="store_true", help="arma también el kit de publicación (portada y textos)")
+    s.add_argument(
+        "--asesorar",
+        action="store_true",
+        help="pasa el Asesor Visual sobre el guion y aplica mejoras antes de renderizar",
+    )
     s.add_argument(
         "--carrusel",
         action="store_true",
