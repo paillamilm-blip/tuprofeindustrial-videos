@@ -219,6 +219,14 @@ def auditar_video(entrada: Path, muestras: int = 8) -> ResultadoAuditoria:
                         hallazgos.append(
                             HallazgoAuditoria("Lección 27/72", "aviso", f"Frame t={t:.1f}s: {alerta}")
                         )
+                    if idx > 0 and (vd * 0.16) <= t <= (vd * 0.84):
+                        from .asesor_visual import medir_ocupacion_cuadro
+
+                        oc = medir_ocupacion_cuadro(frame_path)
+                        if oc.desaprovechado:
+                            hallazgos.append(
+                                HallazgoAuditoria("Espacio 9:16", "aviso", f"Frame t={t:.1f}s: {oc.detalle}")
+                            )
 
     # Lección 22/30: Kit sin precios públicos ($) ni hashtags genéricos prohibidos
     pub_md = carpeta / "publicacion.md"

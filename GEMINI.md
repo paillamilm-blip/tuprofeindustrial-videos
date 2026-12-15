@@ -42,6 +42,7 @@ Los cambios de regla, signo o estado nunca deben ocurrir como un corte estático
 ## 5. Estándar de Tipografía y Glifos Matemáticos
 - **Prohibido el LaTeX crudo en textos:** Nunca imprimir textos literales como `\leq`, `\geq`, `\infty` o `\le`.
 - **Usar siempre glifos limpios:** `≤`, `≥`, `−∞`, `+∞`, `≠`, `≈`, `∈`, `√`.
+- **Toda expresión matemática, física o de ingeniería en lenguaje matemático (`tex:`):** Nunca escribir fórmulas, límites, integrales, derivadas, fracciones o ecuaciones en texto plano dentro de `enunciado.texto`, `gancho.texto` o `resultado.texto` (ej. prohibido `"Calcula lim (3x² + 5) / (2x² - 1) cuando x → ∞"` o `"f(x) = √(x - 3) / (x - 5)"`). Toda expresión matemática/física/ingeniería debe renderizarse en el campo `tex:` correspondiente (`enunciado.tex`, `gancho.tex`, `pasos[].tex`, `resultado.tex`) usando LaTeX limpio (`\lim_{x\to\infty} \frac{3x^2 + 5}{2x^2 - 1}`), dejando `texto:` solo para la consigna en palabras (ej. `"Calcula el límite:"`).
 
 ---
 
@@ -90,3 +91,4 @@ El motor separa el **molde narrativo** del **tema visual** para maximizar el alg
 - **Dirección visual pedagógica (Lección 72):** cero decoración, construcción progresiva, foco único, código de color consistente y cámara estable (`camara: quieta` en P1–P5).
 - **Continuidad visual y escáner en vivo (Lección 73):** nunca desaparecer `visual:` ni mezclar `recta` con `grafico_funcion` entre pasos seguidos; si la voz explica signos, tramos o regiones (`> 0`, `< 0`), activar `movimiento: area` desde el Paso 1.
 - **6 Parejas y Colores Nítidos:** sin fusionar moldes, cada pareja comparte color/tema entre IG y TikTok (`ACENTO_CLARO` sobre `pizarra_acrilica` en TikTok; negro profundo `#000000`/`#050505` en `consola_error`, oro `#F59E0B` en `consola_noche` oscuro y `#B45309` en pizarra). Ver tabla completa en `docs/GUIA_GUIONES.md` §12.
+- **Aprovechamiento Dinámico de Espacio y Asesor Visual IA (`./tpi asesorar`):** las gráficas y animaciones solo entran en la escena donde el relato las nombra (y mutan de función/rango cuando se compara otra curva). Las escenas sin `visual:` ocupan el centro vertical pleno del lienzo 9:16 (incluyendo `mito_realidad` en cámara quieta, que expande/reacomoda sus casilleros según haya 1 bloque, 2 bloques o gráfica). Usa `./tpi asesorar <guion.yaml> [--aplicar]` para auditar y corregir sincronización narrativa, LaTeX puro y ocupación espacial con Gemini Vision + `hoja-contactos.jpg`.

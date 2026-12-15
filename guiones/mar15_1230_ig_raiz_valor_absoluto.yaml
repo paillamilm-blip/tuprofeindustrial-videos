@@ -24,17 +24,13 @@ portada:
   pie: "Envíalo a quien rinde examen"
 
 gancho:
-  texto: "¿√(x²) = x? Cuidado"
+  texto: "¿Cuidado con esta igualdad?"
+  tex: '\sqrt{x^2} = x'
   voz: "Si simplificas raíz de equis cuadrado como equis, acabas de caer en una de las trampas más caras de cálculo uno."
-  visual:
-    tipo: grafico_funcion
-    funcion: "abs(x)"
-    eje_x: "x"
-    eje_y: "f(x)"
-    rango: [-4.0, 4.0]
 
 enunciado:
-  texto: "Evalúa √(x²) cuando x = -3."
+  texto: "Evalúa la expresión cuando:"
+  tex: '\sqrt{x^2}, \quad x = -3'
   voz: "Probemos qué pasa cuando equis vale menos tres en esta función."
 
 pasos:
@@ -42,22 +38,10 @@ pasos:
     tex: '\sqrt{x^2} = x \quad \text{para } x = -3 \Rightarrow -3'
     voz: "El mito dice que la raíz y el cuadrado se tachan directo, lo que daría menos tres."
     error: true
-    visual:
-      tipo: grafico_funcion
-      funcion: "abs(x)"
-      eje_x: "x"
-      eje_y: "f(x)"
-      rango: [-4.0, 4.0]
 
   - nota: "La realidad: calcula paso a paso"
     tex: '\sqrt{(-3)^2} = \sqrt{9} = +3'
     voz: "En la realidad, primero elevas menos tres al cuadrado, que da nueve positivo, y su raíz principal es más tres."
-    visual:
-      tipo: grafico_funcion
-      funcion: "abs(x)"
-      eje_x: "x"
-      eje_y: "f(x)"
-      rango: [-4.0, 4.0]
 
   - nota: "La identidad exacta"
     tex: '\sqrt{x^2} = |x| = \begin{cases} x, & x \ge 0 \\ -x, & x < 0 \end{cases}'
@@ -68,16 +52,24 @@ pasos:
       eje_x: "x"
       eje_y: "f(x)"
       rango: [-4.0, 4.0]
+      enfocar: [-3.0, 3.0]
+      movimiento: area
+      desde: -4.0
+      hasta: 4.0
 
   - nota: "Compara con (√x)²"
     tex: '(\sqrt{x})^2 = x \quad \text{solo si } x \ge 0'
     voz: "Distinto es tener el cuadrado afuera: ahí sí da equis, pero solo para equis mayor o igual que cero."
     visual:
       tipo: grafico_funcion
-      funcion: "abs(x)"
+      funcion: "sqrt(x)**2"
       eje_x: "x"
       eje_y: "f(x)"
       rango: [-4.0, 4.0]
+      enfocar: [0.0, 0.0]
+      movimiento: area
+      desde: 0.0
+      hasta: 4.0
 
 resultado:
   tex: '\sqrt{x^2} = |x|'

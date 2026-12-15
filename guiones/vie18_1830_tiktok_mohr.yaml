@@ -34,7 +34,8 @@ gancho:
     cortante: "40 MPa"
 
 enunciado:
-  texto: "Halla σ₁ con σx = 80, σy = 20 y τxy = 40 MPa."
+  texto: "Halla el esfuerzo principal máximo con:"
+  tex: '\sigma_x = 80\ \text{MPa},\quad \sigma_y = 20\ \text{MPa},\quad \tau_{xy} = 40\ \text{MPa}'
   voz: "Encuentra el esfuerzo principal máximo con pura geometría."
 
 pasos:

@@ -27,15 +27,10 @@ portada:
 gancho:
   texto: "¿$100 o $96 tras +20 % y -20 %?"
   voz: "Un precio de cien sube veinte por ciento y luego baja veinte por ciento: ¿queda en cien o en noventa y seis?"
-  visual:
-    tipo: barras
-    categorias:
-      - "Inicio 100"
-      - "Sube 120"
-      - "Final 96"
 
 enunciado:
-  texto: "Calcula 100 → +20 % → -20 %."
+  texto: "Calcula el cambio sucesivo:"
+  tex: '100 \;\xrightarrow{+20\%}\; \xrightarrow{-20\%}\; ?'
   voz: "Calcula cada porcentaje sobre su base real."
 
 pasos:

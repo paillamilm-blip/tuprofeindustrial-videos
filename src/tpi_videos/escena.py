@@ -704,9 +704,16 @@ def ancla_del_enunciado(pasos: Any, gancho: Any, enunciado: Any = None) -> Any:
     propio = getattr(enunciado, "visual", None)
     if propio is not None:
         return propio
-    for paso in pasos:
+    pasos_lista = list(pasos)
+    if pasos_lista and getattr(pasos_lista[0], "visual", None) is not None:
+        return pasos_lista[0].visual
+    for paso in pasos_lista[1:]:
         visual = getattr(paso, "visual", None)
         if visual is not None:
+            # Si el primer paso omitió a propósito una gráfica analítica o barras para introducirla
+            # recién cuando la voz la nombra, no la adelantamos en la tarjeta PROBLEMA.
+            if getattr(visual, "tipo", None) in ("grafico_funcion", "barras", "torta"):
+                return getattr(gancho, "visual", None)
             return visual
     return getattr(gancho, "visual", None)
 
@@ -1522,7 +1529,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         destacar = g.destacar or c.numeros_en(g.texto)
         p = c.parrafo(
             g.texto,
-            c.TAM_GANCHO * k,
+            c.TAM_GANCHO * k * (1.10 if g.visual is None and not lleno else 1.0),
             HEAVY,
             self.col.titulos,
             destacar=destacar,
@@ -1535,20 +1542,22 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # Con figura declarada, la fórmula que estampa el mismo número le roba banda al dibujo: se suelta.
         formula = None
         if g.tex and not formula_repetida_en_el_dibujo(g.tex, g.visual):
-            formula = c.ecuacion(g.tex, c.TAM_ECUACION, self.col.formulas).set_z_index(1)
+            tam_eq_gancho = c.TAM_ECUACION * (1.44 if g.visual is None else 1.0)
+            formula = c.ecuacion(g.tex, tam_eq_gancho, self.col.formulas).set_z_index(1)
         self.formula_gancho = formula
         if p.width > c.ANCHO_UTIL - 0.3:
             p.scale_to_fit_width(c.ANCHO_UTIL - 0.3)
         if formula is not None and formula.width > c.ANCHO_UTIL - 0.4:
             formula.scale_to_fit_width(c.ANCHO_UTIL - 0.4)
         suelto = emoji is None and formula is None
-        y = Y_GANCHO_LLENO if lleno else c.CENTRO_ZONA + (0.9 if suelto else 0.6)
+        despl_centro = (0.45 if suelto else 0.25) if g.visual is None else (0.9 if suelto else 0.6)
+        y = Y_GANCHO_LLENO if lleno else c.CENTRO_ZONA + despl_centro
         if suelto:
             bloque = p
             p.move_to([0, y, 0])
         else:
             bloque = Group(*[m for m in (emoji, p, formula) if m is not None])
-            bloque.arrange(DOWN, buff=0.5).move_to([0, y, 0])
+            bloque.arrange(DOWN, buff=0.62 if g.visual is None else 0.5).move_to([0, y, 0])
         if lleno and bloque.height > ALTO_GANCHO_LLENO:
             # Una pregunta larga con emoji y fórmula no puede bajar de la banda de los subtítulos:
             # si no entra, cede la letra, nunca el encuadre.
@@ -1732,11 +1741,20 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 )
                 ancla_mobs.add_to_back(caja)
         else:
-            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.28)
+            ancho_max_enun = c.ANCHO_UTIL - 0.55
+            if contenido.width > 0 and contenido.height < c.ALTO_ZONA * 0.44:
+                escala_enun = min(
+                    1.36,
+                    (ancho_max_enun * 0.88) / contenido.width,
+                    (c.ALTO_ZONA * 0.54) / max(contenido.height, 1e-3),
+                )
+                if escala_enun > 1.03:
+                    contenido.scale(escala_enun)
+            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.42)
             contenido.move_to(tarjeta[0][1].get_center())
             if tarjeta.height > c.ALTO_ZONA - 0.4:
                 tarjeta.scale_to_fit_height(c.ALTO_ZONA - 0.4)
-            tarjeta.move_to([0, c.CENTRO_ZONA + 0.5, 0])
+            tarjeta.move_to([0, c.CENTRO_ZONA + 0.15, 0])
         subrayados = VGroup()
 
         with self.hablar(e.voz_final, "enunciado") as tr:
@@ -1891,7 +1909,75 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 nota.color
             ]
         peso = SEMIBOLD if nota.rol == "texto" else HEAVY
-        return c.texto(texto, 24 * nota.escala, peso, color)
+        tam_base = 29 if self.modo_camara == "quieta" else 24
+        return c.texto(texto, tam_base * nota.escala, peso, color)
+
+    def _decorar_mitad(
+        self, arriba: bool, y_centro_caja: float, alto_caja: float
+    ) -> tuple[RoundedRectangle, VGroup]:
+        """Tarjeta tintada + pastilla superior ('✗ MITO' en rojo / '✓ REALIDAD' en verde) para distinguir
+        de un vistazo qué es trampa y qué es verdadero, con jerarquía proporcional al espacio de la escena."""
+        color_rol = self.col.error if arriba else self.col.exito
+        base_panel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+        relleno_caja = tono_de_tapa(base_panel, color_rol, 0.12)
+        relleno_pill = tono_de_tapa(base_panel, color_rol, 0.26)
+        ancho_caja = c.ANCHO_UTIL - 0.14
+        caja = (
+            RoundedRectangle(corner_radius=0.24, width=ancho_caja, height=max(0.92, alto_caja))
+            .set_fill(relleno_caja, 0.94)
+            .set_stroke(color_rol, 2.8, opacity=0.88)
+            .set_z_index(c.CAPA_CAJA)
+            .move_to([0, y_centro_caja, 0])
+        )
+        txt = c.texto("✗  MITO" if arriba else "✓  REALIDAD", 24, ULTRABOLD, color_rol).set_z_index(c.CAPA_TEXTO)
+        fondo_pill = (
+            RoundedRectangle(corner_radius=0.20, width=txt.width + 0.50, height=0.44)
+            .set_fill(relleno_pill, 1.0)
+            .set_stroke(color_rol, 2.3)
+            .set_z_index(c.CAPA_TEXTO - 1)
+        )
+        pastilla = VGroup(fondo_pill, txt)
+        pastilla.move_to([0, caja.get_top()[1], 0])
+        return caja, pastilla
+
+    def _decorar_paso_seguido(
+        self, contenido: Mobject, *, rol: str, etiqueta: str | None = None, compacto: bool = False
+    ) -> VGroup:
+        """Marco visual para pasos en ``partida: seguida`` en las otras 5 familias (IG y TikTok):
+        - ``rol == 'error'``: tarjeta roja + pastilla ``✗ ERROR``
+        - ``rol == 'correcto'``: tarjeta verde + pastilla ``✓ CORRECTO``
+        - ``rol == 'foco'``: tarjeta limpia con el acento de la familia cuando el paso no lleva dibujo."""
+        color_rol = (
+            self.col.error if rol == "error" else self.col.exito if rol == "correcto" else self.col.acento
+        )
+        base_panel = self.tema.hoja.color if self.tema.marco == "hoja" else self.col.panel
+        peso_tinte = 0.12 if rol in ("error", "correcto") else 0.08
+        relleno_caja = tono_de_tapa(base_panel, color_rol, peso_tinte)
+        pad_h = 0.50 if compacto else 0.82
+        alto_min = 1.15 if compacto else 1.65
+        alto_caja = max(alto_min, contenido.height + pad_h)
+        ancho_caja = c.ANCHO_UTIL - 0.14
+        y_centro = float(contenido.get_center()[1]) + (0.06 if etiqueta else 0.0)
+        caja = (
+            RoundedRectangle(corner_radius=0.24, width=ancho_caja, height=alto_caja)
+            .set_fill(relleno_caja, 0.94)
+            .set_stroke(color_rol, 2.7 if etiqueta else 2.2, opacity=0.86 if etiqueta else 0.68)
+            .set_z_index(c.CAPA_CAJA)
+            .move_to([0, y_centro, 0])
+        )
+        piezas: list[Mobject] = [caja]
+        if etiqueta:
+            relleno_pill = tono_de_tapa(base_panel, color_rol, 0.26)
+            txt = c.texto(etiqueta, 23, ULTRABOLD, color_rol).set_z_index(c.CAPA_TEXTO)
+            fondo_pill = (
+                RoundedRectangle(corner_radius=0.20, width=txt.width + 0.48, height=0.42)
+                .set_fill(relleno_pill, 1.0)
+                .set_stroke(color_rol, 2.2)
+                .set_z_index(c.CAPA_TEXTO - 1)
+            )
+            pastilla = VGroup(fondo_pill, txt).move_to([0, caja.get_top()[1], 0])
+            piezas.append(pastilla)
+        return VGroup(*piezas)
 
     def _chip_de_errores(self, numero: int | None, total: int) -> None:
         """El «✗ 2 de 3» del rincón superior derecho, que le cede el lugar al chip de la materia.
@@ -2334,8 +2420,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         con_dibujo = any(p.visual is not None for p in self.guion.pasos)
         reserva = d.ALTO_DIBUJO + aire_dibujo() if con_dibujo else 0.0
         casilleros = casilleros_de_mitades(tope, c.Y_ZONA_INFERIOR + (reserva if mitades else 0.0))
+        casilleros_plenos = casilleros_de_mitades(tope, c.Y_ZONA_INFERIOR)
         vivos: dict[str, Linea | None] = {"arriba": None, "abajo": None}
         rotulos: dict[str, Mobject] = {}
+        cajas_mitad: dict[str, RoundedRectangle] = {}
+        hubo_error_previo = False
         datos_vivos: Mobject | None = getattr(self, "datos_fijos", None) if mitades else None
         pila: list[Linea] = []
         en_historial: set[int] = set()  # líneas ya achicadas (por id de la ecuación)
@@ -2419,7 +2508,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 # la nota sola, un emoji más alto que ella se montaba sobre la fórmula de abajo y tapaba
                 # sus números («30·000», «= 15000 pesos»). Se le hace espacio a las dos líneas.
                 emoji = self._emoji(
-                    paso.emoji or ("alerta" if paso.error and not mitades else None), 0.78
+                    paso.emoji
+                    or ("alerta" if paso.error and not mitades and self.modo_camara != "quieta" else None),
+                    0.78,
                 )
                 ancho_emoji = emoji.width if emoji is not None else 0.0
                 hueco = ancho_emoji + c.BUFF_EMOJI if emoji is not None else 0.0
@@ -2436,17 +2527,119 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 # salen las más antiguas. Con las dos mitades cada una tiene su casillero fijo: no se
                 # achica nada, la que estaba en ese casillero sale y entra la nueva en su mismo sitio.
                 salen: list[Linea] = []
+                reacomodos_mitades: list[Animation] = []
+                caja_mitad_nueva: RoundedRectangle | None = None
+                pastilla_mitad_nueva: VGroup | None = None
+                marco_seguido_nuevo: VGroup | None = None
                 if mitades:
                     mitad = "arriba" if paso.error else "abajo"
-                    y_rotulo, y_linea, alto_max = casilleros[mitad]
-                    # El emoji va al lado: la fila entera (fórmula + emoji) tiene que caber en el casillero,
-                    # porque la toma de la mitad se cierra a su ancho y cortaría lo que sobre.
-                    base_casillero = 6.2 if self.modo_camara == "quieta" else ANCHO_CASILLERO
+                    otra_mitad = "abajo" if mitad == "arriba" else "arriba"
+                    dinamico_quieto = self.modo_camara == "quieta"
+                    base_casillero = (c.ANCHO_UTIL - 0.72) if dinamico_quieto else ANCHO_CASILLERO
                     ancho_casillero = c.ancho_para_fila(base_casillero, ancho_emoji)
-                    if nueva.width > ancho_casillero:
-                        nueva.scale_to_fit_width(ancho_casillero)
-                    if nueva.height > alto_max:
-                        nueva.scale_to_fit_height(alto_max)
+                    paso_con_dibujo = paso.visual is not None and alto_dibujo > 0
+                    if dinamico_quieto:
+                        if not paso_con_dibujo and vivos[otra_mitad] is None:
+                            # 1 sola tarjeta en escena y sin gráfica: grande, proporcional y centrada.
+                            alto_pleno = tope - c.Y_ZONA_INFERIOR
+                            alto_int_max = alto_pleno * 0.40
+                            if nueva.width > 0 and nueva.height > 0:
+                                factor_solo = min(
+                                    1.48,
+                                    (ancho_casillero * 0.90) / nueva.width,
+                                    alto_int_max / nueva.height,
+                                )
+                                if factor_solo > 1.02:
+                                    nueva.scale(factor_solo)
+                            if nueva.width > ancho_casillero:
+                                nueva.scale_to_fit_width(ancho_casillero)
+                            if nueva.height > alto_int_max:
+                                nueva.scale_to_fit_height(alto_int_max)
+                            alto_caja_act = max(1.75, nueva.height + 0.92)
+                            y_caja_act = (tope + c.Y_ZONA_INFERIOR) / 2
+                            y_linea = y_caja_act - 0.08
+                            y_rotulo = y_caja_act + alto_caja_act / 2
+                            caja_mitad_nueva, pastilla_mitad_nueva = self._decorar_mitad(
+                                mitad == "arriba", y_caja_act, alto_caja_act
+                            )
+                        else:
+                            # 2 tarjetas (MITO rojo arriba vs REALIDAD verde abajo):
+                            # - Sin gráfica: ocupan el 100 % del alto vertical útil con tipografía grande.
+                            # - Con gráfica: se compactan con proporción armónica sobre el panel del dibujo.
+                            tope_u = tope - 0.24
+                            if not paso_con_dibujo:
+                                piso_u = c.Y_ZONA_INFERIOR + 0.12
+                                brecha = 0.50
+                            else:
+                                techo_dib = centro_dibujo + alto_dibujo / 2
+                                piso_u = max(c.Y_ZONA_INFERIOR + reserva, techo_dib + 0.20)
+                                brecha = 0.34
+                            alto_util = max(2.3, tope_u - piso_u)
+                            alto_cajas = max(1.9, alto_util - brecha)
+                            h_arr = alto_cajas * 0.44
+                            h_aba = alto_cajas * 0.56
+                            y_c_arr = tope_u - h_arr / 2
+                            y_c_aba = piso_u + h_aba / 2
+                            geometrias = {
+                                "arriba": (y_c_arr, h_arr, 1.32 if not paso_con_dibujo else 1.12),
+                                "abajo": (y_c_aba, h_aba, 1.46 if not paso_con_dibujo else 1.24),
+                            }
+
+                            y_caja_act, alto_caja_act, tope_esc = geometrias[mitad]
+                            pad_v = 0.64 if not paso_con_dibujo else 0.46
+                            alto_int = max(0.62, alto_caja_act - pad_v)
+                            if nueva.width > 0 and nueva.height > 0:
+                                factor_p = min(
+                                    tope_esc,
+                                    (ancho_casillero * 0.88) / nueva.width,
+                                    alto_int / nueva.height,
+                                )
+                                if factor_p > 1.02:
+                                    nueva.scale(factor_p)
+                            if nueva.width > ancho_casillero:
+                                nueva.scale_to_fit_width(ancho_casillero)
+                            if nueva.height > alto_int:
+                                nueva.scale_to_fit_height(alto_int)
+                            y_linea = y_caja_act - 0.07
+                            y_rotulo = y_caja_act + alto_caja_act / 2
+                            caja_mitad_nueva, pastilla_mitad_nueva = self._decorar_mitad(
+                                mitad == "arriba", y_caja_act, alto_caja_act
+                            )
+
+                            otra_viva = vivos[otra_mitad]
+                            if otra_viva is not None:
+                                y_c_otra, h_otra, _ = geometrias[otra_mitad]
+                                alto_int_otra = max(0.58, h_otra - pad_v)
+                                destino_otra = VGroup(*[m.copy() for m in otra_viva.mobs])
+                                if destino_otra.width > 0 and destino_otra.height > 0:
+                                    f_otra = min(
+                                        ancho_casillero / destino_otra.width,
+                                        alto_int_otra / destino_otra.height,
+                                    )
+                                    if f_otra < 0.995 or (not paso_con_dibujo and f_otra > 1.03):
+                                        destino_otra.scale(min(f_otra, 1.25))
+                                destino_otra.move_to([0, y_c_otra - 0.07, 0])
+                                reacomodos_mitades += [
+                                    m.animate.become(dm) for m, dm in zip(otra_viva.mobs, destino_otra, strict=True)
+                                ]
+                                caja_otra_dest, pill_otra_dest = self._decorar_mitad(
+                                    otra_mitad == "arriba", y_c_otra, h_otra
+                                )
+                                if otra_mitad in cajas_mitad:
+                                    reacomodos_mitades.append(cajas_mitad[otra_mitad].animate.become(caja_otra_dest))
+                                if otra_mitad in rotulos:
+                                    reacomodos_mitades.append(rotulos[otra_mitad].animate.become(pill_otra_dest))
+
+                        if mitad in cajas_mitad and caja_mitad_nueva is not None:
+                            reacomodos_mitades.append(cajas_mitad[mitad].animate.become(caja_mitad_nueva))
+                        if mitad in rotulos and pastilla_mitad_nueva is not None:
+                            reacomodos_mitades.append(rotulos[mitad].animate.become(pastilla_mitad_nueva))
+                    else:
+                        y_rotulo, y_linea, alto_max = casilleros[mitad]
+                        if nueva.width > ancho_casillero:
+                            nueva.scale_to_fit_width(ancho_casillero)
+                        if nueva.height > alto_max:
+                            nueva.scale_to_fit_height(alto_max)
                     nueva.move_to([0, y_linea, 0])
                     vieja = vivos[mitad]
                     if vieja is not None:
@@ -2460,19 +2653,66 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                             pila.remove(vieja)
                             salen.append(vieja)
                     alto_zona = tope - fondo
+                    quieta_seguida = self.modo_camara == "quieta"
+                    paso_con_dibujo_seg = paso.visual is not None and alto_dibujo > 0
+                    rol_seguido = (
+                        "error"
+                        if paso.error
+                        else "correcto"
+                        if hubo_error_previo
+                        else "foco"
+                        if not paso_con_dibujo_seg
+                        else ""
+                    )
+                    lleva_marco_seg = bool(quieta_seguida and rol_seguido)
+                    ancho_util_seg = min(ancho_fila, c.ANCHO_UTIL - 0.72) if lleva_marco_seg else ancho_fila
+                    if nueva.width > ancho_util_seg:
+                        nueva.scale_to_fit_width(ancho_util_seg)
+                    if nueva.width > 0 and nueva.height > 0:
+                        if not paso_con_dibujo_seg and len(pila) <= 2:
+                            tope_escala = (1.46, 1.28, 1.16)[len(pila)]
+                            factor_libre = min(
+                                tope_escala,
+                                (ancho_util_seg * 0.88) / nueva.width,
+                                (alto_zona * 0.44) / nueva.height,
+                            )
+                            if factor_libre > 1.02:
+                                nueva.scale(factor_libre)
+                        elif paso_con_dibujo_seg and len(pila) <= 1:
+                            factor_con_dib = min(
+                                1.22,
+                                (ancho_util_seg * 0.82) / nueva.width,
+                                (alto_zona * 0.48) / nueva.height,
+                            )
+                            if factor_con_dib > 1.03:
+                                nueva.scale(factor_con_dib)
+                    buff_col = 0.56 if (lleva_marco_seg and rol_seguido in ("error", "correcto")) else 0.42 if lleva_marco_seg else 0.34
+                    margen_marco_v = 0.95 if lleva_marco_seg and not paso_con_dibujo_seg else 0.58 if lleva_marco_seg else 0.0
+                    alto_disp_col = max(1.1, alto_zona - margen_marco_v)
                     while True:
                         destinos = []
                         for linea in pila:
                             destinos.append(
                                 c.linea_de_historial(linea.mobs, ya_reducida=id(linea.eq) in en_historial)
                             )
-                        columna = VGroup(*destinos, nueva).arrange(DOWN, buff=0.34)
-                        if columna.height <= alto_zona or not pila:
+                        columna = VGroup(*destinos, nueva).arrange(DOWN, buff=buff_col)
+                        if columna.height <= alto_disp_col or not pila:
                             break
                         salen.append(pila.pop(0))
-                    if columna.height > alto_zona:
-                        columna.scale_to_fit_height(alto_zona)
+                    if columna.height > alto_disp_col:
+                        columna.scale_to_fit_height(alto_disp_col)
                     columna.move_to([0, (tope + fondo) / 2, 0])  # pizarra centrada
+                    if lleva_marco_seg:
+                        etiq_seg = (
+                            (f"✗  ERROR {errores_vistos + 1}/{errores_total}" if errores_total else "✗  ERROR")
+                            if rol_seguido == "error"
+                            else "✓  CORRECTO"
+                            if rol_seguido == "correcto"
+                            else None
+                        )
+                        marco_seguido_nuevo = self._decorar_paso_seguido(
+                            nueva, rol=rol_seguido, etiqueta=etiq_seg, compacto=paso_con_dibujo_seg
+                        )
                 if emoji is not None:  # la fila [nota o fórmula + emoji] queda centrada
                     nueva.shift(LEFT * hueco / 2)
                     emoji.next_to(nueva, RIGHT, buff=c.BUFF_EMOJI)  # fuera del resplandor, no encima
@@ -2483,7 +2723,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     self.remove(*halos_vivos)
                     halos_vivos = []
                 previas: list[Animation] = (
-                    [FadeOut(r) for r in resaltes] + [FadeOut(x) for x in extras_vivos] + salida_antes
+                    [FadeOut(r) for r in resaltes]
+                    + [FadeOut(x) for x in extras_vivos]
+                    + salida_antes
+                    + reacomodos_mitades
                 )
                 resaltes, extras_vivos = [], []
                 if mitades and datos_vivos is not None:
@@ -2526,19 +2769,27 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 else:
                     aparecer.append(Write(eq))
                 if mitades:
+                    if mitad not in cajas_mitad and caja_mitad_nueva is not None:
+                        cajas_mitad[mitad] = caja_mitad_nueva
+                        aparecer.insert(0, FadeIn(caja_mitad_nueva, scale=0.98))
                     rotulo = rotulos.get(mitad)
-                    if rotulo is None:  # el rótulo del casillero llega con su primera línea
-                        arriba = mitad == "arriba"
-                        rotulo = c.texto(
-                            "MITO" if arriba else "REALIDAD",
-                            c.TAM_ETIQUETA + 2,
-                            ULTRABOLD,
-                            self.col.error if arriba else self.col.exito,
-                        ).move_to([0, y_rotulo, 0])
+                    if rotulo is None:  # el rótulo/pastilla del casillero llega con su primera línea
+                        if pastilla_mitad_nueva is not None:
+                            rotulo = pastilla_mitad_nueva
+                        else:
+                            arriba = mitad == "arriba"
+                            rotulo = c.texto(
+                                "MITO" if arriba else "REALIDAD",
+                                c.TAM_ETIQUETA + 2,
+                                ULTRABOLD,
+                                self.col.error if arriba else self.col.exito,
+                            ).move_to([0, y_rotulo, 0])
                         rotulos[mitad] = rotulo
                         aparecer.append(FadeIn(rotulo, shift=DOWN * 0.08))
                     aparecer += self._toma_de_casillero(eq)
                 else:
+                    if marco_seguido_nuevo is not None:
+                        aparecer.insert(0, FadeIn(marco_seguido_nuevo, scale=0.98))
                     aparecer += self._acercar_al_paso(eq)  # el golpe de cámara entra con la fórmula
                 if paso.resaltar_cambio and fuente is not None and mapa is not None:
                     # Lo que se cancela o se va se tacha sobre la fórmula anterior antes de viajar.
@@ -2588,6 +2839,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 linea_nueva = Linea(mobs=list(nueva), eq=eq)
                 if emoji is not None:
                     extras_vivos.append(emoji)
+                if marco_seguido_nuevo is not None:
+                    extras_vivos.append(marco_seguido_nuevo)
 
                 marcos = VGroup(
                     *[
@@ -2627,6 +2880,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     if errores_total:
                         errores_vistos += 1
                         self._chip_de_errores(errores_vistos, errores_total)
+                    hubo_error_previo = True
                 else:
                     self._chip_de_errores(None, 0)  # se cortó la racha: el rincón vuelve a la materia
                     if emoji is not None:
@@ -2646,6 +2900,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     # las dos mitades el mito se queda: sin él a la vista no hay con qué comparar.
                     self.hasta(tr, max(0.0, tr.duration - 0.7))
                     bolsa = list(linea_nueva.mobs) + ([marcos] if len(marcos) else [])
+                    if marco_seguido_nuevo is not None and marco_seguido_nuevo in extras_vivos:
+                        extras_vivos.remove(marco_seguido_nuevo)
+                        bolsa.append(marco_seguido_nuevo)
                     self.play(*[FadeOut(m, shift=DOWN * 0.35) for m in bolsa], run_time=0.5)
                 else:
                     pila.append(linea_nueva)
@@ -2668,6 +2925,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if materia is not None:
                 self._pendientes.append(FadeIn(materia))
         self._pendientes += [FadeOut(x) for x in extras_vivos]
+        self._pendientes += [FadeOut(cj) for cj in cajas_mitad.values()]
         self._pendientes += [FadeOut(r) for r in rotulos.values()]  # el tablero se despeja entero
         if dibujo_vivo is not None:
             self._pendientes.append(FadeOut(dibujo_vivo.mobs))

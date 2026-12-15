@@ -1,99 +1,67 @@
-titulo: |-
-  Los 3 errores de Álgebra Lineal
-  en examen de repetición
+titulo: 'Los 3 errores de Álgebra Lineal
+
+  en examen de repetición'
 red: instagram
 materia: matematica
-nivel: "Álgebra Lineal"
+nivel: Álgebra Lineal
 tema: consola_error
 molde: tres_errores
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
   outro: 2.0
-
 portada:
   estilo: rojo
-  badge: "EXAMEN DE REPETICIÓN"
-  titular: |-
-    3 ERRORES DE ÁLGEBRA LINEAL
-    QUE CUESTAN NOTA
-  pregunta: "Determinante · Producto · Inversa"
-  alerta: "NO LOS COMETAS"
-  detalle: "Despeje correcto de AX = B"
-  pie: "Agenda diagnóstico o escribe EXAMEN"
+  badge: EXAMEN DE REPETICIÓN
+  titular: '3 ERRORES DE ÁLGEBRA LINEAL
 
+    QUE CUESTAN NOTA'
+  pregunta: Determinante · Producto · Inversa
+  alerta: NO LOS COMETAS
+  detalle: Despeje correcto de AX = B
+  pie: Agenda diagnóstico o escribe EXAMEN
 gancho:
-  texto: "3 errores que botan Álgebra Lineal"
-  voz: "Si rindes examen de repetición de álgebra lineal o nivelación, estos tres fallos con matrices son los que más puntos descuentan."
-  visual:
-    tipo: barras
-    categorias:
-      - "Det 1"
-      - "Orden 2"
-      - "Inversa 3"
-
+  texto: 3 errores que botan Álgebra Lineal
+  voz: Si rindes examen de repetición de álgebra lineal o nivelación, estos tres fallos con matrices son los que
+    más puntos descuentan.
 enunciado:
-  texto: "Corrige estas tres reglas con matrices cuadradas A y B."
-  voz: "Veamos qué está prohibido en matrices y cómo se despeja correctamente."
-
+  texto: Corrige estas tres reglas con matrices cuadradas A y B.
+  voz: Veamos qué está prohibido en matrices y cómo se despeja correctamente.
 pasos:
-  - nota: "1. Partir el determinante en suma"
-    tex: '\det(A + B) \neq \det(A) + \det(B)'
-    voz: "Primer error: repartir el determinante en la suma. El determinante solo se separa en la multiplicación de matrices."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 1"
-        - "SumaDet 2"
-
-  - nota: "2. Suponer que AB = BA"
-    tex: '(A + B)^2 \neq A^2 + 2AB + B^2'
-    voz: "Segundo error: usar el cuadrado de binomio clásico. Como A por B no conmuta con B por A, debes dejar ambos términos."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 2"
-        - "Orden 2"
-
-  - nota: "3. Dividir por una matriz"
-    tex: 'AX = B \;\not\Rightarrow\; X = \frac{B}{A}'
-    voz: "Tercer error: pasar una matriz dividiendo al otro lado. La división matricial no existe porque importa el lado de multiplicación."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 3"
-        - "Dividir 2"
-
-  - nota: "4. Multiplicar por A⁻¹ por izquierda"
-    tex: 'A^{-1}AX = A^{-1}B \;\Rightarrow\; X = A^{-1}B'
-    voz: "La forma correcta cuando A es invertible es multiplicar por A inversa por la izquierda en ambos lados de la ecuación."
-    visual:
-      tipo: barras
-      categorias:
-        - "Inversa 1"
-        - "Correcto 2"
-
+- nota: 1. Partir el determinante en suma
+  tex: \det(A + B) \neq \det(A) + \det(B)
+  voz: 'Primer error: repartir el determinante en la suma. El determinante solo se separa en la multiplicación de
+    matrices.'
+  error: true
+- nota: 2. Suponer que AB = BA
+  tex: (A + B)^2 \neq A^2 + 2AB + B^2
+  voz: 'Segundo error: usar el cuadrado de binomio clásico. Como A por B no conmuta con B por A, debes dejar ambos
+    términos.'
+  error: true
+- nota: 3. Dividir por una matriz
+  tex: AX = B \;\not\Rightarrow\; X = \frac{B}{A}
+  voz: 'Tercer error: pasar una matriz dividiendo al otro lado. La división matricial no existe porque importa el
+    lado de multiplicación.'
+  error: true
+- nota: 4. Multiplicar por A⁻¹ por izquierda
+  tex: A^{-1}AX = A^{-1}B \;\Rightarrow\; X = A^{-1}B
+  voz: La forma correcta cuando A es invertible es multiplicar por A inversa por la izquierda en ambos lados de
+    la ecuación.
 resultado:
-  tex: 'X = A^{-1}B \quad (\text{sin dividir})'
-  texto: "Respeta orden, producto e inversa siempre."
-  voz: "Agenda tu diagnóstico o escribe EXAMEN por interno si quieres preparar tu examen de repetición."
+  tex: X = A^{-1}B \quad (\text{sin dividir})
+  texto: Respeta orden, producto e inversa siempre.
+  voz: Agenda tu diagnóstico o escribe EXAMEN por interno si quieres preparar tu examen de repetición.
   destello: true
-
-llamado: "Agenda diagnóstico o escribe «EXAMEN» 👇"
-
+llamado: Agenda diagnóstico o escribe «EXAMEN» 👇
 cierre:
-  texto: "Escribe EXAMEN por DM"
-  voz: "Escribe EXAMEN por mensaje."
-
+  texto: Escribe EXAMEN por DM
+  voz: Escribe EXAMEN por mensaje.
 metadatos:
-  titulo: "Los 3 errores de Álgebra Lineal en examen de repetición (Matrices)"
-  descripcion: "Cómo evitar los 3 errores más frecuentes con matrices y determinantes en álgebra lineal y nivelación universitaria."
+  titulo: Los 3 errores de Álgebra Lineal en examen de repetición (Matrices)
+  descripcion: Cómo evitar los 3 errores más frecuentes con matrices y determinantes en álgebra lineal y nivelación
+    universitaria.
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#algebralineal'
-    - '#examenderepeticion'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#algebralineal'
+  - '#examenderepeticion'
+  - '#tuprofeindustrial'

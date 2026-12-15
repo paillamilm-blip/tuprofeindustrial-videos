@@ -34,7 +34,8 @@ gancho:
     rango: [0.0, 30.0]
 
 enunciado:
-  texto: "Analiza N(t) = 1.05^t durante 30 días de estudio."
+  texto: "Analiza durante 30 días de estudio:"
+  tex: 'N(t) = 1{,}05^t'
   voz: "Comparemos avanzar cinco por ciento al día contra estudiar recién el último día."
 
 pasos:
@@ -47,6 +48,10 @@ pasos:
       eje_x: "Días"
       eje_y: "Nivel"
       rango: [0.0, 30.0]
+      enfocar: [10.0, 1.63]
+      movimiento: area
+      desde: 0.0
+      hasta: 10.0
 
   - nota: "2. Día 20: los temas se conectan"
     tex: '1.05^{20} \approx 2.65'
@@ -57,6 +62,10 @@ pasos:
       eje_x: "Días"
       eje_y: "Nivel"
       rango: [0.0, 30.0]
+      enfocar: [20.0, 2.65]
+      movimiento: area
+      desde: 0.0
+      hasta: 20.0
 
   - nota: "3. Día 30: salto exponencial"
     tex: '1.05^{30} \approx 4.32'
@@ -67,16 +76,14 @@ pasos:
       eje_x: "Días"
       eje_y: "Nivel"
       rango: [0.0, 30.0]
+      enfocar: [30.0, 4.32]
+      movimiento: area
+      desde: 0.0
+      hasta: 30.0
 
   - nota: "4. Hábito sostenible de verano"
     tex: '20\text{ min/día} \;\Rightarrow\; \text{cero colapso}'
     voz: "Veinte minutos diarios con guía ordenada superan cualquier maratón de trasnoche antes de la prueba."
-    visual:
-      tipo: grafico_funcion
-      funcion: "1.05**x"
-      eje_x: "Días"
-      eje_y: "Nivel"
-      rango: [0.0, 30.0]
 
 resultado:
   tex: '1.05^{30} = 4.32 \quad (+332\%)'

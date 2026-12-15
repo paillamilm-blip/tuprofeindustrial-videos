@@ -1,102 +1,61 @@
-titulo: |-
-  3 errores de álgebra
-  al entrar a ingeniería
+titulo: '3 errores de álgebra
+
+  al entrar a ingeniería'
 red: tiktok
 materia: matematica
-nivel: "Nivelación matemática"
+nivel: Nivelación matemática
 tema: cuaderno_del_profe
 molde: tres_errores
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
   outro: 2.0
-
 portada:
   estilo: rojo
-  badge: "NIVELACIÓN DE VERANO"
-  titular: |-
-    3 ERRORES DE ÁLGEBRA
-    EN INGENIERÍA
-  pregunta: "¿Cometes alguno?"
-  alerta: "BASE DE CÁLCULO 1"
-  detalle: "Evítalos antes de marzo"
-  pie: "Escribe VERANO por DM"
+  badge: NIVELACIÓN DE VERANO
+  titular: '3 ERRORES DE ÁLGEBRA
 
+    EN INGENIERÍA'
+  pregunta: ¿Cometes alguno?
+  alerta: BASE DE CÁLCULO 1
+  detalle: Evítalos antes de marzo
+  pie: Escribe VERANO por DM
 gancho:
-  texto: "3 errores de álgebra en ingeniería"
-  voz: "Tres errores de álgebra del colegio que te cuestan cálculo uno en ingeniería."
-  visual:
-    tipo: barras
-    categorias:
-      - "Binomio 1"
-      - "Fracción 2"
-      - "Signo 3"
-
+  texto: 3 errores de álgebra en ingeniería
+  voz: Tres errores de álgebra del colegio que te cuestan cálculo uno en ingeniería.
 enunciado:
-  texto: "Corrige estas tres reglas antes de nivelación."
-  voz: "Fíjate en estos tres fallos."
-
+  texto: Corrige estas tres reglas antes de nivelación.
+  voz: Fíjate en estos tres fallos.
 pasos:
-  - nota: "1. Cuadrado de binomio"
-    tex: '(a + b)^2 
-eq a^2 + b^2'
-    voz: "Error uno: olvidar el doble producto dos a be."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 1"
-        - "Falta2ab 2"
-
-  - nota: "2. Tachar en suma"
-    tex: '\frac{x + 2}{x} 
-eq 2'
-    voz: "Error dos: tachar equis cuando está sumando."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 2"
-        - "Suma 2"
-
-  - nota: "3. Menos delante de paréntesis"
-    tex: '-(x - 3) 
-eq -x - 3'
-    voz: "Error tres: olvidar cambiar el signo del segundo término."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 3"
-        - "Signo 2"
-
-  - nota: "4. Reglas correctas"
-    tex: '(a+b)^2 = a^2+2ab+b^2, \quad -(x-3)=-x+3'
-    voz: "Correcto: incluye dos a be y distribuye el signo a todo el paréntesis."
-    visual:
-      tipo: barras
-      categorias:
-        - "Base 1"
-        - "Sólida 2"
-
+- nota: 1. Cuadrado de binomio
+  tex: (a + b)^2 \neq a^2 + b^2
+  voz: 'Error uno: olvidar el doble producto dos a be.'
+  error: true
+- nota: 2. Tachar en suma
+  tex: \frac{x + 2}{x} \neq 2
+  voz: 'Error dos: tachar equis cuando está sumando.'
+  error: true
+- nota: 3. Menos delante de paréntesis
+  tex: -(x - 3) \neq -x - 3
+  voz: 'Error tres: olvidar cambiar el signo del segundo término.'
+  error: true
+- nota: 4. Reglas correctas
+  tex: (a+b)^2 = a^2+2ab+b^2, \quad -(x-3)=-x+3
+  voz: 'Correcto: incluye dos a be y distribuye el signo a todo el paréntesis.'
 resultado:
-  tex: '\text{Sin base} \to \text{No sale Cálculo 1}'
-  texto: "Nivela tu álgebra antes de empezar."
-  voz: "Escribe VERANO por mensaje si quieres nivelarte."
+  tex: \text{Sin base} \to \text{No sale Cálculo 1}
+  texto: Nivela tu álgebra antes de empezar.
+  voz: Escribe VERANO por mensaje si quieres nivelarte.
   destello: true
-
-llamado: "Escribe «VERANO» por interno 👇"
-
+llamado: Escribe «VERANO» por interno 👇
 cierre:
-  texto: "Escribe VERANO por DM"
-  voz: "Escribe VERANO por mensaje."
-
+  texto: Escribe VERANO por DM
+  voz: Escribe VERANO por mensaje.
 metadatos:
-  titulo: "3 errores de álgebra que complican ingeniería"
-  descripcion: "Nivelación matemática de verano para evitar errores de álgebra básica al entrar a ingeniería."
+  titulo: 3 errores de álgebra que complican ingeniería
+  descripcion: Nivelación matemática de verano para evitar errores de álgebra básica al entrar a ingeniería.
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#nivelacionmatematica'
-    - '#ingenieria'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#nivelacionmatematica'
+  - '#ingenieria'
+  - '#tuprofeindustrial'

@@ -1,102 +1,63 @@
-titulo: |-
-  3 errores de álgebra
-  al entrar a ingeniería
+titulo: '3 errores de álgebra
+
+  al entrar a ingeniería'
 red: instagram
 materia: matematica
-nivel: "Nivelación matemática"
+nivel: Nivelación matemática
 tema: consola_error
 molde: tres_errores
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
   outro: 2.0
-
 portada:
   estilo: rojo
-  badge: "NIVELACIÓN DE VERANO"
-  titular: |-
-    3 ERRORES DE ÁLGEBRA
-    EN INGENIERÍA
-  pregunta: "Cuadrado · Fracción · Signo"
-  alerta: "TE QUITAN PUNTAJE"
-  detalle: "Bases para Cálculo 1"
-  pie: "Escribe VERANO por DM"
+  badge: NIVELACIÓN DE VERANO
+  titular: '3 ERRORES DE ÁLGEBRA
 
+    EN INGENIERÍA'
+  pregunta: Cuadrado · Fracción · Signo
+  alerta: TE QUITAN PUNTAJE
+  detalle: Bases para Cálculo 1
+  pie: Escribe VERANO por DM
 gancho:
-  texto: "3 errores de álgebra en ingeniería"
-  voz: "Estos tres errores de enseñanza media son la razón principal por la que muchos reprueban cálculo uno al entrar a ingeniería."
-  visual:
-    tipo: barras
-    categorias:
-      - "Binomio 1"
-      - "Fracción 2"
-      - "Signo 3"
-
+  texto: 3 errores de álgebra en ingeniería
+  voz: Estos tres errores de enseñanza media son la razón principal por la que muchos reprueban cálculo uno al entrar
+    a ingeniería.
 enunciado:
-  texto: "Corrige estas 3 simplificaciones prohibidas en álgebra."
-  voz: "Revisa estas tres simplificaciones prohibidas antes de tu nivelación."
-
+  texto: Corrige estas 3 simplificaciones prohibidas en álgebra.
+  voz: Revisa estas tres simplificaciones prohibidas antes de tu nivelación.
 pasos:
-  - nota: "1. Repartir el cuadrado en suma"
-    tex: '(a + b)^2 
-eq a^2 + b^2'
-    voz: "Error uno: repartir la potencia en una suma; siempre falta el doble producto dos a be."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 1"
-        - "Falta2ab 2"
-
-  - nota: "2. Cancelar sumandos en fracciones"
-    tex: '\frac{x + 2}{x} 
-eq 2'
-    voz: "Error dos: tachar la equis arriba y abajo cuando hay una suma. Solo se simplifican factores multiplicando."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 2"
-        - "Sumandos 2"
-
-  - nota: "3. Olvidar el signo menos delante"
-    tex: '-(x - 3) 
-eq -x - 3'
-    voz: "Error tres: aplicar el menos solo al primer término del paréntesis y olvidar cambiar el signo del tres."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 3"
-        - "Signo 2"
-
-  - nota: "4. Forma algebraica correcta"
-    tex: '(a + b)^2 = a^2 + 2ab + b^2, \quad -(x - 3) = -x + 3'
-    voz: "La forma correcta respeta el doble producto, separa denominadores y distribuye el menos a todo el paréntesis."
-    visual:
-      tipo: barras
-      categorias:
-        - "Binomio 1"
-        - "Correcto 2"
-
+- nota: 1. Repartir el cuadrado en suma
+  tex: (a + b)^2 \neq a^2 + b^2
+  voz: 'Error uno: repartir la potencia en una suma; siempre falta el doble producto dos a be.'
+  error: true
+- nota: 2. Cancelar sumandos en fracciones
+  tex: \frac{x + 2}{x} \neq 2
+  voz: 'Error dos: tachar la equis arriba y abajo cuando hay una suma. Solo se simplifican factores multiplicando.'
+  error: true
+- nota: 3. Olvidar el signo menos delante
+  tex: -(x - 3) \neq -x - 3
+  voz: 'Error tres: aplicar el menos solo al primer término del paréntesis y olvidar cambiar el signo del tres.'
+  error: true
+- nota: 4. Forma algebraica correcta
+  tex: (a + b)^2 = a^2 + 2ab + b^2, \quad -(x - 3) = -x + 3
+  voz: La forma correcta respeta el doble producto, separa denominadores y distribuye el menos a todo el paréntesis.
 resultado:
-  tex: '\text{Domina la base} \to \text{Aprueba Cálculo 1}'
-  texto: "Cuidar el álgebra evita errores en cadena."
-  voz: "Si quieres nivelar tu base este verano antes de entrar a clases, escribe VERANO por mensaje."
+  tex: \text{Domina la base} \to \text{Aprueba Cálculo 1}
+  texto: Cuidar el álgebra evita errores en cadena.
+  voz: Si quieres nivelar tu base este verano antes de entrar a clases, escribe VERANO por mensaje.
   destello: true
-
-llamado: "Escribe «VERANO» por interno 👇"
-
+llamado: Escribe «VERANO» por interno 👇
 cierre:
-  texto: "Escribe VERANO por DM"
-  voz: "Escribe VERANO por mensaje para tu nivelación."
-
+  texto: Escribe VERANO por DM
+  voz: Escribe VERANO por mensaje para tu nivelación.
 metadatos:
-  titulo: "3 errores de álgebra básica que complican Cálculo 1 en ingeniería"
-  descripcion: "Nivelación matemática de verano: corrige los 3 fallos clásicos en binomio al cuadrado, simplificación de fracciones y signos."
+  titulo: 3 errores de álgebra básica que complican Cálculo 1 en ingeniería
+  descripcion: 'Nivelación matemática de verano: corrige los 3 fallos clásicos en binomio al cuadrado, simplificación
+    de fracciones y signos.'
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#nivelacionmatematica'
-    - '#calculo1'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#nivelacionmatematica'
+  - '#calculo1'
+  - '#tuprofeindustrial'

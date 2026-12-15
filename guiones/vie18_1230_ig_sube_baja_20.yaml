@@ -26,12 +26,6 @@ portada:
 gancho:
   texto: "Sube 20 % y baja 20 %: ¿vuelve a 100?"
   voz: "Si un producto cuesta cien pesos, sube veinte por ciento y luego baja veinte por ciento, ¿vuelve a costar cien?"
-  visual:
-    tipo: barras
-    categorias:
-      - "Inicio 100"
-      - "+20% 120"
-      - "-20% 96"
 
 enunciado:
   texto: "Calcula el precio final de $100 tras +20 % y -20 %."
@@ -41,12 +35,6 @@ pasos:
   - nota: "1. Base inicial del problema"
     tex: 'P_0 = 100'
     voz: "Partimos con un precio base exacto de cien pesos."
-    visual:
-      tipo: barras
-      categorias:
-        - "Inicio 100"
-        - "+20% 120"
-        - "-20% 96"
 
   - nota: "2. Aumento del 20 % sobre 100"
     tex: 'P_1 = 100 \cdot 1.20 = 120'
@@ -56,7 +44,6 @@ pasos:
       categorias:
         - "Inicio 100"
         - "+20% 120"
-        - "-20% 96"
 
   - nota: "3. Rebaja del 20 % sobre 120"
     tex: 'P_2 = 120 \cdot 0.80 = 96'

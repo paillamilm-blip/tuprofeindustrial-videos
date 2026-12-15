@@ -35,7 +35,8 @@ gancho:
     blanco: 40.8
 
 enunciado:
-  texto: "Analiza R(θ) = (v₀² · sen(2θ)) / g sin roce."
+  texto: "Analiza el alcance sin roce:"
+  tex: 'R(\theta) = \frac{v_0^2 \cdot \operatorname{sen}(2\theta)}{g}'
   voz: "Veamos matemáticamente por qué cuarenta y cinco grados gana y qué ocurre con ángulos complementarios."
 
 pasos:

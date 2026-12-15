@@ -1,70 +1,57 @@
-titulo: |-
-  PAES invierno: estudiar
-  con tiempo vs última hora
+titulo: 'PAES invierno: estudiar
+
+  con tiempo vs última hora'
 red: tiktok
 materia: matematica
-nivel: "PAES invierno"
+nivel: PAES invierno
 tema: cuaderno_del_profe
 molde: pov
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Study Guide.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Study Guide.mp3
   outro: 2.0
-
 portada:
   estilo: cian
-  badge: "PAES INVIERNO · VERANO"
-  titular: |-
-    ESTUDIAR CON TIEMPO
-    VS ÚLTIMA HORA
-  pregunta: "La curva 1.05^t"
-  alerta: "+332 % EN 30 DÍAS"
-  detalle: "Nivelación de verano"
-  pie: "Escribe VERANO por DM"
+  badge: PAES INVIERNO · VERANO
+  titular: 'ESTUDIAR CON TIEMPO
 
+    VS ÚLTIMA HORA'
+  pregunta: La curva 1.05^t
+  alerta: +332 % EN 30 DÍAS
+  detalle: Nivelación de verano
+  pie: Escribe VERANO por DM
 gancho:
-  texto: "POV: preparas PAES invierno con tiempo"
-  voz: "Estudiar a última hora te estanca, pero avanzar cinco por ciento diario multiplica tu nivel."
+  texto: 'POV: preparas PAES invierno con tiempo'
+  voz: Estudiar a última hora te estanca, pero avanzar cinco por ciento diario multiplica tu nivel.
+enunciado:
+  texto: Compara 1.05³⁰ frente a estudiar solo al final.
+  voz: Mira la curva exponencial en treinta días.
+pasos:
+- nota: Efecto compuesto en 30 días
+  tex: 1.05^{30} \approx 4.32 \quad (+332\%)
+  voz: En treinta días constantes multiplicas tu dominio por más de cuatro veces sin colapsar la última noche.
   visual:
     tipo: grafico_funcion
-    funcion: "1.05**x"
-    eje_x: "Días"
-    eje_y: "Nivel"
-    rango: [0.0, 30.0]
-
-enunciado:
-  texto: "Compara 1.05³⁰ frente a estudiar solo al final."
-  voz: "Mira la curva exponencial en treinta días."
-
-pasos:
-  - nota: "Efecto compuesto en 30 días"
-    tex: '1.05^{30} \approx 4.32 \quad (+332\%)'
-    voz: "En treinta días constantes multiplicas tu dominio por más de cuatro veces sin colapsar la última noche."
-    visual:
-      tipo: grafico_funcion
-      funcion: "1.05**x"
-      eje_x: "Días"
-      eje_y: "Nivel"
-      rango: [0.0, 30.0]
-
+    funcion: 1.05**x
+    eje_x: Días
+    eje_y: Nivel
+    rango:
+    - 0.0
+    - 30.0
 resultado:
-  tex: '4.32\times \text{ tu base inicial}'
-  texto: "La constancia vence al apuro."
-  voz: "Prepara tu PAES invierno o nivelación de verano escribiendo VERANO por mensaje."
+  tex: 4.32\times \text{ tu base inicial}
+  texto: La constancia vence al apuro.
+  voz: Prepara tu PAES invierno o nivelación de verano escribiendo VERANO por mensaje.
   destello: true
-
-llamado: "Escribe «VERANO» por interno 👇"
-
+llamado: Escribe «VERANO» por interno 👇
 cierre:
-  texto: "Escribe VERANO por DM"
-  voz: "Escribe VERANO por mensaje."
-
+  texto: Escribe VERANO por DM
+  voz: Escribe VERANO por mensaje.
 metadatos:
-  titulo: "Por qué preparar PAES invierno con tiempo rinde 4 veces más"
-  descripcion: "Modelo exponencial aplicado a la preparación de PAES invierno y nivelación matemática de verano."
+  titulo: Por qué preparar PAES invierno con tiempo rinde 4 veces más
+  descripcion: Modelo exponencial aplicado a la preparación de PAES invierno y nivelación matemática de verano.
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#paesinvierno'
-    - '#nivelacionmatematica'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#paesinvierno'
+  - '#nivelacionmatematica'
+  - '#tuprofeindustrial'

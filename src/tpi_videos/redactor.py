@@ -524,6 +524,14 @@ class GuionIA(BaseModel):
         ),
     )
     enunciado_texto: str
+    enunciado_tex: str = Field(
+        default="",
+        description=(
+            "Expresión matemática, física o de ingeniería del enunciado en LaTeX puro sin $ "
+            "(ej. '\\lim_{x\\to\\infty} \\frac{3x^2 + 5}{2x^2 - 1}'); obligatoria si el enunciado "
+            "incluye una fórmula, límite, función, ecuación, integral o derivada; vacía si es solo narrativa"
+        ),
+    )
     enunciado_voz: str = Field(
         default="",
         description=(
@@ -1351,17 +1359,20 @@ def a_guion(g: GuionIA, *, red: str | None = None) -> dict[str, Any]:
     if limpiar_tex(g.gancho_tex or ""):
         gancho["tex"] = limpiar_tex(g.gancho_tex)
     gancho |= _emoji(g.gancho_emoji)
+    enunciado_dict: dict[str, Any] = {
+        "texto": enunciado,
+        "voz": _texto(g.enunciado_voz),
+        "destacar": [d.strip() for d in g.enunciado_destacar if d.strip() and d.strip() in enunciado][:3],
+    }
+    if limpiar_tex(g.enunciado_tex or ""):
+        enunciado_dict["tex"] = limpiar_tex(g.enunciado_tex)
     guion: dict[str, Any] = {
         "titulo": _texto(g.titulo),
         **({"contenido": g.contenido.model_dump()} if g.contenido is not None else {}),
         "materia": g.materia,
         "nivel": _texto(g.nivel) or None,
         "gancho": gancho,
-        "enunciado": {
-            "texto": enunciado,
-            "voz": _texto(g.enunciado_voz),
-            "destacar": [d.strip() for d in g.enunciado_destacar if d.strip() and d.strip() in enunciado][:3],
-        },
+        "enunciado": enunciado_dict,
         "datos": [{"tex": limpiar_tex(d.tex), "voz": _texto(d.voz)} for d in g.datos],
         "pasos": pasos,
         "resultado": {"tex": limpiar_tex(g.resultado_tex), "voz": _texto(g.resultado_voz)}

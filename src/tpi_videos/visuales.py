@@ -950,7 +950,18 @@ def _analizar_funcion(texto: str, variable: str | None) -> tuple[Any, Any]:
     simbolo = libres[0]
     if variable and variable.strip() and variable.strip() != str(simbolo):
         raise ValueError(f"la función usa «{simbolo}», pero el guion dice variable: '{variable}'")
-    return expr, simbolo
+    try:
+        # evaluate=False preserva el dominio real de expresiones como sqrt(x)**2 o (x**2-4)/(x-2),
+        # evitando que SymPy cancele la raíz o el denominador antes de evaluar con math.
+        expr_dominio = parse_expr(
+            limpio,
+            local_dict={str(simbolo): simbolo},
+            transformations=standard_transformations + (implicit_multiplication_application,),
+            evaluate=False,
+        )
+    except Exception:
+        expr_dominio = expr
+    return expr_dominio, simbolo
 
 
 def _biseccion(f: Callable[[float], float | None], a: float, b: float) -> float | None:

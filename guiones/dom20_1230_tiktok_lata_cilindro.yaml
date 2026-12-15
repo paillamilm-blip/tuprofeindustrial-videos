@@ -33,7 +33,8 @@ gancho:
     altura: "6 cm"
 
 enunciado:
-  texto: "Minimiza A(r) = 2πr² + 2V/r con V fijo."
+  texto: "Minimiza el área con volumen V fijo:"
+  tex: 'A(r) = 2\pi r^2 + \frac{2V}{r}'
   voz: "Mira qué pasa al derivar el área total del cilindro."
 
 pasos:

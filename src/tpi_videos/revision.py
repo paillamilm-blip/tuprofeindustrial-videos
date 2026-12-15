@@ -967,6 +967,14 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
         if not tex:
             continue
         limpio = re.sub(r"\\(?:mathrm|text)\{[^{}]*\}", "", tex)
+        if re.search(r"(?<![\\a-zA-Z])eq\b", limpio):
+            avisos.append(
+                Aviso(
+                    "advertencia",
+                    seccion,
+                    "posible '\\neq' roto ('eq' suelto en LaTeX): verifica que no haya un salto de línea partiendo '\\neq'.",
+                )
+            )
         if "/" in limpio:
             avisos.append(
                 Aviso(
@@ -975,6 +983,36 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                     "fracción con '/': usa \\frac{a}{b} para que la fracción se muestre completa (no inclinada).",
                 )
             )
+
+    # Expresiones matemáticas, físicas o de ingeniería en texto plano sin campo tex:
+    # (ej. "Calcula lim (3x² + 5) / (2x² - 1) cuando x → ∞" en enunciado.texto sin enunciado.tex).
+    _patron_expr_plana = re.compile(
+        r"(?:\blim\s*[\(\[]|∫|∑|∏|∂|√\s*\(|\)\s*/\s*\(|[a-zA-Z]\([a-zA-Zθ]\)\s*=|→\s*[+−\-]?∞)"
+    )
+    if not getattr(guion.enunciado, "tex", None) and _patron_expr_plana.search(guion.enunciado.texto):
+        avisos.append(
+            Aviso(
+                "advertencia",
+                "enunciado",
+                "expresión matemática/física en texto plano: mueve la fórmula a 'enunciado.tex' en LaTeX (sin $) "
+                "y deja solo la consigna en 'enunciado.texto'.",
+            )
+        )
+    if not guion.gancho.tex and _patron_expr_plana.search(guion.gancho.texto):
+        avisos.append(
+            Aviso(
+                "advertencia",
+                "gancho",
+                "expresión matemática/física en texto plano: mueve la fórmula a 'gancho.tex' en LaTeX (sin $).",
+            )
+        )
+
+    # Asesor visual local: gráficas de función en gancho/pasos algebraicos donde la voz no las nombra.
+    from .asesor_visual import depurar_visuales_por_relato
+
+    for dec in depurar_visuales_por_relato(guion.model_dump(mode="python")):
+        if dec.accion in ("quitar_visual", "cambiar_visual"):
+            avisos.append(Aviso("sugerencia", dec.escena, f"Asesor visual: {dec.motivo}"))
 
     # Chequeos preventivos de encuadre y cámara (Lecciones 3 y 36)
     if guion.camara == "fuerte" and any(tex and len(tex) > 38 for _, tex in formulas_tex):

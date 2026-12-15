@@ -33,7 +33,8 @@ gancho:
     cortante: "40 MPa"
 
 enunciado:
-  texto: "Calcula los esfuerzos principales para σx = 80, σy = 20 y τxy = 40 MPa."
+  texto: "Calcula los esfuerzos principales para:"
+  tex: '\sigma_x = 80\ \text{MPa},\quad \sigma_y = 20\ \text{MPa},\quad \tau_{xy} = 40\ \text{MPa}'
   voz: "Construyamos el círculo en cuatro pasos para encontrar el esfuerzo máximo que soporta la pieza."
 
 pasos:

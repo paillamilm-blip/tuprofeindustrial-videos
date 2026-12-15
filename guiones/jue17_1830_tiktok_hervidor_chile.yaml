@@ -33,7 +33,8 @@ gancho:
     resistencias: ["22 Ω (Hervidor)", "2 Ω (Red)"]
 
 enunciado:
-  texto: "Calcula E = P · t en kWh con 220 V y tarifa $180/kWh."
+  texto: "Calcula la energía en kWh con 220 V y tarifa $180/kWh:"
+  tex: 'E = P \cdot t'
   voz: "Calcula energía eléctrica real en kilowatt hora."
 
 pasos:

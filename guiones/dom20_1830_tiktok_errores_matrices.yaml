@@ -1,99 +1,62 @@
-titulo: |-
-  3 errores en Álgebra Lineal
-  que cuestan el examen
+titulo: '3 errores en Álgebra Lineal
+
+  que cuestan el examen'
 red: tiktok
 materia: matematica
-nivel: "Álgebra Lineal"
+nivel: Álgebra Lineal
 tema: cuaderno_del_profe
 molde: tres_errores
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
   outro: 2.0
-
 portada:
   estilo: rojo
-  badge: "ÁLGEBRA LINEAL · EXAMEN"
-  titular: |-
-    3 ERRORES CON MATRICES
-    EN REPETICIÓN
-  pregunta: "det · orden · inversa"
-  alerta: "CUIDADO AL DESPEJAR"
-  detalle: "No dividas matrices"
-  pie: "Escribe EXAMEN por DM"
+  badge: ÁLGEBRA LINEAL · EXAMEN
+  titular: '3 ERRORES CON MATRICES
 
+    EN REPETICIÓN'
+  pregunta: det · orden · inversa
+  alerta: CUIDADO AL DESPEJAR
+  detalle: No dividas matrices
+  pie: Escribe EXAMEN por DM
 gancho:
-  texto: "3 errores en Álgebra Lineal"
-  voz: "Tres errores con matrices que te botan el examen de repetición en álgebra lineal."
-  visual:
-    tipo: barras
-    categorias:
-      - "Det 1"
-      - "Orden 2"
-      - "Inversa 3"
-
+  texto: 3 errores en Álgebra Lineal
+  voz: Tres errores con matrices que te botan el examen de repetición en álgebra lineal.
 enunciado:
-  texto: "Evita estos tres fallos clásicos en matrices."
-  voz: "Revisa estos tres fallos antes de rendir."
-
+  texto: Evita estos tres fallos clásicos en matrices.
+  voz: Revisa estos tres fallos antes de rendir.
 pasos:
-  - nota: "1. Repartir el determinante"
-    tex: '\det(A + B) \neq \det(A) + \det(B)'
-    voz: "Error uno: repartir el determinante en una suma."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 1"
-        - "SumaDet 2"
-
-  - nota: "2. Conmutar el producto"
-    tex: 'A \cdot B \neq B \cdot A'
-    voz: "Error dos: cambiar el orden al multiplicar matrices."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 2"
-        - "Orden 2"
-
-  - nota: "3. Dividir por una matriz"
-    tex: 'AX = B \;\not\Rightarrow\; X = \frac{B}{A}'
-    voz: "Error tres: pasar una matriz dividiendo."
-    error: true
-    visual:
-      tipo: barras
-      categorias:
-        - "Error 3"
-        - "Division 2"
-
-  - nota: "4. Despeje con inversa por izquierda"
-    tex: 'AX = B \;\Rightarrow\; X = A^{-1}B'
-    voz: "Lo correcto es multiplicar por la inversa por la izquierda."
-    visual:
-      tipo: barras
-      categorias:
-        - "Inversa 1"
-        - "Correcto 2"
-
+- nota: 1. Repartir el determinante
+  tex: \det(A + B) \neq \det(A) + \det(B)
+  voz: 'Error uno: repartir el determinante en una suma.'
+  error: true
+- nota: 2. Conmutar el producto
+  tex: A \cdot B \neq B \cdot A
+  voz: 'Error dos: cambiar el orden al multiplicar matrices.'
+  error: true
+- nota: 3. Dividir por una matriz
+  tex: AX = B \;\not\Rightarrow\; X = \frac{B}{A}
+  voz: 'Error tres: pasar una matriz dividiendo.'
+  error: true
+- nota: 4. Despeje con inversa por izquierda
+  tex: AX = B \;\Rightarrow\; X = A^{-1}B
+  voz: Lo correcto es multiplicar por la inversa por la izquierda.
 resultado:
-  tex: 'X = A^{-1}B'
-  texto: "Usa la inversa respetando el orden."
-  voz: "Escribe EXAMEN por mensaje para agendar tu diagnóstico."
+  tex: X = A^{-1}B
+  texto: Usa la inversa respetando el orden.
+  voz: Escribe EXAMEN por mensaje para agendar tu diagnóstico.
   destello: true
-
-llamado: "Escribe «EXAMEN» por interno 👇"
-
+llamado: Escribe «EXAMEN» por interno 👇
 cierre:
-  texto: "Escribe EXAMEN por DM"
-  voz: "Escribe EXAMEN por mensaje."
-
+  texto: Escribe EXAMEN por DM
+  voz: Escribe EXAMEN por mensaje.
 metadatos:
-  titulo: "3 errores de matrices y determinantes en examen de Álgebra Lineal"
-  descripcion: "Evita los 3 errores más frecuentes de álgebra lineal en examen de repetición: determinante de suma, orden del producto e inversa."
+  titulo: 3 errores de matrices y determinantes en examen de Álgebra Lineal
+  descripcion: 'Evita los 3 errores más frecuentes de álgebra lineal en examen de repetición: determinante de suma,
+    orden del producto e inversa.'
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#algebralineal'
-    - '#examenderepeticion'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#algebralineal'
+  - '#examenderepeticion'
+  - '#tuprofeindustrial'

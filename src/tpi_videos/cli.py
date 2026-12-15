@@ -1656,6 +1656,57 @@ def cmd_auditar(args: argparse.Namespace) -> int:
     return 0 if res.ok else 1
 
 
+def cmd_asesorar(args: argparse.Namespace) -> int:
+    from rich.table import Table
+
+    from . import ia
+    from .asesor_visual import aplicar_decisiones, asesorar_guion
+
+    ruta = Path(args.guion)
+    if not ruta.exists():
+        raise ErrorMotor(f"No encontré el guion: {ruta}")
+
+    usar_ia = not args.sin_ia
+    if usar_ia and not ia.obtener_clave():
+        consola.print("[yellow]ℹ Sin GEMINI_API_KEY activa: ejecutando diagnóstico visual local (--sin-ia).[/]")
+        usar_ia = False
+
+    res = asesorar_guion(
+        ruta,
+        usar_ia=usar_ia,
+        modelo=args.modelo or ia.MODELO_POR_DEFECTO,
+        avisar=lambda msg, _m: consola.print(f"[yellow]↻ {msg}[/]"),
+    )
+    modo_txt = f"IA ({res.modelo})" if res.usado_ia else "Diagnóstico local"
+    consola.print(
+        f"🎨 Asesor Visual [{modo_txt}]: [bold]{_ruta_amigable(res.ruta_guion)}[/] · "
+        f"Puntaje: [bold cyan]{res.puntaje_visual}/100[/]\n"
+        f"   Resumen: {res.resumen}\n"
+        f"   Espacio 9:16: {res.aprovechamiento_espacio}"
+    )
+    if res.decisiones:
+        tabla = Table(show_header=True, header_style="bold magenta")
+        tabla.add_column("Escena", style="cyan", no_wrap=True)
+        tabla.add_column("Acción", style="bold")
+        tabla.add_column("Motivo y propuesta")
+        for d in res.decisiones:
+            extra = ""
+            if d.visual is not None:
+                extra = f" → {d.visual.tipo}" + (f" ({d.visual.funcion}, {d.visual.rango})" if d.visual.funcion else "")
+            elif d.nuevo_tex:
+                extra = f" → tex: {d.nuevo_tex}"
+            tabla.add_row(d.escena, d.accion, f"{d.motivo}{extra}")
+        consola.print(tabla)
+        if args.aplicar:
+            n = aplicar_decisiones(ruta, res.decisiones)
+            consola.print(f"[green bold]✅ {n} ajuste(s) aplicados y validados en {_ruta_amigable(ruta)}.[/]")
+        else:
+            consola.print("[dim]Para aplicar estos ajustes automáticamente al YAML, agrega --aplicar.[/]")
+    else:
+        consola.print("[green bold]✅ Todas las escenas están bien enfocadas y sincronizadas con el relato.[/]")
+    return 0
+
+
 def cmd_metricas(args: argparse.Namespace) -> int:
     from .metricas import RegistroMetrica, registrar_metrica, resumen_metricas
 
@@ -2158,6 +2209,16 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("entrada", help="ruta al .mp4, carpeta en salida/ o guion .yaml")
     s.add_argument("--cuadros", type=int, default=8, help="cuadros clave a extraer del MP4 (por defecto 8)")
     s.set_defaults(func=cmd_auditar)
+
+    s = sub.add_parser(
+        "asesorar",
+        help="asesor visual IA: sincroniza gráficas con el relato, valida LaTeX y audita espacio 9:16 por escena",
+    )
+    s.add_argument("guion", help="ruta al archivo .yaml del guion")
+    s.add_argument("--aplicar", action="store_true", help="aplica automáticamente los ajustes sugeridos al .yaml")
+    s.add_argument("--sin-ia", action="store_true", help="usa solo el diagnóstico determinista local sin llamar a Gemini")
+    s.add_argument("--modelo", default="", help="modelo de Gemini a usar (por defecto gemini-3.8-flash con respaldo)")
+    s.set_defaults(func=cmd_asesorar)
 
     s = sub.add_parser("metricas", help="registra o resume la bitácora a 48 h por pareja")
     s.add_argument("--pareja", help="identificador de pareja, ej. P1, P6")
