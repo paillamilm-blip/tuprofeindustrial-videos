@@ -1612,9 +1612,37 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 )
             if emoji is not None and not inmediato:
                 self.play(self._rebote(emoji))
+            tacha_gancho: VGroup | None = None
             if formula is not None and not inmediato:
                 self.play(Write(formula), run_time=0.8)
                 completa_desde = self.renderer.time
+                # Si la voz habla de simplificar/tachar/cancelar/trampa sobre la fórmula del gancho,
+                # la tachamos en vivo en el instante exacto en que se pronuncia la palabra.
+                for clave_tacha in (
+                    "simplificas",
+                    "simplifica",
+                    "tachas",
+                    "tacha",
+                    "cancelas",
+                    "cancela",
+                    "eliminas",
+                    "elimina",
+                    "trampa",
+                    "falso",
+                    "mito",
+                    "error",
+                ):
+                    t_tacha = self.momento(tr, clave_tacha)
+                    if t_tacha is not None:
+                        self.hasta(tr, t_tacha)
+                        tacha_gancho = c.tachado(formula, self.col.error)
+                        self.play(Create(tacha_gancho), run_time=0.45)
+                        self.play(
+                            Wiggle(formula, scale_value=1.025, rotation_angle=0.006 * TAU),
+                            Wiggle(tacha_gancho, scale_value=1.025, rotation_angle=0.006 * TAU),
+                            run_time=0.55,
+                        )
+                        break
             for frase in destacar:
                 letras = c.frase_en_parrafo(p, frase)
                 t = self.momento(tr, frase)
@@ -1635,7 +1663,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.play(Wiggle(emoji, scale_value=1.08, rotation_angle=0.05 * TAU), run_time=0.8)
             if formula is not None:
                 self._da_lectura(tr, completa_desde, tex=self.guion.gancho.tex)
-        salen = [m for m in (p, emoji, formula) if m is not None]
+        salen = [m for m in (p, emoji, formula, tacha_gancho) if m is not None]
         if dibujo is not None:
             salen.append(dibujo.mobs)
         self._pendientes.append(FadeOut(salen[0] if len(salen) == 1 else Group(*salen), shift=UP * 0.5))
