@@ -693,6 +693,24 @@ def olvida_en_ancla(pila: list[Linea], ultima: Any) -> list[Linea]:
     return [linea for linea in pila if linea.eq is not ultima]
 
 
+def _tachas_de_cancelacion(eq: MathTex, color: str) -> VGroup:
+    """Rayas diagonales individuales (`/`) sobre los símbolos que se cancelan o simplifican
+    (ej. la raíz `√` y el exponente `²` en `√(x²)`), distintas de la `✗` que marca un error."""
+    rayas: list[Mobject] = []
+    for sub in eq.submobjects:
+        tex_sub = getattr(sub, "tex_string", "")
+        if "\\sqrt" in tex_sub and "^2" in tex_sub and len(sub.submobjects) >= 4:
+            rayas.append(c.tacha_de(sub.submobjects[0], color))
+            rayas.append(c.tacha_de(sub.submobjects[-1], color))
+            break
+    if not rayas and len(eq.submobjects):
+        rayas.append(c.tacha_de(eq.submobjects[0], color))
+    return VGroup(*rayas)
+
+
+def _primer_momento(escena: Any, tr: Any, claves: tuple[str, ...]) -> float | None:
+    tiempos = [t for k in claves if (t := escena.momento(tr, k)) is not None]
+    return min(tiempos) if tiempos else None
 def ancla_del_enunciado(pasos: Any, gancho: Any, enunciado: Any = None) -> Any:
     """El objeto visual que ancla la intro: el dibujo del enunciado, el primer dibujo del desarrollo
     o el de la promesa.
@@ -1613,36 +1631,35 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if emoji is not None and not inmediato:
                 self.play(self._rebote(emoji))
             tacha_gancho: VGroup | None = None
+            rayas_gancho: VGroup | None = None
             if formula is not None and not inmediato:
                 self.play(Write(formula), run_time=0.8)
                 completa_desde = self.renderer.time
-                # Si la voz habla de simplificar/tachar/cancelar/trampa sobre la fórmula del gancho,
-                # la tachamos en vivo en el instante exacto en que se pronuncia la palabra.
-                for clave_tacha in (
-                    "simplificas",
-                    "simplifica",
-                    "tachas",
-                    "tacha",
-                    "cancelas",
-                    "cancela",
-                    "eliminas",
-                    "elimina",
-                    "trampa",
-                    "falso",
-                    "mito",
-                    "error",
-                ):
-                    t_tacha = self.momento(tr, clave_tacha)
-                    if t_tacha is not None:
-                        self.hasta(tr, t_tacha)
-                        tacha_gancho = c.tachado(formula, self.col.error)
-                        self.play(Create(tacha_gancho), run_time=0.45)
-                        self.play(
-                            Wiggle(formula, scale_value=1.025, rotation_angle=0.006 * TAU),
-                            Wiggle(tacha_gancho, scale_value=1.025, rotation_angle=0.006 * TAU),
-                            run_time=0.55,
-                        )
-                        break
+                # 1) Si dice "simplificas / tachas / cancelas": rayas diagonales (/) sobre lo que se cancela.
+                t_cancela = _primer_momento(
+                    self,
+                    tr,
+                    ("simplificas", "simplifica", "tachas", "tacha", "cancelas", "cancela", "eliminas", "elimina"),
+                )
+                # 2) Si dice "trampa / falso / mito / error / incorrecto": la ✗ roja marca la igualdad falsa.
+                t_mal = _primer_momento(
+                    self,
+                    tr,
+                    ("trampas", "trampa", "falso", "mito", "error", "incorrecto", "no está bien"),
+                )
+                if t_cancela is not None and (t_mal is None or t_cancela <= t_mal):
+                    self.hasta(tr, t_cancela)
+                    rayas_gancho = _tachas_de_cancelacion(formula, self.col.acento)
+                    self.play(Create(rayas_gancho), run_time=0.4)
+                if t_mal is not None:
+                    self.hasta(tr, t_mal)
+                    tacha_gancho = c.tachado(formula, self.col.error)
+                    self.play(Create(tacha_gancho), run_time=0.45)
+                    self.play(
+                        Wiggle(formula, scale_value=1.025, rotation_angle=0.006 * TAU),
+                        Wiggle(tacha_gancho, scale_value=1.025, rotation_angle=0.006 * TAU),
+                        run_time=0.55,
+                    )
             for frase in destacar:
                 letras = c.frase_en_parrafo(p, frase)
                 t = self.momento(tr, frase)
@@ -1663,7 +1680,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.play(Wiggle(emoji, scale_value=1.08, rotation_angle=0.05 * TAU), run_time=0.8)
             if formula is not None:
                 self._da_lectura(tr, completa_desde, tex=self.guion.gancho.tex)
-        salen = [m for m in (p, emoji, formula, tacha_gancho) if m is not None]
+        salen = [m for m in (p, emoji, formula, rayas_gancho, tacha_gancho) if m is not None]
         if dibujo is not None:
             salen.append(dibujo.mobs)
         self._pendientes.append(FadeOut(salen[0] if len(salen) == 1 else Group(*salen), shift=UP * 0.5))
@@ -2891,7 +2908,21 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                         hizo_toma = True
 
                 if paso.error:
-                    self.hasta(tr, tr.duration * 0.45)
+                    t_cancela_paso = _primer_momento(
+                        self,
+                        tr,
+                        ("tachan", "tachas", "tacha", "cancelan", "cancelas", "cancela", "simplifican", "simplificas"),
+                    )
+                    if t_cancela_paso is not None:
+                        self.hasta(tr, t_cancela_paso)
+                        rayas_paso = _tachas_de_cancelacion(eq, self.col.acento)
+                        self.play(Create(rayas_paso), run_time=0.4)
+                        linea_nueva.mobs.append(rayas_paso)
+                    t_x = max(tr.duration * 0.45, (t_cancela_paso or 0.0) + 0.85)
+                    t_neg = _primer_momento(self, tr, ("incorrecto", "falso", "jamás", "nunca", "no está bien", "error"))
+                    if t_neg is not None and t_neg > (t_cancela_paso or 0.0) + 0.4:
+                        t_x = max(t_x, t_neg)
+                    self.hasta(tr, min(t_x, max(0.0, tr.duration - 0.8)))
                     cruz = c.tachado(eq, self.col.error)
                     self.play(Create(cruz), run_time=0.45)
                     if not hizo_toma and receta.primer_plano == "destacar" and paso.visual is None:
