@@ -234,6 +234,46 @@ resultado:
             etiquetas = [et for et, _ in cuadros]
             self.assertTrue(any(e.startswith("paso 1") for e in etiquetas))
 
+    def test_tachas_de_cancelacion_separa_raiz_y_cuadrado_y_soporta_cancelar_en_guion(self):
+        from types import SimpleNamespace
+
+        from tpi_videos import componentes as c
+        from tpi_videos.escena import _color_cancelacion, _tachas_de_cancelacion
+        from tpi_videos.guion import Guion
+
+        eq_raiz = c.ecuacion(r"\sqrt{x^2} = x", 84, "#FFFFFF")
+        grupos_raiz = _tachas_de_cancelacion(eq_raiz, "#A855F7")
+        self.assertEqual([k for k, _ in grupos_raiz], ["raíz", "cuadrado"])
+
+        eq_frac = c.ecuacion(r"\frac{3x^2}{2x^2} = \frac{3}{2}", 84, "#FFFFFF", aislar=["x^2"])
+        grupos_frac = _tachas_de_cancelacion(eq_frac, "#38BDF8", cancelar=["x^2"])
+        self.assertEqual(len(grupos_frac), 1)
+        self.assertGreaterEqual(len(grupos_frac[0][1]), 2)
+
+        # Si acento == error, usa ámbar para no confundir '/' de cancelación con '✗' de error
+        self.assertEqual(_color_cancelacion(SimpleNamespace(acento="#EF4444", error="#EF4444")), "#F59E0B")
+        self.assertEqual(_color_cancelacion(SimpleNamespace(acento="#38BDF8", error="#EF4444")), "#38BDF8")
+
+        g = Guion.model_validate(
+            {
+                "titulo": "Simplificación",
+                "materia": "matematica",
+                "gancho": {"texto": "Atajo", "tex": r"\frac{3x^2}{2x^2}", "cancelar": ["x^2"], "voz": "Simplifica."},
+                "enunciado": {"texto": "Calcula:", "tex": r"\frac{3x^2}{2x^2}", "voz": "Calcula."},
+                "pasos": [
+                    {
+                        "nota": "Simplifica",
+                        "tex": r"\frac{3x^2}{2x^2} = \frac{3}{2}",
+                        "cancelar": ["x^2"],
+                        "voz": "Simplificas equis cuadrado.",
+                    }
+                ],
+                "resultado": {"tex": r"\frac{3}{2}", "voz": "Tres medios."},
+            }
+        )
+        self.assertEqual(g.gancho.cancelar, ["x^2"])
+        self.assertEqual(g.pasos[0].cancelar, ["x^2"])
+
 
 if __name__ == "__main__":
     unittest.main()

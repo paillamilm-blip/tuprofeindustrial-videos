@@ -80,6 +80,10 @@ class PasoIA(BaseModel):
         )
     )
     destacar: list[str] = Field(default_factory=list, description="0 o 1 fragmento copiado del tex")
+    cancelar: list[str] = Field(
+        default_factory=list,
+        description="0 a 2 términos del tex que se cancelan/simplifican con '/' (sin marcar error)",
+    )
     emoji: str = Field(default="", description="0 o 1 emoji de la lista permitida (vacío = ninguno)")
     error: bool = Field(
         default=False, description="true solo en el paso 'error típico': su tex es la forma EQUIVOCADA"
@@ -1341,6 +1345,9 @@ def a_guion(g: GuionIA, *, red: str | None = None) -> dict[str, Any]:
         destacar = [d.strip() for d in p.destacar if d.strip() and d.strip() in tex][:1]
         if destacar:
             paso["destacar"] = destacar
+        cancelar = [limpiar_tex(x) for x in p.cancelar if x.strip() and limpiar_tex(x) in tex][:2]
+        if cancelar:
+            paso["cancelar"] = cancelar
         paso |= _emoji(p.emoji)
         if p.error and tex:
             paso["error"] = True

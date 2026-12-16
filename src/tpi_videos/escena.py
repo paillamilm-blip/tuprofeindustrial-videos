@@ -693,24 +693,85 @@ def olvida_en_ancla(pila: list[Linea], ultima: Any) -> list[Linea]:
     return [linea for linea in pila if linea.eq is not ultima]
 
 
-def _tachas_de_cancelacion(eq: MathTex, color: str) -> VGroup:
-    """Rayas diagonales individuales (`/`) sobre los símbolos que se cancelan o simplifican
-    (ej. la raíz `√` y el exponente `²` en `√(x²)`), distintas de la `✗` que marca un error."""
-    rayas: list[Mobject] = []
+def _color_cancelacion(col: Any) -> str:
+    """Color para rayas de simplificación (`/`): distinto del rojo `col.error` reservado para la `✗`."""
+    acento = str(getattr(col, "acento", "#F59E0B") or "#F59E0B")
+    error = str(getattr(col, "error", "#EF4444") or "#EF4444")
+    return "#F59E0B" if acento.lower() == error.lower() else acento
+
+
+def _tachas_de_cancelacion(
+    eq: MathTex, color: str, cancelar: list[str] | None = None
+) -> list[tuple[str | None, VGroup]]:
+    """Devuelve pares ``(palabra_clave_opcional, VGroup_de_rayas)`` para cancelar términos con `/`.
+
+    - Si ``cancelar`` trae términos explícitos (ej. ``['x^2']``), traza `/` sobre cada aparición.
+    - Si detecta ``\\sqrt{...^2}``, separa en dos piezas: primero la raíz (``'raíz'``) y luego el
+      exponente ``²`` (``'cuadrado'``) para animarlas al milisegundo en que se pronuncia cada una.
+    """
+    if cancelar:
+        piezas_buscadas: list[Mobject] = []
+        for term in cancelar:
+            if not term:
+                continue
+            for p in c.partes_por_tex(eq, term):
+                if p not in piezas_buscadas:
+                    piezas_buscadas.append(p)
+        if piezas_buscadas:
+            return [(None, VGroup(*[c.tacha_de(p, color) for p in piezas_buscadas]))]
+
     for sub in eq.submobjects:
         tex_sub = getattr(sub, "tex_string", "")
         if "\\sqrt" in tex_sub and "^2" in tex_sub and len(sub.submobjects) >= 4:
-            rayas.append(c.tacha_de(sub.submobjects[0], color))
-            rayas.append(c.tacha_de(sub.submobjects[-1], color))
-            break
-    if not rayas and len(eq.submobjects):
-        rayas.append(c.tacha_de(eq.submobjects[0], color))
-    return VGroup(*rayas)
+            return [
+                ("raíz", VGroup(c.tacha_de(sub.submobjects[0], color))),
+                ("cuadrado", VGroup(c.tacha_de(sub.submobjects[-1], color))),
+            ]
+    if len(eq.submobjects):
+        return [(None, VGroup(c.tacha_de(eq.submobjects[0], color)))]
+    return []
 
 
 def _primer_momento(escena: Any, tr: Any, claves: tuple[str, ...]) -> float | None:
     tiempos = [t for k in claves if (t := escena.momento(tr, k)) is not None]
     return min(tiempos) if tiempos else None
+
+
+def _animar_cancelacion_en_voz(
+    escena: Any,
+    tr: Any,
+    eq: MathTex,
+    color: str,
+    cancelar: list[str] | None = None,
+    *,
+    t_fallback: float | None = None,
+) -> list[VGroup]:
+    """Anima rayas diagonales `/` sobre términos cancelados, sincronizadas palabra a palabra."""
+    grupos = _tachas_de_cancelacion(eq, color, cancelar)
+    if not grupos:
+        return []
+    creados: list[VGroup] = []
+    if len(grupos) == 2 and grupos[0][0] == "raíz" and grupos[1][0] == "cuadrado":
+        t_raiz = _primer_momento(escena, tr, ("raíz", "raiz"))
+        t_cuad = _primer_momento(escena, tr, ("cuadrado", "elevado al cuadrado"))
+        if t_raiz is not None and t_cuad is not None:
+            pares = sorted([(t_raiz, grupos[0][1]), (t_cuad, grupos[1][1])], key=lambda x: x[0])
+            for t_p, grp in pares:
+                escena.hasta(tr, t_p)
+                escena.play(Create(grp), run_time=0.32)
+                creados.append(grp)
+            return creados
+    t_base = t_fallback if t_fallback is not None else _primer_momento(
+        escena,
+        tr,
+        ("tachan", "tachas", "tacha", "cancelan", "cancelas", "cancela", "simplifican", "simplificas", "simplifica", "eliminas", "elimina"),
+    )
+    if t_base is not None:
+        escena.hasta(tr, t_base)
+        juntos = VGroup(*[g for _, g in grupos])
+        escena.play(Create(juntos), run_time=0.4)
+        creados.append(juntos)
+    return creados
 def ancla_del_enunciado(pasos: Any, gancho: Any, enunciado: Any = None) -> Any:
     """El objeto visual que ancla la intro: el dibujo del enunciado, el primer dibujo del desarrollo
     o el de la promesa.
@@ -1561,7 +1622,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         formula = None
         if g.tex and not formula_repetida_en_el_dibujo(g.tex, g.visual):
             tam_eq_gancho = c.TAM_ECUACION * (1.44 if g.visual is None else 1.0)
-            formula = c.ecuacion(g.tex, tam_eq_gancho, self.col.formulas).set_z_index(1)
+            formula = c.ecuacion(
+                g.tex, tam_eq_gancho, self.col.formulas, aislar=list(g.cancelar)
+            ).set_z_index(1)
         self.formula_gancho = formula
         if p.width > c.ANCHO_UTIL - 0.3:
             p.scale_to_fit_width(c.ANCHO_UTIL - 0.3)
@@ -1631,26 +1694,29 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if emoji is not None and not inmediato:
                 self.play(self._rebote(emoji))
             tacha_gancho: VGroup | None = None
-            rayas_gancho: VGroup | None = None
+            rayas_gancho: list[VGroup] = []
             if formula is not None and not inmediato:
                 self.play(Write(formula), run_time=0.8)
                 completa_desde = self.renderer.time
-                # 1) Si dice "simplificas / tachas / cancelas": rayas diagonales (/) sobre lo que se cancela.
                 t_cancela = _primer_momento(
                     self,
                     tr,
                     ("simplificas", "simplifica", "tachas", "tacha", "cancelas", "cancela", "eliminas", "elimina"),
                 )
-                # 2) Si dice "trampa / falso / mito / error / incorrecto": la ✗ roja marca la igualdad falsa.
                 t_mal = _primer_momento(
                     self,
                     tr,
                     ("trampas", "trampa", "falso", "mito", "error", "incorrecto", "no está bien"),
                 )
-                if t_cancela is not None and (t_mal is None or t_cancela <= t_mal):
-                    self.hasta(tr, t_cancela)
-                    rayas_gancho = _tachas_de_cancelacion(formula, self.col.acento)
-                    self.play(Create(rayas_gancho), run_time=0.4)
+                if (t_cancela is not None or g.cancelar) and (t_mal is None or (t_cancela or 0.0) <= t_mal):
+                    rayas_gancho = _animar_cancelacion_en_voz(
+                        self,
+                        tr,
+                        formula,
+                        _color_cancelacion(self.col),
+                        g.cancelar or None,
+                        t_fallback=t_cancela,
+                    )
                 if t_mal is not None:
                     self.hasta(tr, t_mal)
                     tacha_gancho = c.tachado(formula, self.col.error)
@@ -1680,7 +1746,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.play(Wiggle(emoji, scale_value=1.08, rotation_angle=0.05 * TAU), run_time=0.8)
             if formula is not None:
                 self._da_lectura(tr, completa_desde, tex=self.guion.gancho.tex)
-        salen = [m for m in (p, emoji, formula, rayas_gancho, tacha_gancho) if m is not None]
+        salen = [m for m in (p, emoji, formula, *rayas_gancho, tacha_gancho) if m is not None]
         if dibujo is not None:
             salen.append(dibujo.mobs)
         self._pendientes.append(FadeOut(salen[0] if len(salen) == 1 else Group(*salen), shift=UP * 0.5))
@@ -2543,7 +2609,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     continue
 
                 terminos_mapa = [m.termino for m in paso.mapa] if self.tema.gramatica.mapa_color else []
-                terminos_aislar = list(dict.fromkeys(terminos_mapa + [d for d in paso.destacar if d]))
+                terminos_aislar = list(
+                    dict.fromkeys(terminos_mapa + [d for d in paso.destacar if d] + [x for x in paso.cancelar if x])
+                )
                 eq = c.ecuacion(paso.tex, c.TAM_ECUACION, self.col.formulas,
                                 aislar=terminos_aislar).set_z_index(1)
                 if eq.height > c.ALTO_MAX_ECUACION:
@@ -2908,19 +2976,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                         hizo_toma = True
 
                 if paso.error:
-                    t_cancela_paso = _primer_momento(
-                        self,
-                        tr,
-                        ("tachan", "tachas", "tacha", "cancelan", "cancelas", "cancela", "simplifican", "simplificas"),
+                    rayas_paso = _animar_cancelacion_en_voz(
+                        self, tr, eq, _color_cancelacion(self.col), paso.cancelar or None
                     )
-                    if t_cancela_paso is not None:
-                        self.hasta(tr, t_cancela_paso)
-                        rayas_paso = _tachas_de_cancelacion(eq, self.col.acento)
-                        self.play(Create(rayas_paso), run_time=0.4)
-                        linea_nueva.mobs.append(rayas_paso)
-                    t_x = max(tr.duration * 0.45, (t_cancela_paso or 0.0) + 0.85)
+                    linea_nueva.mobs.extend(rayas_paso)
+                    t_x = max(tr.duration * 0.45, (self.renderer.time - tr.start_t) + 0.35)
                     t_neg = _primer_momento(self, tr, ("incorrecto", "falso", "jamás", "nunca", "no está bien", "error"))
-                    if t_neg is not None and t_neg > (t_cancela_paso or 0.0) + 0.4:
+                    if t_neg is not None and t_neg > (self.renderer.time - tr.start_t):
                         t_x = max(t_x, t_neg)
                     self.hasta(tr, min(t_x, max(0.0, tr.duration - 0.8)))
                     cruz = c.tachado(eq, self.col.error)
@@ -2941,6 +3003,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                         self._chip_de_errores(errores_vistos, errores_total)
                     hubo_error_previo = True
                 else:
+                    if paso.cancelar:
+                        rayas_paso = _animar_cancelacion_en_voz(
+                            self,
+                            tr,
+                            eq,
+                            _color_cancelacion(self.col),
+                            paso.cancelar,
+                            t_fallback=tr.duration * 0.4,
+                        )
+                        linea_nueva.mobs.extend(rayas_paso)
                     self._chip_de_errores(None, 0)  # se cortó la racha: el rincón vuelve a la materia
                     if emoji is not None:
                         self.play(self._rebote(emoji))

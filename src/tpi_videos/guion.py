@@ -176,11 +176,12 @@ class _ConTexto(_Base):
 
 class Gancho(_ConTexto):
     destacar: list[str] = []
+    cancelar: list[str] = []  # términos que se cancelan con '/' al simplificar (sin marcar error)
     tex: str | None = None  # fórmula bajo la pregunta, ej. '(x+5)^2 = x^2 + 25'
     emoji: str | None = None  # ej. "🤯", "alerta" o un sticker propio
     visual: Visual | None = None  # el dibujo que acompaña la promesa, para no hablar de lo que no se ve
 
-    _lista = field_validator("destacar", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
+    _lista = field_validator("destacar", "cancelar", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
 
 
@@ -1267,6 +1268,7 @@ class Paso(_Base):
     # Álgebra viva (opcional): un resplandor sobre términos que se siguen paso a paso, y el cambio
     # de la transformación a la vista (lo que se va se tacha, lo que llega se ilumina)
     halo: list[str] = []
+    cancelar: list[str] = []  # términos que se simplifican con '/' (válido también en pasos correctos)
     resaltar_cambio: StrictBool = False
     # Gramática XCris (opcional): cada término de la fórmula se une a su concepto con un color
     mapa: list[MapaColor] = []
@@ -1274,7 +1276,7 @@ class Paso(_Base):
     preentrenar: bool = False
 
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
-    _lista = field_validator("destacar", "halo", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
+    _lista = field_validator("destacar", "halo", "cancelar", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
     _pausas = field_validator("voz")(classmethod(lambda cls, v: validar_pausas(v)))
 
     @model_validator(mode="after")
