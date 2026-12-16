@@ -70,6 +70,8 @@ pasos:
 
   - nota: "4. Segunda ley de Newton"
     tex: 'm a = m g \sin(30^\circ) \;\Rightarrow\; a = \frac{9.8}{2} = 4.9\text{ m/s}^2'
+    cancelar:
+      - "m"
     voz: "Paso cuatro: aplicas masa por aceleración, se cancela la masa y queda cuatro coma nueve metros por segundo cuadrado."
     visual:
       tipo: diagrama_fuerzas

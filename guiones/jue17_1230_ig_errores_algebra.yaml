@@ -35,6 +35,8 @@ pasos:
 - nota: 2. Cancelar sumandos en fracciones
   tex: \frac{x + 2}{x} \neq 2
   voz: 'Error dos: tachar la equis arriba y abajo cuando hay una suma. Solo se simplifican factores multiplicando.'
+  cancelar:
+  - x
   error: true
 - nota: 3. Olvidar el signo menos delante
   tex: -(x - 3) \neq -x - 3

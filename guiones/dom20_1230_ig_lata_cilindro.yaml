@@ -66,6 +66,9 @@ pasos:
 
   - nota: "4. Proporción óptima h = 2r"
     tex: '\pi r^2 h = 2\pi r^3 \;\Rightarrow\; h = 2r'
+    cancelar:
+      - "\\pi"
+      - "r^2"
     voz: "Igualando ambos volúmenes se cancela pi r cuadrado y resulta que la altura ideal es exactamente el doble del radio."
     visual:
       tipo: solido

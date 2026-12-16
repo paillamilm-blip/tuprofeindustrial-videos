@@ -43,6 +43,8 @@ pasos:
 
   - nota: "3. Simplifica potencias"
     tex: '\lim_{x\to\infty} \frac{3x^2}{2x^2} = \frac{3}{2}'
+    cancelar:
+      - "x^2"
     voz: "Simplificas equis cuadrado y el límite da exactamente tres medios, que es la asíntota horizontal."
     visual:
       tipo: grafico_funcion

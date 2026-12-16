@@ -33,6 +33,8 @@ pasos:
   error: true
 - nota: 2. Tachar en suma
   tex: \frac{x + 2}{x} \neq 2
+  cancelar:
+  - x
   voz: 'Error dos: tachar equis cuando está sumando.'
   error: true
 - nota: 3. Menos delante de paréntesis
