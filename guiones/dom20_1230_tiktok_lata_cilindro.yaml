@@ -1,69 +1,61 @@
-titulo: |-
-  El secreto de Cálculo 1
-  detrás de las latas
+titulo: 'El secreto de Cálculo 1
+
+  detrás de las latas'
 red: tiktok
 materia: matematica
-nivel: "Cálculo 1"
+nivel: Cálculo 1
 tema: cuaderno_del_profe
 molde: dato_nocturno
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Horizon.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Scientific Horizon.mp3
   outro: 2.0
-
 portada:
   estilo: ambar
-  badge: "DATO GEOMÉTRICO"
-  titular: |-
-    POR QUÉ LAS LATAS
-    CUMPLEN h = 2r
-  pregunta: "Optimización real"
-  alerta: "MENOS ALUMINIO"
-  detalle: "Derivada de área"
-  pie: "Comparte este dato"
+  badge: DATO GEOMÉTRICO
+  titular: 'POR QUÉ LAS LATAS
 
+    CUMPLEN h = 2r'
+  pregunta: Optimización real
+  alerta: MENOS ALUMINIO
+  detalle: Derivada de área
+  pie: Comparte este dato
 gancho:
-  texto: "Por qué las latas cumplen h = 2r"
-  voz: "Las fábricas usan Cálculo uno para gastar el mínimo aluminio en cada lata."
+  texto: '¿Por qué las latas cumplen:'
+  voz: Las fábricas usan Cálculo uno para gastar el mínimo aluminio en cada lata.
   visual:
     tipo: solido
-    figura: "cilindro"
-    radio: "3 cm"
-    altura: "6 cm"
-
+    figura: cilindro
+    radio: 3 cm
+    altura: 6 cm
+  tex: h = 2r
 enunciado:
-  texto: "Minimiza el área con volumen V fijo:"
-  tex: 'A(r) = 2\pi r^2 + \frac{2V}{r}'
-  voz: "Mira qué pasa al derivar el área total del cilindro."
-
+  texto: 'Minimiza el área con volumen V fijo:'
+  tex: A(r) = 2\pi r^2 + \frac{2V}{r}
+  voz: Mira qué pasa al derivar el área total del cilindro.
 pasos:
-  - nota: "Derivada igualada a cero"
-    tex: 'A^\prime(r) = 4\pi r - \frac{2V}{r^2} = 0 \;\Rightarrow\; h = 2r'
-    voz: "Cuando igualas la derivada a cero, la altura óptima resulta exactamente igual al diámetro del envase."
-    visual:
-      tipo: solido
-      figura: "cilindro"
-      radio: "3 cm"
-      altura: "6 cm"
-
+- nota: Derivada igualada a cero
+  tex: A^\prime(r) = 4\pi r - \frac{2V}{r^2} = 0 \;\Rightarrow\; h = 2r
+  voz: Cuando igualas la derivada a cero, la altura óptima resulta exactamente igual al diámetro del envase.
+  visual:
+    tipo: solido
+    figura: cilindro
+    radio: 3 cm
+    altura: 6 cm
 resultado:
-  tex: 'h = 2r = \text{diámetro}'
-  texto: "Altura = diámetro gasta menos metal."
-  voz: "Una sola derivada explica la forma de miles de envases."
+  tex: h = 2r = \text{diámetro}
+  texto: Altura = diámetro gasta menos metal.
+  voz: Una sola derivada explica la forma de miles de envases.
   destello: true
-
-llamado: "Comparte este dato 👇"
-
+llamado: Comparte este dato 👇
 cierre:
-  texto: "Comparte este dato"
-  voz: "Guárdalo para repasar optimización en Cálculo uno."
-
+  texto: Comparte este dato
+  voz: Guárdalo para repasar optimización en Cálculo uno.
 metadatos:
-  titulo: "Optimización de cilindro en Cálculo 1: por qué h = 2r"
-  descripcion: "Dato curioso geométrico de cálculo 1 sobre cómo minimizar material en latas cilíndricas."
+  titulo: 'Optimización de cilindro en Cálculo 1: por qué h = 2r'
+  descripcion: Dato curioso geométrico de cálculo 1 sobre cómo minimizar material en latas cilíndricas.
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#calculo1'
-    - '#ingenieria'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#calculo1'
+  - '#ingenieria'
+  - '#tuprofeindustrial'

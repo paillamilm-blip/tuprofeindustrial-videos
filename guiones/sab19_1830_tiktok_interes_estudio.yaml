@@ -24,8 +24,9 @@ gancho:
   texto: 'POV: preparas PAES invierno con tiempo'
   voz: Estudiar a última hora te estanca, pero avanzar cinco por ciento diario multiplica tu nivel.
 enunciado:
-  texto: Compara 1.05³⁰ frente a estudiar solo al final.
+  texto: 'Estudiar con tiempo vs. solo al final:'
   voz: Mira la curva exponencial en treinta días.
+  tex: 1.05^{30} \approx 4.32
 pasos:
 - nota: Efecto compuesto en 30 días
   tex: 1.05^{30} \approx 4.32 \quad (+332\%)

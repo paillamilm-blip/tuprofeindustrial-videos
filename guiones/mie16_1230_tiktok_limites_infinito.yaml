@@ -1,67 +1,51 @@
-titulo: |-
-  Límites al infinito
-  en 10 segundos
+titulo: 'Límites al infinito
+
+  en 10 segundos'
 red: tiktok
 materia: matematica
-nivel: "Cálculo 1"
+nivel: Cálculo 1
 tema: cuaderno_del_profe
 molde: nadie_te_enseno
 camara: quieta
 zoom_continuo: true
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Academic Focus.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Academic Focus.mp3
   outro: 2.0
-
 portada:
   estilo: azul
-  badge: "MÉTODO EN 10 SEGUNDOS"
-  titular: |-
-    LÍMITES AL INFINITO
-    EN 10 SEGUNDOS
-  pregunta: "Mira solo el grado mayor"
-  alerta: "ATAJO DE CÁLCULO 1"
-  detalle: "Término dominante"
-  pie: "Comenta qué ramo rindes"
+  badge: MÉTODO EN 10 SEGUNDOS
+  titular: 'LÍMITES AL INFINITO
 
+    EN 10 SEGUNDOS'
+  pregunta: Mira solo el grado mayor
+  alerta: ATAJO DE CÁLCULO 1
+  detalle: Término dominante
+  pie: Comenta qué ramo rindes
 gancho:
-  texto: "Límites al infinito en 10 segundos"
-  voz: "No dividas todo por equis cuadrado: resuelve este límite al infinito en diez segundos."
-
+  texto: Límites al infinito en 10 segundos
+  voz: 'No dividas todo por equis cuadrado: resuelve este límite al infinito en diez segundos.'
 enunciado:
-  texto: "Calcula el límite:"
-  tex: '\lim_{x\to\infty} \frac{3x^2 + 5}{2x^2 - 1}'
-  voz: "Mira la potencia más alta arriba y abajo."
-
+  texto: 'Calcula el límite:'
+  tex: \lim_{x\to\infty} \frac{3x^2 + 5}{2x^2 - 1}
+  voz: Mira la potencia más alta arriba y abajo.
 pasos:
-  - nota: "Quédate con el término dominante"
-    tex: '\lim_{x\to\infty} \frac{3x^2 + 5}{2x^2 - 1} = \frac{3x^2}{2x^2} = \frac{3}{2}'
-    voz: "Como ambos son de grado dos, ignoras los otros términos y divides los coeficientes: tres medios."
-    visual:
-      tipo: grafico_funcion
-      funcion: "(3*x**2 + 5)/(2*x**2 - 1)"
-      eje_x: "x"
-      eje_y: "f(x)"
-      rango: [1.5, 10.0]
-      enfocar: [8.0, 1.56]
-
+- nota: Quédate con el término dominante
+  tex: \lim_{x\to\infty} \frac{3x^2 + 5}{2x^2 - 1} = \frac{3x^2}{2x^2} = \frac{3}{2}
+  voz: 'Como ambos son de grado dos, ignoras los otros términos y divides los coeficientes: tres medios.'
 resultado:
-  tex: 'y = \frac{3}{2}'
-  texto: "Resultado: 3/2 (asíntota horizontal)."
-  voz: "Listo, tres medios en diez segundos."
+  tex: y = \frac{3}{2}
+  texto: 'Resultado: 3/2 (asíntota horizontal).'
+  voz: Listo, tres medios en diez segundos.
   destello: true
-
-llamado: "Guárdalo y comenta qué ramo rindes 👇"
-
+llamado: Guárdalo y comenta qué ramo rindes 👇
 cierre:
-  texto: "Comenta tu ramo"
-  voz: "Guárdalo y comenta qué ramo rindes."
-
+  texto: Comenta tu ramo
+  voz: Guárdalo y comenta qué ramo rindes.
 metadatos:
-  titulo: "Límites al infinito en 10 segundos (Cálculo 1)"
-  descripcion: "Atajo de término dominante para calcular límites al infinito rápido y sin errores."
+  titulo: Límites al infinito en 10 segundos (Cálculo 1)
+  descripcion: Atajo de término dominante para calcular límites al infinito rápido y sin errores.
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#calculo1'
-    - '#limites'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#calculo1'
+  - '#limites'
+  - '#tuprofeindustrial'

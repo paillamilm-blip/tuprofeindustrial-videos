@@ -1,95 +1,94 @@
-titulo: |-
-  La física detrás de la
-  cuenta de luz en Chile
+titulo: 'La física detrás de la
+
+  cuenta de luz en Chile'
 red: instagram
 materia: fisica
-nivel: "Física Universitaria"
+nivel: Física Universitaria
 tema: consola_noche
 molde: dato_nocturno
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Side-by-Side Momentum.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Side-by-Side Momentum.mp3
   outro: 2.0
-
 portada:
   estilo: ambar
-  badge: "DATO APLICADO · CHILE"
-  titular: |-
-    ¿CUÁNTO GASTA UN
-    HERVIDOR EN CHILE?
-  pregunta: "220 V · 2000 W · kWh"
-  alerta: "CUENTA DE LA LUZ"
-  detalle: "Potencia vs Energía"
-  pie: "Comparte este dato"
+  badge: DATO APLICADO · CHILE
+  titular: '¿CUÁNTO GASTA UN
 
+    HERVIDOR EN CHILE?'
+  pregunta: 220 V · 2000 W · kWh
+  alerta: CUENTA DE LA LUZ
+  detalle: Potencia vs Energía
+  pie: Comparte este dato
 gancho:
-  texto: "¿Cuánto gasta tu hervidor en la cuenta de luz?"
-  voz: "Muchos creen que el hervidor dispara la cuenta de luz por tener dos mil watts, pero el secreto está en el tiempo."
+  texto: ¿Cuánto gasta tu hervidor en la cuenta de luz?
+  voz: Muchos creen que el hervidor dispara la cuenta de luz por tener dos mil watts, pero el secreto está en el tiempo.
   visual:
     tipo: circuito
-    arreglo: "serie"
-    fuente: "220 V"
-    resistencias: ["22 Ω (Hervidor)", "2 Ω (Red)"]
-
+    arreglo: serie
+    fuente: 220 V
+    resistencias:
+    - 22 Ω (Hervidor)
+    - 2 Ω (Red)
 enunciado:
-  texto: "Calcula el costo de 3 minutos con P = 2000 W y $180/kWh."
-  voz: "Pasemos la potencia eléctrica a kilowatt hora para ver el costo exacto en pesos chilenos."
-
+  texto: 'Calcula el costo de 3 minutos ($180/kWh):'
+  voz: Pasemos la potencia eléctrica a kilowatt hora para ver el costo exacto en pesos chilenos.
+  tex: P = 2000\text{ W},\ t = 3\text{ min}
 pasos:
-  - nota: "1. Corriente en la red chilena"
-    tex: 'I = \frac{P}{V} = \frac{2000}{220} \approx 9.1\text{ A}'
-    voz: "En la red chilena de doscientos veinte volts, el hervidor pide unos nueve amperes por el enchufe."
-    visual:
-      tipo: circuito
-      arreglo: "serie"
-      fuente: "220 V"
-      resistencias: ["22 Ω (Hervidor)", "2 Ω (Red)"]
-
-  - nota: "2. Convierte potencia y tiempo"
-    tex: 'P = 2\text{ kW}, \qquad t = \frac{3}{60}\text{ h} = 0.05\text{ h}'
-    voz: "La boleta no cobra watts sueltos, cobra energía: convertimos dos mil watts en dos kilowatts y tres minutos en hora."
-    visual:
-      tipo: circuito
-      arreglo: "serie"
-      fuente: "220 V"
-      resistencias: ["22 Ω (Hervidor)", "2 Ω (Red)"]
-
-  - nota: "3. Multiplica para hallar kWh"
-    tex: 'E = P \cdot t = 2 \cdot 0.05 = 0.1\text{ kWh}'
-    voz: "Al multiplicar ambos valores obtienes apenas cero coma un kilowatt hora por cada vez que hierves agua."
-    visual:
-      tipo: circuito
-      arreglo: "serie"
-      fuente: "220 V"
-      resistencias: ["22 Ω (Hervidor)", "2 Ω (Red)"]
-
-  - nota: "4. Costo en pesos chilenos"
-    tex: '\text{Costo} = 0.1 \times 180 = \$18\text{ CLP}'
-    voz: "Con una tarifa cercana a ciento ochenta pesos, cada uso cuesta unos dieciocho pesos, siempre que no recalientes de más."
-    visual:
-      tipo: circuito
-      arreglo: "serie"
-      fuente: "220 V"
-      resistencias: ["22 Ω (Hervidor)", "2 Ω (Red)"]
-
+- nota: 1. Corriente en la red chilena
+  tex: I = \frac{P}{V} = \frac{2000}{220} \approx 9.1\text{ A}
+  voz: En la red chilena de doscientos veinte volts, el hervidor pide unos nueve amperes por el enchufe.
+  visual:
+    tipo: circuito
+    arreglo: serie
+    fuente: 220 V
+    resistencias:
+    - 22 Ω (Hervidor)
+    - 2 Ω (Red)
+- nota: 2. Convierte potencia y tiempo
+  tex: P = 2\text{ kW}, \qquad t = \frac{3}{60}\text{ h} = 0.05\text{ h}
+  voz: 'La boleta no cobra watts sueltos, cobra energía: convertimos dos mil watts en dos kilowatts y tres minutos en hora.'
+  visual:
+    tipo: circuito
+    arreglo: serie
+    fuente: 220 V
+    resistencias:
+    - 22 Ω (Hervidor)
+    - 2 Ω (Red)
+- nota: 3. Multiplica para hallar kWh
+  tex: E = P \cdot t = 2 \cdot 0.05 = 0.1\text{ kWh}
+  voz: Al multiplicar ambos valores obtienes apenas cero coma un kilowatt hora por cada vez que hierves agua.
+  visual:
+    tipo: circuito
+    arreglo: serie
+    fuente: 220 V
+    resistencias:
+    - 22 Ω (Hervidor)
+    - 2 Ω (Red)
+- nota: 4. Costo en pesos chilenos
+  tex: \text{Costo} = 0.1 \times 180 = \$18\text{ CLP}
+  voz: Con una tarifa cercana a ciento ochenta pesos, cada uso cuesta unos dieciocho pesos, siempre que no recalientes de más.
+  visual:
+    tipo: circuito
+    arreglo: serie
+    fuente: 220 V
+    resistencias:
+    - 22 Ω (Hervidor)
+    - 2 Ω (Red)
 resultado:
-  tex: 'E = P \cdot t \;\Rightarrow\; \$18\text{ por uso}'
-  texto: "La energía depende de potencia por tiempo."
-  voz: "Ahora ya sabes leer tu medidor diferenciando potencia en watts de energía en kilowatt hora."
+  tex: E = P \cdot t \;\Rightarrow\; \$18\text{ por uso}
+  texto: La energía depende de potencia por tiempo.
+  voz: Ahora ya sabes leer tu medidor diferenciando potencia en watts de energía en kilowatt hora.
   destello: true
-
-llamado: "Compártelo con alguien en Chile 👇"
-
+llamado: Compártelo con alguien en Chile 👇
 cierre:
-  texto: "Comparte este dato"
-  voz: "Comparte este dato aplicado con tus amigos."
-
+  texto: Comparte este dato
+  voz: Comparte este dato aplicado con tus amigos.
 metadatos:
-  titulo: "Cómo calcular el gasto eléctrico de un hervidor en Chile (Física)"
-  descripcion: "Ejemplo aplicado de física universitaria y electricidad en Chile: relación entre volts, watts, corriente y kilowatt hora."
+  titulo: Cómo calcular el gasto eléctrico de un hervidor en Chile (Física)
+  descripcion: 'Ejemplo aplicado de física universitaria y electricidad en Chile: relación entre volts, watts, corriente y kilowatt hora.'
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#fisicauniversitaria'
-    - '#chile'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#fisicauniversitaria'
+  - '#chile'
+  - '#tuprofeindustrial'

@@ -1,96 +1,85 @@
-titulo: |-
-  Mito en Física:
-  ¿3 N + 4 N siempre dan 7 N?
+titulo: 'Mito en Física:
+
+  ¿3 N + 4 N siempre dan 7 N?'
 red: instagram
 materia: fisica
-nivel: "Física Universitaria"
+nivel: Física Universitaria
 tema: consola_mito
 molde: mito_realidad
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Sonar Pulse.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Sonar Pulse.mp3
   outro: 2.0
-
 portada:
   estilo: morado
-  badge: "MITO vs REALIDAD · VECTORES"
-  titular: |-
-    3 N + 4 N NO SIEMPRE
-    DAN 7 N
-  pregunta: "La trampa de los vectores"
-  alerta: "IMPORTA EL ÁNGULO"
-  detalle: "Suma perpendicular a 90°"
-  pie: "Guárdalo para repasar"
+  badge: MITO vs REALIDAD · VECTORES
+  titular: '3 N + 4 N NO SIEMPRE
 
+    DAN 7 N'
+  pregunta: La trampa de los vectores
+  alerta: IMPORTA EL ÁNGULO
+  detalle: Suma perpendicular a 90°
+  pie: Guárdalo para repasar
 gancho:
-  texto: "¿3 N + 4 N = 7 N? Depende"
-  voz: "Tres newtons más cuatro newtons casi nunca dan siete newtons en física universitaria."
+  texto: ¿Siempre suman 7 N? Depende
+  voz: Tres newtons más cuatro newtons casi nunca dan siete newtons en física universitaria.
   visual:
     tipo: triangulo_rectangulo
-    cateto_a: "3 N"
-    cateto_b: "4 N"
-    hipotenusa: "5 N"
-
+    cateto_a: 3 N
+    cateto_b: 4 N
+    hipotenusa: 5 N
+  tex: 3\text{ N} + 4\text{ N} \stackrel{?}{=} 7\text{ N}
 enunciado:
-  texto: "Suma dos fuerzas perpendiculares de 3 N y 4 N."
-  voz: "Veamos qué pasa cuando las fuerzas actúan formando un ángulo de noventa grados."
-
+  texto: Suma dos fuerzas perpendiculares de 3 N y 4 N.
+  voz: Veamos qué pasa cuando las fuerzas actúan formando un ángulo de noventa grados.
 pasos:
-  - nota: "El mito: sumar magnitudes directo"
-    tex: 'F_{\text{total}} = 3 + 4 = 7\text{ N}'
-    voz: "El mito es sumar los números como escalares, ignorando hacia dónde apunta cada fuerza."
-    error: true
-    visual:
-      tipo: triangulo_rectangulo
-      cateto_a: "3 N"
-      cateto_b: "4 N"
-      hipotenusa: "5 N"
-
-  - nota: "Fuerzas perpendiculares (90°)"
-    tex: '\vec{F}_1 = 3\hat{i}\text{ N}, \qquad \vec{F}_2 = 4\hat{j}\text{ N}'
-    voz: "En la realidad, si una fuerza empuja hacia la derecha y la otra hacia arriba, forman un triángulo rectángulo."
-    visual:
-      tipo: triangulo_rectangulo
-      cateto_a: "3 N"
-      cateto_b: "4 N"
-      hipotenusa: "5 N"
-
-  - nota: "Magnitud de la resultante"
-    tex: '\|\vec{F}\| = \sqrt{3^2 + 4^2} = \sqrt{25} = 5\text{ N}'
-    voz: "La magnitud total es la hipotenusa por Pitágoras: raíz de nueve más dieciséis, es decir, cinco newtons."
-    visual:
-      tipo: triangulo_rectangulo
-      cateto_a: "3 N"
-      cateto_b: "4 N"
-      hipotenusa: "5 N"
-
-  - nota: "Rango posible según ángulo"
-    tex: '1\text{ N} \le \|\vec{F}_1 + \vec{F}_2\| \le 7\text{ N}'
-    voz: "Siete newtons es solo el caso máximo cuando apuntan igual; si se oponen, dan apenas un newton."
-    visual:
-      tipo: triangulo_rectangulo
-      cateto_a: "3 N"
-      cateto_b: "4 N"
-      hipotenusa: "5 N"
-
+- nota: 'El mito: sumar magnitudes directo'
+  tex: F_{\text{total}} = 3 + 4 = 7\text{ N}
+  voz: El mito es sumar los números como escalares, ignorando hacia dónde apunta cada fuerza.
+  error: true
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: 3 N
+    cateto_b: 4 N
+    hipotenusa: 5 N
+- nota: Fuerzas perpendiculares (90°)
+  tex: \vec{F}_1 = 3\hat{i}\text{ N}, \qquad \vec{F}_2 = 4\hat{j}\text{ N}
+  voz: En la realidad, si una fuerza empuja hacia la derecha y la otra hacia arriba, forman un triángulo rectángulo.
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: 3 N
+    cateto_b: 4 N
+    hipotenusa: 5 N
+- nota: Magnitud de la resultante
+  tex: \|\vec{F}\| = \sqrt{3^2 + 4^2} = \sqrt{25} = 5\text{ N}
+  voz: 'La magnitud total es la hipotenusa por Pitágoras: raíz de nueve más dieciséis, es decir, cinco newtons.'
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: 3 N
+    cateto_b: 4 N
+    hipotenusa: 5 N
+- nota: Rango posible según ángulo
+  tex: 1\text{ N} \le \|\vec{F}_1 + \vec{F}_2\| \le 7\text{ N}
+  voz: Siete newtons es solo el caso máximo cuando apuntan igual; si se oponen, dan apenas un newton.
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: 3 N
+    cateto_b: 4 N
+    hipotenusa: 5 N
 resultado:
-  tex: '\|\vec{F}_1 + \vec{F}_2\| = 5\text{ N} \quad (\theta = 90^\circ)'
-  texto: "Los vectores se suman con geometría, no aritmética."
-  voz: "Guarda este contraste para no perder puntos en ejercicios de fuerzas y vectores."
+  tex: \|\vec{F}_1 + \vec{F}_2\| = 5\text{ N} \quad (\theta = 90^\circ)
+  texto: Los vectores se suman con geometría, no aritmética.
+  voz: Guarda este contraste para no perder puntos en ejercicios de fuerzas y vectores.
   destello: true
-
-llamado: "Guárdalo para repasar Física 👇"
-
+llamado: Guárdalo para repasar Física 👇
 cierre:
-  texto: "Guárdalo para repasar"
-  voz: "Guárdalo para repasar antes de tu prueba."
-
+  texto: Guárdalo para repasar
+  voz: Guárdalo para repasar antes de tu prueba.
 metadatos:
-  titulo: "Mito de vectores: por qué 3 N + 4 N no siempre dan 7 N (Física)"
-  descripcion: "Diferencia entre suma escalar y suma vectorial en física universitaria: fuerzas perpendiculares y teorema de Pitágoras."
+  titulo: 'Mito de vectores: por qué 3 N + 4 N no siempre dan 7 N (Física)'
+  descripcion: 'Diferencia entre suma escalar y suma vectorial en física universitaria: fuerzas perpendiculares y teorema de Pitágoras.'
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#fisicauniversitaria'
-    - '#vectores'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#fisicauniversitaria'
+  - '#vectores'
+  - '#tuprofeindustrial'

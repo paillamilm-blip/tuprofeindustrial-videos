@@ -1,72 +1,67 @@
-titulo: |-
-  ¿Qué ángulo llega
-  más lejos?
+titulo: '¿Qué ángulo llega
+
+  más lejos?'
 red: tiktok
 materia: fisica
-nivel: "Física Universitaria"
+nivel: Física Universitaria
 tema: cuaderno_del_profe
 molde: dato_nocturno
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Scientific Thought.mp3
   outro: 2.0
-
 portada:
   estilo: ambar
-  badge: "DATO VISUAL · FÍSICA"
-  titular: |-
-    ¿QUÉ ÁNGULO
-    LLEGA MÁS LEJOS?
-  pregunta: "30° · 45° · 60°"
-  alerta: "MIRA LA TRAYECTORIA"
-  detalle: "Tiro parabólico ideal"
-  pie: "Escribe INFO por interno"
+  badge: DATO VISUAL · FÍSICA
+  titular: '¿QUÉ ÁNGULO
 
+    LLEGA MÁS LEJOS?'
+  pregunta: 30° · 45° · 60°
+  alerta: MIRA LA TRAYECTORIA
+  detalle: Tiro parabólico ideal
+  pie: Escribe INFO por interno
 gancho:
-  texto: "¿30°, 45° o 60° llega más lejos?"
-  voz: "Disparamos tres proyectiles con la misma rapidez: ¿cuál llega más lejos sin aire?"
+  texto: ¿30°, 45° o 60° llega más lejos?
+  voz: 'Disparamos tres proyectiles con la misma rapidez: ¿cuál llega más lejos sin aire?'
   visual:
     tipo: proyectil
     angulo: 45
-    velocidad: "20 m/s"
+    velocidad: 20 m/s
     primer_angulo: 30.0
     paso_grados: 15.0
     blanco: 40.8
-
 enunciado:
-  texto: "Compara 30°, 45° y 60° con v₀ = 20 m/s."
-  voz: "Compara treinta, cuarenta y cinco y sesenta grados a veinte metros por segundo."
-
+  texto: 'Compara 30°, 45° y 60° con rapidez inicial:'
+  voz: Compara treinta, cuarenta y cinco y sesenta grados a veinte metros por segundo.
+  tex: v_0 = 20\text{ m/s}
 pasos:
-  - nota: "Fórmula del alcance máximo"
-    tex: 'R = \frac{v_0^2 \sin(2\theta)}{g}'
-    voz: "El alcance depende del seno de dos veces el ángulo, así que su máximo ocurre cuando el seno vale uno."
-    visual:
-      tipo: proyectil
-      angulo: 45
-      velocidad: "20 m/s"
-      primer_angulo: 30.0
-      paso_grados: 15.0
-      blanco: 40.8
-
+- nota: Fórmula del alcance máximo
+  tex: R = \frac{v_0^2 \sin(2\theta)}{g}
+  voz: El alcance depende del seno de dos veces el ángulo, así que su máximo ocurre cuando el seno vale uno.
+  visual:
+    tipo: proyectil
+    angulo: 45
+    velocidad: 20 m/s
+    primer_angulo: 30.0
+    paso_grados: 15.0
+    blanco: 40.8
+    anotar:
+    - componentes
+    - alcance
 resultado:
-  tex: '\sin(90^\circ) = 1 \;\Rightarrow\; \theta = 45^\circ'
-  texto: "45° logra el alcance máximo (40.8 m)."
-  voz: "Eso pasa justo a cuarenta y cinco grados, y treinta con sesenta caen en el mismo punto."
+  tex: \sin(90^\circ) = 1 \;\Rightarrow\; \theta = 45^\circ
+  texto: 45° logra el alcance máximo (40.8 m).
+  voz: Eso pasa justo a cuarenta y cinco grados, y treinta con sesenta caen en el mismo punto.
   destello: true
-
-llamado: "Escribe «INFO» por interno 👇"
-
+llamado: Escribe «INFO» por interno 👇
 cierre:
-  texto: "Física visual en 30 s"
-  voz: "Escribe INFO por mensaje si quieres dominar física universitaria."
-
+  texto: Física visual en 30 s
+  voz: Escribe INFO por mensaje si quieres dominar física universitaria.
 metadatos:
-  titulo: "Por qué 45° logra el alcance máximo en tiro parabólico"
-  descripcion: "Experimento visual de física universitaria sobre movimiento parabólico y ángulo óptimo de lanzamiento."
+  titulo: Por qué 45° logra el alcance máximo en tiro parabólico
+  descripcion: Experimento visual de física universitaria sobre movimiento parabólico y ángulo óptimo de lanzamiento.
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#fisicauniversitaria'
-    - '#ingenieria'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#fisicauniversitaria'
+  - '#ingenieria'
+  - '#tuprofeindustrial'

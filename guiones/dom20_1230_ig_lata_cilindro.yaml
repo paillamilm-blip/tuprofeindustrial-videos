@@ -1,98 +1,93 @@
-titulo: |-
-  Por qué las latas tienen
-  altura igual al diámetro
+titulo: 'Por qué las latas tienen
+
+  altura igual al diámetro'
 red: instagram
 materia: matematica
-nivel: "Cálculo 1"
+nivel: Cálculo 1
 tema: consola_noche
 molde: dato_nocturno
 camara: quieta
-
 musica:
-  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Horizon.mp3"
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Scientific Horizon.mp3
   outro: 2.0
-
 portada:
   estilo: ambar
-  badge: "DATO GEOMÉTRICO · CÁLCULO 1"
-  titular: |-
-    EL SECRETO DE LAS LATAS
-    CON CÁLCULO 1
-  pregunta: "¿Por qué h = 2r?"
-  alerta: "MÍNIMO ALUMINIO"
-  detalle: "Optimización de cilindro"
-  pie: "Comparte este dato"
+  badge: DATO GEOMÉTRICO · CÁLCULO 1
+  titular: 'EL SECRETO DE LAS LATAS
 
+    CON CÁLCULO 1'
+  pregunta: ¿Por qué h = 2r?
+  alerta: MÍNIMO ALUMINIO
+  detalle: Optimización de cilindro
+  pie: Comparte este dato
 gancho:
-  texto: "¿Por qué las latas miden h = 2r?"
-  voz: "¿Te fijaste que muchos tarros y latas tienen casi la misma altura que su diámetro? Eso viene de Cálculo uno."
+  texto: '¿Por qué casi todas las latas cumplen:'
+  voz: ¿Te fijaste que muchos tarros y latas tienen casi la misma altura que su diámetro? Eso viene de Cálculo uno.
   visual:
     tipo: solido
-    figura: "cilindro"
-    radio: "3 cm"
-    altura: "6 cm"
-
+    figura: cilindro
+    radio: 3 cm
+    altura: 6 cm
+  tex: h = 2r
 enunciado:
-  texto: "Minimiza el área de un cilindro de volumen fijo V."
-  voz: "Busquemos qué proporción entre radio y altura gasta la menor cantidad de metal."
-
+  texto: Minimiza el área de un cilindro de volumen fijo V.
+  voz: Busquemos qué proporción entre radio y altura gasta la menor cantidad de metal.
 pasos:
-  - nota: "1. Volumen fijo del cilindro"
-    tex: 'V = \pi r^2 h \;\Rightarrow\; h = \frac{V}{\pi r^2}'
-    voz: "Como el volumen del envase es fijo, podemos escribir la altura en función del radio."
-    visual:
-      tipo: solido
-      figura: "cilindro"
-      radio: "3 cm"
-      altura: "6 cm"
-
-  - nota: "2. Área total de material"
-    tex: 'A(r) = 2\pi r^2 + 2\pi r h = 2\pi r^2 + \frac{2V}{r}'
-    voz: "El área total suma las dos tapas circulares más el cuerpo lateral, dejando todo en función de una sola variable."
-    visual:
-      tipo: solido
-      figura: "cilindro"
-      radio: "3 cm"
-      altura: "6 cm"
-
-  - nota: "3. Derivamos e igualamos a cero"
-    tex: 'A^\prime(r) = 4\pi r - \frac{2V}{r^2} = 0 \;\Rightarrow\; V = 2\pi r^3'
-    voz: "Derivamos respecto al radio e igualamos a cero para hallar el mínimo: el volumen óptimo vale dos pi r cubo."
-    visual:
-      tipo: solido
-      figura: "cilindro"
-      radio: "3 cm"
-      altura: "6 cm"
-
-  - nota: "4. Proporción óptima h = 2r"
-    tex: '\pi r^2 h = 2\pi r^3 \;\Rightarrow\; h = 2r'
-    cancelar:
-      - "\\pi"
-      - "r^2"
-    voz: "Igualando ambos volúmenes se cancela pi r cuadrado y resulta que la altura ideal es exactamente el doble del radio."
-    visual:
-      tipo: solido
-      figura: "cilindro"
-      radio: "3 cm"
-      altura: "6 cm"
-
+- nota: 1. Volumen fijo del cilindro
+  tex: V = \pi r^2 h \;\Rightarrow\; h = \frac{V}{\pi r^2}
+  voz: Como el volumen del envase es fijo, podemos escribir la altura en función del radio.
+  visual:
+    tipo: solido
+    figura: cilindro
+    radio: 3 cm
+    altura: 6 cm
+    anotar:
+    - volumen
+- nota: 2. Área total de material
+  tex: A(r) = 2\pi r^2 + 2\pi r h = 2\pi r^2 + \frac{2V}{r}
+  voz: El área total suma las dos tapas circulares más el cuerpo lateral, dejando todo en función de una sola variable.
+  visual:
+    tipo: solido
+    figura: cilindro
+    radio: 3 cm
+    altura: 6 cm
+    anotar:
+    - area
+- nota: 3. Derivamos e igualamos a cero
+  tex: A^\prime(r) = 4\pi r - \frac{2V}{r^2} = 0 \;\Rightarrow\; V = 2\pi r^3
+  voz: 'Derivamos respecto al radio e igualamos a cero para hallar el mínimo: el volumen óptimo vale dos pi r cubo.'
+  visual:
+    tipo: solido
+    figura: cilindro
+    radio: 3 cm
+    altura: 6 cm
+    anotar:
+    - volumen
+- nota: 4. Proporción óptima h = 2r
+  tex: \pi r^2 h = 2\pi r^3 \;\Rightarrow\; h = 2r
+  cancelar:
+  - \pi
+  - r^2
+  voz: Igualando ambos volúmenes se cancela pi r cuadrado y resulta que la altura ideal es exactamente el doble del radio.
+  visual:
+    tipo: solido
+    figura: cilindro
+    radio: 3 cm
+    altura: 6 cm
 resultado:
-  tex: 'h = 2r = \text{diámetro}'
-  texto: "Altura igual al diámetro minimiza material."
-  voz: "Así optimiza la industria millones de envases usando una sola derivada."
+  tex: h = 2r = \text{diámetro}
+  texto: Altura igual al diámetro minimiza material.
+  voz: Así optimiza la industria millones de envases usando una sola derivada.
   destello: true
-
-llamado: "Compártelo si te gusta la ingeniería 👇"
-
+llamado: Compártelo si te gusta la ingeniería 👇
 cierre:
-  texto: "Comparte este dato"
-  voz: "Comparte este dato geométrico."
-
+  texto: Comparte este dato
+  voz: Comparte este dato geométrico.
 metadatos:
-  titulo: "Por qué las latas cilíndricas cumplen h = 2r (Optimización Cálculo 1)"
-  descripcion: "Problema clásico de optimización en cálculo 1: cómo minimizar el área superficial de un cilindro de volumen fijo."
+  titulo: Por qué las latas cilíndricas cumplen h = 2r (Optimización Cálculo 1)
+  descripcion: 'Problema clásico de optimización en cálculo 1: cómo minimizar el área superficial de un cilindro de volumen fijo.'
   hashtags:
-    - '#ejerciciosresuelto'
-    - '#calculo1'
-    - '#ingenieria'
-    - '#tuprofeindustrial'
+  - '#ejerciciosresuelto'
+  - '#calculo1'
+  - '#ingenieria'
+  - '#tuprofeindustrial'
