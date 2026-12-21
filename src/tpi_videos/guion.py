@@ -1720,6 +1720,7 @@ class Reto(Bloque):
 class Guion(_Base):
     titulo: str = Field(min_length=1)
     red: Literal["instagram", "tiktok", "youtube"] | None = None
+    perfil_duracion: Literal["corto", "medio", "desarrollo"] | None = None
     musica: MusicaGuion | None = None  # pista propia de este video (se ajusta sola al largo)
     materia: Literal["matematica", "fisica", "ingenieria"]
     nivel: str | None = None
@@ -2353,6 +2354,8 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"carrera: {guion['carrera']}")
     if guion.get("red"):
         lineas.append(f"red: {guion['red']}")
+    if guion.get("perfil_duracion"):
+        lineas.append(f"perfil_duracion: {guion['perfil_duracion']}")
     if guion.get("molde"):
         lineas.append(f"molde: {guion['molde']}")
     # Se omite solo cuando coincide con el default declarado: «suave» dejó de ser el default y el

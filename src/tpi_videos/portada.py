@@ -389,7 +389,7 @@ def _fuente_adaptada(
 # La grilla de TikTok recorta la portada en 3:4: de los 1920 px de alto quedan los 1440 del centro.
 # Todo lo que tiene que leerse sin abrir el video vive adentro de esa franja; la firma va afuera.
 CORTE_3A4 = (240, 1680)
-ANCHO_LEIBLE = 972  # 90% del cuadro: el remate se achica hasta llenar esto, nunca hasta holgarse
+ANCHO_LEIBLE = 920  # ~85% del cuadro: deja >= 80 px de margen limpio por lado (Lección 71)
 
 # La portada oscura de Instagram respira mejor cuando la pila completa se mide y se centra dentro del
 # recorte 3:4. Los pilares no son decoración: separan el badge del titular, el titular de la pregunta,

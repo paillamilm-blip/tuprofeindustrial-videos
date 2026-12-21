@@ -33,7 +33,7 @@ subtitulos:
   color_borde: '#05070B'
   borde: 6
   sombra: 2
-  posicion_y: 0.82
+  posicion_y: 0.74
   mayusculas: true
   max_palabras: 3
   max_caracteres: 18

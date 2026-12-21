@@ -736,16 +736,27 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
     segundos += sum(v.segundos for v in dibujos if v)  # el dibujo se mira un rato más
     palabras = sum(len(sin_pausas(t).split()) for _, t in voces)
 
-    # Duración total por red:
-    # - TikTok / Shorts: 18–36 s (18–25 s en trucos mentales y 24–36 s estándar).
-    # - Instagram / FB Reels: 40–108 s (40–55 s ágil y 72–108 s desarrollo).
-    objetivo = 30 if guion.red == "tiktok" else 90
-    min_seg = 18 if guion.red == "tiktok" else 40
-    max_seg = round(objetivo * 1.2)  # 36 s en TikTok, 108 s en Instagram
-    tiene_vivo_largo = any(v and v.tipo == "optimizacion_en_vivo" for v in dibujos)
-    if guion.red == "tiktok" and tiene_vivo_largo:
-        max_seg = 80
-    nombre_red = "TikTok" if guion.red == "tiktok" else "Instagram"
+    # Duración total por perfil (si se declara) o por red:
+    # - corto: 18–36 s (válido para publicar el mismo clip en las 4 redes)
+    # - medio: 37–65 s
+    # - desarrollo: 72–108 s
+    # - Sin perfil: TikTok / Shorts 18–36 s (objetivo 30 s); Instagram / FB Reels 40–108 s (objetivo 90 s).
+    perfiles_duracion = {
+        "corto": (18, 27, 36),
+        "medio": (37, 50, 65),
+        "desarrollo": (72, 90, 108),
+    }
+    if guion.perfil_duracion in perfiles_duracion:
+        min_seg, objetivo, max_seg = perfiles_duracion[guion.perfil_duracion]
+        nombre_red = f"el perfil «{guion.perfil_duracion}»"
+    else:
+        objetivo = 30 if guion.red == "tiktok" else 90
+        min_seg = 18 if guion.red == "tiktok" else 40
+        max_seg = round(objetivo * 1.2)  # 36 s en TikTok, 108 s en Instagram
+        tiene_vivo_largo = any(v and v.tipo == "optimizacion_en_vivo" for v in dibujos)
+        if guion.red == "tiktok" and tiene_vivo_largo:
+            max_seg = 80
+        nombre_red = "TikTok" if guion.red == "tiktok" else "Instagram"
     if segundos > 120:
         avisos.append(
             Aviso(
@@ -1066,11 +1077,15 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
                 "la conclusión es larga para leerla en un celular: déjala en una o dos frases.",
             )
         )
+    tiene_unidad_angular = any(
+        u in guion.resultado.tex for u in ("^\\circ", "°", "\\text{rad}", "\\mathrm{rad}")
+    )
     if (
         guion.materia in ("fisica", "ingenieria")
         and guion.resultado.tex.strip()  # una conclusión en palabras no lleva unidades
         and "\\text" not in guion.resultado.tex
         and "\\mathrm" not in guion.resultado.tex
+        and not tiene_unidad_angular
     ):
         avisos.append(Aviso("sugerencia", "resultado", "¿faltan las unidades? Ej.: '2{,}02\\ \\text{s}'."))
     if guion.reto is None:

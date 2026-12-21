@@ -82,7 +82,7 @@ resultado:
 llamado: Compártelo si te gusta la ingeniería 👇
 cierre:
   texto: Comparte este dato
-  voz: Comparte este dato geométrico.
+  voz: Guarda este dato geométrico de Cálculo uno.
 metadatos:
   titulo: Por qué las latas cilíndricas cumplen h = 2r (Optimización Cálculo 1)
   descripcion: 'Problema clásico de optimización en cálculo 1: cómo minimizar el área superficial de un cilindro de volumen fijo.'
