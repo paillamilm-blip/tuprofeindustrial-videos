@@ -57,19 +57,21 @@ def construir(params: dict[str, Any], col: Any, ancho: float, alto: float, papel
 
     def _sector_y_radio():
         th = tracker.get_value()
+        c_act = circ_base.get_center()
+        r_act = circ_base.width * 0.5
         sector = Sector(
-            radius=radio,
+            radius=r_act,
             start_angle=0.0,
             angle=th,
             color=COLOR_ORO,
             fill_opacity=0.18,
             stroke_width=0.0,
-        ).move_arc_center_to(centro_c)
-        punta = centro_c + np.array([np.cos(th), np.sin(th), 0.0]) * radio
-        proy_x = centro_c + np.array([np.cos(th), 0.0, 0.0]) * radio
-        linea_cos = Line(centro_c, proy_x, color=COLOR_COS, stroke_width=3.4)
+        ).move_arc_center_to(c_act)
+        punta = c_act + np.array([np.cos(th), np.sin(th), 0.0]) * r_act
+        proy_x = c_act + np.array([np.cos(th), 0.0, 0.0]) * r_act
+        linea_cos = Line(c_act, proy_x, color=COLOR_COS, stroke_width=3.4)
         linea_sin = Line(proy_x, punta, color=COLOR_SIN, stroke_width=3.4)
-        radio_vec = Line(centro_c, punta, color=COLOR_ORO, stroke_width=4.0)
+        radio_vec = Line(c_act, punta, color=COLOR_ORO, stroke_width=4.0)
         punto = Dot(punta, radius=0.065, color=COLOR_ORO).set_z_index(CAPA_TEXTO)
         return VGroup(sector, linea_cos, linea_sin, radio_vec, punto)
 

@@ -1,0 +1,65 @@
+titulo: Círculo unitario y ondas sen cos tan
+red: tiktok
+perfil_duracion: corto
+arranque: accion_inmediata
+materia: matematica
+nivel: Trigonometría · PAES M2
+tema: consola_noche
+molde: nadie_te_enseno
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: ambar
+  badge: TRIGONOMETRÍA · VISUAL
+  titular: DE UN CÍRCULO SALEN LAS 3 ONDAS
+  pregunta: sen(θ), cos(θ) y tan(θ)
+  alerta: CÍRCULO UNITARIO EN VIVO
+  detalle: Radio 1 girando 360°
+  pie: Guárdalo para Trigonometría
+gancho:
+  texto: De este círculo nacen sen, cos y tan
+  tex: x^2 + y^2 = 1
+  voz: Nadie te mostró que estas tres ondas salen del mismo círculo unitario.
+  visual:
+    tipo: escena_custom
+    modulo: circulo_unitario_trig
+    params:
+      theta_inicio: 0.2
+      theta_fin: 3.2
+enunciado:
+  texto: Al girar un radio de largo 1, sus sombras dibujan las ondas.
+  tex: (\cos\theta,\ \sin\theta)
+  voz: Al girar el radio uno, su sombra vertical es seno y la horizontal es coseno.
+pasos:
+- nota: 1. De dónde nace la tangente
+  tex: \tan\theta = \frac{\sin\theta}{\cos\theta}
+  voz: Y cuando divides seno por coseno aparece la tangente con sus saltos al infinito.
+  resaltar_cambio: true
+  visual:
+    tipo: escena_custom
+    modulo: circulo_unitario_trig
+    params:
+      theta_inicio: 0.2
+      theta_fin: 6.1
+resultado:
+  tex: \sin^2\theta + \cos^2\theta = 1
+  texto: Un solo giro explica toda la trigonometría.
+  voz: Un solo giro del radio resume toda la trigonometría.
+  destello: true
+verificacion:
+  texto: En 90°, cos(90°) = 0 y tan se dispara.
+  voz: En noventa grados el coseno vale cero y la tangente salta.
+cierre:
+  texto: Guárdalo para estudiar
+  voz: Guárdalo para Trigonometría y Cálculo.
+metadatos:
+  titulo: Cómo nacen seno coseno y tangente del círculo unitario en vivo
+  descripcion: 'Visualización en vivo del círculo unitario: observa cómo un radio de largo 1 genera las ondas de sen(θ), cos(θ) y tan(θ) = sen(θ)/cos(θ).'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#trigonometria'
+  - '#calculo1'
+  - '#paes'
+  - '#tuprofeindustrial'
