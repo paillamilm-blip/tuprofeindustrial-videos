@@ -1467,7 +1467,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             voces = [v for _, v in self.guion.textos_de_voz(self.marca.cierre.voz)]
         precargar_voz(servicio, voces)
         self.fondo = c.fondo_tema(self.tema)
-        self.add(self.fondo)
+        if not config.transparent:
+            self.add(self.fondo)
 
         if self.op.solo_gancho:
             self._gancho()
