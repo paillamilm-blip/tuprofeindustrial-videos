@@ -109,6 +109,15 @@ ACENTO_CLARO: dict[str, str] = {
     "ambar": "#C2410C",
 }
 
+DEGRADADO_EXTERIOR_POR_FAMILIA: dict[str, list[str]] = {
+    "verde": ["#0B3B24", "#041F12"],
+    "rojo": ["#4A0D0D", "#1E0505"],
+    "morado": ["#2E1065", "#12062B"],
+    "ambar": ["#451A03", "#1C0A01"],
+    "cian": ["#0C4A6E", "#041B2B"],
+    "azul": ["#0B3B5C", "#04131F"],
+}
+
 # Las palabras cortas que los guiones usan para nombrar la familia.
 _ALIAS_DE_FAMILIA: dict[str, str] = {
     "rojo": "rojo",
@@ -525,6 +534,9 @@ def heredar_acento(tema: Tema, guion: Any, clave: str | None) -> Tema:
         tinta.update(titulos=prestado, texto=prestado, formulas=prestado)
     copia.colores = copia.colores.model_copy(update=tinta)
     copia.subtitulos = copia.subtitulos.model_copy(update={"color_activo": prestado})
+    pedida = familia_de_nombre(getattr(getattr(guion, "portada", None), "estilo", None))
+    if copia.marco == "hoja" and copia.fondo.tipo == "degradado" and pedida in DEGRADADO_EXTERIOR_POR_FAMILIA:
+        copia.fondo = copia.fondo.model_copy(update={"degradado": DEGRADADO_EXTERIOR_POR_FAMILIA[pedida]})
     materias = copia.materias.model_dump()
     copia.materias = copia.materias.model_copy(
         update={m: prestado for m, v in materias.items() if v.upper() == propio}

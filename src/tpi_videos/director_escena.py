@@ -84,14 +84,19 @@ def sugerir_visual_director(datos: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def enriquecer_escena_dinamica(datos: dict[str, Any]) -> dict[str, Any]:
-    """Inyecta visual avanzado y `arranque` en guiones redactados cuando no traen uno explícito."""
+    """Inyecta visual avanzado, `arranque` y resaltado de cambios en guiones redactados."""
+    pasos = datos.get("pasos") or []
+    for p in pasos:
+        tex = str(p.get("tex") or "")
+        if tex and not p.get("error") and "resaltar_cambio" not in p and ("=" in tex or r"\implies" in tex):
+            p["resaltar_cambio"] = True
+
     if _ya_tiene_visual_avanzado(datos):
         return datos
     sugerido = sugerir_visual_director(datos)
     if sugerido is None:
         return datos
 
-    pasos = datos.get("pasos") or []
     sin_visual = all(not p.get("visual") for p in pasos)
     if sin_visual and pasos:
         pasos[0]["visual"] = sugerido

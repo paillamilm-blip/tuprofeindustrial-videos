@@ -845,7 +845,7 @@ def tarjeta(
     """
     alto = alto_fijo if alto_fijo is not None else (contenido.height + 2 * margen)
     caja = RoundedRectangle(corner_radius=0.28, width=ancho, height=alto)
-    caja.set_fill(relleno, 0.94).set_stroke(borde, 2.5)
+    caja.set_fill(relleno, 0.94).set_stroke(borde, 3.2)
     sombra = RoundedRectangle(corner_radius=0.3, width=ancho, height=caja.height)
     sombra.set_fill("#000000", 0.16 if _luminancia(relleno) > 0.45 else 0.0).set_stroke(width=0)
     sombra.shift(DOWN * 0.1 + RIGHT * 0.05)

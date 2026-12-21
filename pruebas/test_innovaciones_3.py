@@ -100,3 +100,30 @@ class InnovacionesTest(unittest.TestCase):
             self.assertEqual(len(leidas), 1)
             self.assertEqual(leidas[0].gancho, "golpe_tachado")
             self.assertEqual(leidas[0].retencion_inicial, 78.5)
+
+    def test_degradado_exterior_pareado_y_resaltar_cambio(self):
+        from tpi_videos.config import cargar_marca
+        from tpi_videos.guion import Guion
+        from tpi_videos.temas import cargar_tema, heredar_acento
+
+        base = cargar_tema("cuaderno_del_profe", cargar_marca())
+        g = Guion.model_validate(
+            {
+                "titulo": "Reto",
+                "materia": "matematica",
+                "red": "tiktok",
+                "molde": "reto",
+                "tema": "cuaderno_del_profe",
+                "portada": {"estilo": "verde", "badge": "B", "titular": "T", "pregunta": "P", "pie": "Pie"},
+                "gancho": {"texto": "G", "voz": "Gancho corto de prueba"},
+                "enunciado": {"texto": "E", "voz": "Enunciado corto de prueba"},
+                "pasos": [{"nota": "1", "tex": "x = 2", "voz": "Paso uno"}],
+                "resultado": {"tex": "x = 2", "texto": "R", "voz": "Resultado"},
+            }
+        )
+        t_verde = heredar_acento(base, g, "cuaderno_del_profe")
+        self.assertEqual(t_verde.fondo.degradado, ["#0B3B24", "#041F12"])
+        self.assertEqual(t_verde.colores.acento, "#15803D")
+
+        d = director_escena.enriquecer_escena_dinamica({"pasos": [{"tex": "x + 1 = 3"}]})
+        self.assertTrue(d["pasos"][0]["resaltar_cambio"])
