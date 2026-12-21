@@ -1420,6 +1420,13 @@ def poligono_regular(
         )
         rayas.extend([aro, halo])
         partes["agujero"] = VGroup(aro, halo)
+        if "radio_boca" not in marcas and "diametro_boca" not in marcas:
+            cota_d = medida(
+                rf"\varnothing = {_numero_latex(diametro)}{_sufijo(figura)}",
+                centro_h + np.array([0.0, radio_h + 0.28, 0.0]),
+                tam=18,
+            )
+            partes["cota_agujero"] = cota_d
 
     def exige_boca(marca: str) -> np.ndarray:
         """Las marcas del agujero no tienen qué medir en una placa sana: el guion tiene que perforarla."""
@@ -5143,8 +5150,30 @@ def dibujar_visual(
     return dibujo
 
 
+REGISTRO_DIBUJOS: dict[str, Any] = {}
+
+
+def registrar_dibujo(tipo: str):
+    """Registra un constructor modular de dibujos para ``_dibujar_visual``."""
+
+    def _decorador(fn):
+        REGISTRO_DIBUJOS[tipo] = fn
+        return fn
+
+    return _decorador
+
+
+@registrar_dibujo("escena_custom")
+def _dibujar_escena_custom(visual: Any, col: Any, ancho: float, alto: float, papel: str) -> Dibujo:
+    from .dibujos_custom import cargar_custom
+
+    return cargar_custom(visual.modulo or "", visual.params, col, ancho, alto, papel)
+
+
 def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str | None = None) -> Dibujo:
     papel = papel or col.fondo
+    if visual.tipo in REGISTRO_DIBUJOS:
+        return REGISTRO_DIBUJOS[visual.tipo](visual, col, ancho, alto, papel)
     if visual.tipo == "grafico_funcion":
         return grafico_funcion(
             visual.funcion_analizada(),

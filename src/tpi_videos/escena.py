@@ -1597,7 +1597,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
     def _gancho(self) -> None:
         g = self.guion.gancho
-        inmediato = self.mecanica is not None
+        arranque = getattr(self.guion, "arranque", None)
+        inmediato = self.mecanica is not None or arranque in ("golpe_tachado", "pantalla_dividida", "accion_inmediata")
         tipo_inicial = {"cian": "optimizacion_en_vivo", "morado": "carrera_ab"}.get(self.mecanica)
         if tipo_inicial:
             visual = next((p.visual for p in self.guion.pasos if p.visual and p.visual.tipo == tipo_inicial), None)
@@ -1676,6 +1677,18 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     completa_desde = self.renderer.time
                 if g.visual is not None and alto_dibujo > 0:
                     dibujo = self._trazar_dibujo(g, centro_dibujo, alto_dibujo, tr, mover_camara=False, inmediato=True)
+                if arranque == "golpe_tachado":
+                    objetivo_tacha = formula if formula is not None else p
+                    tacha = c.tachado(objetivo_tacha, self.col.error)
+                    self.play(Create(tacha), run_time=0.65)
+                elif arranque == "pantalla_dividida":
+                    divisor = c.Line(
+                        [0, c.Y_ZONA_INFERIOR + 0.3, 0],
+                        [0, piso_pregunta - 0.1, 0],
+                        color=self.col.tenue,
+                        stroke_width=2.5,
+                    ).set_z_index(1)
+                    self.add(divisor)
             elif lleno and len(self.cabecera):
                 # La marca no acompaña: la pregunta sola ocupa el cuadro y la cabecera llega con el
                 # enunciado, en el mismo movimiento que se lleva el gancho fuera.
