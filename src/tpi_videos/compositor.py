@@ -1,0 +1,214 @@
+"""Compositor multicapa en FFmpeg: B-roll fotorrealista, Blender 3D, Manim transparente y avatar."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from . import entorno
+from .errores import ErrorMotor
+from .postproduccion import Calidad, _argumentos_cama, _carpeta_fuentes, _codificacion, _ejecutar
+
+EXTENSIONES_IMAGEN = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+@dataclass
+class PlanComposicion:
+    comando: list[str]
+    filtro_complejo: str
+    salida: Path
+
+
+def resolver_recurso(ruta: str, subcarpeta: str) -> Path:
+    """Resuelve un archivo dentro de ``assets/<subcarpeta>/``, raíz del proyecto o ruta absoluta."""
+    p = Path(ruta).expanduser()
+    if p.is_absolute():
+        return p
+    en_assets = entorno.raiz_proyecto() / "assets" / subcarpeta / p
+    if en_assets.exists():
+        return en_assets
+    return entorno.raiz_proyecto() / p
+
+
+def filtro_broll_vertical(ancho: int = 1080, alto: int = 1920, fps: int = 30) -> str:
+    """Auto-recorta y escala B-roll a 1080×1920 @ 30 fps sin deformar aspecto."""
+    return (
+        f"scale={ancho}:{alto}:force_original_aspect_ratio=increase,"
+        f"crop={ancho}:{alto},fps={fps},setsar=1"
+    )
+
+
+def coordenadas_avatar(posicion: str, ancho: int = 1080, alto: int = 1920, escala: float = 0.28) -> tuple[int, int, int]:
+    """Calcula (ancho_px, x, y) en zona segura sin tapar ecuaciones centrales ni 25 % inferior."""
+    w_av = max(120, int(round(ancho * max(0.15, min(0.48, escala)))))
+    margen_x = 36
+    # Zona superior segura: debajo del 15 % superior (y >= 0.16*alto) y sobre banda central (0.36*alto)
+    y_sup = int(round(alto * 0.16))
+    if posicion == "esquina_sup_izq":
+        return w_av, margen_x, y_sup
+    if posicion == "pantalla_dividida":
+        return int(round(ancho * 0.44)), margen_x, int(round(alto * 0.20))
+    # esquina_sup_der (por defecto)
+    return w_av, ancho - w_av - margen_x, y_sup
+
+
+def construir_plan_composicion(
+    video_manim: Path,
+    salida: Path,
+    calidad: Calidad,
+    ffmpeg: str,
+    fondo_3d: Path | None = None,
+    broll: Any | None = None,
+    avatar: Any | None = None,
+    ass: Path | None = None,
+    cama: Path | None = None,
+    volumen_cama: float = 0.18,
+    outro: float = 0.0,
+) -> PlanComposicion:
+    """Construye el comando FFmpeg con ``filter_complex`` para capas híbridas 9:16."""
+    ancho, alto, fps = calidad.ancho, calidad.alto, calidad.fps
+    entradas: list[str] = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y"]
+    cadenas: list[str] = []
+    idx_actual = 0
+
+    # 0: Manim (siempre presente con audio Charon)
+    entradas.extend(["-i", str(video_manim.resolve())])
+    idx_manim = idx_actual
+    idx_actual += 1
+
+    stream_video = f"[{idx_manim}:v]"
+
+    # Fondo externo (Blender 3D o B-roll)
+    if fondo_3d is not None:
+        entradas.extend(["-i", str(fondo_3d.resolve())])
+        idx_fondo = idx_actual
+        idx_actual += 1
+        cadenas.append(f"[{idx_fondo}:v]{filtro_broll_vertical(ancho, alto, fps)}[base]")
+        cadenas.append(f"[{idx_manim}:v]scale={ancho}:{alto}:flags=lanczos[manim_ov]")
+        cadenas.append("[base][manim_ov]overlay=0:0:shortest=1[v_base]")
+        stream_video = "[v_base]"
+    elif broll is not None:
+        ruta_broll = resolver_recurso(broll.archivo, "broll")
+        if not ruta_broll.exists():
+            raise ErrorMotor(f"No encuentro el B-roll «{ruta_broll}».", ayuda="Guárdalo en assets/broll/.")
+        if ruta_broll.suffix.lower() in EXTENSIONES_IMAGEN:
+            entradas.extend(["-loop", "1", "-i", str(ruta_broll.resolve())])
+        else:
+            entradas.extend(["-stream_loop", "-1", "-i", str(ruta_broll.resolve())])
+        idx_broll = idx_actual
+        idx_actual += 1
+        cadenas.append(f"[{idx_broll}:v]{filtro_broll_vertical(ancho, alto, fps)}[broll_v]")
+        if getattr(broll, "modo", "fondo") == "gancho":
+            dur = max(0.5, float(getattr(broll, "duracion", 2.0)))
+            cadenas.append(
+                f"[broll_v]trim=duration={dur},setpts=PTS-STARTPTS[broll_cut];"
+                f"[{idx_manim}:v]scale={ancho}:{alto}:flags=lanczos,setpts=PTS-STARTPTS[manim_full];"
+                f"[manim_full]trim=start={dur},setpts=PTS-STARTPTS[manim_tail];"
+                f"[broll_cut][manim_tail]concat=n=2:v=1:a=0[v_base]"
+            )
+        else:
+            cadenas.append(f"[{idx_manim}:v]scale={ancho}:{alto}:flags=lanczos[manim_ov]")
+            cadenas.append("[broll_v][manim_ov]overlay=0:0:shortest=1[v_base]")
+        stream_video = "[v_base]"
+
+    # Avatar con canal alfa en esquina segura
+    if avatar is not None:
+        ruta_av = resolver_recurso(avatar.archivo, "avatar")
+        if not ruta_av.exists():
+            raise ErrorMotor(f"No encuentro el avatar «{ruta_av}».", ayuda="Guárdalo en assets/avatar/.")
+        entradas.extend(["-i", str(ruta_av.resolve())])
+        idx_av = idx_actual
+        idx_actual += 1
+        w_av, pos_x, pos_y = coordenadas_avatar(
+            getattr(avatar, "posicion", "esquina_sup_der"),
+            ancho=ancho,
+            alto=alto,
+            escala=float(getattr(avatar, "escala", 0.28)),
+        )
+        cadenas.append(f"[{idx_av}:v]scale={w_av}:-1:flags=lanczos[av_scaled]")
+        cadenas.append(f"{stream_video}[av_scaled]overlay={pos_x}:{pos_y}:eof_action=pass[v_av]")
+        stream_video = "[v_av]"
+
+    # Subtítulos ASS opcionales
+    if ass is not None:
+        fuentes = _carpeta_fuentes(ass.parent)
+        cadenas.append(f"{stream_video}ass={ass.name}:fontsdir={fuentes}[v_out]")
+        stream_video = "[v_out]"
+
+    if outro and cama:
+        cadenas.append(f"{stream_video}tpad=stop_mode=clone:stop_duration={outro}[v_pad]")
+        stream_video = "[v_pad]"
+
+    # Audio: Charon del video Manim + cama opcional
+    extra_cama: list[str] = []
+    if cama is not None:
+        extra_cama = _argumentos_cama(cama, volumen_cama, outro)
+        idx_cama = idx_actual
+        entradas.extend(extra_cama)
+        cadenas.append(
+            f"[{idx_manim}:a]aresample=48000[a_voz];"
+            f"[{idx_cama}:a]volume={volumen_cama},aresample=48000[a_cama];"
+            f"[a_voz][a_cama]amix=inputs=2:duration=first:dropout_transition=2[a_out]"
+        )
+        map_args = ["-map", stream_video, "-map", "[a_out]"]
+    else:
+        map_args = ["-map", stream_video, "-map", f"{idx_manim}:a?"]
+
+    filtro_complejo = ";".join(cadenas)
+    if filtro_complejo:
+        entradas.extend(["-filter_complex", filtro_complejo])
+    entradas.extend(map_args)
+    entradas.extend(_codificacion(ffmpeg, calidad, con_cama=False))
+    # Reemplaza -map si _codificacion agregó alguno no deseado (solo tiene -c:v/-c:a)
+    entradas.append(str(salida.resolve()))
+    return PlanComposicion(comando=entradas, filtro_complejo=filtro_complejo, salida=salida)
+
+
+def componer_capas(
+    video_manim: Path,
+    salida: Path,
+    calidad: Calidad,
+    fondo_3d: Path | None = None,
+    broll: Any | None = None,
+    avatar: Any | None = None,
+    ass: Path | None = None,
+    cama: Path | None = None,
+    volumen_cama: float = 0.18,
+    outro: float = 0.0,
+) -> Path:
+    """Ejecuta la composición híbrida multicapa en FFmpeg."""
+    ffmpeg = entorno.ffmpeg_con_libass() if ass is not None else entorno.ffmpeg_cualquiera()
+    if ffmpeg is None:
+        raise ErrorMotor(
+            "FFmpeg no está disponible para componer las capas híbridas.",
+            ayuda="Instala FFmpeg (en Mac: brew install ffmpeg-full).",
+        )
+    plan = construir_plan_composicion(
+        video_manim=video_manim,
+        salida=salida,
+        calidad=calidad,
+        ffmpeg=ffmpeg,
+        fondo_3d=fondo_3d,
+        broll=broll,
+        avatar=avatar,
+        ass=ass,
+        cama=cama,
+        volumen_cama=volumen_cama,
+        outro=outro,
+    )
+    cwd = ass.parent if ass is not None else salida.parent
+    _ejecutar(plan.comando, cwd=cwd, que="componer capas híbridas")
+    return salida
+
+
+def exportar_a_publicar(video: Path, carpeta_publicar: Path | None = None) -> Path | None:
+    """Copia el video compuesto a Publicar/ si se indica una carpeta de destino."""
+    if carpeta_publicar is None:
+        return None
+    carpeta_publicar.mkdir(parents=True, exist_ok=True)
+    destino = carpeta_publicar / video.name
+    shutil.copy2(video, destino)
+    return destino

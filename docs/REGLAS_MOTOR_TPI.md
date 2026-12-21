@@ -270,3 +270,14 @@ Para coordinar con el sistema automatizado de bots de publicación (`scan.cjs`, 
 3. **Márgenes y portada en `cuaderno_del_profe`:** la auditoría post-render usa `umbral_diff=64.0` en `portada.jpg` para distinguir las líneas grises de cuadrícula del papel frente a desbordes reales de texto o tinta.
 4. **Voz oficial `Charon` sin respaldo silencioso a Edge TTS:** `crear_servicio("gemini", ...)` mantiene `respaldo=None` y añade matices actorales según molde y red (`voz_gemini.py`, `voces.py`).
 5. **Subtítulos y restricciones:** máximo `4` palabras o `22` caracteres por bloque (`3` / `18` en consolas y `pizarra_acrilica`), cero menciones de aplicaciones externas o enlaces en voz/subtítulos y uso de `#ejerciciosresuelto` cuando corresponda sin menciones innecesarias de IA.
+
+---
+
+## 13. Esquema YAML híbrido (perfiles, arranque, física, 3D y compositor)
+
+1. **Perfiles de duración (`perfil_duracion`):** acepta `corto` (18–36 s), `medio` (37–65 s) y `desarrollo` (72–108 s). Cuando se declara, reemplaza al rango por defecto de `tiktok` (24–36 s) o `instagram` (72–108 s).
+2. **Modos de arranque (`arranque`):** `golpe_tachado`, `pantalla_dividida` y `accion_inmediata` activan la acción visual desde el segundo `0.0`.
+3. **Escenas modulares y acopladas (`tipo: escena_custom`):** requiere `modulo` y `params` opcionales (ej. `velocimetro_derivada`, `determinante_cuadricula`, `tapa_alcantarilla`).
+4. **Física 2D (`tipo: simulacion_fisica`):** simula cuerpos rígidos con Pymunk a 30 fps (`fisica.py`) y dibuja sus trayectorias cuadro a cuadro en Manim.
+5. **Backend 3D (`motor: blender`):** usa `escena_3d` (en `assets/3d/`) y `modelo_blend` opcional para renderizar 1080×1920 a 30 fps con luces y materiales PBR, combinándolo con Manim `--transparent`.
+6. **Capas híbridas (`broll` y `avatar`):** `broll` (`archivo`, `modo: gancho | fondo`, `duracion`, `sintetico`) y `avatar` (`archivo`, `posicion: esquina_sup_izq | esquina_sup_der | pantalla_dividida`, `escala`, `sintetico`) se componen en `compositor.py` sin tapar ecuaciones ni subtítulos. Cuando `broll.sintetico` o `avatar` están activos, `publicar.py` marca `requiere_etiqueta_ia: true`.

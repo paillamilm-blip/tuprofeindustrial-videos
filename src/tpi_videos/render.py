@@ -258,6 +258,9 @@ def crear_video(
         avisar("animacion", 0.04 + 0.8 * (actual - 1) / max(total, 1), seccion)
 
     usa_blender = getattr(guion, "motor", "manim") == "blender"
+    broll_cfg = getattr(guion, "broll", None)
+    avatar_cfg = getattr(guion, "avatar", None)
+    usa_fondo_broll = broll_cfg is not None and getattr(broll_cfg, "modo", "fondo") == "fondo"
     fondo_3d: Path | None = None
     if usa_blender:
         from . import render_3d
@@ -278,7 +281,7 @@ def crear_video(
     video_manim, linea = renderizar_manim(
         guion, marca, estilo_video, calidad, proveedor, voz, velocidad, carpeta,
         progreso=por_bloque if progreso else None, piso=piso, tono=tono, didactica=didactica,
-        tema_clave=tema_usado, transparente=usa_blender,
+        tema_clave=tema_usado, transparente=usa_blender or usa_fondo_broll,
     )  # fmt: skip
     volumen_cama = marca.cama.volumen
     outro = 0.0
@@ -333,6 +336,7 @@ def crear_video(
         video=final, carpeta=carpeta, duracion=0.0, segundos_proceso=0.0, tema=estilo_video.nombre
     )
 
+    usa_compositor = usa_blender or broll_cfg is not None or avatar_cfg is not None
     if subtitulos:
         avisar("subtitulos", 0.86, "sincronizando palabras")
         palabras, resultado.fuentes_tiempo = palabras_de_bloques(
@@ -344,16 +348,34 @@ def crear_video(
         )
         resultado.srt = escribir_srt(palabras, carpeta / f"{nombre}.srt")
         avisar("video final", 0.9, "uniendo animación, voz y subtítulos")
-        quemar_subtitulos(
-            video_manim, ass, final, CALIDADES[calidad], estilo_video.resplandor,
-            cama=cama, volumen_cama=volumen_cama, outro=outro,
-        )
+        if usa_compositor:
+            from .compositor import componer_capas
+
+            componer_capas(
+                video_manim, final, CALIDADES[calidad],
+                fondo_3d=fondo_3d, broll=broll_cfg, avatar=avatar_cfg, ass=ass,
+                cama=cama, volumen_cama=volumen_cama, outro=outro,
+            )
+        else:
+            quemar_subtitulos(
+                video_manim, ass, final, CALIDADES[calidad], estilo_video.resplandor,
+                cama=cama, volumen_cama=volumen_cama, outro=outro,
+            )
     else:
         avisar("video final", 0.9, "uniendo animación y voz")
-        recodificar(
-            video_manim, final, CALIDADES[calidad], estilo_video.resplandor,
-            cama=cama, volumen_cama=volumen_cama, outro=outro,
-        )
+        if usa_compositor:
+            from .compositor import componer_capas
+
+            componer_capas(
+                video_manim, final, CALIDADES[calidad],
+                fondo_3d=fondo_3d, broll=broll_cfg, avatar=avatar_cfg,
+                cama=cama, volumen_cama=volumen_cama, outro=outro,
+            )
+        else:
+            recodificar(
+                video_manim, final, CALIDADES[calidad], estilo_video.resplandor,
+                cama=cama, volumen_cama=volumen_cama, outro=outro,
+            )
 
     resultado.duracion = duracion(final)
     avisar("portada", 0.97, NOMBRE_PORTADA)

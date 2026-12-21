@@ -1728,6 +1728,20 @@ class Reto(Bloque):
     _pista = field_validator("pista")(classmethod(lambda cls, v: v or None))
 
 
+class BrollConfig(_Base):
+    archivo: str = Field(min_length=1)
+    modo: Literal["gancho", "fondo"] = "fondo"
+    duracion: float = Field(default=2.0, gt=0.0, le=10.0)
+    sintetico: bool = False
+
+
+class AvatarConfig(_Base):
+    archivo: str = Field(min_length=1)
+    posicion: Literal["esquina_sup_izq", "esquina_sup_der", "pantalla_dividida"] = "esquina_sup_der"
+    escala: float = Field(default=0.28, gt=0.1, le=0.5)
+    sintetico: bool = True
+
+
 class Guion(_Base):
     titulo: str = Field(min_length=1)
     red: Literal["instagram", "tiktok", "youtube"] | None = None
@@ -1736,6 +1750,8 @@ class Guion(_Base):
     motor: Literal["manim", "blender"] = "manim"
     escena_3d: str | None = None
     modelo_blend: str | None = None
+    broll: BrollConfig | None = None
+    avatar: AvatarConfig | None = None
     musica: MusicaGuion | None = None  # pista propia de este video (se ajusta sola al largo)
     materia: Literal["matematica", "fisica", "ingenieria"]
     nivel: str | None = None
@@ -2390,6 +2406,26 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"escena_3d: {_simples(guion['escena_3d'])}")
     if guion.get("modelo_blend"):
         lineas.append(f"modelo_blend: {_simples(guion['modelo_blend'])}")
+    if guion.get("broll"):
+        br = guion["broll"]
+        lineas.append("broll:")
+        lineas.append(f"  archivo: {_simples(br['archivo'])}")
+        if br.get("modo") and br["modo"] != "fondo":
+            lineas.append(f"  modo: {br['modo']}")
+        if br.get("duracion") is not None and br["duracion"] != 2.0:
+            lineas.append(f"  duracion: {br['duracion']}")
+        if br.get("sintetico"):
+            lineas.append("  sintetico: true")
+    if guion.get("avatar"):
+        av = guion["avatar"]
+        lineas.append("avatar:")
+        lineas.append(f"  archivo: {_simples(av['archivo'])}")
+        if av.get("posicion") and av["posicion"] != "esquina_sup_der":
+            lineas.append(f"  posicion: {av['posicion']}")
+        if av.get("escala") is not None and av["escala"] != 0.28:
+            lineas.append(f"  escala: {av['escala']}")
+        if av.get("sintetico") is not None:
+            lineas.append(f"  sintetico: {'true' if av['sintetico'] else 'false'}")
     if guion.get("molde"):
         lineas.append(f"molde: {guion['molde']}")
     # Se omite solo cuando coincide con el default declarado: «suave» dejó de ser el default y el

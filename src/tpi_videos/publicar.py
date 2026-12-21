@@ -272,6 +272,13 @@ def aplicar_llamado(textos: TextosPublicacion, llamado: str | None) -> TextosPub
     )
 
 
+def requiere_etiqueta_ia(guion: Guion) -> bool:
+    """True cuando el video usa B-roll sintético o avatar animado y exige divulgación en redes."""
+    usa_broll_sintetico = bool(getattr(guion, "broll", None) and getattr(guion.broll, "sintetico", False))
+    usa_avatar = getattr(guion, "avatar", None) is not None
+    return usa_broll_sintetico or usa_avatar
+
+
 def aviso_de_ia(guion: Guion) -> str | None:
     """La etiqueta propia que exige el guion, o nada.
 
@@ -539,6 +546,7 @@ def crear_kit(
         "hoja_carrusel": str(hoja_carrusel) if hoja_carrusel else None,
         "formulario_pdf": str(formulario_pdf) if formulario_pdf else None,
         "con_ia": con_ia_real,
+        "requiere_etiqueta_ia": requiere_etiqueta_ia(guion),
         **textos.model_dump(),
     }
     escribir_atomico(carpeta / "publicacion.json", json.dumps(datos, ensure_ascii=False, indent=2))
