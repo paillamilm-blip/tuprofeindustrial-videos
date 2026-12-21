@@ -1,17 +1,12 @@
 titulo: Trampa de dominio en ecuación racional
 red: tiktok
 perfil_duracion: corto
-arranque: accion_inmediata
+arranque: golpe_tachado
 materia: matematica
 nivel: Álgebra universitaria
 tema: cuaderno_del_profe
 molde: reto
 camara: quieta
-broll:
-  archivo: assets/broll/lun21_1800_mano_examen.mp4
-  modo: gancho
-  duracion: 2.0
-  sintetico: true
 musica:
   archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
   outro: 1.0
