@@ -47,7 +47,7 @@ def construir(params: dict[str, Any], col: Any, ancho: float, alto: float, papel
     tracker = ValueTracker(theta_ini)
 
     # --- Mitad superior: Círculo unitario con sector dorado y proyecciones sin/cos ---
-    radio = min(ancho * 0.23, alto * 0.21, 1.35)
+    radio = min(ancho * 0.34, alto * 0.24, 1.75)
     centro_c = np.array([0.0, alto * 0.23, 0.0])
 
     circ_halo = Circle(radius=radio, color=COLOR_CIAN, stroke_width=10.0, stroke_opacity=0.18).move_to(centro_c)
@@ -78,15 +78,15 @@ def construir(params: dict[str, Any], col: Any, ancho: float, alto: float, papel
     circulo_vivo = always_redraw(_sector_y_radio)
 
     # --- Mitad inferior: Curvas acopladas sin(θ), cos(θ) y tan(θ) ---
-    x_len = min(ancho * 0.88, 5.8)
-    y_len = min(alto * 0.36, 2.35)
+    x_len = min(ancho * 0.94, 7.2)
+    y_len = min(alto * 0.44, 3.0)
     ejes = Axes(
         x_range=[0.0, 2.0 * np.pi, np.pi / 2.0],
         y_range=[-2.1, 2.1, 1.0],
         x_length=x_len,
         y_length=y_len,
-        axis_config={"color": col.tenue, "stroke_width": 1.8, "include_tip": False, "stroke_opacity": 0.65},
-    ).move_to([0.0, -alto * 0.24, 0.0])
+        axis_config={"color": col.tenue, "stroke_width": 2.0, "include_tip": False, "stroke_opacity": 0.7},
+    ).move_to([0.0, -alto * 0.23, 0.0])
 
     def _curvas_neon():
         th_max = max(0.05, tracker.get_value())
@@ -129,10 +129,15 @@ def construir(params: dict[str, Any], col: Any, ancho: float, alto: float, papel
     if grupo.height > alto:
         grupo.scale_to_fit_height(alto * 0.94)
 
+    def _vivo(p: float) -> None:
+        tracker.set_value(theta_ini + (theta_fin - theta_ini) * float(p))
+        circulo_vivo.update()
+        curvas_vivas.update()
+
     return Dibujo(
         mobs=grupo,
         aparece=[grupo],
-        vivo=lambda p: tracker.set_value(theta_ini + (theta_fin - theta_ini) * float(p)),
+        vivo=_vivo,
         fisico=False,
         partes={"circulo": circ_base, "ejes": ejes},
     )
