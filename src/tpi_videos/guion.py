@@ -256,6 +256,7 @@ class Visual(_Base):
         "perfil_flujo",
         "copo_koch",
         "escena_custom",
+        "simulacion_fisica",
     ]
 
     # Todos los tipos: cuánto de su tarjeta ocupa el dibujo. «auto» = lo que decide el motor (solo achica
@@ -1021,6 +1022,8 @@ class Visual(_Base):
         elif self.tipo == "escena_custom":
             if not (self.modulo or "").strip():
                 raise ValueError("una escena_custom necesita el nombre del módulo, ej. modulo: 'velocimetro_derivada'")
+        elif self.tipo == "simulacion_fisica":
+            pass
         elif not (self.fuente or "").strip():
             raise ValueError("un circuito necesita la fuente, ej. fuente: '12 V'")
         elif not 2 <= len(self.resistencias) <= 4:
@@ -1730,6 +1733,9 @@ class Guion(_Base):
     red: Literal["instagram", "tiktok", "youtube"] | None = None
     perfil_duracion: Literal["corto", "medio", "desarrollo"] | None = None
     arranque: Literal["golpe_tachado", "pantalla_dividida", "accion_inmediata"] | None = None
+    motor: Literal["manim", "blender"] = "manim"
+    escena_3d: str | None = None
+    modelo_blend: str | None = None
     musica: MusicaGuion | None = None  # pista propia de este video (se ajusta sola al largo)
     materia: Literal["matematica", "fisica", "ingenieria"]
     nivel: str | None = None
@@ -2341,6 +2347,11 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
             import json as _json
 
             campos.append(("params", _json.dumps(v["params"], ensure_ascii=False)))
+    elif tipo == "simulacion_fisica":
+        if v.get("params"):
+            import json as _json
+
+            campos.append(("params", _json.dumps(v["params"], ensure_ascii=False)))
     else:
         if v.get("arreglo") not in (None, "serie"):
             campos.append(("arreglo", v["arreglo"]))
@@ -2373,6 +2384,12 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"perfil_duracion: {guion['perfil_duracion']}")
     if guion.get("arranque"):
         lineas.append(f"arranque: {guion['arranque']}")
+    if guion.get("motor") and guion["motor"] != "manim":
+        lineas.append(f"motor: {guion['motor']}")
+    if guion.get("escena_3d"):
+        lineas.append(f"escena_3d: {_simples(guion['escena_3d'])}")
+    if guion.get("modelo_blend"):
+        lineas.append(f"modelo_blend: {_simples(guion['modelo_blend'])}")
     if guion.get("molde"):
         lineas.append(f"molde: {guion['molde']}")
     # Se omite solo cuando coincide con el default declarado: «suave» dejó de ser el default y el

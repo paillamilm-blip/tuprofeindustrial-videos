@@ -5170,6 +5170,72 @@ def _dibujar_escena_custom(visual: Any, col: Any, ancho: float, alto: float, pap
     return cargar_custom(visual.modulo or "", visual.params, col, ancho, alto, papel)
 
 
+@registrar_dibujo("simulacion_fisica")
+def _dibujar_simulacion_fisica(visual: Any, col: Any, ancho: float, alto: float, papel: str) -> Dibujo:
+    from .fisica import simular_fisica
+
+    sim = simular_fisica(dict(visual.params or {}))
+    grupo = VGroup()
+    partes: dict[str, Mobject] = {}
+
+    for idx, pl in enumerate(sim.planos):
+        linea = Line(
+            [pl.p1[0], pl.p1[1], 0.0],
+            [pl.p2[0], pl.p2[1], 0.0],
+            color=col.tenue,
+            stroke_width=4.0,
+        )
+        grupo.add(linea)
+        partes[f"plano_{idx}"] = linea
+
+    mobs_cuerpo: dict[str, tuple[Mobject, float, float]] = {}
+    for c_cfg in sim.cuerpos:
+        color_c = c_cfg.color or col.acento
+        if c_cfg.forma == "circulo":
+            mob = Circle(radius=c_cfg.radio, color=color_c, stroke_width=3.5).set_fill(color_c, 0.25)
+        elif c_cfg.forma == "poligono" and c_cfg.vertices:
+            pts = [[vx, vy, 0.0] for vx, vy in c_cfg.vertices]
+            mob = Polygon(*pts, color=color_c, stroke_width=3.5).set_fill(color_c, 0.25)
+        else:
+            mob = Rectangle(width=c_cfg.ancho, height=c_cfg.alto, color=color_c, stroke_width=3.5).set_fill(
+                color_c, 0.25
+            )
+        mob.move_to([c_cfg.posicion[0], c_cfg.posicion[1], 0.0]).rotate(c_cfg.angulo)
+        grupo.add(mob)
+        partes[c_cfg.nombre] = mob
+        mobs_cuerpo[c_cfg.nombre] = (mob, c_cfg.posicion[0], c_cfg.posicion[1])
+
+    escala = 1.0
+    if grupo.width > ancho and grupo.width > 0:
+        escala = min(escala, (ancho * 0.92) / grupo.width)
+    if grupo.height > alto and grupo.height > 0:
+        escala = min(escala, (alto * 0.92) / grupo.height)
+    if escala < 1.0:
+        grupo.scale(escala)
+
+    centro_grupo = grupo.get_center().copy()
+    ang_prev: dict[str, float] = {c.nombre: c.angulo for c in sim.cuerpos}
+
+    def _vivo(p: float) -> None:
+        for c_cfg in sim.cuerpos:
+            mob, _, _ = mobs_cuerpo[c_cfg.nombre]
+            x, y, ang = sim.pose_en(p, c_cfg.nombre)
+            delta = ang - ang_prev[c_cfg.nombre]
+            if abs(delta) > 1e-6:
+                mob.rotate(delta)
+                ang_prev[c_cfg.nombre] = ang
+            mob.move_to([x * escala, y * escala, 0.0] + (grupo.get_center() - centro_grupo))
+
+    return Dibujo(
+        mobs=grupo,
+        aparece=[grupo],
+        vivo=_vivo,
+        duracion=sim.duracion,
+        fisico=True,
+        partes=partes,
+    )
+
+
 def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str | None = None) -> Dibujo:
     papel = papel or col.fondo
     if visual.tipo in REGISTRO_DIBUJOS:

@@ -130,6 +130,7 @@ def renderizar_manim(
     tono: str = "+0Hz",
     didactica: list[dict] | None = None,
     tema_clave: str | None = None,
+    transparente: bool = False,
 ) -> tuple[Path, dict]:
     entorno.preparar()
     entorno.exigir_fuentes()
@@ -151,6 +152,7 @@ def renderizar_manim(
         "output_file": "animacion",
         "disable_caching": True,  # obligatorio con manim-voiceover
         "background_color": tema.colores.fondo,
+        "transparent": transparente,
         "tex_template": plantilla_tex(negrita=tema.formulas_negrita),
         "verbosity": "ERROR",
         "progress_bar": "none" if progreso else "display",
@@ -255,10 +257,28 @@ def crear_video(
     def por_bloque(actual: int, total: int, seccion: str) -> None:
         avisar("animacion", 0.04 + 0.8 * (actual - 1) / max(total, 1), seccion)
 
+    usa_blender = getattr(guion, "motor", "manim") == "blender"
+    fondo_3d: Path | None = None
+    if usa_blender:
+        from . import render_3d
+
+        cal_obj = CALIDADES[calidad]
+        script_3d = guion.escena_3d or "tuerca_hexagonal_3d.py"
+        fondo_3d = carpeta / "fondo_3d.mp4"
+        avisar("animacion", 0.03, "renderizando 3D en Blender")
+        render_3d.renderizar_blender(
+            script_3d,
+            fondo_3d,
+            ancho=cal_obj.ancho,
+            alto=cal_obj.alto,
+            fps=cal_obj.fps,
+            modelo_blend=getattr(guion, "modelo_blend", None),
+        )
+
     video_manim, linea = renderizar_manim(
         guion, marca, estilo_video, calidad, proveedor, voz, velocidad, carpeta,
         progreso=por_bloque if progreso else None, piso=piso, tono=tono, didactica=didactica,
-        tema_clave=tema_usado,
+        tema_clave=tema_usado, transparente=usa_blender,
     )  # fmt: skip
     volumen_cama = marca.cama.volumen
     outro = 0.0

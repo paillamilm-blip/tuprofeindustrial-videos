@@ -58,6 +58,7 @@ SEGUNDOS_VISUAL = {
     "perfil_flujo": 3.2,
     "copo_koch": 3.0,
     "escena_custom": 3.5,
+    "simulacion_fisica": 3.5,
 }
 
 # Lo que se mueve sobre un gráfico de función, y lo que se puede leer en vivo mientras se mueve.
