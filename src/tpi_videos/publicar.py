@@ -539,6 +539,8 @@ def crear_kit(
 
     archivo = carpeta / "publicacion.md"
     escribir_atomico(archivo, _markdown(textos, guion))
+    from .asesor_gancho import adn_gancho
+
     datos = {
         "portada": str(portada),
         "historias": rutas_historias,
@@ -547,6 +549,7 @@ def crear_kit(
         "formulario_pdf": str(formulario_pdf) if formulario_pdf else None,
         "con_ia": con_ia_real,
         "requiere_etiqueta_ia": requiere_etiqueta_ia(guion),
+        "adn_gancho": adn_gancho(guion),
         **textos.model_dump(),
     }
     escribir_atomico(carpeta / "publicacion.json", json.dumps(datos, ensure_ascii=False, indent=2))

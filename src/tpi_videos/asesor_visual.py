@@ -678,6 +678,14 @@ def asesorar_guion(
     carpeta_salida = _carpeta_salida_de_guion(ruta_guion)
     cuadros_escena = extraer_cuadros_por_escena(carpeta_salida)
     alertas_espacio = analizar_espacio_render(carpeta_salida, cuadros_escena=cuadros_escena)
+    try:
+        from .asesor_gancho import nota_gancho_rapida
+        from .guion import cargar_guion
+
+        for obs in nota_gancho_rapida(cargar_guion(ruta_guion)):
+            alertas_espacio.append(f"[Gancho 0-3s] {obs}")
+    except Exception:
+        pass
 
     if not usar_ia:
         penalizacion = 12 * len(decisiones_locales) + 10 * len(alertas_espacio)

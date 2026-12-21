@@ -1725,6 +1725,59 @@ def cmd_asesorar(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_asesorar_gancho(args: argparse.Namespace) -> int:
+    from rich.table import Table
+
+    from . import ia
+    from .asesor_gancho import aplicar_gancho, asesorar_gancho
+
+    ruta = Path(args.guion)
+    if not ruta.exists():
+        raise ErrorMotor(f"No encontré el guion: {ruta}")
+
+    usar_ia = not args.sin_ia
+    if usar_ia and not ia.obtener_clave():
+        consola.print("[yellow]ℹ Sin GEMINI_API_KEY activa: ejecutando Asesor de Gancho local (--sin-ia).[/]")
+        usar_ia = False
+
+    res = asesorar_gancho(
+        ruta,
+        usar_ia=usar_ia,
+        renderizar_preview=not args.sin_preview,
+        modelo=args.modelo or ia.MODELO_POR_DEFECTO,
+        avisar=lambda msg, _m: consola.print(f"[yellow]↻ {msg}[/]"),
+    )
+    modo_txt = f"IA ({res.modelo})" if res.usado_ia else "Diagnóstico local"
+    consola.print(
+        f"🎯 Asesor de Gancho 0-3 s [{modo_txt}]: [bold]{_ruta_amigable(res.ruta_guion)}[/] · "
+        f"Test en Mudo: [bold cyan]{res.puntaje_gancho}/100[/]\n"
+        f"   Resumen: {res.resumen}"
+    )
+    if res.test_mudo.observaciones:
+        for obs in res.test_mudo.observaciones:
+            consola.print(f"   [yellow]• {obs}[/]")
+    if res.cuadros:
+        consola.print(f"   Cuadros 0-3 s: {', '.join(_ruta_amigable(c) for c in res.cuadros)}")
+
+    tabla = Table(show_header=True, header_style="bold cyan")
+    tabla.add_column("#", style="bold")
+    tabla.add_column("Ángulo", style="cyan")
+    tabla.add_column("Arranque")
+    tabla.add_column("Texto / Voz propuesta")
+    for idx, v in enumerate(res.variantes, start=1):
+        extra = f" · broll={v.broll_archivo}" if v.broll_archivo else ""
+        tabla.add_row(str(idx), v.angulo, f"{v.arranque}{extra}", f"{v.texto} | {v.voz}")
+    consola.print(tabla)
+
+    if args.aplicar and res.variantes:
+        elegido = max(1, min(len(res.variantes), args.elegir)) - 1
+        aplicar_gancho(ruta, res.variantes[elegido])
+        consola.print(f"[green bold]✅ Gancho #{elegido + 1} ({res.variantes[elegido].angulo}) aplicado a {_ruta_amigable(ruta)}.[/]")
+    else:
+        consola.print("[dim]Para aplicar una variante al YAML, agrega --aplicar (y --elegir 1|2|3).[/]")
+    return 0
+
+
 def cmd_metricas(args: argparse.Namespace) -> int:
     from .metricas import RegistroMetrica, registrar_metrica, resumen_metricas
 
@@ -2242,6 +2295,18 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--sin-ia", action="store_true", help="usa solo el diagnóstico determinista local sin llamar a Gemini")
     s.add_argument("--modelo", default="", help="modelo de Gemini a usar (por defecto gemini-3.8-flash con respaldo)")
     s.set_defaults(func=cmd_asesorar)
+
+    s = sub.add_parser(
+        "asesorar-gancho",
+        help="propone 3 ganchos 0-3 s, previsualiza y ejecuta Test en Mudo con Gemini Vision",
+    )
+    s.add_argument("guion", help="ruta al archivo .yaml del guion")
+    s.add_argument("--aplicar", action="store_true", help="aplica el gancho elegido al .yaml")
+    s.add_argument("--elegir", type=int, default=1, help="índice de variante a aplicar (1, 2 o 3)")
+    s.add_argument("--sin-ia", action="store_true", help="ejecuta diagnóstico y propuestas deterministas sin Gemini")
+    s.add_argument("--sin-preview", action="store_true", help="omite el render rápido de 3 s en borrador")
+    s.add_argument("--modelo", default="", help="modelo de Gemini a usar")
+    s.set_defaults(func=cmd_asesorar_gancho)
 
     s = sub.add_parser("metricas", help="registra o resume la bitácora a 48 h por pareja")
     s.add_argument("--pareja", help="identificador de pareja, ej. P1, P6")
