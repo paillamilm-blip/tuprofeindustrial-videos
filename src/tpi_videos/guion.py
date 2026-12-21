@@ -441,6 +441,7 @@ class Visual(_Base):
     # escena_custom (módulo en dibujos_custom/ y parámetros libres)
     modulo: str | None = None
     params: dict[str, Any] = Field(default_factory=dict)
+    sin_marco: bool = False
 
     _listas = field_validator(
         "rango",
@@ -2377,6 +2378,8 @@ def _visual_yaml(v: dict[str, Any], sangria: str = "      ") -> list[str]:
         )
     if v.get("tamano") not in (None, "", "auto"):
         campos.append(("tamano", v["tamano"]))
+    if v.get("sin_marco"):
+        campos.append(("sin_marco", "true"))
     return [f"{sangria}{clave}: {valor}" for clave, valor in campos]
 
 

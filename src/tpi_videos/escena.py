@@ -2273,7 +2273,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         )
         if self.mecanica == "azul" and self.guion.zoom_continuo:
             dibujo.foco_zoom = Group(*dibujo.mobs)  # tarjeta, cabecera y subtítulos quedan fuera de la lupa
-        if not hoja:  # en la pizarra el dibujo tiene su propia tarjeta, como los pasos
+        sin_marco = bool(
+            paso.visual is not None
+            and (
+                getattr(paso.visual, "sin_marco", False)
+                or getattr(paso.visual, "tipo", "") in ("escena_custom", "simulacion_fisica")
+            )
+        )
+        if not hoja and not sin_marco:  # en la pizarra el dibujo lleva tarjeta salvo que sea libre/custom
             caja = (
                 RoundedRectangle(corner_radius=0.28, width=ancho, height=alto)
                 .set_fill(papel, 0.94)
