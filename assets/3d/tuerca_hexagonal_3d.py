@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import math
 import sys
+from pathlib import Path
 
 
 def _parsear_args() -> argparse.Namespace:
@@ -27,16 +28,19 @@ def construir_escena() -> None:
     args = _parsear_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    scene.render.engine = "CYCLES" if "CYCLES" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items else "BLENDER_EEVEE_NEXT"
+    motores = set(bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys())
+    scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in motores else "CYCLES"
     scene.render.resolution_x = args.ancho
     scene.render.resolution_y = args.alto
     scene.render.fps = args.fps
     scene.frame_start = 1
-    scene.frame_end = args.fps * 3
-    scene.render.image_settings.file_format = "FFMPEG"
-    scene.render.ffmpeg.format = "MPEG4"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.filepath = args.salida
+    scene.frame_end = args.fps * 2
+    salida_path = Path(args.salida).resolve()
+    frames_dir = salida_path.parent / "frames_3d"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.use_file_extension = True
+    scene.render.filepath = str(frames_dir / "frame_")
 
     # Suelo mate para recibir sombras
     bpy.ops.mesh.primitive_plane_add(size=12, location=(0, 0, -0.6))

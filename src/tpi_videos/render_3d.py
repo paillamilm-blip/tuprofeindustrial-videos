@@ -115,4 +115,35 @@ def renderizar_blender(
             "Blender falló al renderizar la escena 3D.",
             ayuda="\n".join(detalle) if detalle else "Revisa el script 3D en assets/3d/.",
         )
+    frames_dir = salida_video.parent / "frames_3d"
+    if not salida_video.exists() and frames_dir.exists():
+        from . import entorno
+
+        ffmpeg = entorno.ffmpeg_cualquiera()
+        if ffmpeg is None:
+            raise ErrorMotor("FFmpeg es necesario para empaquetar los cuadros 3D de Blender.")
+        enc = subprocess.run(
+            [
+                ffmpeg,
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-framerate",
+                str(fps),
+                "-i",
+                str(frames_dir / "frame_%04d.png"),
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-crf",
+                "18",
+                str(salida_video),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if enc.returncode != 0:
+            raise ErrorMotor("No se pudo empaquetar la secuencia 3D de Blender con FFmpeg.", ayuda=enc.stderr)
     return ResultadoRender3D(video=salida_video, comando=cmd)
