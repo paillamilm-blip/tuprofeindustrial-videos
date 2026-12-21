@@ -83,7 +83,7 @@ def construir_plan_composicion(
 
     # Fondo externo (Blender 3D o B-roll)
     if fondo_3d is not None:
-        entradas.extend(["-i", str(fondo_3d.resolve())])
+        entradas.extend(["-stream_loop", "-1", "-i", str(fondo_3d.resolve())])
         idx_fondo = idx_actual
         idx_actual += 1
         cadenas.append(f"[{idx_fondo}:v]{filtro_broll_vertical(ancho, alto, fps)}[base]")
