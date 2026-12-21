@@ -77,10 +77,15 @@ def construir(params: dict[str, Any], col: Any, ancho: float, alto: float, papel
     if grupo.height > alto:
         grupo.scale_to_fit_height(alto * 0.94)
 
+    def _vivo(p: float) -> None:
+        tracker.set_value(float(p))
+        cuadricula.update()
+        contador.update()
+
     return Dibujo(
         mobs=grupo,
         aparece=[grupo],
-        vivo=lambda p: tracker.set_value(float(p)),
+        vivo=_vivo,
         fisico=False,
         partes={"cuadricula": cuadricula, "contador": contador},
     )

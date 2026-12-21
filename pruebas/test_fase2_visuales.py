@@ -57,6 +57,8 @@ class Fase2VisualesTest(unittest.TestCase):
 
     @unittest.skipUnless(LATEX, "LaTeX no está instalado")
     def test_tres_modulos_custom_se_construyen_y_tienen_vivo(self):
+        import numpy as np
+
         marca = cargar_marca()
         tema = cargar_tema("consola_pasos", marca)
         for modulo in ("velocimetro_derivada", "determinante_cuadricula", "tapa_alcantarilla", "circulo_unitario_trig"):
@@ -65,7 +67,16 @@ class Fase2VisualesTest(unittest.TestCase):
                 dib = dibujos._dibujar_visual(g.gancho.visual, tema.colores, 6.8, 5.2, tema.colores.fondo)
                 self.assertIsNotNone(dib.mobs)
                 self.assertIsNotNone(dib.vivo)
-                dib.vivo(0.5)
+                dib.place(0.0, -2.5)
+                dib.vivo(0.0)
+                pts_0 = np.array(dib.mobs.get_all_points())
+                dib.vivo(0.85)
+                pts_1 = np.array(dib.mobs.get_all_points())
+                self.assertGreater(len(pts_0), 0)
+                self.assertFalse(
+                    pts_0.shape == pts_1.shape and np.allclose(pts_0, pts_1),
+                    f"{modulo} no movió su geometría entre p=0.0 y p=0.85",
+                )
 
     @unittest.skipUnless(LATEX, "LaTeX no está instalado")
     def test_poligono_regular_con_agujero_agrega_cota_y_halo(self):

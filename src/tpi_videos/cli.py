@@ -266,25 +266,30 @@ def cmd_crear(args: argparse.Namespace) -> int:
         consola.print(f"   Subtítulos para YouTube: {_ruta_amigable(resultado.srt)}")
     if resultado.portada:
         consola.print(f"   Portada: {_ruta_amigable(resultado.portada)}")
-    if not getattr(args, "borrador", False):
-        try:
-            from .auditoria import auditar_video
+    try:
+        from .auditoria import auditar_video
 
-            aud = auditar_video(resultado.video, muestras=6)
-            if aud.hallazgos:
-                consola.print(
-                    f"   [yellow]🔍 Auditoría post-render ({aud.cuadros_revisados} cuadros): "
-                    f"{len(aud.hallazgos)} observación(es)[/]"
-                )
-                for h in aud.hallazgos[:5]:
-                    consola.print(f"      • [{h.leccion}] {h.mensaje}")
-            else:
-                consola.print(
-                    f"   [green]🔍 Auditoría post-render ({aud.cuadros_revisados} cuadros): "
-                    "0 hallazgos (Lecciones OK)[/]"
-                )
-        except Exception:
-            pass
+        aud = auditar_video(resultado.video, muestras=6)
+        es_borrador = bool(getattr(args, "borrador", False))
+        hallazgos = [
+            h
+            for h in aud.hallazgos
+            if not (es_borrador and h.leccion == "Lección 3")
+        ]
+        if hallazgos:
+            consola.print(
+                f"   [yellow]🔍 Auditoría post-render ({aud.cuadros_revisados} cuadros): "
+                f"{len(hallazgos)} observación(es)[/]"
+            )
+            for h in hallazgos[:5]:
+                consola.print(f"      • [{h.leccion}] {h.mensaje}")
+        else:
+            consola.print(
+                f"   [green]🔍 Auditoría post-render ({aud.cuadros_revisados} cuadros): "
+                "0 hallazgos (Lecciones OK)[/]"
+            )
+    except Exception:
+        pass
     consola.print(f'   Para verlo: [bold]open "{ruta}"[/]')
     if args.abrir:
         _abrir(resultado.video)

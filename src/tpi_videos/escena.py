@@ -2231,7 +2231,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         papel = self.tema.hoja.color if hoja else self.col.panel
         # Con el tablero partido el dibujo vive dentro de un casillero: si ocupara el ancho de la hoja,
         # la toma de la mitad lo cortaría por los lados.
-        ancho = c.ANCHO_UTIL - 0.6 if self.receta.partida == "mitades" else c.ANCHO_UTIL
+        sin_marco = bool(
+            paso.visual is not None
+            and (
+                getattr(paso.visual, "sin_marco", False)
+                or getattr(paso.visual, "tipo", "") in ("escena_custom", "simulacion_fisica")
+            )
+        )
+        ancho = c.ANCHO_UTIL - 0.6 if self.receta.partida == "mitades" else (c.ANCHO_UTIL + 0.4 if (sin_marco and not hoja) else c.ANCHO_UTIL)
         desde = (
             (*previo.vista_final, previo.separado_final)
             if previo is not None and previo.vista_final is not None

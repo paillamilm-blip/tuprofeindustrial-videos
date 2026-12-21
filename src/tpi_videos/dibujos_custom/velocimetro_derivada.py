@@ -97,10 +97,17 @@ def construir(params: dict[str, Any], col: Any, ancho: float, alto: float, papel
     if grupo.height > alto:
         grupo.scale_to_fit_height(alto * 0.95)
 
+    def _vivo(p: float) -> None:
+        tracker.set_value(x_ini + (x_fin - x_ini) * float(p))
+        punto.update()
+        tangente.update()
+        aguja.update()
+        lectura.update()
+
     return Dibujo(
         mobs=grupo,
         aparece=[grupo],
-        vivo=lambda p: tracker.set_value(x_ini + (x_fin - x_ini) * p),
+        vivo=_vivo,
         fisico=False,
         partes={"ejes": ejes, "curva": curva, "velocimetro": VGroup(arco, base_v)},
     )
