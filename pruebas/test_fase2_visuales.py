@@ -59,7 +59,7 @@ class Fase2VisualesTest(unittest.TestCase):
     def test_tres_modulos_custom_se_construyen_y_tienen_vivo(self):
         marca = cargar_marca()
         tema = cargar_tema("consola_pasos", marca)
-        for modulo in ("velocimetro_derivada", "determinante_cuadricula", "tapa_alcantarilla"):
+        for modulo in ("velocimetro_derivada", "determinante_cuadricula", "tapa_alcantarilla", "circulo_unitario_trig"):
             with self.subTest(modulo=modulo):
                 g = Guion.model_validate(_datos_custom(modulo))
                 dib = dibujos._dibujar_visual(g.gancho.visual, tema.colores, 6.8, 5.2, tema.colores.fondo)
