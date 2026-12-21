@@ -1,0 +1,65 @@
+titulo: Porcentajes reversibles en segundos
+red: tiktok
+perfil_duracion: corto
+arranque: accion_inmediata
+materia: matematica
+nivel: PAES y Cálculo mental
+tema: cuaderno_del_profe
+molde: reto
+camara: quieta
+cuenta_atras: 5
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: verde
+  badge: CÁLCULO MENTAL · PAES
+  titular: 8% DE 50 SIN LÁPIZ
+  pregunta: ¿Cuánto es en 3 segundos?
+  alerta: TRUCO REVERSIBLE
+  detalle: Da vuelta los números
+  pie: Comenta tu resultado
+gancho:
+  texto: ¿Cuánto es el 8% de 50?
+  tex: 8\% \text{ de } 50 = ?
+  voz: Calcula el ocho por ciento de cincuenta en cinco segundos sin calculadora.
+enunciado:
+  texto: Los porcentajes son conmutativos.
+  tex: a\% \text{ de } b = b\% \text{ de } a
+  voz: El truco está en dar vuelta los dos números.
+pasos:
+- nota: 1. Invierte el porcentaje
+  tex: \frac{8}{100} \cdot 50 = \frac{50}{100} \cdot 8
+  voz: Ocho por ciento de cincuenta es exactamente lo mismo que cincuenta por ciento de ocho.
+  resaltar_cambio: true
+  visual:
+    tipo: grafico_funcion
+    funcion: 0.5*x
+    rango: [0.0, 10.0]
+    rango_y: [0.0, 6.0]
+    eje_x: a
+    eje_y: resultado
+    marcar: [8.0]
+reto:
+  texto: ¿Cuánto es el 50% de 8?
+  voz: Ahora tienes cinco segundos para sacarlo de memoria.
+  respuesta:
+    texto: La mitad de 8 es 4.
+    voz: Cincuenta por ciento es la mitad; la mitad de ocho es cuatro.
+resultado:
+  tex: 8\% \text{ de } 50 = 4
+  texto: Úsalo en 2 segundos en la PAES.
+  voz: Y así resuelves cualquier porcentaje rápido al instante.
+  destello: true
+cierre:
+  texto: Guárdalo para la PAES
+  voz: Guárdalo para practicar cálculo mental.
+metadatos:
+  titulo: Truco mental porcentajes reversibles 8 por ciento de 50 en segundos
+  descripcion: 'Cómo calcular porcentajes rápido sin calculadora usando la propiedad reversible: a% de b es igual a b% de a. Ideal para PAES.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#paes'
+  - '#calculomental'
+  - '#porcentajes'
+  - '#tuprofeindustrial'

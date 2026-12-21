@@ -1,0 +1,72 @@
+titulo: Base algebraica vs. primer certamen
+red: tiktok
+perfil_duracion: corto
+arranque: pantalla_dividida
+materia: matematica
+nivel: Nivelación verano · Cálculo 1
+tema: cuaderno_del_profe
+molde: pov
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: cian
+  badge: NIVELACIÓN VERANO
+  titular: EL CHOQUE DE CÁLCULO 1
+  pregunta: Límite fácil, álgebra trabada
+  alerta: EL 80% CAE AQUÍ
+  detalle: Refuerza factorización hoy
+  pie: Escribe VERANO por DM
+gancho:
+  texto: Por qué cuesta tanto el primer certamen
+  tex: \lim_{x \to 2}\frac{x^2 - 4}{x - 2}
+  voz: La mayoría reprueba Cálculo uno no por los límites, sino por su base algebraica.
+enunciado:
+  texto: El límite termina en un paso; el álgebra lo destraba.
+  tex: \frac{x^2 - 4}{x - 2} = \frac{(x - 2)(x + 2)}{x - 2}
+  voz: Mira un ejercicio real de primer certamen separado en dos partes.
+pasos:
+- nota: 1. Si no factorizas, te trabas en 0/0
+  tex: \frac{2^2 - 4}{2 - 2} = \frac{0}{0}
+  voz: Si evalúas directo te da cero sobre cero y sin factorizar no avanzas.
+  resaltar_cambio: true
+  visual:
+    tipo: grafico_funcion
+    funcion: x + 2
+    rango: [-3.0, 4.0]
+    rango_y: [-1.0, 7.0]
+    eje_x: x
+    eje_y: y
+    hueco: [2.0, 4.0]
+    enfocar: [2.0, 4.0]
+- nota: 2. Con base algebraica sale en 5 segundos
+  tex: \lim_{x \to 2}(x + 2) = 4
+  voz: Al factorizar la suma por diferencia, el límite sale en cinco segundos y vale cuatro.
+  resaltar_cambio: true
+  visual:
+    tipo: grafico_funcion
+    funcion: x + 2
+    rango: [-3.0, 4.0]
+    rango_y: [-1.0, 7.0]
+    eje_x: x
+    eje_y: y
+    hueco: [2.0, 4.0]
+    enfocar: [2.0, 4.0]
+resultado:
+  tex: \text{Base sólida} \implies \text{Cálculo fluido}
+  texto: Nivela álgebra antes de marzo.
+  voz: Nivela tu base algebraica en verano antes de entrar a clases.
+  destello: true
+cierre:
+  texto: Escribe VERANO por DM
+  voz: Escribe VERANO por interno para nivelarte.
+metadatos:
+  titulo: Base algebraica vs primer certamen de Cálculo 1 nivelación verano
+  descripcion: 'Por qué el primer certamen de Cálculo 1 se traba en álgebra básica (factorización y suma por diferencia) y cómo nivelarlo en verano.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#calculo1'
+  - '#nivelacion'
+  - '#verano'
+  - '#tuprofeindustrial'

@@ -1,0 +1,70 @@
+titulo: Error clásico con signo y potencia
+red: tiktok
+perfil_duracion: corto
+arranque: golpe_tachado
+materia: matematica
+nivel: PAES invierno y Nivelación
+tema: cuaderno_del_profe
+molde: tres_errores
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: rojo
+  badge: PAES INVIERNO · ERROR
+  titular: −3² NO ES +9
+  pregunta: −3² vs. (−3)²
+  alerta: OJO CON EL PARÉNTESIS
+  detalle: La potencia manda primero
+  pie: Escribe VERANO por DM
+gancho:
+  texto: ¿Cuánto es menos tres al cuadrado?
+  tex: -3^2 = +9
+  voz: Si respondiste nueve positivo en menos tres al cuadrado, perdiste una pregunta clave.
+enunciado:
+  texto: El exponente solo afecta a lo que toca.
+  tex: -3^2 \neq (-3)^2
+  voz: Todo cambia según haya o no paréntesis alrededor del signo menos.
+pasos:
+- nota: 1. Error al incluir el signo sin paréntesis
+  tex: -3^2 \neq (-3)(-3)
+  voz: Error uno, sin paréntesis el exponente dos no toca al signo menos.
+  error: true
+- nota: 2. Error con otro signo afuera
+  tex: -(-3)^2 \neq +9
+  voz: Error dos, si hay un menos afuera del paréntesis vuelve a quedar negativo.
+  error: true
+- nota: 3. Error en potencias pares con letras
+  tex: -x^2 \neq (-x)^2
+  voz: Error tres, lo mismo ocurre con menos x al cuadrado en álgebra.
+  error: true
+- nota: 4. Aplica orden de operaciones
+  tex: -3^2 = -(3 \cdot 3) = -9
+  voz: La potencia va primero y el signo espera afuera; menos tres al cuadrado es menos nueve.
+  resaltar_cambio: true
+  visual:
+    tipo: grafico_funcion
+    funcion: -x**2
+    rango: [-3.5, 3.5]
+    rango_y: [-10.0, 2.0]
+    eje_x: x
+    eje_y: y
+    marcar: [3.0]
+resultado:
+  tex: -3^2 = -9 \quad \text{y} \quad (-3)^2 = 9
+  texto: El paréntesis decide el signo.
+  voz: Sin paréntesis da menos nueve; con paréntesis da nueve positivo.
+  destello: true
+cierre:
+  texto: Escribe VERANO por DM
+  voz: Guárdalo para la PAES de invierno.
+metadatos:
+  titulo: Diferencia entre -3 al cuadrado y (-3) al cuadrado error PAES
+  descripcion: 'Por qué -3² = -9 y (-3)² = 9 en orden de operaciones. Evita los 3 errores más frecuentes de signos y potencias en PAES invierno.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#paes'
+  - '#algebra'
+  - '#nivelacion'
+  - '#tuprofeindustrial'

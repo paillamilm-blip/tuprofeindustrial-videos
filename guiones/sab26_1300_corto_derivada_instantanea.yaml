@@ -1,0 +1,65 @@
+titulo: Derivada como tasa instantánea
+red: tiktok
+perfil_duracion: corto
+arranque: accion_inmediata
+materia: matematica
+nivel: Nivelación mechones · Cálculo 1
+tema: cuaderno_del_profe
+molde: nadie_te_enseno
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: azul
+  badge: CÁLCULO 1 · MECHONES
+  titular: QUÉ MIDE LA DERIVADA
+  pregunta: El velocímetro de una curva
+  alerta: TASA INSTANTÁNEA
+  detalle: Pendiente en cada punto
+  pie: Guárdalo para Cálculo 1
+gancho:
+  texto: La derivada es un velocímetro
+  tex: f^\prime(x) = \text{pendiente}
+  voz: Nadie te enseñó que derivar es mirar el velocímetro exacto en cada instante.
+  visual:
+    tipo: escena_custom
+    modulo: velocimetro_derivada
+    params:
+      x_inicio: -1.5
+      x_fin: 1.8
+enunciado:
+  texto: Observa cómo cambia la pendiente en f(x) = x².
+  tex: f(x) = x^2 \implies f^\prime(x) = 2x
+  voz: Mientras el punto avanza por la parábola, la tangente mide qué tan rápido sube o baja.
+pasos:
+- nota: 1. Tangente y aguja en tiempo real
+  tex: f^\prime(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}
+  voz: A la izquierda la curva baja con pendiente negativa; al cruzar cero la aguja marca cero y luego acelera.
+  resaltar_cambio: true
+  visual:
+    tipo: escena_custom
+    modulo: velocimetro_derivada
+    params:
+      x_inicio: -1.5
+      x_fin: 1.8
+resultado:
+  tex: f^\prime(x) = 2x
+  texto: Cambio instantáneo en cada punto.
+  voz: Esa lectura instantánea de inclinación es exactamente la derivada.
+  destello: true
+verificacion:
+  texto: En x = 0 la pendiente es 0.
+  voz: En el vértice cero la aguja marca cero.
+cierre:
+  texto: Guárdalo para Cálculo 1
+  voz: Guárdalo para tu primer ramo.
+metadatos:
+  titulo: Qué es la derivada como tasa instantánea explicada con velocímetro
+  descripcion: 'Entiende la derivada en Cálculo 1 de forma visual: la recta tangente y su pendiente instantánea f′(x) = 2x conectadas a un velocímetro.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#calculo1'
+  - '#derivadas'
+  - '#nivelacion'
+  - '#tuprofeindustrial'

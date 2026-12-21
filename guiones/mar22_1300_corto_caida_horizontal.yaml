@@ -1,0 +1,99 @@
+titulo: Caída libre vs. disparo horizontal
+red: tiktok
+perfil_duracion: corto
+arranque: accion_inmediata
+materia: fisica
+nivel: Física universitaria
+tema: cuaderno_del_profe
+molde: dato_nocturno
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: ambar
+  badge: FÍSICA · CINEMÁTICA
+  titular: ¿CUÁL CAE PRIMERO?
+  pregunta: Caída libre vs. horizontal
+  alerta: MISMA ALTURA
+  detalle: Dos esferas al suelo
+  pie: Comenta cuál llega antes
+gancho:
+  texto: ¿Cuál toca el suelo primero?
+  voz: Dos esferas salen desde la misma altura; una cae y la otra sale horizontal.
+  visual:
+    tipo: simulacion_fisica
+    params:
+      fps: 30
+      duracion: 2.4
+      gravedad: [0.0, -9.81]
+      planos:
+      - p1: [-2.6, -1.3]
+        p2: [2.6, -1.3]
+        restitucion: 0.45
+      cuerpos:
+      - nombre: caida
+        forma: circulo
+        masa: 1.0
+        posicion: [-1.1, 1.2]
+        velocidad: [0.0, 0.0]
+        radio: 0.28
+        restitucion: 0.45
+      - nombre: horizontal
+        forma: circulo
+        masa: 1.0
+        posicion: [-0.2, 1.2]
+        velocidad: [1.6, 0.0]
+        radio: 0.28
+        restitucion: 0.45
+enunciado:
+  texto: La gravedad actúa igual en el eje vertical.
+  tex: y(t) = y_0 - \frac{1}{2}gt^2
+  voz: En ambos casos la velocidad vertical inicial es cero.
+pasos:
+- nota: 1. Eje vertical independiente
+  tex: v_{0y} = 0 \implies t = \sqrt{\frac{2h}{g}}
+  voz: El movimiento horizontal no cambia el tiempo de caída.
+  resaltar_cambio: true
+  visual:
+    tipo: simulacion_fisica
+    params:
+      fps: 30
+      duracion: 2.4
+      gravedad: [0.0, -9.81]
+      planos:
+      - p1: [-2.6, -1.3]
+        p2: [2.6, -1.3]
+        restitucion: 0.45
+      cuerpos:
+      - nombre: caida
+        forma: circulo
+        masa: 1.0
+        posicion: [-1.1, 1.2]
+        velocidad: [0.0, 0.0]
+        radio: 0.28
+        restitucion: 0.45
+      - nombre: horizontal
+        forma: circulo
+        masa: 1.0
+        posicion: [-0.2, 1.2]
+        velocidad: [1.6, 0.0]
+        radio: 0.28
+        restitucion: 0.45
+resultado:
+  tex: t_1 = t_2
+  texto: Llegan exactamente al mismo tiempo.
+  voz: Las dos tocan el suelo exactamente al mismo tiempo.
+  destello: true
+cierre:
+  texto: Guárdalo para Física
+  voz: Guárdalo para tu examen de repetición.
+metadatos:
+  titulo: Caída libre vs disparo horizontal cuál cae primero al suelo
+  descripcion: 'Por qué una esfera en caída libre y otra lanzada horizontalmente desde la misma altura llegan al mismo tiempo. Física universitaria.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#fisica'
+  - '#cinematica'
+  - '#examenderepeticion'
+  - '#tuprofeindustrial'

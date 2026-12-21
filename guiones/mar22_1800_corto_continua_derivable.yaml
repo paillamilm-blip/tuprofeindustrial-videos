@@ -1,0 +1,81 @@
+titulo: Continua no implica derivable
+red: tiktok
+perfil_duracion: corto
+arranque: golpe_tachado
+materia: matematica
+nivel: Cálculo 1
+tema: cuaderno_del_profe
+molde: mito_realidad
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: morado
+  badge: CÁLCULO 1 · EXAMEN
+  titular: MITO EN DERIVADAS
+  pregunta: f(x) = |x| en x = 0
+  alerta: ES CONTINUA PERO...
+  detalle: Tiene una punta en cero
+  pie: No toda continua es derivable
+gancho:
+  texto: ¿Toda función continua es derivable?
+  tex: \text{Continua} \implies \text{Derivable}
+  voz: Muchos creen que si una curva no se corta, siempre se puede derivar.
+enunciado:
+  texto: Mira el valor absoluto en x = 0.
+  tex: f(x) = |x|
+  voz: Mira la función valor absoluto justo en el origen.
+pasos:
+- nota: 1. Es continua en cero
+  tex: \lim_{x \to 0} |x| = 0 = f(0)
+  voz: La gráfica no tiene saltos ni huecos en cero; es continua.
+  resaltar_cambio: true
+  visual:
+    tipo: grafico_funcion
+    funcion: Abs(x)
+    rango: [-3.0, 3.0]
+    rango_y: [-0.5, 3.5]
+    eje_x: x
+    eje_y: y
+    marcar: [0.0]
+- nota: 2. Pendientes laterales distintas
+  tex: f^\prime(0^-) = -1 \neq +1 = f^\prime(0^+)
+  voz: Por la izquierda baja con pendiente menos uno y por la derecha sube con más uno.
+  error: true
+  visual:
+    tipo: grafico_funcion
+    funcion: Abs(x)
+    rango: [-3.0, 3.0]
+    rango_y: [-0.5, 3.5]
+    eje_x: x
+    eje_y: y
+    marcar: [0.0]
+- nota: 3. No hay tangente única
+  tex: \nexists\, f^\prime(0)
+  voz: En esa esquina no existe una recta tangente única.
+  visual:
+    tipo: grafico_funcion
+    funcion: Abs(x)
+    rango: [-3.0, 3.0]
+    rango_y: [-0.5, 3.5]
+    eje_x: x
+    eje_y: y
+    marcar: [0.0]
+resultado:
+  tex: \text{Continua} \not\Rightarrow \text{Derivable}
+  texto: Una esquina rompe la derivada.
+  voz: Continua no implica derivable; recuerda las esquinas.
+  destello: true
+cierre:
+  texto: Guárdalo para Cálculo 1
+  voz: Guárdalo para tu examen.
+metadatos:
+  titulo: Por qué continua no implica derivable en Cálculo 1 con valor absoluto
+  descripcion: 'Mito clásico de Cálculo 1: f(x) = |x| es continua en x = 0 pero no derivable por sus pendientes laterales distintas.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#calculo1'
+  - '#derivadas'
+  - '#examenderepeticion'
+  - '#tuprofeindustrial'

@@ -1,0 +1,60 @@
+titulo: Hoja doblada 42 veces hasta la Luna
+red: tiktok
+perfil_duracion: corto
+arranque: accion_inmediata
+materia: matematica
+nivel: Divulgación matemática
+tema: cuaderno_del_profe
+molde: dato_nocturno
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: ambar
+  badge: DATO MATEMÁTICO
+  titular: 42 DOBLECES A LA LUNA
+  pregunta: 0,1 mm × 2⁴²
+  alerta: CRECIMIENTO EXPONENCIAL
+  detalle: Supera 384.000 km
+  pie: Comparte este dato
+gancho:
+  texto: 42 dobleces llegan a la Luna
+  tex: 0,1\text{ mm} \times 2^{42}
+  voz: Si doblas una hoja común cuarenta y dos veces, llegas literalmente hasta la Luna.
+enunciado:
+  texto: Cada doblez multiplica el grosor por dos.
+  tex: e(n) = 0,1\text{ mm} \cdot 2^n
+  voz: Una hoja mide cero coma un milímetros, pero cada doblez duplica el grosor.
+pasos:
+- nota: 1. La exponencial explota rápido
+  tex: 2^{42} \approx 4,4 \times 10^{12}
+  voz: Con cuarenta y dos dobleces multiplicas el grosor por más de cuatro billones.
+  resaltar_cambio: true
+  visual:
+    tipo: grafico_funcion
+    funcion: 2**x
+    rango: [0.0, 6.0]
+    rango_y: [0.0, 65.0]
+    eje_x: dobleces
+    eje_y: capas
+    desde: 0.0
+    hasta: 5.8
+    movimiento: area
+resultado:
+  tex: \approx 440\,000\text{ km} > 384\,400\text{ km}
+  texto: Supera la distancia a la Luna.
+  voz: Eso da unos cuatrocientos cuarenta mil kilómetros, más lejos que la Luna.
+  destello: true
+cierre:
+  texto: Dato exponencial
+  voz: Guárdalo si te sorprendió el crecimiento exponencial.
+metadatos:
+  titulo: Cuántas veces hay que doblar una hoja para llegar a la Luna 2 elevado a 42
+  descripcion: 'Cómo funciona el crecimiento exponencial 0,1 mm × 2^42: con solo 42 dobleces una hoja supera los 384.400 km hasta la Luna.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#matematica'
+  - '#exponencial'
+  - '#datocurioso'
+  - '#tuprofeindustrial'

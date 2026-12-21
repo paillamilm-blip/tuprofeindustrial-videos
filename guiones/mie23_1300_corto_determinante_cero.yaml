@@ -1,0 +1,61 @@
+titulo: Determinante cero y colapso del plano
+red: tiktok
+perfil_duracion: corto
+arranque: accion_inmediata
+materia: matematica
+nivel: Álgebra lineal
+tema: cuaderno_del_profe
+molde: nadie_te_enseno
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: azul
+  badge: ÁLGEBRA LINEAL
+  titular: ¿QUÉ SIGNIFICA det = 0?
+  pregunta: El plano colapsa a una línea
+  alerta: MÁS QUE UNA FÓRMULA
+  detalle: El área se aplasta a cero
+  pie: Nadie te lo mostró así
+gancho:
+  texto: Qué hace realmente un determinante cero
+  tex: \det(A) = 0
+  voz: Nadie te mostró qué le hace al espacio un determinante igual a cero.
+  visual:
+    tipo: escena_custom
+    modulo: determinante_cuadricula
+    params: {}
+enunciado:
+  texto: El determinante mide cuánto cambia el área.
+  tex: \text{Área}_{\text{nueva}} = |\det(A)| \cdot \text{Área}
+  voz: El determinante mide cuánto se estira o se encoge cada cuadrado de la cuadrícula.
+pasos:
+- nota: 1. Columnas dependientes aplastan el plano
+  tex: \det\begin{pmatrix} 1 & 1 \\ \frac{1}{2} & \frac{1}{2} \end{pmatrix} = 0
+  voz: Cuando las columnas apuntan en la misma dirección, todo el plano colapsa a una recta.
+  resaltar_cambio: true
+  visual:
+    tipo: escena_custom
+    modulo: determinante_cuadricula
+    params: {}
+resultado:
+  tex: \det(A) = 0 \implies \text{Sin inversa}
+  texto: No puedes volver atrás desde área cero.
+  voz: Por eso una matriz con determinante cero no tiene inversa.
+  destello: true
+verificacion:
+  texto: Área 0 no es invertible.
+  voz: Área cero nunca se puede revertir.
+cierre:
+  texto: Guárdalo para Álgebra Lineal
+  voz: Guárdalo para tu examen.
+metadatos:
+  titulo: Qué significa determinante igual a cero en Álgebra Lineal visualmente
+  descripcion: 'Entiende en 30 segundos qué significa det(A) = 0: la transformación lineal colapsa el plano 2D a una recta de área cero y sin inversa.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#algebralineal'
+  - '#determinante'
+  - '#examenderepeticion'
+  - '#tuprofeindustrial'

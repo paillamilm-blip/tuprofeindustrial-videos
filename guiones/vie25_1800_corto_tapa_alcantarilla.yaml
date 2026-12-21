@@ -1,0 +1,65 @@
+titulo: Por qué las tapas de alcantarilla son redondas
+red: tiktok
+perfil_duracion: corto
+arranque: accion_inmediata
+materia: ingenieria
+nivel: Geometría aplicada e Ingeniería
+tema: cuaderno_del_profe
+molde: pov
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: cian
+  badge: INGENIERÍA · GEOMETRÍA
+  titular: ¿POR QUÉ SON REDONDAS?
+  pregunta: Tapa cuadrada vs. circular
+  alerta: DIÁMETRO CONSTANTE
+  detalle: La diagonal L√2 cae
+  pie: Geometría que salva vidas
+gancho:
+  texto: Por qué nunca son cuadradas
+  tex: d = L\sqrt{2} > L
+  voz: Si una tapa de alcantarilla fuera cuadrada, caería directo por su propio agujero.
+  visual:
+    tipo: escena_custom
+    modulo: tapa_alcantarilla
+    params: {}
+enunciado:
+  texto: Compara el ancho de giro en ambas tapas.
+  tex: \text{Diagonal} = L\sqrt{2} \approx 1,41\,L
+  voz: El secreto está en comparar el ancho cuando la tapa gira en diagonal.
+pasos:
+- nota: 1. El cuadrado pasa de lado
+  tex: L < L\sqrt{2}
+  voz: En el cuadrado, el lado es menor que la diagonal; si la giras, se cuela adentro.
+  resaltar_cambio: true
+  visual:
+    tipo: escena_custom
+    modulo: tapa_alcantarilla
+    params: {}
+- nota: 2. El círculo tiene ancho fijo
+  tex: D(\theta) = D \quad \forall\,\theta
+  voz: En el círculo el diámetro es siempre igual en todo ángulo, jamás cabe por el hueco.
+  visual:
+    tipo: escena_custom
+    modulo: tapa_alcantarilla
+    params: {}
+resultado:
+  tex: D = \text{constante}
+  texto: Nunca cae dentro del pozo.
+  voz: Por su diámetro constante, la tapa redonda nunca se cae al pozo.
+  destello: true
+cierre:
+  texto: Ingeniería en la calle
+  voz: Geometría simple aplicada a ingeniería.
+metadatos:
+  titulo: Por qué las tapas de alcantarilla son redondas geometría e ingeniería
+  descripcion: 'Descubre por qué las tapas de alcantarilla son circulares y no cuadradas usando la diagonal L√2 y el principio de ancho constante.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#ingenieria'
+  - '#geometria'
+  - '#matematicaaplicada'
+  - '#tuprofeindustrial'

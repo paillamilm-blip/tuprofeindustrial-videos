@@ -1,0 +1,77 @@
+titulo: Subir 20% y bajar 20% no vuelve al inicio
+red: tiktok
+perfil_duracion: corto
+arranque: golpe_tachado
+materia: matematica
+nivel: PAES y Porcentajes
+tema: cuaderno_del_profe
+molde: reto
+camara: quieta
+cuenta_atras: 5
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: verde
+  badge: RETO PAES · PORCENTAJES
+  titular: +20% Y −20% NO ES 0%
+  pregunta: ¿Vuelve a $100?
+  alerta: TRAMPA CLÁSICA
+  detalle: Cambia la base del cálculo
+  pie: Comenta cuánto queda
+gancho:
+  texto: ¿Subir 20% y bajar 20% vuelve al origen?
+  tex: +20\% - 20\% = 0\%
+  voz: Si un precio sube veinte por ciento y luego baja veinte por ciento, ¿queda igual?
+enunciado:
+  texto: Prueba rápido con una base de 100.
+  tex: \text{Base} = 100
+  voz: Haz la prueba con cien pesos para ver la trampa.
+pasos:
+- nota: 1. Sube 20% sobre 100
+  tex: 100 \times 1,2 = 120
+  voz: Primero sube veinte por ciento sobre cien; quedas en ciento veinte.
+  resaltar_cambio: true
+  visual:
+    tipo: grafico_funcion
+    funcion: 0.96*x
+    rango: [0.0, 120.0]
+    rango_y: [0.0, 130.0]
+    eje_x: inicio
+    eje_y: final
+    marcar: [100.0]
+- nota: 2. Baja 20% sobre 120
+  tex: 120 \times 0,8 = 96
+  voz: Luego baja veinte por ciento pero sobre ciento veinte, y terminas en noventa y seis.
+  resaltar_cambio: true
+  visual:
+    tipo: grafico_funcion
+    funcion: 0.96*x
+    rango: [0.0, 120.0]
+    rango_y: [0.0, 130.0]
+    eje_x: inicio
+    eje_y: final
+    marcar: [100.0]
+reto:
+  texto: ¿Cuánto perdiste al final?
+  voz: Tienes cinco segundos para decir cuánto bajó respecto al inicio.
+  respuesta:
+    texto: Quedó en 96%, bajó 4%.
+    voz: Queda en noventa y seis; en realidad bajó cuatro por ciento.
+resultado:
+  tex: 1,2 \times 0,8 = 0,96
+  texto: No vuelve al origen, baja 4%.
+  voz: Nunca vuelve al origen porque cambia la base del segundo porcentaje.
+  destello: true
+cierre:
+  texto: Guárdalo para la PAES
+  voz: Guárdalo para no caer en la PAES.
+metadatos:
+  titulo: Subir 20 por ciento y bajar 20 por ciento no vuelve al origen PAES
+  descripcion: 'Trampa clásica de porcentajes sucesivos en la PAES: subir 20% y bajar 20% multiplica por 1,2 × 0,8 = 0,96, dejando un 4% menos.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#paes'
+  - '#porcentajes'
+  - '#matematica'
+  - '#tuprofeindustrial'

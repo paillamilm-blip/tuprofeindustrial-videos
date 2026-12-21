@@ -1,0 +1,67 @@
+titulo: Error clásico con raíz de una suma
+red: tiktok
+perfil_duracion: corto
+arranque: golpe_tachado
+materia: matematica
+nivel: Nivelación y Cálculo 1
+tema: cuaderno_del_profe
+molde: tres_errores
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: rojo
+  badge: ERROR CLÁSICO · EXAMEN
+  titular: NO REPARTAS LA RAÍZ
+  pregunta: √(a² + b²) ≠ a + b
+  alerta: PROHIBIDO EN SUMAS
+  detalle: Solo se reparte en productos
+  pie: Escribe EXAMEN por DM
+gancho:
+  texto: ¿Raíz de a² + b² es a + b?
+  tex: \sqrt{a^2 + b^2} = a + b
+  voz: Si repartes la raíz en una suma, acabas de regalar el ejercicio completo.
+enunciado:
+  texto: La raíz no se distribuye sobre sumas.
+  tex: \sqrt{9 + 16} = \sqrt{25} = 5
+  voz: Pruébalo con tres y cuatro para que nunca más caigas.
+pasos:
+- nota: 1. Error al repartir raíz en suma
+  tex: \sqrt{3^2 + 4^2} \neq 3 + 4 = 7
+  voz: Error uno, separar la raíz en suma da siete y es falso.
+  error: true
+- nota: 2. Error similar en potencia
+  tex: (a + b)^2 \neq a^2 + b^2
+  voz: Error dos, lo mismo pasa al elevar una suma al cuadrado.
+  error: true
+- nota: 3. Error al cancelar sin factorizar
+  tex: \frac{a + b}{a} \neq 1 + b
+  voz: Error tres, nunca canceles sumandos sueltos en una fracción.
+  error: true
+- nota: 4. Suma primero dentro de la raíz
+  tex: \sqrt{3^2 + 4^2} = \sqrt{25} = 5
+  voz: Primero sumas adentro y recién ahí sacas la raíz; da cinco.
+  resaltar_cambio: true
+  visual:
+    tipo: triangulo_rectangulo
+    cateto_a: '3'
+    cateto_b: '4'
+    hipotenusa: '5'
+resultado:
+  tex: \sqrt{a^2 + b^2} \neq a + b
+  texto: Solo se reparte en multiplicación.
+  voz: Recuerda, la raíz solo se reparte en multiplicaciones.
+  destello: true
+cierre:
+  texto: Escribe EXAMEN por DM
+  voz: Guárdalo antes de rendir.
+metadatos:
+  titulo: Por qué raíz de a² + b² no es a + b error clásico en exámenes
+  descripcion: 'Evita los 3 errores algebraicos que más descuentan puntos en exámenes de repetición: repartir raíces, potencias y cancelar sumas.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#algebra'
+  - '#examenderepeticion'
+  - '#calculo1'
+  - '#tuprofeindustrial'
