@@ -1667,6 +1667,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.cabecera = self._cabecera()
         self._fijar_cabecera()
         with self.hablar(g.voz_final, "gancho") as tr:
+            tacha_gancho: VGroup | None = None
+            divisor_gancho: Mobject | None = None
+            rayas_gancho: list[VGroup] = []
             if inmediato:
                 # Scene.add antes del primer play: pregunta y mecánica ya existen en el fotograma 0.
                 self.add(self.cabecera, p)
@@ -1679,16 +1682,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     dibujo = self._trazar_dibujo(g, centro_dibujo, alto_dibujo, tr, mover_camara=False, inmediato=True)
                 if arranque == "golpe_tachado":
                     objetivo_tacha = formula if formula is not None else p
-                    tacha = c.tachado(objetivo_tacha, self.col.error)
-                    self.play(Create(tacha), run_time=0.65)
+                    tacha_gancho = c.tachado(objetivo_tacha, self.col.error)
+                    self.play(Create(tacha_gancho), run_time=0.65)
                 elif arranque == "pantalla_dividida":
-                    divisor = c.Line(
+                    divisor_gancho = c.Line(
                         [0, c.Y_ZONA_INFERIOR + 0.3, 0],
                         [0, piso_pregunta - 0.1, 0],
                         color=self.col.tenue,
                         stroke_width=2.5,
                     ).set_z_index(1)
-                    self.add(divisor)
+                    self.add(divisor_gancho)
             elif lleno and len(self.cabecera):
                 # La marca no acompaña: la pregunta sola ocupa el cuadro y la cabecera llega con el
                 # enunciado, en el mismo movimiento que se lleva el gancho fuera.
@@ -1706,8 +1709,6 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 )
             if emoji is not None and not inmediato:
                 self.play(self._rebote(emoji))
-            tacha_gancho: VGroup | None = None
-            rayas_gancho: list[VGroup] = []
             if formula is not None and not inmediato:
                 self.play(Write(formula), run_time=0.8)
                 completa_desde = self.renderer.time
@@ -1759,7 +1760,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.play(Wiggle(emoji, scale_value=1.08, rotation_angle=0.05 * TAU), run_time=0.8)
             if formula is not None:
                 self._da_lectura(tr, completa_desde, tex=self.guion.gancho.tex)
-        salen = [m for m in (p, emoji, formula, *rayas_gancho, tacha_gancho) if m is not None]
+        salen = [m for m in (p, emoji, formula, *rayas_gancho, tacha_gancho, divisor_gancho) if m is not None]
         if dibujo is not None:
             salen.append(dibujo.mobs)
         self._pendientes.append(FadeOut(salen[0] if len(salen) == 1 else Group(*salen), shift=UP * 0.5))

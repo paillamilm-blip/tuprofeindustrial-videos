@@ -1,0 +1,142 @@
+titulo: Trampa de dominio en ecuación racional
+red: tiktok
+perfil_duracion: corto
+arranque: accion_inmediata
+materia: matematica
+nivel: Álgebra universitaria
+tema: cuaderno_del_profe
+molde: reto
+camara: quieta
+broll:
+  archivo: assets/broll/lun21_1800_mano_examen.mp4
+  modo: gancho
+  duracion: 2.0
+  sintetico: true
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: verde
+  badge: ÁLGEBRA · EXAMEN
+  titular: TRAMPA DE DOMINIO
+  pregunta: (x² - 4) sobre (x - 2)
+  alerta: NO SIMPLIFIQUES A CIEGAS
+  detalle: Cuidado con x = 2
+  pie: Verifica el dominio
+gancho:
+  texto: Respuesta prohibida en examen
+  tex: \frac{x^2 - 4}{x - 2} = 0
+  voz: El ochenta por ciento de los estudiantes simplifica esta fracción y entrega una respuesta prohibida.
+enunciado:
+  texto: Factoriza antes de cancelar.
+  tex: \frac{(x - 2)(x + 2)}{x - 2} = 0
+  voz: Si factorizas arriba, te dan ganas de cancelar el x menos dos y listo.
+pasos:
+- nota: 1. Revisa el denominador x - 2
+  tex: \frac{(x - 2)(x + 2)}{x - 2} = 0 \implies x \neq 2
+  voz: 'Pero antes de cancelar, mira abajo: si x vale dos, divides por cero y la ecuación explota.'
+  destacar:
+  - x - 2
+  visual:
+    tipo: grafico_funcion
+    funcion: x + 2
+    rango:
+    - -4.0
+    - 4.0
+    rango_y:
+    - -2.0
+    - 7.0
+    eje_x: x
+    eje_y: y
+    hueco:
+    - 2.0
+    - 4.0
+    enfocar:
+    - 2.0
+    - 4.0
+    marcar:
+    - -2.0
+- nota: 2. Hueco en (2, 4) y raíz en (-2, 0)
+  tex: (2, 4)\text{ hueco} \quad (-2, 0)\text{ raíz}
+  voz: En la gráfica se ve el hueco en dos coma cuatro y la raíz válida en menos dos.
+  visual:
+    tipo: grafico_funcion
+    funcion: x + 2
+    rango:
+    - -4.0
+    - 4.0
+    rango_y:
+    - -2.0
+    - 7.0
+    eje_x: x
+    eje_y: y
+    hueco:
+    - 2.0
+    - 4.0
+    enfocar:
+    - 2.0
+    - 4.0
+    marcar:
+    - -2.0
+- nota: 3. Descarta x = 2 fuera del dominio
+  tex: x = 2 \;\notin\; \text{Dom}
+  voz: Así que x igual a dos queda fuera del dominio.
+  error: true
+  visual:
+    tipo: grafico_funcion
+    funcion: x + 2
+    rango:
+    - -4.0
+    - 4.0
+    rango_y:
+    - -2.0
+    - 7.0
+    eje_x: x
+    eje_y: y
+    hueco:
+    - 2.0
+    - 4.0
+    enfocar:
+    - 2.0
+    - 4.0
+    marcar:
+    - -2.0
+- nota: 4. Solución válida
+  tex: x + 2 = 0 \implies x = -2
+  voz: Igualando el factor restante a cero queda x igual menos dos.
+  visual:
+    tipo: grafico_funcion
+    funcion: x + 2
+    rango:
+    - -4.0
+    - 4.0
+    rango_y:
+    - -2.0
+    - 7.0
+    eje_x: x
+    eje_y: y
+    hueco:
+    - 2.0
+    - 4.0
+    enfocar:
+    - 2.0
+    - 4.0
+    marcar:
+    - -2.0
+resultado:
+  tex: x = -2
+  texto: Única solución válida.
+  voz: La única solución válida es x igual a menos dos.
+  destello: true
+cierre:
+  texto: Revisa siempre el dominio
+  voz: Revisa el dominio.
+metadatos:
+  titulo: Trampa de dominio al resolver (x² - 4) sobre (x - 2) = 0
+  descripcion: 'Por qué x = 2 no es solución de \frac{x^2 - 4}{x - 2} = 0 en Álgebra universitaria. Evita dividir por cero y reconoce el hueco en (2, 4).'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#algebra'
+  - '#dominio'
+  - '#calculo1'
+  - '#tuprofeindustrial'

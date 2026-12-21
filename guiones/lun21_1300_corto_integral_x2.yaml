@@ -1,0 +1,85 @@
+titulo: Error clásico al integrar x⁻²
+red: tiktok
+perfil_duracion: corto
+arranque: golpe_tachado
+materia: matematica
+nivel: Cálculo 1
+tema: cuaderno_del_profe
+molde: tres_errores
+camara: quieta
+musica:
+  archivo: ~/Documents/tuprofeindustrial/Musica_Flow/Pulse Groove.mp3
+  outro: 1.0
+portada:
+  estilo: rojo
+  badge: CÁLCULO 1 · EXAMEN
+  titular: NO ES LOGARITMO
+  pregunta: '∫ x⁻² dx'
+  alerta: ERROR CLÁSICO
+  detalle: Sube como x⁻²
+  pie: Escribe EXAMEN por DM
+gancho:
+  texto: ¿Logaritmo natural? ¡Error!
+  tex: \int \frac{1}{x^2}\,dx = \ln(x^2)
+  voz: Si integras uno partido en x cuadrado como logaritmo, perdiste el puntaje.
+enunciado:
+  texto: Solo exponente 1 usa logaritmo natural.
+  tex: \int \frac{1}{x}\,dx = \ln|x| + C
+  voz: El logaritmo funciona solo si el exponente es uno.
+pasos:
+- nota: 1. Usar logaritmo
+  tex: \int \frac{1}{x^2}\,dx \neq \ln(x^2)
+  voz: No uses logaritmo en otra potencia.
+  error: true
+  visual:
+    tipo: grafico_funcion
+    funcion: x**(-2)
+    eje_x: x
+    eje_y: y
+- nota: 2. No subir la potencia
+  tex: \int \frac{1}{x^2}\,dx = \int x^{-2}\,dx
+  voz: Sube la x como x elevado a menos dos.
+  error: true
+  visual:
+    tipo: grafico_funcion
+    funcion: x**(-2)
+    eje_x: x
+    eje_y: y
+- nota: 3. Sumar mal el exponente
+  tex: \frac{x^{-2+1}}{-2+1} = \frac{x^{-1}}{-1}
+  voz: Sumas uno arriba y divides por menos uno.
+  error: true
+  visual:
+    tipo: grafico_funcion
+    funcion: x**(-2)
+    eje_x: x
+    eje_y: y
+- nota: 4. Forma correcta
+  tex: \int x^{-2}\,dx = -\frac{1}{x} + C
+  voz: El resultado real es menos uno partido en x, más constante.
+  visual:
+    tipo: grafico_funcion
+    funcion: x**(-2)
+    desde: 0.6
+    hasta: 2.5
+    eje_x: x
+    eje_y: y
+    movimiento: area
+resultado:
+  tex: -\frac{1}{x} + C
+  texto: Sube con exponente negativo.
+  voz: Sube la potencia antes de integrar.
+  destello: true
+llamado: Escribe «EXAMEN» por interno 👇
+cierre:
+  texto: Guárdalo para el examen
+  voz: Guárdalo para Cálculo 1.
+metadatos:
+  titulo: Error clásico al integrar 1 partido en x cuadrado en Cálculo 1
+  descripcion: 'No confundas la integral de \frac{1}{x} con \frac{1}{x^2} en tu examen de repetición de Cálculo 1. Aprende por qué no da logaritmo y cómo resolverla.'
+  hashtags:
+  - '#ejerciciosresuelto'
+  - '#calculo1'
+  - '#integrales'
+  - '#examenderepeticion'
+  - '#tuprofeindustrial'

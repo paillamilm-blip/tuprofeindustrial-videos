@@ -10,7 +10,7 @@ from typing import Any
 
 from . import entorno
 from .errores import ErrorMotor
-from .postproduccion import Calidad, _argumentos_cama, _carpeta_fuentes, _codificacion, _ejecutar
+from .postproduccion import Calidad, _carpeta_fuentes, _codificacion, _ejecutar
 
 EXTENSIONES_IMAGEN = {".png", ".jpg", ".jpeg", ".webp"}
 
@@ -142,16 +142,18 @@ def construir_plan_composicion(
         cadenas.append(f"{stream_video}tpad=stop_mode=clone:stop_duration={outro}[v_pad]")
         stream_video = "[v_pad]"
 
-    # Audio: Charon del video Manim + cama opcional
-    extra_cama: list[str] = []
+    # Audio: Charon del video Manim + cama opcional (sidechain + loudnorm en un único filter_complex)
     if cama is not None:
-        extra_cama = _argumentos_cama(cama, volumen_cama, outro)
         idx_cama = idx_actual
-        entradas.extend(extra_cama)
+        entradas.extend(["-stream_loop", "-1", "-i", str(cama.resolve())])
+        formato = "aformat=sample_rates=48000:channel_layouts=stereo"
+        pad = f",apad=pad_dur={outro}" if outro else ""
         cadenas.append(
-            f"[{idx_manim}:a]aresample=48000[a_voz];"
-            f"[{idx_cama}:a]volume={volumen_cama},aresample=48000[a_cama];"
-            f"[a_voz][a_cama]amix=inputs=2:duration=first:dropout_transition=2[a_out]"
+            f"[{idx_manim}:a]{formato}{pad},asplit=2[voz][llave];"
+            f"[{idx_cama}:a]{formato},volume={volumen_cama}[cama0];"
+            "[cama0][llave]sidechaincompress=threshold=0.06:ratio=2:attack=60:release=450:makeup=1[cama];"
+            "[voz][cama]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[mezcla];"
+            "[mezcla]loudnorm=I=-14:TP=-1.5:LRA=11[a_out]"
         )
         map_args = ["-map", stream_video, "-map", "[a_out]"]
     else:
@@ -161,8 +163,7 @@ def construir_plan_composicion(
     if filtro_complejo:
         entradas.extend(["-filter_complex", filtro_complejo])
     entradas.extend(map_args)
-    entradas.extend(_codificacion(ffmpeg, calidad, con_cama=False))
-    # Reemplaza -map si _codificacion agregó alguno no deseado (solo tiene -c:v/-c:a)
+    entradas.extend(_codificacion(ffmpeg, calidad, con_cama=cama is not None))
     entradas.append(str(salida.resolve()))
     return PlanComposicion(comando=entradas, filtro_complejo=filtro_complejo, salida=salida)
 
