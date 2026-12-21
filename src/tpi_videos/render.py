@@ -153,6 +153,7 @@ def renderizar_manim(
         "disable_caching": True,  # obligatorio con manim-voiceover
         "background_color": tema.colores.fondo,
         "transparent": transparente,
+        **({"movie_file_extension": ".mov"} if transparente else {}),
         "tex_template": plantilla_tex(negrita=tema.formulas_negrita),
         "verbosity": "ERROR",
         "progress_bar": "none" if progreso else "display",
