@@ -116,3 +116,31 @@ def resumen_metricas(ruta: Path | None = None) -> dict[str, float | int]:
         "total_guardados": sum(r.guardados for r in registros),
         "total_compartidos": sum(r.compartidos for r in registros),
     }
+
+
+def importar_metricas_desde_json(ruta_json: Path, ruta_bitacora: Path | None = None) -> int:
+    """Importa registros exportados desde la Grilla Web a ``bitacora_metricas.csv``."""
+    bruto = json.loads(Path(ruta_json).read_text(encoding="utf-8"))
+    items = bruto if isinstance(bruto, list) else bruto.get("registros", [bruto])
+    count = 0
+    for it in items:
+        if not isinstance(it, dict) or not it.get("tema"):
+            continue
+        registrar_metrica(
+            RegistroMetrica(
+                pareja=str(it.get("pareja") or "WEB"),
+                tema=str(it["tema"]),
+                duracion_real=float(it.get("duracion_real", 0.0)),
+                gancho=str(it.get("gancho") or ""),
+                retencion_inicial=float(it.get("retencion_inicial", 0.0)),
+                skip_rate=float(it.get("skip_rate", 0.0)),
+                tiempo_promedio=float(it.get("tiempo_promedio", 0.0)),
+                completado=float(it.get("completado", 0.0)),
+                guardados=int(it.get("guardados", 0)),
+                compartidos=int(it.get("compartidos", 0)),
+                fecha=str(it.get("fecha") or ""),
+            ),
+            ruta=ruta_bitacora,
+        )
+        count += 1
+    return count

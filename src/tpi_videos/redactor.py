@@ -1411,10 +1411,11 @@ def a_guion(g: GuionIA, *, red: str | None = None) -> dict[str, Any]:
             "hashtags": [h.strip() for h in m.hashtags if h.strip()],
         }
     from .asesor_visual import aplicar_decisiones_en_dict, depurar_visuales_por_relato
+    from .director_escena import enriquecer_escena_dinamica
 
     if decisiones_vis := depurar_visuales_por_relato(guion):
         aplicar_decisiones_en_dict(guion, decisiones_vis)
-    return guion
+    return enriquecer_escena_dinamica(guion)
 
 
 def _variante_limpia(v: dict[str, Any]) -> dict[str, Any] | None:
@@ -1576,12 +1577,15 @@ def problemas_de_formato(guion: Guion, segundos_prometidos: int | None = None) -
 
 
 def _sistema() -> str:
+    from .director_escena import INSTRUCCIONES_DIRECTOR_PROMPT
+
     plantilla = (PLANTILLAS_DIR / "ia" / "sistema.md").read_text(encoding="utf-8")
     ejemplo = json.dumps(EJEMPLO.model_dump(), ensure_ascii=False, indent=1)
     return (
         plantilla.replace("{{EJEMPLO}}", ejemplo)
         .replace("{{EJEMPLOS_DINAMICOS}}", _ejemplos_dinamicos())
         .replace("{{EMOJIS}}", lista_para_ia())
+        + INSTRUCCIONES_DIRECTOR_PROMPT
     )
 
 

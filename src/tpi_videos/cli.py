@@ -1779,9 +1779,13 @@ def cmd_asesorar_gancho(args: argparse.Namespace) -> int:
 
 
 def cmd_metricas(args: argparse.Namespace) -> int:
-    from .metricas import RegistroMetrica, registrar_metrica, resumen_metricas
+    from .metricas import RegistroMetrica, importar_metricas_desde_json, registrar_metrica, resumen_metricas
 
     ruta = Path(args.archivo) if args.archivo else None
+    if getattr(args, "importar", None):
+        n = importar_metricas_desde_json(Path(args.importar), ruta_bitacora=ruta)
+        consola.print(f"[green bold]✅ {n} métrica(s) importada(s) desde {_ruta_amigable(Path(args.importar))}.[/]")
+        return 0
     if args.resumen:
         r = resumen_metricas(ruta)
         consola.print(
@@ -2320,8 +2324,34 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--guardados", type=int, default=0, help="cantidad de guardados")
     s.add_argument("--compartidos", type=int, default=0, help="cantidad de compartidos")
     s.add_argument("--archivo", help="ruta alternativa de CSV (por defecto salida/bitacora_metricas.csv)")
+    s.add_argument("--importar", help="importa un JSON exportado desde la Grilla Web a la bitácora")
     s.add_argument("--resumen", action="store_true", help="muestra el resumen acumulado")
     s.set_defaults(func=cmd_metricas)
+
+    def cmd_ab_gancho_wrapper(a: argparse.Namespace) -> int:
+        from .gancho_ab import generar_ab_ganchos
+
+        res = generar_ab_ganchos(
+            Path(a.guion),
+            angulo=a.angulo,
+            broll_archivo=a.broll or None,
+            usar_ia=not a.sin_ia,
+            calidad=a.calidad,
+        )
+        consola.print(
+            f"[green bold]✅ Test A/B listo[/] (corte t={res.t_corte:.2f} s):\n"
+            f"   • Variante A: {_ruta_amigable(res.variante_a)}\n"
+            f"   • Variante B ({res.angulo_b}): {_ruta_amigable(res.variante_b)}"
+        )
+        return 0
+
+    s = sub.add_parser("ab-gancho", help="genera Variante B de 0-3 s reutilizando un solo render base")
+    s.add_argument("guion", help="ruta al archivo .yaml del guion")
+    s.add_argument("--angulo", default="fenomeno", choices=["error", "contraste", "fenomeno"])
+    s.add_argument("--broll", default="", help="ruta o nombre en assets/broll/ para usar como gancho B")
+    s.add_argument("--calidad", default="borrador", choices=["borrador", "final"])
+    s.add_argument("--sin-ia", action="store_true")
+    s.set_defaults(func=cmd_ab_gancho_wrapper)
 
     s = sub.add_parser(
         "podar", help="borra cachés temporales viejos (dibujos 3D, voz, vistas previas y trozos de Manim)"
