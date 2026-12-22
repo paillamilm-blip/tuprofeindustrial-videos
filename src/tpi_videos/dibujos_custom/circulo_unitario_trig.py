@@ -138,6 +138,7 @@ def construir(params: dict[str, Any], col: Any, ancho: float, alto: float, papel
         mobs=grupo,
         aparece=[grupo],
         vivo=_vivo,
+        duracion=float(params.get("duracion", 2.8)),
         fisico=False,
         partes={"circulo": circ_base, "ejes": ejes},
     )

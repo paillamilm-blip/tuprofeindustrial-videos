@@ -86,6 +86,7 @@ def construir(params: dict[str, Any], col: Any, ancho: float, alto: float, papel
         mobs=grupo,
         aparece=[grupo],
         vivo=_vivo,
+        duracion=float(params.get("duracion", 2.5)),
         fisico=False,
         partes={"cuadricula": cuadricula, "contador": contador},
     )

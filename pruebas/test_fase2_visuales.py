@@ -67,6 +67,7 @@ class Fase2VisualesTest(unittest.TestCase):
                 dib = dibujos._dibujar_visual(g.gancho.visual, tema.colores, 6.8, 5.2, tema.colores.fondo)
                 self.assertIsNotNone(dib.mobs)
                 self.assertIsNotNone(dib.vivo)
+                self.assertGreater(dib.duracion or 0.0, 0.0)
                 dib.place(0.0, -2.5)
                 dib.vivo(0.0)
                 pts_0 = np.array(dib.mobs.get_all_points())
