@@ -1679,6 +1679,47 @@ def cmd_auditar(args: argparse.Namespace) -> int:
     return 0 if res.ok else 1
 
 
+def cmd_validar_lote(args: argparse.Namespace) -> int:
+    from .blindaje import validar_lote_guiones
+    from .entorno import raiz_proyecto
+
+    guiones_dir = raiz_proyecto() / "guiones"
+    salida_dir = raiz_proyecto() / "salida"
+    resultados = validar_lote_guiones(
+        guiones_dir,
+        salida_dir=salida_dir,
+        patron=args.solo,
+    )
+    if not resultados:
+        consola.print("[yellow]No se encontraron guiones con ese filtro.[/]")
+        return 0
+
+    con_errores = [r for r in resultados if r.errores]
+    con_avisos = [r for r in resultados if r.avisos]
+    stale = [r for r in resultados if r.mp4_desactualizado]
+
+    consola.print(
+        f"🛡  Blindaje de lote: [bold]{len(resultados)}[/] guiones · "
+        f"[red]{len(con_errores)} con errores[/] · "
+        f"[yellow]{len(con_avisos)} con avisos[/] · "
+        f"[cyan]{len(stale)} MP4 desactualizados[/]"
+    )
+    for r in resultados:
+        if not r.errores and not r.avisos:
+            continue
+        consola.print(f" • {r.ruta.name}", markup=False)
+        for e in r.errores:
+            consola.print(f"    ✖ {e}", style="red", markup=False)
+        for a in r.avisos:
+            consola.print(f"    ⚠ {a}", style="yellow", markup=False)
+
+    if con_errores:
+        return 1
+    if args.estricto and con_avisos:
+        return 1
+    return 0
+
+
 def cmd_asesorar(args: argparse.Namespace) -> int:
     from rich.table import Table
 
@@ -2365,6 +2406,14 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--max-mb", type=int, default=500, help="cuota de salida/_3d en MB (por defecto 500)")
     s.add_argument("--si", action="store_true", help="borra sin preguntar")
     s.set_defaults(func=cmd_podar)
+
+    s = sub.add_parser(
+        "validar-lote",
+        help="blindaje pre-exportación: revisa YAMLs, tex:, asesor visual, cancelar: y frescura de MP4",
+    )
+    s.add_argument("--solo", help="filtrar por subcadena del nombre del archivo (ej. nav, dic28)")
+    s.add_argument("--estricto", action="store_true", help="falla con código 1 también si hay avisos")
+    s.set_defaults(func=cmd_validar_lote)
 
     s = sub.add_parser("vista-previa", help="3 cuadros de muestra de un estilo (unos segundos)")
     s.add_argument("--tema", help="estilo (por defecto, el de marca.yaml)")

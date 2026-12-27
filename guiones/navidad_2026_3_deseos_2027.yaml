@@ -1,0 +1,90 @@
+titulo: |-
+  ¡Feliz Navidad! 3 deseos de ingeniería
+  para tu Admisión 2027
+red: instagram
+materia: matematica
+nivel: "Admisión PAES 2027"
+tema: navidad
+molde: pov
+camara: quieta
+
+musica:
+  archivo: "~/Documents/tuprofeindustrial/Musica_Flow/Scientific Horizon.mp3"
+  outro: 2.0
+
+portada:
+  estilo: rojo
+  badge: "🎄 NAVIDAD · ADMISIÓN PAES 2027"
+  titular: |-
+    3 DESEOS DE INGENIERÍA
+    PARA TU 2027
+  pregunta: "Pareto 80/20 · Resiliencia · Constancia"
+  alerta: "MENSAJE DE NAVIDAD"
+  detalle: "El método supera al trasnoche"
+  pie: "¡Feliz Navidad les desea Tu Profe Industrial!"
+
+gancho:
+  texto: "¡Feliz Navidad! 3 deseos para tu 2027"
+  voz: "¡Feliz Navidad! Si este dos mil veintisiete vas por la PAES o tu carrera de ingeniería, aquí van tres deseos para ti."
+  visual:
+    tipo: grafico_funcion
+    funcion: "1.01**x"
+    eje_x: "Días"
+    eje_y: "Nivel"
+    rango: [0.0, 365.0]
+
+enunciado:
+  texto: "Tres reglas de ingeniería para estudiar mejor y sin rendirte:"
+  tex: '80/20 \;\cdot\; \text{Curva } S \;\cdot\; 1{,}01^{365}'
+  voz: "Tres claves prácticas que todo estudiante debería aplicar desde enero."
+
+pasos:
+  - nota: "1. Regla de Pareto (80/20)"
+    tex: '20\%\text{ de las bases} \implies 80\%\text{ del puntaje}'
+    voz: "Primero, regla de ingeniería: domina ese veinte por ciento de las bases que resuelve el ochenta por ciento de cualquier prueba."
+    visual:
+      tipo: grafico_funcion
+      funcion: "100*(1 - exp(-0.08*x))"
+      eje_x: "% Estudio"
+      eje_y: "% Puntaje"
+      rango: [0.0, 100.0]
+      enfocar: [20.0, 79.8]
+      movimiento: area
+      desde: 0.0
+      hasta: 20.0
+
+  - nota: "2. Un rojo no te define"
+    tex: '\text{Inicio lento} \to \text{Despegue real}'
+    voz: "Segundo: que un mal ensayo o un rojo no te haga dudar de ti; el aprendizaje parte lento hasta que hace clic y despega."
+    visual:
+      tipo: grafico_funcion
+      funcion: "100/(1 + exp(-0.35*(x-15)))"
+      eje_x: "Semanas"
+      eje_y: "Dominio"
+      rango: [0.0, 30.0]
+      movimiento: tangente
+      marcar: [15.0]
+
+  - nota: "3. Constancia diaria sobre suerte"
+    tex: '1{,}01^{365} \approx 37{,}8'
+    voz: "Y tercero: confía en tu constancia; avanzar solo uno por ciento al día multiplica tu nivel casi treinta y ocho veces en un año."
+    visual:
+      tipo: grafico_funcion
+      funcion: "1.01**x"
+      eje_x: "Días"
+      eje_y: "Nivel"
+      rango: [0.0, 365.0]
+      enfocar: [365.0, 37.8]
+      movimiento: area
+      desde: 0.0
+      hasta: 365.0
+
+resultado:
+  tex: '\text{Pareto } 80/20 \;+\; \text{Resiliencia} \;+\; 1{,}01^{365}'
+  texto: "¡Feliz Navidad les desea Tu Profe Industrial!"
+  voz: "Disfruta hoy con tu familia sin culpa. ¡Feliz Navidad les desea Tu Profe Industrial!"
+  destello: true
+
+cierre:
+  texto: "Guarda este video para tu 2027"
+  voz: "Guarda este video para volver a verlo cuando te cueste estudiar este dos mil veintisiete."
