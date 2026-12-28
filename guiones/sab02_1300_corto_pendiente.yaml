@@ -1,7 +1,6 @@
-titulo: 'Tema pendiente (Sabado 02-01):
-
-  Nivelación 2027'
+titulo: "Por qué sen²(θ) + cos²(θ) = 1\nen el círculo unitario"
 red: instagram
+perfil_duracion: corto
 materia: matematica
 nivel: Nivelación 2027
 tema: consola_noche
@@ -9,30 +8,42 @@ molde: dato_nocturno
 camara: quieta
 portada:
   estilo: ambar
-  badge: NIVELACIÓN 2027 · DATO_NOCTURNO
-  titular: 'TEMA PENDIENTE (SABADO 02-01):
-
-    NIVELACIÓN 2027'
-  pregunta: Completa la pregunta clave
-  alerta: BORRADOR SEMANAL
-  detalle: Publicar Sabado 02-01 · 13:00
-  pie: Guárdalo para tu Admisión PAES 2027
+  badge: "NIVELACIÓN 2027 · TRIG"
+  titular: "POR QUÉ\nsen² + cos² = 1"
+  pregunta: "Míralo en vivo sin memorizar"
+  alerta: "DATO NOCTURNO"
+  detalle: "Publicar Sábado 02-01 · 16:00"
+  pie: "Guárdalo para Cálculo y Física"
 gancho:
-  texto: Pregunta gancho corta aquí
-  voz: Pregunta directa en menos de diez palabras para frenar el scroll.
+  texto: "La identidad que nunca olvidarás"
+  tex: '\sin^2(\theta) + \cos^2(\theta) = 1'
+  voz: "Si alguna vez te aprendiste esto de memoria, míralo en el círculo unitario."
 enunciado:
-  texto: 'Resuelve o analiza la siguiente expresión:'
-  tex: f(x) = x^2 - 4
-  voz: Observa la expresión principal en pantalla antes de resolver.
+  texto: "Un punto sobre el círculo de radio 1:"
+  tex: 'r = 1'
+  voz: "Dibuja un círculo de radio uno centrado en el origen."
 pasos:
-- nota: 1. Identifica el dato clave
-  tex: \text{Dato} \implies \text{Regla}
-  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+  - nota: "El radio es siempre la hipotenusa"
+    tex: 'x = \cos(\theta), \quad y = \sin(\theta)'
+    voz: "Para cualquier ángulo, la base es coseno, la altura es seno y la hipotenusa vale uno."
+    visual:
+      tipo: escena_custom
+      modulo: circulo_unitario_trig
+      sin_marco: true
+      params:
+        duracion: 3.5
+  - nota: "Aplica Pitágoras al triángulo"
+    tex: '\cos^2(\theta) + \sin^2(\theta) = 1^2'
+    voz: "Aplica el teorema de Pitágoras: cateto al cuadrado más cateto al cuadrado igual uno."
+    resaltar_cambio: true
 resultado:
-  texto: Conclusión clara en una línea
-  tex: x = \pm 2
-  voz: Con este método, la respuesta sale limpia y sin errores.
+  texto: "Es solo Pitágoras disfrazado"
+  tex: '\sin^2(\theta) + \cos^2(\theta) = 1'
+  voz: "Siempre da uno porque el radio jamás cambia."
   destello: true
+reto:
+  texto: "¿Cuánto vale la suma si θ = 45°?"
+  voz: "Comenta rápido: cuánto vale seno cuadrado más coseno cuadrado en cuarenta y cinco grados."
 cierre:
-  texto: Guarda este video para tu 2027
-  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.
+  texto: "Guarda esta identidad para tu ramo"
+  voz: "Guarda este video para tu nivelación de cálculo."

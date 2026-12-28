@@ -1,38 +1,51 @@
-titulo: 'Tema pendiente (Martes 29-12):
-
-  Cálculo 1'
+titulo: "3 errores al factorizar\nen tu examen de Cálculo 1"
 red: instagram
+perfil_duracion: corto
 materia: matematica
 nivel: Cálculo 1
-tema: consola_error
+tema: cuaderno_del_profe
 molde: tres_errores
 camara: quieta
+arranque: golpe_tachado
 portada:
   estilo: rojo
-  badge: CÁLCULO 1 · TRES_ERRORES
-  titular: 'TEMA PENDIENTE (MARTES 29-12):
-
-    CÁLCULO 1'
-  pregunta: Completa la pregunta clave
-  alerta: BORRADOR SEMANAL
-  detalle: Publicar Martes 29-12 · 13:00
-  pie: Guárdalo para tu Admisión PAES 2027
+  badge: "CÁLCULO 1 · ALERTA"
+  titular: "3 ERRORES\nAL FACTORIZAR"
+  pregunta: "¿Tachas sumandos así?"
+  alerta: "ERROR TÍPICO"
+  detalle: "Publicar Martes 29-12 · 13:00"
+  pie: "Guárdalo para tu Cálculo 1"
 gancho:
-  texto: Pregunta gancho corta aquí
-  voz: Pregunta directa en menos de diez palabras para frenar el scroll.
+  texto: "Si tachas así, pierdes puntos"
+  tex: '\frac{x^2 - 9}{x - 3}'
+  voz: "Si simplificas así en un examen, te quitan todo el puntaje."
 enunciado:
-  texto: 'Resuelve o analiza la siguiente expresión:'
-  tex: f(x) = x^2 - 4
-  voz: Observa la expresión principal en pantalla antes de resolver.
+  texto: "Simplifica correctamente la fracción:"
+  tex: '\frac{x^2 - 9}{x - 3}'
+  voz: "Mira los tres errores más comunes al simplificar esta expresión."
 pasos:
-- nota: 1. Identifica el dato clave
-  tex: \text{Dato} \implies \text{Regla}
-  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+  - nota: "Error 1: tachar términos que restan"
+    tex: '\frac{x^2 - 9}{x - 3}'
+    voz: "Primero: nunca taches x cuadrado con x cuando están restando."
+    error: true
+    cancelar: ['x^2', 'x']
+  - nota: "Error 2: olvidar que x ≠ 3"
+    tex: 'x - 3 \neq 0 \implies x \neq 3'
+    voz: "Segundo: antes de simplificar, anota que x no puede valer tres."
+    error: true
+  - nota: "Forma correcta: factoriza primero"
+    tex: '\frac{(x - 3)(x + 3)}{x - 3} = x + 3'
+    voz: "Factoriza arriba como suma por diferencia y ahora sí cancela x menos tres."
+    cancelar: ['x - 3']
+    resaltar_cambio: true
 resultado:
-  texto: Conclusión clara en una línea
-  tex: x = \pm 2
-  voz: Con este método, la respuesta sale limpia y sin errores.
+  texto: "Simplificación válida con restricción"
+  tex: 'x + 3 \quad (x \neq 3)'
+  voz: "Resultado correcto: x más tres, con x distinto de tres."
   destello: true
+reto:
+  texto: "En x = 3, ¿hay asíntota o hueco?"
+  voz: "Comenta: ¿en x igual a tres hay una asíntota o un hueco?"
 cierre:
-  texto: Guarda este video para tu 2027
-  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.
+  texto: "Guarda esto para tu próximo certamen"
+  voz: "Guarda este video para no caer en esta trampa en tu examen."

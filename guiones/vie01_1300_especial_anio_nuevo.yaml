@@ -1,7 +1,6 @@
-titulo: 'Arranca el 2027 con método:
-
-  1% diario'
+titulo: "Arranca el 2027 con método:\n1% diario"
 red: instagram
+perfil_duracion: corto
 materia: matematica
 nivel: PAES 2027
 tema: consola_reto
@@ -9,30 +8,37 @@ molde: reto
 camara: quieta
 portada:
   estilo: verde
-  badge: FELIZ 2027 · PAES 2027
-  titular: 'ARRANCA EL 2027 CON MÉTODO:
-
-    1% DIARIO'
-  pregunta: Completa la pregunta clave
-  alerta: BORRADOR SEMANAL
-  detalle: Publicar Viernes 01-01 · 13:00
-  pie: Guárdalo para tu Admisión PAES 2027
+  badge: "FELIZ 2027 · PAES"
+  titular: "EL PODER DEL\n1% DIARIO"
+  pregunta: "¿Cuánto suma en un año?"
+  alerta: "ESPECIAL 1 DE ENERO"
+  detalle: "Publicar Viernes 01-01 · 13:00"
+  pie: "Guárdalo para tu meta 2027"
 gancho:
-  texto: Hoy empieza tu mejor año de estudio
-  voz: 'Hoy uno de enero parte tu año: avanzar solo uno por ciento diario cambia todo en doce meses.'
+  texto: "¿Cuánto cambia mejorar 1% cada día?"
+  tex: '1{,}01^{365} = \;?'
+  voz: "Hoy uno de enero: ¿cuánto da mejorar apenas un uno por ciento cada día durante un año?"
 enunciado:
-  texto: 'Resuelve o analiza la siguiente expresión:'
-  tex: 1{,}01^{365} \approx 37{,}8
-  voz: Observa la expresión principal en pantalla antes de resolver.
+  texto: "Compara interés compuesto en tu estudio:"
+  tex: '1{,}00^{365} \quad \text{vs} \quad 1{,}01^{365}'
+  voz: "Si te mantienes igual todo el año, uno elevado a trescientos sesenta y cinco sigue siendo uno."
 pasos:
-- nota: 1. Identifica el dato clave
-  tex: 20\% \implies 80\%
-  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+  - nota: "Si mejoras 1% diario"
+    tex: '1{,}01^{365} \approx 37{,}8'
+    voz: "Pero si multiplicas por uno coma cero uno cada día, terminas casi treinta y ocho veces mejor."
+    resaltar_cambio: true
+  - nota: "Si retrocedes 1% diario"
+    tex: '0{,}99^{365} \approx 0{,}03'
+    voz: "Y al revés: perder un uno por ciento diario te deja casi en cero al final del año."
+    error: true
 resultado:
-  texto: Conclusión clara en una línea
-  tex: 1{,}01^{365} \approx 37{,}8
-  voz: Con este método, la respuesta sale limpia y sin errores.
+  texto: "La disciplina le gana al apuro"
+  tex: '1{,}01^{365} \approx 37{,}8'
+  voz: "Treinta y siete coma ocho veces más cerca de tu meta. Feliz dos mil veintisiete."
   destello: true
+reto:
+  texto: "¿Cuál es tu meta de estudio para 2027?"
+  voz: "Escribe en comentarios tu ramo o prueba meta para este dos mil veintisiete."
 cierre:
-  texto: Guarda este video para tu 2027
-  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.
+  texto: "Guarda tu punto de partida 2027"
+  voz: "Guarda este video para volver a mirarlo en diciembre."

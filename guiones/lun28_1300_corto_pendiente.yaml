@@ -1,38 +1,47 @@
-titulo: 'Tema pendiente (Lunes 28-12):
-
-  PAES 2027'
+titulo: "Cómo factorizar 2x² + 7x + 3\npor agrupación en 3 pasos"
 red: instagram
+perfil_duracion: corto
 materia: matematica
 nivel: PAES 2027
-tema: consola_pasos
+tema: cuaderno_del_profe
 molde: pov
 camara: quieta
 portada:
   estilo: cian
-  badge: PAES 2027 · POV
-  titular: 'TEMA PENDIENTE (LUNES 28-12):
-
-    PAES 2027'
-  pregunta: Completa la pregunta clave
-  alerta: BORRADOR SEMANAL
-  detalle: Publicar Lunes 28-12 · 13:00
-  pie: Guárdalo para tu Admisión PAES 2027
+  badge: "PAES 2027 · ÁLGEBRA"
+  titular: "FACTORIZA\n2x² + 7x + 3"
+  pregunta: "¿Cómo se agrupa?"
+  alerta: "PASO A PASO"
+  detalle: "Publicar Lunes 28-12 · 13:00"
+  pie: "Guárdalo para tu Admisión PAES 2027"
 gancho:
-  texto: Pregunta gancho corta aquí
-  voz: Pregunta directa en menos de diez palabras para frenar el scroll.
+  texto: "Factoriza este trinomio sin adivinar"
+  tex: '2x^2 + 7x + 3'
+  voz: "Así factorizas dos x cuadrado más siete x más tres en tres pasos."
 enunciado:
-  texto: 'Resuelve o analiza la siguiente expresión:'
-  tex: f(x) = x^2 - 4
-  voz: Observa la expresión principal en pantalla antes de resolver.
+  texto: "Descompón el trinomio por agrupación:"
+  tex: '2x^2 + 7x + 3'
+  voz: "Queremos dos factores multiplicados sin probar al azar."
 pasos:
-- nota: 1. Identifica el dato clave
-  tex: \text{Dato} \implies \text{Regla}
-  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+  - nota: "1. Multiplica a · c y busca suma b"
+    tex: '2 \cdot 3 = 6 = 6 \cdot 1'
+    voz: "Multiplica dos por tres igual seis. Necesitas dos números que sumen siete: seis y uno."
+  - nota: "2. Parte el término del medio"
+    tex: '2x^2 + 6x + x + 3'
+    voz: "Separa siete x en seis x más x y agrupa en parejas."
+    resaltar_cambio: true
+  - nota: "3. Saca factor común dos veces"
+    tex: '2x(x + 3) + 1(x + 3) = (2x + 1)(x + 3)'
+    voz: "Saca dos x del primer grupo y uno del segundo. Repite x más tres."
+    resaltar_cambio: true
 resultado:
-  texto: Conclusión clara en una línea
-  tex: x = \pm 2
-  voz: Con este método, la respuesta sale limpia y sin errores.
+  texto: "Factorización lista y comprobada"
+  tex: '(2x + 1)(x + 3)'
+  voz: "Te queda dos x más uno por x más tres."
   destello: true
+reto:
+  texto: "¿Qué valor de x anula (2x + 1)?"
+  voz: "Dime en comentarios: qué valor de x anula el primer paréntesis."
 cierre:
-  texto: Guarda este video para tu 2027
-  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.
+  texto: "Guarda este truco para tu prueba"
+  voz: "Guarda este video para repasarlo antes de tu próxima prueba."

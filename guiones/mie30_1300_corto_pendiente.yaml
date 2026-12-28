@@ -1,38 +1,68 @@
-titulo: 'Tema pendiente (Miercoles 30-12):
-
-  Física 1'
+titulo: "Mito de Física:\n¿lo más pesado cae más rápido?"
 red: instagram
+perfil_duracion: corto
 materia: fisica
 nivel: Física 1
-tema: consola_mito
+tema: pizarra_acrilica
 molde: mito_realidad
 camara: quieta
 portada:
   estilo: morado
-  badge: FÍSICA 1 · MITO_REALIDAD
-  titular: 'TEMA PENDIENTE (MIERCOLES 30-12):
-
-    FÍSICA 1'
-  pregunta: Completa la pregunta clave
-  alerta: BORRADOR SEMANAL
-  detalle: Publicar Miercoles 30-12 · 13:00
-  pie: Guárdalo para tu Admisión PAES 2027
+  badge: "FÍSICA 1 · MITO"
+  titular: "¿LO MÁS PESADO\nCAE MÁS RÁPIDO?"
+  pregunta: "La física dice otra cosa"
+  alerta: "MITO VS REALIDAD"
+  detalle: "Publicar Miércoles 30-12 · 13:00"
+  pie: "Guárdalo para Física 1"
 gancho:
-  texto: Pregunta gancho corta aquí
-  voz: Pregunta directa en menos de diez palabras para frenar el scroll.
+  texto: "¿Cuál toca el suelo primero?"
+  tex: 'm_1 = 10\,\mathrm{kg} \quad \text{vs} \quad m_2 = 1\,\mathrm{kg}'
+  voz: "Si sueltas diez kilos y un kilo a la vez, ¿cuál llega primero?"
 enunciado:
-  texto: 'Resuelve o analiza la siguiente expresión:'
-  tex: f(x) = x^2 - 4
-  voz: Observa la expresión principal en pantalla antes de resolver.
+  texto: "Compara la caída sin roce de aire:"
+  tex: 'h = \frac{1}{2} g t^2'
+  voz: "Sin resistencia del aire, ambos caen bajo la misma gravedad."
 pasos:
-- nota: 1. Identifica el dato clave
-  tex: \text{Dato} \implies \text{Regla}
-  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+  - nota: "Mito: más masa implica caer más rápido"
+    tex: 'F = m \cdot g'
+    voz: "Muchos creen que al tener diez veces más peso cae diez veces más rápido."
+    error: true
+  - nota: "Realidad: la masa se cancela"
+    tex: 'm \cdot a = m \cdot g \implies a = g'
+    voz: "En la segunda ley de Newton, la masa se cancela a ambos lados."
+    cancelar: ['m']
+    resaltar_cambio: true
+    visual:
+      tipo: simulacion_fisica
+      params:
+        fps: 30
+        duracion: 2.2
+        gravedad: [0.0, -9.81]
+        planos:
+          - p1: [-2.4, -1.2]
+            p2: [2.4, -1.2]
+            restitucion: 0.45
+        cuerpos:
+          - nombre: pesada
+            forma: circulo
+            masa: 10.0
+            posicion: [-0.9, 1.4]
+            radio: 0.42
+            restitucion: 0.45
+          - nombre: liviana
+            forma: circulo
+            masa: 1.0
+            posicion: [0.9, 1.4]
+            radio: 0.24
+            restitucion: 0.45
 resultado:
-  texto: Conclusión clara en una línea
-  tex: x = \pm 2
-  voz: Con este método, la respuesta sale limpia y sin errores.
+  texto: "Caen exactamente al mismo tiempo"
+  tex: 't = \sqrt{\frac{2h}{g}}'
+  voz: "El tiempo de caída no depende de la masa: llegan juntos."
   destello: true
+reto:
+  texto: "¿En la Luna caen juntos o gana el martillo?"
+  voz: "Comenta: ¿en la Luna caen juntos o gana el martillo?"
 cierre:
-  texto: Guarda este video para tu 2027
-  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.
+  texto: "Guarda este mito resuelto"
+  voz: "Guarda este video para tu clase de física."

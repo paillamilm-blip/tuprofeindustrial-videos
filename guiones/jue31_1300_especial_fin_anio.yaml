@@ -1,7 +1,6 @@
-titulo: 'Balance de Año Nuevo:
-
-  3 errores que NO repetir en 2027'
+titulo: "Balance de Año Nuevo:\n3 errores que NO repetir en 2027"
 red: instagram
+perfil_duracion: corto
 materia: ingenieria
 nivel: Ingeniería
 tema: pizarra_acrilica
@@ -9,30 +8,39 @@ molde: nadie_te_enseno
 camara: quieta
 portada:
   estilo: azul
-  badge: AÑO NUEVO · INGENIERÍA
-  titular: 'BALANCE DE AÑO NUEVO:
-
-    3 ERRORES QUE NO REPETIR EN 2027'
-  pregunta: Completa la pregunta clave
-  alerta: BORRADOR SEMANAL
-  detalle: Publicar Jueves 31-12 · 13:00
-  pie: Guárdalo para tu Admisión PAES 2027
+  badge: "AÑO NUEVO · MÉTODO"
+  titular: "3 ERRORES QUE NO\nREPETIR EN 2027"
+  pregunta: "¿Estudias para aprobar o entender?"
+  alerta: "ESPECIAL FIN DE AÑO"
+  detalle: "Publicar Jueves 31-12 · 13:00"
+  pie: "Guárdalo para arrancar tu 2027"
 gancho:
-  texto: Antes de cerrar el año, revisa estos 3 errores
-  voz: Antes de que termine el año, evita repetir estos tres errores en tu estudio del dos mil veintisiete.
+  texto: "Antes del 2027, corta estos 3 hábitos"
+  voz: "Antes de cerrar el año, corta estos tres errores de estudio para tu dos mil veintisiete."
 enunciado:
-  texto: 'Resuelve o analiza la siguiente expresión:'
-  tex: 1{,}01^{365} \approx 37{,}8
-  voz: Observa la expresión principal en pantalla antes de resolver.
+  texto: "La diferencia entre horas y avance real:"
+  tex: '\text{Método} > \text{Horas}'
+  voz: "Estudiar más horas no sirve si repites lo que te hace perder puntos."
 pasos:
-- nota: 1. Identifica el dato clave
-  tex: 20\% \implies 80\%
-  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+  - nota: "1. Leer ejercicios sin intentar primero"
+    tex: '\text{Leer} \neq \text{Resolver}'
+    voz: "Uno: mirar pautas resueltas te da falsa seguridad. Intenta primero diez minutos solo."
+    error: true
+  - nota: "2. Repetir solo un tema en bloque"
+    tex: '50\text{ iguales} < 15\text{ mezclados}'
+    voz: "Dos: mezclar temas en tu práctica te entrena para reconocer la regla en el examen."
+  - nota: "3. Estudiar todo la noche anterior"
+    tex: '1{,}01^{365} \approx 37{,}8'
+    voz: "Tres: estudiar constante todo el año multiplica tu resultado sin quemarte."
+    resaltar_cambio: true
 resultado:
-  texto: Conclusión clara en una línea
-  tex: 1{,}01^{365} \approx 37{,}8
-  voz: Con este método, la respuesta sale limpia y sin errores.
+  texto: "Menos estrés y mejor puntaje en 2027"
+  tex: '\text{Constancia} + \text{Práctica activa}'
+  voz: "Con práctica activa, temas mezclados y constancia, tu año cambia por completo."
   destello: true
+reto:
+  texto: "¿Cuál de estos 3 vas a dejar en 2026?"
+  voz: "Comenta uno, dos o tres: cuál de estos hábitos dejas este año."
 cierre:
-  texto: Guarda este video para tu 2027
-  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.
+  texto: "Guarda este video para tu 2027"
+  voz: "Guarda este video y compártelo con tu grupo de estudio."

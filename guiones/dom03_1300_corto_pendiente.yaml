@@ -1,38 +1,45 @@
-titulo: 'Tema pendiente (Domingo 03-01):
-
-  Admisión PAES 2027'
+titulo: "Cómo factorizar x³ + 2x² - 7x\nsin perder una solución"
 red: instagram
+perfil_duracion: corto
 materia: matematica
 nivel: Admisión PAES 2027
-tema: consola_pasos
-molde: pov
+tema: cuaderno_del_profe
+molde: reto
 camara: quieta
 portada:
   estilo: cian
-  badge: ADMISIÓN PAES 2027 · POV
-  titular: 'TEMA PENDIENTE (DOMINGO 03-01):
-
-    ADMISIÓN PAES 2027'
-  pregunta: Completa la pregunta clave
-  alerta: BORRADOR SEMANAL
-  detalle: Publicar Domingo 03-01 · 13:00
-  pie: Guárdalo para tu Admisión PAES 2027
+  badge: "PAES 2027 · ÁLGEBRA"
+  titular: "FACTORIZA\nx³ + 2x² - 7x"
+  pregunta: "¿Se pierde x = 0?"
+  alerta: "RETO RÁPIDO"
+  detalle: "Publicar Domingo 03-01 · 13:00"
+  pie: "Guárdalo para tu Admisión PAES 2027"
 gancho:
-  texto: Pregunta gancho corta aquí
-  voz: Pregunta directa en menos de diez palabras para frenar el scroll.
+  texto: "Si divides por x, pierdes una raíz"
+  tex: 'x^3 + 2x^2 - 7x = 0'
+  voz: "Si divides esta ecuación por x para achicarla, pierdes una respuesta al tiro."
 enunciado:
-  texto: 'Resuelve o analiza la siguiente expresión:'
-  tex: f(x) = x^2 - 4
-  voz: Observa la expresión principal en pantalla antes de resolver.
+  texto: "Factoriza la expresión cúbica:"
+  tex: 'x^3 + 2x^2 - 7x'
+  voz: "Todos los términos tienen una x. En lugar de eliminarla, sácala como factor común."
 pasos:
-- nota: 1. Identifica el dato clave
-  tex: \text{Dato} \implies \text{Regla}
-  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+  - nota: "Error típico: eliminar x dividiendo"
+    tex: '\frac{x^3 + 2x^2 - 7x}{x} = 0'
+    voz: "No dividas por x porque podrías estar dividiendo por cero y pierdes esa solución."
+    error: true
+    cancelar: ['x']
+  - nota: "Correcto: factor común x"
+    tex: 'x(x^2 + 2x - 7)'
+    voz: "Saca x afuera. Adentro te queda un trinomio cuadrático listo para analizar."
+    resaltar_cambio: true
 resultado:
-  texto: Conclusión clara en una línea
-  tex: x = \pm 2
-  voz: Con este método, la respuesta sale limpia y sin errores.
+  texto: "Primera raíz garantizada sin trampa"
+  tex: 'x(x^2 + 2x - 7)'
+  voz: "Así conservas todas las raíces, empezando por x igual cero."
   destello: true
+reto:
+  texto: "¿Cuántas raíces reales tiene en total?"
+  voz: "Déjalo en comentarios: cuántas soluciones reales tiene esta ecuación en total."
 cierre:
-  texto: Guarda este video para tu 2027
-  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.
+  texto: "Guarda este reto para tu examen"
+  voz: "Guarda este video para no perder raíces en tu prueba."
