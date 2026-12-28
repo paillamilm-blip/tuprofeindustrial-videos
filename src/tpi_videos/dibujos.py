@@ -1420,13 +1420,6 @@ def poligono_regular(
         )
         rayas.extend([aro, halo])
         partes["agujero"] = VGroup(aro, halo)
-        if "radio_boca" not in marcas and "diametro_boca" not in marcas:
-            cota_d = medida(
-                rf"\varnothing = {_numero_latex(diametro)}{_sufijo(figura)}",
-                centro_h + np.array([0.0, radio_h + 0.28, 0.0]),
-                tam=18,
-            )
-            partes["cota_agujero"] = cota_d
 
     def exige_boca(marca: str) -> np.ndarray:
         """Las marcas del agujero no tienen qué medir en una placa sana: el guion tiene que perforarla."""

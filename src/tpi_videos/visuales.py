@@ -287,6 +287,8 @@ CAMPOS: dict[str, CampoVisual] = {
         CampoVisual(
             "viscosidad", "Viscosidad del fluido (vacío = no se calcula el esfuerzo)", "texto", "0,001 Pa·s"
         ),
+        CampoVisual("modulo", "Módulo personalizado en dibujos_custom/", "texto", "velocimetro_derivada"),
+        CampoVisual("sin_marco", "Dibujar sin marco de tarjeta", "booleano", ""),
         CampoVisual("solo_a", "Cuántos sólo en A", "numero", "25"),
         CampoVisual("solo_b", "Cuántos sólo en B", "numero", "13"),
         CampoVisual("ambos", "Cuántos en los dos", "numero", "12"),
@@ -768,6 +770,24 @@ VISUALES: dict[str, TipoVisual] = {
             ("iteracion", "anotar"),
             MARCAS_COPO_KOCH,
             ejemplo={"iteracion": 3, "anotar": ["perimetro"]},
+        ),
+        TipoVisual(
+            "escena_custom",
+            "Escena personalizada",
+            "ingenieria",
+            "✨",
+            ("modulo", "sin_marco"),
+            (),
+            ejemplo={"modulo": "velocimetro_derivada", "sin_marco": True},
+        ),
+        TipoVisual(
+            "simulacion_fisica",
+            "Simulación física en vivo",
+            "fisica",
+            "⚙️",
+            ("sin_marco",),
+            (),
+            ejemplo={"sin_marco": True},
         ),
     ]
 }
