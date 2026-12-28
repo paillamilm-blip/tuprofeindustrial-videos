@@ -1,0 +1,48 @@
+titulo: Torque en tuerca hexagonal 3D
+red: tiktok
+perfil_duracion: corto
+motor: blender
+escena_3d: tuerca_hexagonal_3d.py
+materia: ingenieria
+nivel: Mecánica e Ingeniería
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+portada:
+  estilo: ambar
+  badge: INGENIERÍA · 3D
+  titular: TORQUE EN TUERCA
+  pregunta: M = F · d
+  alerta: BRAZO DE PALANCA
+  detalle: Escena 3D Blender + Manim
+  pie: Prueba de producción 3D
+gancho:
+  texto: Por qué una llave más larga afloja fácil
+  tex: \tau = F \cdot d
+  voz: El torque depende directo de la fuerza y del brazo de palanca.
+enunciado:
+  texto: A igual fuerza, duplicar el brazo duplica el torque.
+  tex: \tau = F \cdot d \cdot \sin(\theta)
+  voz: Si aplicas la fuerza perpendicular, el seno vale uno.
+pasos:
+- nota: 1. Despeja la fuerza necesaria
+  tex: F = \frac{\tau}{d}
+  voz: A mayor distancia d, necesitas menos fuerza para girar la tuerca.
+  resaltar_cambio: true
+resultado:
+  tex: F = \frac{\tau}{d}
+  texto: Duplicar la palanca reduce la fuerza a la mitad.
+  voz: Duplicar el largo de la llave reduce la fuerza a la mitad.
+  destello: true
+cierre:
+  texto: Prueba 3D completada
+  voz: Prueba de producción Blender más Manim lista.
+metadatos:
+  titulo: Torque en tuerca hexagonal 3D prueba de producción
+  descripcion: 'Prueba de producción híbrida con Blender 5.3.1 PBR y overlay transparente de Manim.'
+  hashtags:
+  - '#ejerciciosresueltos'
+  - '#ingenieria'
+  - '#fisica'
+  - '#mecanica'
+  - '#tuprofeindustrial'

@@ -47,7 +47,7 @@ class ManualTest(unittest.TestCase):
             "halo",
             "resaltar_cambio",
             "resultado_destello",
-            "Qué dibujo elegir según el tema",
+            "Qué dibujo elegir cuando el relato lo necesita",
         ):
             self.assertIn(texto, manual)
         self.assertNotIn("{{", manual, "quedó un hueco de la plantilla sin llenar")

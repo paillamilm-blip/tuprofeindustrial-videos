@@ -11,7 +11,10 @@ from tpi_videos.guion import Visual
 from tpi_videos.revision import _duracion_de_movimiento
 from tpi_videos.visuales import CAMPOS, SEGUNDOS_VISUAL, VISUALES, opciones_select
 
-from .test_busqueda_de_angulo import BLANCO, VELOCIDAD
+try:
+    from .test_busqueda_de_angulo import BLANCO, VELOCIDAD
+except ImportError:
+    from test_busqueda_de_angulo import BLANCO, VELOCIDAD
 
 TIPO = "optimizacion_en_vivo"
 

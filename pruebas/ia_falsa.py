@@ -17,12 +17,14 @@ DERIVADA = GuionIA(
     titulo="La derivada de una cuadrática",
     materia="matematica",
     nivel="4° medio",
-    gancho_texto="¿Dónde deja de bajar f(x) = x² − 4x + 3?",
+    gancho_texto="¿Dónde deja de bajar esta parábola?",
+    gancho_tex="f(x) = x^2 - 4x + 3",
     gancho_voz="¿En qué punto exacto esta parábola deja de bajar y empieza a subir?",
     gancho_emoji="🎯",
-    enunciado_texto="Deriva f(x) = x² − 4x + 3 y encuentra dónde su pendiente vale cero.",
+    enunciado_texto="Deriva la función y encuentra dónde su pendiente vale cero.",
+    enunciado_tex="f(x) = x^2 - 4x + 3",
     enunciado_voz="Derivemos f de x igual a x al cuadrado menos cuatro x más tres. ¿Dónde se aplana?",
-    enunciado_destacar=["f(x) = x² − 4x + 3"],
+    enunciado_destacar=["pendiente vale cero"],
     datos=[],
     pasos=[
         PasoIA(
@@ -256,13 +258,23 @@ def _ideas(texto: str) -> str:
     return json.dumps({"ideas": ideas}, ensure_ascii=False)
 
 
+def _consigna(texto: str) -> str:
+    """Solo la consigna: el prompt también trae el manual y el guion previo, que nombran otros dibujos."""
+    lineas = [linea.strip() for linea in texto.splitlines() if linea.strip()]
+    for indice, linea in enumerate(lineas):
+        if linea.startswith("ENUNCIADO"):
+            resto = linea.removeprefix("ENUNCIADO:").strip()
+            return resto or (lineas[indice + 1] if indice + 1 < len(lineas) else "")
+    return lineas[0] if lineas else ""
+
+
 def respuesta(sistema: str, texto: str) -> str:
     """El JSON que devolvería Gemini para esta petición."""
     if sistema.startswith("Eres un profesor revisor"):
         return json.dumps({"aprobado": True, "problemas": []})
     if sistema.startswith("Eres el productor"):
         return _ideas(texto)
-    bajo = texto.lower()
+    bajo = _consigna(texto).lower()
     if "tuber" in bajo or "turbul" in bajo:
         guion = TUBERIA
     elif "tolva" in bajo:

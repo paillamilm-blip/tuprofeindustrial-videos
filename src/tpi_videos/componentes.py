@@ -457,10 +457,10 @@ def parrafo(
         for f in (_resaltados_sin_solapamiento(destacar) if color_destacado else ())
         if any(f in linea for linea in lineas)
     }
-    def construir() -> Paragraph:
+    def construir(fuente: str = familia) -> Paragraph:
         return Paragraph(
             *lineas,
-            font=familia,
+            font=fuente,
             weight=grosor,
             font_size=tam,
             color=color,
@@ -470,7 +470,10 @@ def parrafo(
             disable_ligatures=True,  # así cada letra es un objeto y se puede ubicar cada frase
         )
 
-    p = construir()
+    try:
+        p = construir()
+    except ValueError:
+        p = construir("Helvetica")
     if _lineas_invisibles(p, lineas):
         from .entorno import descartar_letras_vacias
         from .errores import ErrorMotor
