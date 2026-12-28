@@ -14,12 +14,23 @@ Convierte un ejercicio de **Matemática, Física o Ingeniería** escrito en un a
 - ✏️ **33 dibujos que se trazan solos**: gráficos con tangente y área en vivo, fuerzas, circuitos, péndulos y
   osciladores simulados, Mohr, vigas, engranajes, y piezas 3D que giran y se despiezan (tolva, tubería, eje).
   Se dibujan mientras suena ese paso. Lista completa: [docs/GUIA_GUIONES.md](docs/GUIA_GUIONES.md).
-- 🎨 **Una familia de estilos, una variante por forma de contenido**: la familia oficial son **6 estilos**
-  (`plantillas/temas/`), cada uno con su letra, su fondo y su acento: `consola_pasos` (azul abisal + cian),
+- 🎨 **Una familia de estilos, una variante por forma de contenido**: hay **7 estilos activos**
+  (`src/tpi_videos/plantillas/temas/`), cada uno con su letra, su fondo y su acento: `consola_pasos` (azul abisal + cian),
   `consola_error` (carbón + rojo), `consola_mito` (amatista + púrpura), `consola_reto` (grafito + verde
-  esmeralda), `consola_noche` (Blackprint negro + oro) y `pizarra_acrilica` (pizarra blanca + azul, la de TikTok).
-  El motor elige el estilo solo según el molde; se cambia en un solo lugar (QC). Los 21 estilos anteriores
-  quedan archivados en `plantillas/temas/archivo/`: no se ofrecen, pero se pueden seguir pidiendo por su nombre.
+  esmeralda), `consola_noche` (Blackprint negro + oro), `pizarra_acrilica` (pizarra blanca + azul) y
+  `cuaderno_del_profe` (hoja cuadriculada `#FBF6EA`, oficial en TikTok para errores, mitos y retos).
+  El motor elige el estilo solo según el molde y la red; se cambia en un solo lugar (QC). Los 24 estilos anteriores
+  quedan archivados en `src/tpi_videos/plantillas/temas/archivo/`: no se ofrecen, pero se pueden seguir pidiendo por su nombre.
+- 🎬 **Motor híbrido (Fases 1–4)**:
+  - **Visuales modulares (`escena_custom`)** en `src/tpi_videos/dibujos_custom/`: `circulo_unitario_trig`,
+    `determinante_cuadricula`, `tapa_alcantarilla` y `velocimetro_derivada` (soporte `sin_marco: true`).
+  - **Física 2D real (`simulacion_fisica`)** con **Pymunk** a 30 fps (`fisica.py`).
+  - **Backend 3D headless (`motor: blender`)** con Blender (EEVEE + secuencia PNG, `render_3d.py` y `assets/3d/`)
+    y overlay transparente `.mov` con canal alfa desde Manim.
+  - **Compositor multicapa FFmpeg (`compositor.py`)**: mezcla `fondo_3d`, `broll:` (`gancho` o `fondo`),
+    Manim transparente, `avatar:` con canal alfa en zona segura, voz `Charon`, cama musical y subtítulos ASS.
+  - **Perfiles de duración (`perfil_duracion`)** (`corto`, `medio`, `desarrollo`) y **arranques 0–3 s**
+    (`arranque`: `golpe_tachado`, `pantalla_dividida`, `accion_inmediata`).
 - 🤯 **«Error típico» y stickers**: un paso muestra la forma equivocada y la tacha con una ✗ roja («¿Resuelves así?»).
   Los emojis 3D existen (`./tpi emojis`), pero los 6 estilos oficiales los traen apagados (`emojis: false`); lo único
   que se dibuja igual es el logo/mascota de la marca, que es identidad.
@@ -360,15 +371,23 @@ una materia, toca **«Pedírselo a la IA»**, o completa todo desde la Terminal:
 | `./tpi icono` | Crea (o repara) el ícono del panel en tu Escritorio y te lo muestra en Finder |
 | `./tpi doctor` | Revisa que todo esté instalado (agrega `--red` para probar también la voz y la clave de IA) |
 | `./tpi redactar ENUNCIADO --crear` | La IA escribe el guion desde un texto, foto o PDF (y crea el borrador) |
+| `./tpi pareja "CONTENIDO"` | Un contenido, dos videos: Instagram explicativo y TikTok de impacto |
+| `./tpi redibujar GUION.yaml --paso N --tipo TIPO` | Cambia el dibujo de un paso usando la IA con los datos del ejercicio |
 | `./tpi ideas "TEMA"` | La IA propone 3 ideas de video; eliges una y la hace completa (`--sin-video` solo las muestra) |
 | `./tpi producir ENUNCIADO` | Del enunciado al video final + kit de publicación, todo en un comando |
 | `./tpi lote "TEMA"` | Los 3 videos de las 3 ideas en una sola pasada (guion + video final + kit de cada uno) |
 | `./tpi completar-niveles` | La IA escribe los guiones que faltan para que cada nivel tenga las 3 materias (`--simular` para ver primero) |
 | `./tpi ganchos GUION.yaml` | Prueba los ganchos alternativos del guion como clips cortos (`--elegir N` deja uno fijo) |
+| `./tpi asesorar GUION.yaml [--aplicar]` | Asesor Visual IA: sincroniza gráficas con el relato, valida LaTeX y audita espacio 9:16 |
+| `./tpi asesorar-gancho GUION.yaml [--aplicar]` | Propone 3 ganchos 0–3 s, previsualiza y ejecuta Test en Mudo con Gemini Vision |
+| `./tpi ab-gancho GUION.yaml` | Genera Variante B de 0–3 s reutilizando un solo render base (`--angulo`, `--broll`) |
+| `./tpi validar-lote [--solo FILTRO]` | Blindaje pre-exportación: YAMLs, `tex:`, asesor visual, `cancelar:` y frescura de MP4 |
+| `./tpi auditar VIDEO_O_GUION` | Audita un MP4 terminado, portada y guion contra las lecciones aprendidas |
+| `./tpi metricas [--resumen \| --importar JSON]` | Registra, importa o resume la bitácora de métricas a 48 h (`salida/bitacora_metricas.csv`) |
 | `./tpi clave` | Guarda tu clave de Gemini para `redactar` y el kit de publicación |
 | `./tpi nuevo NOMBRE --materia fisica` | Crea `guiones/NOMBRE.yaml` desde la plantilla |
 | `./tpi revisar GUION.yaml` | Revisa el guion sin crear el video |
-| `./tpi crear GUION.yaml` | Crea el video final (1080×1920, 30 fps) |
+| `./tpi crear GUION.yaml` | Crea el video final (1080×1920, 30 fps); admite `--asesorar`, `--kit`, `--carrusel`, `--musica` |
 | `./tpi crear GUION.yaml --borrador` | Versión rápida para revisar (540×960) |
 | `./tpi crear GUION.yaml --tema consola_mito` | Con otro estilo visual (ver `./tpi temas`) |
 | `./tpi crear GUION.yaml --voz es-CL-CatalinaNeural` | Otra voz (ver `./tpi voces`) |
@@ -376,9 +395,10 @@ una materia, toca **«Pedírselo a la IA»**, o completa todo desde la Terminal:
 | `./tpi crear GUION.yaml --sin-subtitulos` | Sin subtítulos quemados |
 | `./tpi podar` | Borra cachés temporales viejos (dibujos 3D, voz, borradores de vista previa y trozos de Manim) para liberar espacio |
 | `./tpi cuota` | Muestra cuánto te queda de la cuota gratuita de Gemini |
-| `./tpi publicar VIDEO.mp4` | Kit de publicación: portada + título, descripción y hashtags (`--sin-ia` para la plantilla) |
+| `./tpi publicar VIDEO.mp4 [--carrusel]` | Kit de publicación: portada + título, descripción y hashtags (`--carrusel` añade 9 láminas y PDF) |
 | `./tpi subtitular VIDEO.mp4` | Subtítulos estilo CapCut para **cualquier** video (por ejemplo, uno grabado por ti) |
 | `./tpi temas` | Lista los estilos visuales (⭐ = el que se usa por defecto) |
+| `./tpi pilares [--json \| --parametros]` | Lista los 6 pilares de contenido (color, IG, TikTok, objetivo, KPI) en solo lectura |
 | `./tpi vista-previa --tema consola_reto` | 3 cuadros de muestra de un estilo, en segundos |
 | `./tpi emojis` | Lista los emojis 3D y tus stickers |
 | `./tpi voces` | Lista las voces en español |
@@ -414,16 +434,20 @@ Así se ve el estilo original «Pizarra nocturna»:
 
 ```
 guiones/ejemplos/     8 guiones de ejemplo (uno por materia, «error típico», dibujos, moldes, motor vivo y sólidos 3D)
-guiones/              tus guiones (y los que redacta la IA o guardas en el panel)
+guiones/institucion/  guiones institucionales de la serie base
+guiones/archivados/   guiones de semanas anteriores archivados
+guiones/              tus guiones activos (y los que redacta la IA o guardas en el panel)
+assets/               escenas 3D de Blender (3d/) y clips externos (broll/)
 fuera_de_uso/         guiones retirados, por si quieres recuperar alguno
 enunciados/ejemplos/  enunciados de prueba para ./tpi redactar
 marca.yaml            identidad visual y sonora (y el estilo por defecto)
-mis_ajustes/          tus temas, fondos, stickers, malla propia, ajustes del panel y archivos subidos (no se sube a GitHub)
+mis_ajustes/          tus temas, fondos, stickers, música, malla propia y ajustes del panel (no se sube a GitHub)
 .env                  tu clave de Gemini (solo en tu Mac, no se sube)
-salida/               videos, portadas, kits, la cola (.cola/) y las aprobaciones de QC (no se suben a GitHub)
-src/tpi_videos/       el motor (Python); el panel está en src/tpi_videos/panel/
-docs/                 guía de guiones, plan, análisis técnico, estudio visual y specs (docs/superpowers/)
-scripts/              instalador para Mac, Gemini de prueba (gemini_falso.py) y el generador de los HTML de docs/
+salida/               videos, portadas, kits, la cola (.cola/), bitácora y aprobaciones de QC (no se sube a GitHub)
+src/tpi_videos/       el motor (Python); panel en panel/, módulos acoplados en dibujos_custom/
+pruebas/              181 archivos de pruebas automáticas (pytest)
+docs/                 guía de guiones, reglas del motor (REGLAS_MOTOR_TPI.md), plan, análisis y specs
+scripts/              instalar_mac.sh, generar_semana.py, sync_a_grilla.py, preflight_y_sync.py y utilidades
 tpi                   lanzador de comandos
 ```
 
@@ -456,14 +480,15 @@ tpi                   lanzador de comandos
   stickers y fondos; nunca tu clave. Hace un video a la vez: mientras trabaja, el resto del panel sigue
   respondiendo y puedes cancelar.
 - **Voz:** por defecto usa **Gemini TTS (`Charon`)** con entonación de profesor chileno cercano y respaldo automático entre modelos (`3.8-flash-tts` → `2.5-flash-preview-tts`); si no hay cuota, puedes usar `--voz edge` como respaldo temporal.
-- **Familia oficial de 6 estilos:** `consola_pasos`, `consola_error`, `pizarra_acrilica`, `consola_mito`, `consola_reto` y `consola_noche` (los temas antiguos están archivados en `src/tpi_videos/plantillas/temas/archivo/`). Los carruseles de IG generan **9 láminas** (incluyendo el Formulario de Bolsillo, el Acertijo y el CTA por DM).
+- **Estilos activos (7):** `consola_pasos`, `consola_error`, `pizarra_acrilica`, `cuaderno_del_profe`, `consola_mito`, `consola_reto` y `consola_noche` (los 24 temas antiguos están archivados en `src/tpi_videos/plantillas/temas/archivo/`). Los carruseles de IG generan **9 láminas** (incluyendo el Formulario de Bolsillo, el Acertijo y el CTA por DM).
+- **Música de fondo y entrega:** cama musical `motivado` al `0.12` por defecto (`marca.yaml`). La entrega oficial para publicación va en `~/Documents/tuprofeindustrial/Publicar/` (creada y validada con `scripts/generar_semana.py` y `scripts/sync_a_grilla.py`), nunca en el Escritorio.
 - **Whisper** se usa cuando la voz no trae marcas de tiempo (`--voz gtts`, `tpi subtitular`). La primera vez
   descarga su modelo (~140 MB).
 - **IA (Gemini):** con la cuenta gratuita, Google puede usar lo que envías para mejorar sus productos. Para
   enunciados de ejercicios no suele importar; no envíes datos personales de estudiantes. Cada guion usa
   entre 2 y 6 consultas; cada kit de publicación, 1.
-- **Pruebas automáticas:** cada cambio corre las 885 pruebas en Ubuntu, macOS y Windows y renderiza un video de
-  ejemplo de verdad (GitHub Actions). En Mac y Windows se saltan solas las que necesitan LaTeX.
+- **Pruebas automáticas:** `pruebas/` contiene 181 archivos de tests (pytest) y GitHub Actions renderiza un video de
+  ejemplo de verdad en Ubuntu, macOS y Windows. En Mac y Windows se saltan solas las pruebas que necesitan LaTeX.
 - **Letras:** Montserrat, Comic Neue, Bangers, Cinzel, Caveat y Patrick Hand (SIL Open Font License) y
   Luckiest Guy (Apache 2.0). Licencias en `src/tpi_videos/assets/fuentes/licencias/`.
 - **Emojis:** Noto Emoji 3D de Google (SIL Open Font License), en `src/tpi_videos/assets/emojis/`.
