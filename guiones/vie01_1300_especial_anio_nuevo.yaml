@@ -1,0 +1,38 @@
+titulo: 'Arranca el 2027 con método:
+
+  1% diario'
+red: instagram
+materia: matematica
+nivel: PAES 2027
+tema: consola_reto
+molde: reto
+camara: quieta
+portada:
+  estilo: verde
+  badge: FELIZ 2027 · PAES 2027
+  titular: 'ARRANCA EL 2027 CON MÉTODO:
+
+    1% DIARIO'
+  pregunta: Completa la pregunta clave
+  alerta: BORRADOR SEMANAL
+  detalle: Publicar Viernes 01-01 · 13:00
+  pie: Guárdalo para tu Admisión PAES 2027
+gancho:
+  texto: Hoy empieza tu mejor año de estudio
+  voz: 'Hoy uno de enero parte tu año: avanzar solo uno por ciento diario cambia todo en doce meses.'
+enunciado:
+  texto: 'Resuelve o analiza la siguiente expresión:'
+  tex: 1{,}01^{365} \approx 37{,}8
+  voz: Observa la expresión principal en pantalla antes de resolver.
+pasos:
+- nota: 1. Identifica el dato clave
+  tex: 20\% \implies 80\%
+  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+resultado:
+  texto: Conclusión clara en una línea
+  tex: 1{,}01^{365} \approx 37{,}8
+  voz: Con este método, la respuesta sale limpia y sin errores.
+  destello: true
+cierre:
+  texto: Guarda este video para tu 2027
+  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.

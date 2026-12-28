@@ -1,0 +1,38 @@
+titulo: 'Tema pendiente (Miercoles 30-12):
+
+  Física 1'
+red: instagram
+materia: fisica
+nivel: Física 1
+tema: consola_mito
+molde: mito_realidad
+camara: quieta
+portada:
+  estilo: morado
+  badge: FÍSICA 1 · MITO_REALIDAD
+  titular: 'TEMA PENDIENTE (MIERCOLES 30-12):
+
+    FÍSICA 1'
+  pregunta: Completa la pregunta clave
+  alerta: BORRADOR SEMANAL
+  detalle: Publicar Miercoles 30-12 · 13:00
+  pie: Guárdalo para tu Admisión PAES 2027
+gancho:
+  texto: Pregunta gancho corta aquí
+  voz: Pregunta directa en menos de diez palabras para frenar el scroll.
+enunciado:
+  texto: 'Resuelve o analiza la siguiente expresión:'
+  tex: f(x) = x^2 - 4
+  voz: Observa la expresión principal en pantalla antes de resolver.
+pasos:
+- nota: 1. Identifica el dato clave
+  tex: \text{Dato} \implies \text{Regla}
+  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+resultado:
+  texto: Conclusión clara en una línea
+  tex: x = \pm 2
+  voz: Con este método, la respuesta sale limpia y sin errores.
+  destello: true
+cierre:
+  texto: Guarda este video para tu 2027
+  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.

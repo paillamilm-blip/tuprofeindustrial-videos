@@ -1,0 +1,38 @@
+titulo: 'Tema pendiente (Lunes 28-12):
+
+  PAES 2027'
+red: instagram
+materia: matematica
+nivel: PAES 2027
+tema: consola_pasos
+molde: pov
+camara: quieta
+portada:
+  estilo: cian
+  badge: PAES 2027 · POV
+  titular: 'TEMA PENDIENTE (LUNES 28-12):
+
+    PAES 2027'
+  pregunta: Completa la pregunta clave
+  alerta: BORRADOR SEMANAL
+  detalle: Publicar Lunes 28-12 · 13:00
+  pie: Guárdalo para tu Admisión PAES 2027
+gancho:
+  texto: Pregunta gancho corta aquí
+  voz: Pregunta directa en menos de diez palabras para frenar el scroll.
+enunciado:
+  texto: 'Resuelve o analiza la siguiente expresión:'
+  tex: f(x) = x^2 - 4
+  voz: Observa la expresión principal en pantalla antes de resolver.
+pasos:
+- nota: 1. Identifica el dato clave
+  tex: \text{Dato} \implies \text{Regla}
+  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+resultado:
+  texto: Conclusión clara en una línea
+  tex: x = \pm 2
+  voz: Con este método, la respuesta sale limpia y sin errores.
+  destello: true
+cierre:
+  texto: Guarda este video para tu 2027
+  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.

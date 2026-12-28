@@ -1,0 +1,38 @@
+titulo: 'Balance de Año Nuevo:
+
+  3 errores que NO repetir en 2027'
+red: instagram
+materia: ingenieria
+nivel: Ingeniería
+tema: pizarra_acrilica
+molde: nadie_te_enseno
+camara: quieta
+portada:
+  estilo: azul
+  badge: AÑO NUEVO · INGENIERÍA
+  titular: 'BALANCE DE AÑO NUEVO:
+
+    3 ERRORES QUE NO REPETIR EN 2027'
+  pregunta: Completa la pregunta clave
+  alerta: BORRADOR SEMANAL
+  detalle: Publicar Jueves 31-12 · 13:00
+  pie: Guárdalo para tu Admisión PAES 2027
+gancho:
+  texto: Antes de cerrar el año, revisa estos 3 errores
+  voz: Antes de que termine el año, evita repetir estos tres errores en tu estudio del dos mil veintisiete.
+enunciado:
+  texto: 'Resuelve o analiza la siguiente expresión:'
+  tex: 1{,}01^{365} \approx 37{,}8
+  voz: Observa la expresión principal en pantalla antes de resolver.
+pasos:
+- nota: 1. Identifica el dato clave
+  tex: 20\% \implies 80\%
+  voz: 'Paso uno: identifica la regla que resuelve el problema sin memorizar de más.'
+resultado:
+  texto: Conclusión clara en una línea
+  tex: 1{,}01^{365} \approx 37{,}8
+  voz: Con este método, la respuesta sale limpia y sin errores.
+  destello: true
+cierre:
+  texto: Guarda este video para tu 2027
+  voz: Guarda este video para volver a revisarlo antes de tu próxima prueba.
