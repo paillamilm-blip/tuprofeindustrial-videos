@@ -45,3 +45,7 @@ subtitulos:
   max_caracteres: 22
   resaltar: true
 animacion: {titulos: plumon}
+
+musica:
+  archivo: mis_ajustes/musica/academic_focus.mp3
+  volumen: 0.12
