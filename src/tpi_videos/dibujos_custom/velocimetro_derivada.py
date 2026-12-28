@@ -8,10 +8,8 @@ import numpy as np
 from manim import (
     Arc,
     Axes,
-    BLACK,
     DOWN,
     Dot,
-    FadeIn,
     Group,
     Line,
     MathTex,

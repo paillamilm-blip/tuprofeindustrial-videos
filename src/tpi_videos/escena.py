@@ -701,7 +701,7 @@ def _color_cancelacion(col: Any) -> str:
 
 
 def _tachas_de_cancelacion(
-    eq: MathTex, color: str, cancelar: list[str] | None = None
+    eq: Mobject, color: str, cancelar: list[str] | None = None
 ) -> list[tuple[str | None, VGroup]]:
     """Devuelve pares ``(palabra_clave_opcional, VGroup_de_rayas)`` para cancelar términos con `/`.
 
@@ -740,7 +740,7 @@ def _primer_momento(escena: Any, tr: Any, claves: tuple[str, ...]) -> float | No
 def _animar_cancelacion_en_voz(
     escena: Any,
     tr: Any,
-    eq: MathTex,
+    eq: Mobject,
     color: str,
     cancelar: list[str] | None = None,
     *,
@@ -2560,7 +2560,6 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         con_dibujo = any(p.visual is not None for p in self.guion.pasos)
         reserva = d.ALTO_DIBUJO + aire_dibujo() if con_dibujo else 0.0
         casilleros = casilleros_de_mitades(tope, c.Y_ZONA_INFERIOR + (reserva if mitades else 0.0))
-        casilleros_plenos = casilleros_de_mitades(tope, c.Y_ZONA_INFERIOR)
         vivos: dict[str, Linea | None] = {"arriba": None, "abajo": None}
         rotulos: dict[str, Mobject] = {}
         cajas_mitad: dict[str, RoundedRectangle] = {}

@@ -6,9 +6,6 @@ from typing import Any
 
 import numpy as np
 from manim import (
-    DOWN,
-    UP,
-    FadeIn,
     Group,
     Line,
     Text,

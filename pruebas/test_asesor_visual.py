@@ -8,8 +8,6 @@ import numpy as np
 from PIL import Image
 
 from tpi_videos.asesor_visual import (
-    DecisionEscenaIA,
-    VisualSugeridoIA,
     aplicar_decisiones,
     aplicar_decisiones_en_dict,
     asesorar_guion,

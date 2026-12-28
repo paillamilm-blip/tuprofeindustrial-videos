@@ -1,6 +1,5 @@
 import unittest
 
-from pydantic import ValidationError
 from tpi_videos.temas import ColoresTema
 
 try:

@@ -191,7 +191,7 @@ class Enunciado(_ConTexto):
     destacar: list[str] = []
     # El dibujo que acompaña la tarjeta. Sin él, el motor usa el del primer paso (que casi siempre
     # es el objeto del ejercicio); con él, el enunciado muestra lo que el ejercicio pide derivar.
-    visual: "Visual | None" = None
+    visual: Visual | None = None
 
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v) if v is not None else v))
     _lista = field_validator("destacar", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
