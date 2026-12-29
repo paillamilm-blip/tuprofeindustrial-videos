@@ -1,0 +1,55 @@
+titulo: "Paradoja de Banach-Tarski"
+red: instagram
+perfil_duracion: corto
+motor: blender
+escena_3d: banach_tarski_3d.py
+materia: matematica
+nivel: Dato Nocturno
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+musica:
+  archivo: mis_ajustes/musica/curious_circuitry.mp3
+  volumen: 0.12
+portada:
+  estilo: cian
+  badge: "DATO CURIOSO"
+  titular: "PARADOJA DE\nBANACH-TARSKI"
+  pregunta: "¿Duplicar sin agregar nada?"
+  alerta: "5 PIEZAS NO MEDIBLES"
+  detalle: "Comenta PARADOJA"
+  pie: "Tu intuición vive en lo finito"
+gancho:
+  texto: "¿Duplicar sin agregar nada?"
+  voz: "¿Duplicar una esfera sólida sin agregar ni un punto?"
+enunciado:
+  texto: "Paradoja de Banach-Tarski"
+  tex: '1 \longrightarrow 2'
+  voz: "En matemáticas se llama la paradoja de Banach-Tarski."
+pasos:
+  - nota: "Solo 5 piezas no medibles"
+    tex: '\text{sin volumen definible}'
+    voz: "Cortas la esfera en solo cinco piezas tan complejas que pierden el concepto de volumen."
+  - nota: "Axioma de Elección"
+    tex: '\text{mismas piezas, doble espacio}'
+    voz: "Con el Axioma de Elección las rearmas y obtienes dos esferas idénticas a la original."
+resultado:
+  texto: "Tu intuición vive en lo finito"
+  tex: '1 = 1 + 1'
+  voz: "Tu intuición solo sirve para lo finito; en el infinito el tamaño desaparece."
+  destello: true
+reto:
+  texto: "Comenta 'PARADOJA'"
+  voz: "Comenta paradoja si quieres ver más datos así."
+cierre:
+  texto: "Guárdalo · @tuprofeindustrial"
+  voz: "Guarda este dato."
+metadatos:
+  titulo: "La paradoja de Banach-Tarski en 30 segundos"
+  descripcion: "Cómo las matemáticas permiten duplicar una esfera usando solo 5 piezas no medibles y el Axioma de Elección. Comenta PARADOJA."
+  hashtags:
+    - '#banachtarski'
+    - '#matematicas'
+    - '#paradoja'
+    - '#infinito'
+    - '#tuprofeindustrial'
