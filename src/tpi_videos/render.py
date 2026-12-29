@@ -220,6 +220,16 @@ def crear_video(
     if calidad not in CALIDADES:
         raise ErrorMotor(f"Calidad «{calidad}» no existe.", ayuda=f"Opciones: {', '.join(CALIDADES)}")
     guion = cargar_guion(ruta_guion)
+    from .regla_gancho import contar_palabras_gancho, validar_gancho_visual
+
+    check_gancho = validar_gancho_visual(guion.gancho.texto)
+    if not check_gancho.ok:
+        ayuda = (
+            f"Propuesta recortada ({contar_palabras_gancho(check_gancho.propuesta)} palabras): «{check_gancho.propuesta}»"
+            if check_gancho.propuesta
+            else "Escribe un gancho visual de entre 3 y 7 palabras."
+        )
+        raise ErrorMotor(check_gancho.motivo, ayuda=ayuda)
     marca = cargar_marca()
     tema_usado = resolver_tema(tema, guion, marca)
     # Una sola composición: el tema del estilo (con el color que el guion pide prestado a su pareja de

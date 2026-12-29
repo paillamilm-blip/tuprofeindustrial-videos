@@ -57,6 +57,20 @@ def auditar_guion_blindaje(ruta: Path, *, salida_dir: Path | None = None) -> Res
         res.errores.append("YAML inválido: la raíz no es un diccionario.")
         return res
 
+    # 0. Regla estricta del gancho visual (3–7 palabras, nunca > 10)
+    from .regla_gancho import contar_palabras_gancho, validar_gancho_visual
+
+    gancho_obj = datos.get("gancho")
+    if isinstance(gancho_obj, dict):
+        check_g = validar_gancho_visual(str(gancho_obj.get("texto", "") or ""))
+        if not check_g.ok:
+            if check_g.propuesta:
+                res.errores.append(
+                    f"gancho: {check_g.motivo} Propuesta ({contar_palabras_gancho(check_g.propuesta)} palabras): «{check_g.propuesta}»"
+                )
+            else:
+                res.errores.append(f"gancho: {check_g.motivo}")
+
     # 1. Regla tex: y cero LaTeX crudo en texto plano (GEMINI.md §5)
     for sec in ("gancho", "enunciado", "resultado"):
         obj = datos.get(sec)

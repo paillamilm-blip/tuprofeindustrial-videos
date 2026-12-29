@@ -1641,6 +1641,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         else:
             bloque = Group(*[m for m in (emoji, p, formula) if m is not None])
             bloque.arrange(DOWN, buff=0.62 if g.visual is None else 0.5).move_to([0, y, 0])
+        # Garantizar zona segura central (sin invadir cabecera ni botones/subtítulos inferiores)
+        techo_seguro = c.Y_ZONA_SUPERIOR - 0.15
+        piso_seguro = c.Y_ZONA_INFERIOR + 0.15
+        if g.visual is None and not lleno:
+            if bloque.height > (techo_seguro - piso_seguro):
+                bloque.scale_to_fit_height(techo_seguro - piso_seguro)
+            if bloque.get_top()[1] > techo_seguro:
+                bloque.shift(DOWN * (bloque.get_top()[1] - techo_seguro))
+            if bloque.get_bottom()[1] < piso_seguro:
+                bloque.shift(UP * (piso_seguro - bloque.get_bottom()[1]))
         if lleno and bloque.height > ALTO_GANCHO_LLENO:
             # Una pregunta larga con emoji y fórmula no puede bajar de la banda de los subtítulos:
             # si no entra, cede la letra, nunca el encuadre.
@@ -1668,6 +1678,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.cabecera = self._cabecera()
         self._fijar_cabecera()
         with self.hablar(g.voz_final, "gancho") as tr:
+            inicio_gancho_visible = self.renderer.time
             tacha_gancho: VGroup | None = None
             divisor_gancho: Mobject | None = None
             rayas_gancho: list[VGroup] = []
@@ -1761,6 +1772,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.play(Wiggle(emoji, scale_value=1.08, rotation_angle=0.05 * TAU), run_time=0.8)
             if formula is not None:
                 self._da_lectura(tr, completa_desde, tex=self.guion.gancho.tex)
+            # Permanencia mínima de lectura del gancho (1.2 s, dentro de 1–2 s antes de la primera transición)
+            from .regla_gancho import MIN_LECTURA_GANCHO_S
+
+            if self.renderer.time - inicio_gancho_visible < MIN_LECTURA_GANCHO_S:
+                self.wait(round(MIN_LECTURA_GANCHO_S - (self.renderer.time - inicio_gancho_visible), 3))
         salen = [m for m in (p, emoji, formula, *rayas_gancho, tacha_gancho, divisor_gancho) if m is not None]
         if dibujo is not None:
             salen.append(dibujo.mobs)

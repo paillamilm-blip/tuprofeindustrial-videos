@@ -1018,6 +1018,16 @@ def revisar(guion: Guion, cierre_por_defecto: str) -> Revision:
             )
         )
 
+    # Regla estricta del gancho visual (3–7 palabras, nunca > 10)
+    from .regla_gancho import contar_palabras_gancho, validar_gancho_visual
+
+    check_gancho = validar_gancho_visual(guion.gancho.texto)
+    if not check_gancho.ok:
+        detalle = check_gancho.motivo
+        if check_gancho.propuesta:
+            detalle += f" Propuesta ({contar_palabras_gancho(check_gancho.propuesta)} palabras): «{check_gancho.propuesta}»"
+        avisos.append(Aviso("error", "gancho", detalle))
+
     # Asesor visual local: gráficas de función en gancho/pasos algebraicos donde la voz no las nombra.
     from .asesor_visual import depurar_visuales_por_relato
 
