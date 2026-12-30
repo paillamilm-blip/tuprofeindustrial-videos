@@ -125,10 +125,10 @@ class RecursosTest(unittest.TestCase):
         )
 
     def test_la_variante_no_decide_las_herramientas(self):
-        """Mito + ejercicio con fórmulas recibe panel aunque consola_mito no lo active; un dato sin
+        """Mito + ejercicio con fórmulas recibe panel aunque pizarra_cuadriculada no lo active; un dato sin
         fórmulas no lo recibe aunque consola_pasos sí lo active."""
         marca = cargar_marca()
-        mito = cargar_tema("consola_mito", marca)
+        mito = cargar_tema("pizarra_cuadriculada", marca)
         pasos = cargar_tema("consola_pasos", marca)
         self.assertFalse(mito.gramatica.panel)
         self.assertTrue(pasos.gramatica.panel)
@@ -179,7 +179,7 @@ class ComposicionTest(unittest.TestCase):
 
         marca = cargar_marca()
         g = _con_pasos(3, recursos={"panel": True})
-        for tema in (Tema(nombre="Hoja", marco="hoja"), cargar_tema("consola_mito", marca)):
+        for tema in (Tema(nombre="Hoja", marco="hoja"), cargar_tema("pizarra_cuadriculada", marca)):
             with self.subTest(tema=tema.nombre):
                 compuesto = componer_tema(tema, g)
                 efectivo = subtitulos_de(compuesto)

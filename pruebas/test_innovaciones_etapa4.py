@@ -64,7 +64,7 @@ class InnovacionesEtapa4Test(unittest.TestCase):
         ctx = redactor.contexto_diseno_visual(
             disciplina="fisica",
             plataforma="YouTube Shorts",
-            tema_visual="consola_mito",
+            tema_visual="pizarra_cuadriculada",
             formato="mito_realidad",
             color_acento="#A855F7",
             regla_camara="quieta",

@@ -284,7 +284,7 @@ class CrearVideoComponeTest(unittest.TestCase):
 
         datos = datos_concepto()
         datos["recursos"] = {"panel": True}
-        datos["tema"] = "consola_mito"
+        datos["tema"] = "pizarra_cuadriculada"
         datos["voz"] = "es-CL-LorenzoNeural"
         datos["velocidad"] = "+7%"
         g = Guion.model_validate(datos)

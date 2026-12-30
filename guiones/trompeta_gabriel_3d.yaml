@@ -8,6 +8,9 @@ nivel: Dato Nocturno · Cálculo
 tema: consola_noche
 molde: dato_nocturno
 camara: quieta
+pausa_lectura: 1.5
+fuente: "Evangelista Torricelli (1641) · De solido hyperbolico acuto"
+linea_base: "y = 1/x para x ≥ 1 · V = π finito vs A = ∞"
 musica:
   archivo: mis_ajustes/musica/curious_circuitry.mp3
   volumen: 0.12

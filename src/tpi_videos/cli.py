@@ -10,7 +10,7 @@
 ./tpi revisar guiones/x.yaml         revisa el guion (duración, gancho, frases)
 ./tpi crear guiones/x.yaml           crea el video final
 ./tpi crear guiones/x.yaml --borrador    versión rápida para revisar
-./tpi crear guiones/x.yaml --tema consola_mito       con otra variante de la familia
+./tpi crear guiones/x.yaml --tema pizarra_cuadriculada  con otra variante de la familia
 ./tpi subtitular video.mp4           subtítulos estilo CapCut para cualquier video
 ./tpi temas                          estilos visuales disponibles
 ./tpi pilares                        los 6 pilares de contenido (color, IG, TikTok, objetivo, KPI)
@@ -221,6 +221,28 @@ def cmd_crear(args: argparse.Namespace) -> int:
             )
         else:
             consola.print(f"[green]🎨 Asesor Visual ({res_as.puntaje_visual}/100): sin ajustes necesarios.[/]")
+
+    if getattr(args, "ambas_redes", False):
+        from .render import crear_video_ambas_redes
+
+        calidad = "borrador" if args.borrador else "final"
+        consola.print(f"\n[bold]🎬 Renderizando en paralelo Instagram + TikTok ({calidad}) desde un solo YAML…[/]\n")
+        salidas = crear_video_ambas_redes(
+            args.guion,
+            calidad=calidad,
+            proveedor=proveedor,
+            voz=voz,
+            velocidad=args.velocidad,
+            subtitulos=not args.sin_subtitulos,
+            sincronizar=args.sincronizar,
+            modelo_whisper=args.modelo,
+            carpeta_salida=Path(args.salida) if args.salida else None,
+            piso=getattr(args, "piso_lectura", None),
+            musica=getattr(args, "musica", None),
+        )
+        for red_nom, mp4 in salidas.items():
+            consola.print(f"[green bold]✅ {red_nom.upper()}:[/] {_ruta_amigable(mp4)}")
+        return 0
 
     if not getattr(args, "revisado", False):  # redactar ya mostró la revisión
         _mostrar_revision(args.guion)
@@ -1496,8 +1518,8 @@ def cmd_temas(args: argparse.Namespace) -> int:
         tabla.add_row(f"{identificador}{marca}", f"{tema.nombre}{origen}", tema.descripcion, style=estilo)
     consola.print(tabla)
     consola.print("⭐ = el que se usa por defecto (cámbialo con «tema:» en marca.yaml).")
-    consola.print("Para un solo video: ./tpi crear guiones/x.yaml --tema consola_mito")
-    consola.print("   o escribe «tema: consola_mito» en el guion.")
+    consola.print("Para un solo video: ./tpi crear guiones/x.yaml --tema pizarra_cuadriculada")
+    consola.print("   o escribe «tema: pizarra_cuadriculada» en el guion.")
     consola.print(f"Tus temas propios se guardan en {_ruta_amigable(temas_usuario_dir())}/")
     return 0
 
@@ -1981,7 +2003,12 @@ def construir_parser() -> argparse.ArgumentParser:
     )
     s.add_argument("--modelo", default="base", help="modelo de Whisper: tiny, base, small, medium")
     s.add_argument("--salida", help="carpeta de salida (por defecto: salida/)")
-    s.add_argument("--tema", help="estilo visual, ej. consola_dato (ver ./tpi temas)")
+    s.add_argument("--tema", help="estilo visual oficial (ver ./tpi temas)")
+    s.add_argument(
+        "--ambas-redes",
+        action="store_true",
+        help="renderiza en paralelo Instagram (tema del molde) y TikTok (cuaderno_del_profe) desde un solo YAML",
+    )
     s.add_argument("--abrir", action="store_true", help="abre el video al terminar")
     s.add_argument("--kit", action="store_true", help="arma también el kit de publicación (portada y textos)")
     s.add_argument(

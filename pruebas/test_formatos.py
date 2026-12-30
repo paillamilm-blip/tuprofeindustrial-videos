@@ -132,7 +132,7 @@ class FamiliaDelMoldeTest(unittest.TestCase):
 
     def test_los_pilares_con_familia_del_mismo_tema_son_los_alineados(self):
         """Fase 2 alinea cian, ámbar y azul (y verde ya calzaba). rojo y morado siguen sin familia
-        propia en formatos.yaml: ninguna de las cinco familias abre consola_error ni consola_mito."""
+        propia en formatos.yaml: ninguna de las cinco familias abre consola_error ni pizarra_cuadriculada."""
         from tpi_videos.pilares import cargar_pilares
 
         coherentes = {

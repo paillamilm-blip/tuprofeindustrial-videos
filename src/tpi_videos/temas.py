@@ -41,11 +41,11 @@ TEMA_POR_DEFECTO = "consola_pasos"
 
 NOMBRE_CATEGORIA = {"matematicas": "Matemáticas", "fisica": "Física", "ingenieria": "Ingeniería"}
 
-# 1° El molde: cada forma de contenido tiene su variante.
+# 1° El molde: relación 1 a 1 estricta entre los 6 moldes y los 6 temas oficiales de Instagram.
 TEMA_POR_MOLDE: dict[str, str] = {
     "pov": "consola_pasos",
     "tres_errores": "consola_error",
-    "mito_realidad": "consola_mito",
+    "mito_realidad": "pizarra_cuadriculada",
     "nadie_te_enseno": "pizarra_acrilica",
     "reto": "consola_reto",
     "dato_nocturno": "consola_noche",
@@ -53,10 +53,10 @@ TEMA_POR_MOLDE: dict[str, str] = {
 MOTIVO_POR_MOLDE = {
     "pov": "Un paso a paso: desarrollo con tabs numeradas en cian.",
     "tres_errores": "Tres errores: se tachan en rojo y el contador lleva la cuenta.",
-    "mito_realidad": "Mito vs realidad: contraste conceptual en púrpura ciber.",
-    "nadie_te_enseno": "Dato o geometría 3D: la pizarra acrílica blanca aporta luz y volumen.",
-    "reto": "Un reto: pasos numerados en verde y la respuesta tapada para que lo intentes.",
-    "dato_nocturno": "Dato nocturno: curiosidades y conceptos en azul espacial y luz índigo lunar.",
+    "mito_realidad": "Mito vs realidad: contraste en hoja cuadriculada morada con tachado rojo seco.",
+    "nadie_te_enseno": "Síntesis o verificación: pizarra acrílica blanca de alto impacto.",
+    "reto": "Un reto: pasos numerados en verde y barra de cuenta regresiva.",
+    "dato_nocturno": "Dato: curiosidades y divulgación en Blackprint (2D o 3D).",
 }
 
 # 2° Sin molde, si corrige un error típico.
@@ -67,27 +67,25 @@ MOTIVO_DE_ERROR = "Corrige un error típico: el rojo eléctrico de alerta lo mar
 TEMA_DE_PASOS = "consola_pasos"
 MOTIVO_DE_PASOS = "Un ejercicio paso a paso: pasos numerados y panel que acumula."
 
-# Las seis variantes, en el orden en que se muestran (catálogo, QC y ./tpi temas).
+# Los 6 temas oficiales de Instagram + cuaderno_del_profe (7 temas oficiales del motor).
 FAMILIA: tuple[str, ...] = (
     "consola_pasos",
     "consola_error",
-    "pizarra_acrilica",
-    "consola_mito",
+    "pizarra_cuadriculada",
     "consola_reto",
     "consola_noche",
+    "pizarra_acrilica",
 )
+TEMAS_OFICIALES: tuple[str, ...] = (*FAMILIA, "cuaderno_del_profe")
 
 # ------------------------------------------------------------------------------------------
-# El color heredado entre canales (GEMINI.md §7.A). El reel de TikTok «¿Sabías que…?» tiene fondo
-# blanco obligatorio, pero del color de su pareja de Instagram: el par se reconoce como una sola
-# idea aunque cambie de canal. Se pide escribiendo la familia en «portada: estilo:».
+# El color heredado entre canales (GEMINI.md §7.A).
 # ------------------------------------------------------------------------------------------
 
-# Con qué familia de color se conoce a cada estilo (y a los alias que aparecen en los guiones).
 FAMILIA_DE_ESTILO: dict[str, str] = {
     "consola_pasos": "cian",
     "consola_error": "rojo",
-    "consola_mito": "morado",
+    "pizarra_cuadriculada": "morado",
     "consola_reto": "verde",
     "consola_noche": "ambar",
     "noche": "ambar",
@@ -109,7 +107,15 @@ ACENTO_CLARO: dict[str, str] = {
     "ambar": "#C2410C",
 }
 
-# Versión luminosa para chips/insignias sobre cabecera exterior oscura (ej. cuaderno_del_profe).
+# Color exacto de cada pilar oficial (para chips, subtítulos activos con borde #000000 y resaltador).
+COLOR_PILAR: dict[str, str] = {
+    "cian": "#38BDF8",
+    "rojo": "#EF4444",
+    "morado": "#7E22CE",
+    "verde": "#22C55E",
+    "ambar": "#F59E0B",
+    "azul": "#2563EB",
+}
 ACENTO_OSCURO: dict[str, str] = {
     "rojo": "#F87171",
     "cian": "#38BDF8",
@@ -546,23 +552,68 @@ def cargar_tema(identificador: str | None, marca: Marca) -> Tema:
 
 
 def heredar_acento(tema: Tema, guion: Any, clave: str | None) -> Tema:
-    """El tema con el color de su pareja de Instagram, cuando el guion lo pide (§7.A).
+    """Aplica la herencia cromática del pilar y el modo técnico en ``cuaderno_del_profe`` / pizarras.
 
-    Mueve el acento, el resaltado del subtítulo y las materias que el estilo traía igual que su acento:
-    eso es lo que se lee como «el color de la serie». Fondo, letras, marco y colores semánticos
-    (éxito, error, cuadrícula) siguen siendo los del estilo claro.
+    En ``cuaderno_del_profe``:
+    - Todas las fórmulas, flechas y textos finos permanecen en negro puro ``#000000`` sin contorno.
+    - Los elementos gruesos (subtítulos activos, chips y encabezados) y el resaltador de baja opacidad
+      heredan el color exacto del pilar con contorno negro ``#000000``.
+    - ``modo_tecnico: true`` cambia subtítulos de ``Bangers`` a ``Montserrat Black 84 pt`` (máx. 3 pal., y=0.74).
     """
+    es_cuaderno = (clave or "") == "cuaderno_del_profe"
+    molde_g = str(getattr(guion, "molde", "") or "").strip()
+    pedida = familia_de_nombre(getattr(getattr(guion, "portada", None), "estilo", None))
+    if es_cuaderno and pedida is None and molde_g in TEMA_POR_MOLDE:
+        pedida = familia_de_nombre(TEMA_POR_MOLDE[molde_g])
+
+    modo_tecnico = bool(getattr(guion, "modo_tecnico", False))
+    if es_cuaderno:
+        copia = tema.model_copy(deep=True)
+        fam = pedida or "azul"
+        color_pilar = COLOR_PILAR.get(fam, "#2563EB")
+        copia.colores = copia.colores.model_copy(
+            update={
+                "titulos": "#000000",
+                "texto": "#000000",
+                "formulas": "#000000",
+                "acento": color_pilar,
+            }
+        )
+        if fam in ROTULO_POR_FAMILIA:
+            copia.rotulo = ROTULO_POR_FAMILIA[fam]
+        if copia.fondo.tipo == "degradado" and fam in DEGRADADO_EXTERIOR_POR_FAMILIA:
+            copia.fondo = copia.fondo.model_copy(update={"degradado": DEGRADADO_EXTERIOR_POR_FAMILIA[fam]})
+        copia.materias = copia.materias.model_copy(
+            update={"matematica": color_pilar, "fisica": color_pilar, "ingenieria": color_pilar}
+        )
+        sub_updates: dict[str, Any] = {
+            "color_activo": color_pilar,
+            "color_borde": "#000000",
+            "borde": 8,
+            "sombra": 0,
+            "posicion_y": 0.74,
+            "max_palabras": 3,
+        }
+        if modo_tecnico:
+            sub_updates.update({"fuente": "Montserrat Black", "tamano": 84, "max_caracteres": 18})
+        copia.subtitulos = copia.subtitulos.model_copy(update=sub_updates)
+        return copia
+
     prestado = acento_heredado(guion, clave)
     propio = tema.colores.acento.upper()
     if prestado is None or prestado.upper() == propio:
+        if modo_tecnico:
+            copia = tema.model_copy(deep=True)
+            copia.subtitulos = copia.subtitulos.model_copy(
+                update={"fuente": "Montserrat Black", "tamano": 84, "max_palabras": 3, "posicion_y": 0.74}
+            )
+            return copia
         return tema
     copia = tema.model_copy(deep=True)
-    tinta = {"acento": prestado}
-    if getattr(guion, "red", None) == "tiktok" and guion.molde == "reto" and tema.marco == "hoja":
-        tinta.update(titulos=prestado, texto=prestado, formulas=prestado)
-    copia.colores = copia.colores.model_copy(update=tinta)
-    copia.subtitulos = copia.subtitulos.model_copy(update={"color_activo": prestado})
-    pedida = familia_de_nombre(getattr(getattr(guion, "portada", None), "estilo", None))
+    copia.colores = copia.colores.model_copy(update={"acento": prestado})
+    copia.subtitulos = copia.subtitulos.model_copy(
+        update={"color_activo": prestado, "posicion_y": 0.74, "max_palabras": 3}
+    )
     if pedida in ROTULO_POR_FAMILIA:
         copia.rotulo = ROTULO_POR_FAMILIA[pedida]
     if copia.marco == "hoja" and copia.fondo.tipo == "degradado" and pedida in DEGRADADO_EXTERIOR_POR_FAMILIA:

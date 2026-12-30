@@ -8,6 +8,9 @@ nivel: Dato Nocturno
 tema: consola_noche
 molde: dato_nocturno
 camara: quieta
+pausa_lectura: 1.5
+fuente: "Stefan Banach y Alfred Tarski (1924) · Fundamenta Mathematicae"
+linea_base: "1 esfera sólida → 5 conjuntos no medibles → 2 esferas idénticas"
 musica:
   archivo: mis_ajustes/musica/curious_circuitry.mp3
   volumen: 0.12

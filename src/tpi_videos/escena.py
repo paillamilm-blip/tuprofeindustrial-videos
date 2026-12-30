@@ -974,13 +974,39 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         fin = tracker.start_t + tracker.duration
         if sale_a is not None:
             fin = min(fin, sale_a)
-        piso = piso_adaptativo(tex, self.op.piso_lectura)
+        pausa_yaml = float(getattr(self.guion, "pausa_lectura", 0.0) or 0.0)
+        piso = max(piso_adaptativo(tex, self.op.piso_lectura), pausa_yaml)
         espera = espera_de_lectura(
             piso, completa_desde=completa_desde, fin_de_bloque=max(fin, self.renderer.time)
         )
         if espera > 1 / config.frame_rate:
             self.silencio_de_lectura += espera
             self.wait(espera)
+
+    def _registrar_sfx(self, tipo: str, tiempo: float | None = None) -> None:
+        if not hasattr(self, "eventos_sfx"):
+            self.eventos_sfx: list[dict[str, Any]] = []
+        t = round(float(self.renderer.time if tiempo is None else tiempo), 3)
+        self.eventos_sfx.append({"tiempo": max(0.0, t), "tipo": tipo})
+
+    def _pie_auditoria_2d(self) -> Mobject | None:
+        from manim import Text
+
+        fuente = str(getattr(self.guion, "fuente", "") or "").strip()
+        base = str(getattr(self.guion, "linea_base", "") or "").strip()
+        partes = ([f"Fuente: {fuente}"] if fuente else []) + ([f"Base: {base}"] if base else [])
+        if not partes:
+            return None
+        es_cuaderno = getattr(self.op, "tema_clave", "") == "cuaderno_del_profe"
+        col = "#000000" if es_cuaderno else self.col.tenue
+        mob = Text(" · ".join(partes), font="Montserrat", font_size=14, color=col).set_z_index(28)
+        ancho_max = c.ANCHO_UTIL - 0.3
+        if mob.width > ancho_max:
+            mob.scale_to_fit_width(ancho_max)
+        # Estrictamente sobre y=0.74 (-3.84): al pie de la hoja (-3.50) o en la banda de tarjetas (-3.52)
+        y_pie = -3.50 if self.tema.marco == "hoja" else -3.52
+        mob.move_to([0.0, y_pie, 0.0])
+        return mob
 
     def hasta(self, tracker: Any, segundos: float) -> None:
         """Espera hasta ``segundos`` contados desde que empezó a hablar el bloque."""
@@ -1470,6 +1496,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if not config.transparent:
             self.add(self.fondo)
 
+        self.eventos_sfx = []
         if getattr(self.guion, "motor", "manim") == "blender":
             self._construir_zonas_3d()
             return
@@ -1490,6 +1517,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             # Limpiar el gancho 0-3 s: las tabs nacen recién al pasar al enunciado/desarrollo.
             self.remove(self.tabs_gram)
             self._pendientes.append(FadeIn(self.tabs_gram))
+        pie_aud = self._pie_auditoria_2d()
+        if pie_aud is not None:
+            self._fijar_gramatica(pie_aud)
+            self.remove(pie_aud)
+            self._pendientes.append(FadeIn(pie_aud))
         self._enunciado()
         if self.guion.datos:
             self._datos()
@@ -1573,6 +1605,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 else:
                     animaciones.append(Transform(self.panel_gram, nuevo))
         if self.tabs_gram is not None and self.tema.gramatica.micro:
+            self._registrar_sfx("tab_click" if getattr(self.op, "tema_clave", "") == "consola_pasos" else "cambio_paso")
             animacion = c.micro_movimiento("tick", self.tabs_gram[i - 1])
             marca = animacion.mobject.set_z_index(31)
             self.tabs_gram[i - 1].add(marca)
@@ -1589,67 +1622,90 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self.play(c.micro_movimiento("cursor", formulas[-1]), run_time=0.2)
 
     def _construir_zonas_3d(self) -> None:
-        """Layout híbrido oficial de 4 bandas (zonas_3d.py) para guiones con ``motor: blender``.
+        """Layout híbrido universal de 4 bandas (zonas_3d.py) para guiones con ``motor: blender``.
 
-        Deja libre la banda central (22 % – 58 %) para el objeto 3D de Blender, fija el encabezado
-        institucional arriba (0 % – 22 %) y anima las tarjetas LaTeX/texto abajo (58 % – 78 %).
+        Funciona en cualquiera de los 7 temas oficiales (oscuros o claros), dejando libre la banda
+        central (22 % – 56 %) para Blender, adaptando tarjetas con opacidad 0.85 y mostrando
+        ``fuente:`` y ``linea_base:`` encima de los subtítulos en ``y = 0.74``.
         """
         from manim import BOLD, Text
 
+        from .temas import ROTULO_POR_MOLDE
         from .zonas_3d import (
             ANCHO_TARJETA_3D,
             CENTRO_FORMULAS,
-            PALETA_REF,
+            paleta_3d_de_tema,
+            pie_auditoria_3d,
             tarjeta_oscura_borde,
             tarjeta_titulo_superior,
         )
 
-        def _card_3d(tex_str: str | None, texto_str: str | None, borde: str = "cian", y_pos: float = CENTRO_FORMULAS):
+        pal = paleta_3d_de_tema(self.tema)
+        pausa_min = float(getattr(self.guion, "pausa_lectura", 1.5) or 1.5)
+        molde_g = str(getattr(self.guion, "molde", "") or "").strip()
+        rotulo_3d = str(
+            getattr(self.guion, "rotulo", "")
+            or ROTULO_POR_MOLDE.get(molde_g, "")
+            or getattr(self.tema, "rotulo", "")
+            or self.guion.etiqueta_materia
+        ).strip()
+
+        def _card_3d(tex_str: str | None, texto_str: str | None, borde: str = "acento", y_pos: float = CENTRO_FORMULAS):
             piezas: list[Mobject] = []
             if texto_str:
                 t_mob = Text(
                     texto_str,
                     font="Montserrat",
                     weight=BOLD,
-                    font_size=26,
-                    color=PALETA_REF.blanco,
+                    font_size=25,
+                    color=pal.tinta,
                     line_spacing=1.05,
                 )
                 if t_mob.width > ANCHO_TARJETA_3D - 0.8:
                     t_mob.scale_to_fit_width(ANCHO_TARJETA_3D - 0.8)
                 piezas.append(t_mob)
             if tex_str:
-                eq_mob = c.ecuacion(tex_str, 38, PALETA_REF.blanco)
+                eq_mob = c.ecuacion(tex_str, 36, pal.tinta)
                 if eq_mob.width > ANCHO_TARJETA_3D - 0.8:
                     eq_mob.scale_to_fit_width(ANCHO_TARJETA_3D - 0.8)
                 piezas.append(eq_mob)
             if not piezas:
                 return None
-            interior = piezas[0] if len(piezas) == 1 else Group(*piezas).arrange(DOWN, buff=0.16)
+            interior = piezas[0] if len(piezas) == 1 else Group(*piezas).arrange(DOWN, buff=0.15)
             card = tarjeta_oscura_borde(
                 interior,
                 color_borde=borde,
+                tema=self.tema,
                 ancho_fijo=ANCHO_TARJETA_3D - 0.2,
                 pad_x=0.32,
-                pad_y=0.20,
+                pad_y=0.18,
                 radio=0.20,
-                grosor=2.3,
+                grosor=2.4,
             )
             card.move_to([0.0, y_pos, 0.0])
             return card
 
         g = self.guion.gancho
-        header = tarjeta_titulo_superior(titulo=self.guion.titulo, subtitulo=g.texto)
+        header = tarjeta_titulo_superior(
+            titulo=self.guion.titulo,
+            subtitulo=g.texto,
+            etiqueta=self.marca.nombre.upper(),
+            tema=self.tema,
+            rotulo=rotulo_3d,
+        )
+        pie_aud = pie_auditoria_3d(self.guion.fuente, self.guion.linea_base, tema=self.tema)
         pill_sup = None
         e = self.guion.enunciado
         if getattr(e, "tex", None):
-            eq_top = c.ecuacion(e.tex, 36, PALETA_REF.blanco)
+            eq_top = c.ecuacion(e.tex, 34, pal.tinta)
             if eq_top.width > 6.6:
                 eq_top.scale_to_fit_width(6.6)
-            pill_sup = tarjeta_oscura_borde(eq_top, color_borde="#3B5B78", pad_x=0.34, pad_y=0.16, radio=0.18, grosor=2.0)
+            pill_sup = tarjeta_oscura_borde(
+                eq_top, color_borde="acento", tema=self.tema, pad_x=0.32, pad_y=0.15, radio=0.18, grosor=2.0
+            )
             pill_sup.move_to([0.0, 4.35, 0.0])
 
-        card_activa = _card_3d(getattr(g, "tex", None), None, borde="cian")
+        card_activa = _card_3d(getattr(g, "tex", None), None, borde="acento")
         with self.hablar(g.voz_final, "gancho") as tr:
             anims: list[Animation] = [FadeIn(header, shift=DOWN * 0.2)]
             if card_activa is not None:
@@ -1662,12 +1718,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self._guardar_linea_de_tiempo()
             return
 
-        # Enunciado
-        nueva = _card_3d(None if pill_sup is not None else getattr(e, "tex", None), e.texto, borde="cian")
+        # Enunciado + pie de auditoría si existe
+        nueva = _card_3d(None if pill_sup is not None else getattr(e, "tex", None), e.texto, borde="acento")
         with self.hablar(e.voz_final, "enunciado") as tr:
             anims = []
             if pill_sup is not None:
                 anims.append(FadeIn(pill_sup, shift=DOWN * 0.12))
+            if pie_aud is not None:
+                anims.append(FadeIn(pie_aud))
             if card_activa is not None:
                 anims.append(FadeOut(card_activa))
             if nueva is not None:
@@ -1675,13 +1733,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             card_activa = nueva
             if anims:
                 self.play(*anims, run_time=0.5)
-            self.wait(max(0.05, self._restante(tr)))
+            self.wait(max(pausa_min if getattr(e, "tex", None) else 0.05, self._restante(tr)))
 
         # Pasos
-        colores_paso = ("verde", "amarillo", "cian")
+        colores_paso = ("verde", "amarillo", "acento")
         for idx, paso in enumerate(self.guion.pasos, 1):
             borde_p = "#EF4444" if paso.error else colores_paso[(idx - 1) % len(colores_paso)]
             nueva = _card_3d(paso.tex, paso.nota, borde=borde_p)
+            self._registrar_sfx("alerta_error" if paso.error else "cambio_paso")
             with self.hablar(paso.voz, f"paso {idx}") as tr:
                 anims = []
                 if card_activa is not None:
@@ -1691,11 +1750,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 card_activa = nueva
                 if anims:
                     self.play(*anims, run_time=0.45)
-                self.wait(max(0.05, self._restante(tr)))
+                if paso.error and nueva is not None:
+                    tacha = c.tachado(nueva[1], "#EF4444")
+                    self.play(Create(tacha), run_time=0.28)
+                    nueva.add(tacha)
+                self.wait(max(pausa_min, self._restante(tr)))
 
         # Resultado
         res = self.guion.resultado
         nueva = _card_3d(res.tex, getattr(res, "texto", None), borde="amarillo")
+        self._registrar_sfx("revelacion_resultado")
         with self.hablar(res.voz, "resultado") as tr:
             anims = []
             if card_activa is not None:
@@ -1705,7 +1769,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             card_activa = nueva
             if anims:
                 self.play(*anims, run_time=0.5)
-            self.wait(max(0.05, self._restante(tr)))
+            retencion_extra = 2.0 if getattr(self.op, "tema_clave", "") == "consola_pasos" else pausa_min
+            self.wait(max(retencion_extra, self._restante(tr)))
 
         # Bloques opcionales finales (verificación, reto y cierre)
         if self.guion.verificacion:
@@ -1718,11 +1783,12 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 card_activa = nueva
                 if anims:
                     self.play(*anims, run_time=0.45)
-                self.wait(max(0.05, self._restante(tr)))
+                retencion_verif = 2.0 if getattr(self.op, "tema_clave", "") == "pizarra_acrilica" else 0.05
+                self.wait(max(retencion_verif, self._restante(tr)))
 
         if self.guion.reto:
             rt = self.guion.reto
-            nueva = _card_3d(None, rt.texto, borde="cian")
+            nueva = _card_3d(None, rt.texto, borde="acento")
             with self.hablar(rt.voz_final, "reto") as tr:
                 anims = ([FadeOut(card_activa)] if card_activa is not None else []) + (
                     [FadeIn(nueva, shift=UP * 0.15)] if nueva is not None else []
@@ -1731,6 +1797,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if anims:
                     self.play(*anims, run_time=0.45)
                 self.wait(max(0.05, self._restante(tr)))
+            if self.guion.cuenta_atras or getattr(self.op, "tema_clave", "") == "consola_reto":
+                self._registrar_sfx("cuenta_atras")
+                self._barra_de_cuenta()
 
         voz_cierre = (self.guion.cierre.voz if self.guion.cierre and self.guion.cierre.voz else self.marca.cierre.voz)
         txt_cierre = (self.guion.cierre.texto if self.guion.cierre and self.guion.cierre.texto else self.marca.usuario)
@@ -1755,9 +1824,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 return VGroup() if logo is None else Group(logo.move_to([0, c.Y_CABECERA, 0]))
             from manim import Text
 
-            from .temas import ACENTO_OSCURO, ROTULO_POR_MOLDE, TEMA_POR_MOLDE, familia_de_nombre
+            from .temas import ACENTO_OSCURO, COLOR_PILAR, ROTULO_POR_MOLDE, TEMA_POR_MOLDE, familia_de_nombre
 
             h = self.tema.hoja
+            es_cuaderno = getattr(getattr(self, "op", None), "tema_clave", "") == "cuaderno_del_profe"
             molde_g = str(getattr(self.guion, "molde", "") or "").strip()
             rotulo = str(
                 getattr(self.guion, "rotulo", "")
@@ -1772,7 +1842,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 or familia_de_nombre(getattr(getattr(self, "op", None), "tema_clave", None))
             )
             fondo_oscuro = c._luminancia(self.col.fondo) < 0.25
-            color_chip = ACENTO_OSCURO.get(fam or "", "#60A5FA") if fondo_oscuro else self.color_materia
+            if es_cuaderno:
+                color_chip = COLOR_PILAR.get(fam or "azul", self.col.acento)
+            else:
+                color_chip = ACENTO_OSCURO.get(fam or "", "#60A5FA") if fondo_oscuro else self.color_materia
             color_nombre = c._legible_sobre(self.col.fondo, h.color, self.col.titulos)
 
             logo = self._emoji(self.marca.cierre.emoji, 0.38, forzar=True)
@@ -1783,14 +1856,23 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 piezas_cab.append(icono.move_to([0, c.Y_CABECERA, 0]))
             else:
                 nombre_h = Text(self.marca.nombre.upper(), font="Montserrat", weight=ULTRABOLD, font_size=19, color=color_nombre)
+                if es_cuaderno:
+                    nombre_h.set_stroke("#000000", width=1.8, background=True)
                 izquierda = Group(icono, nombre_h).arrange(RIGHT, buff=0.16)
                 izquierda.move_to([0, c.Y_CABECERA, 0]).to_edge(LEFT, buff=0.6)
                 piezas_cab.append(izquierda)
 
             if not h.fecha.strip():
-                etiq_chip = Text(rotulo or self.guion.etiqueta_materia, font="Montserrat", weight=ULTRABOLD, font_size=19, color=color_chip)
-                caja_chip = RoundedRectangle(corner_radius=0.18, width=etiq_chip.width + 0.42, height=etiq_chip.height + 0.26)
-                caja_chip.set_fill(color_chip, 0.16).set_stroke(color_chip, 2, 0.92).set_z_index(c.CAPA_CAJA)
+                if es_cuaderno:
+                    # Elemento grueso en cuaderno_del_profe: color exacto del pilar con contorno negro #000000
+                    etiq_chip = Text(rotulo or self.guion.etiqueta_materia, font="Montserrat", weight=ULTRABOLD, font_size=19, color="#FFFFFF")
+                    etiq_chip.set_stroke("#000000", width=1.6, background=True)
+                    caja_chip = RoundedRectangle(corner_radius=0.18, width=etiq_chip.width + 0.44, height=etiq_chip.height + 0.28)
+                    caja_chip.set_fill(color_chip, 0.96).set_stroke("#000000", 3.0, 1.0).set_z_index(c.CAPA_CAJA)
+                else:
+                    etiq_chip = Text(rotulo or self.guion.etiqueta_materia, font="Montserrat", weight=ULTRABOLD, font_size=19, color=color_chip)
+                    caja_chip = RoundedRectangle(corner_radius=0.18, width=etiq_chip.width + 0.42, height=etiq_chip.height + 0.26)
+                    caja_chip.set_fill(color_chip, 0.16).set_stroke(color_chip, 2, 0.92).set_z_index(c.CAPA_CAJA)
                 etiq_chip.move_to(caja_chip).set_z_index(c.CAPA_TEXTO)
                 chip_der = VGroup(caja_chip, etiq_chip).move_to([0, c.Y_CABECERA, 0]).to_edge(RIGHT, buff=0.6)
                 piezas_cab.append(chip_der)
@@ -3211,18 +3293,37 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 if marco_seguido_nuevo is not None:
                     extras_vivos.append(marco_seguido_nuevo)
 
-                marcos = VGroup(
-                    *[
-                        SurroundingRectangle(
-                            VGroup(*ps), color=self.col.acento, buff=0.09, corner_radius=0.1, stroke_width=5
-                        )
-                        for ps in (c.partes_por_tex(eq, d) for d in paso.destacar)
-                        if ps
-                    ]
-                )
+                es_cuaderno = getattr(self.op, "tema_clave", "") == "cuaderno_del_profe"
+                if es_cuaderno:
+                    # Resaltador de baja opacidad detrás del dato clave sin alterar el trazo negro #000000
+                    marcos = VGroup(
+                        *[
+                            SurroundingRectangle(
+                                VGroup(*ps),
+                                color=self.col.acento,
+                                buff=0.09,
+                                corner_radius=0.08,
+                                stroke_width=0,
+                                fill_color=self.col.acento,
+                                fill_opacity=0.22,
+                            ).set_z_index(-0.5)
+                            for ps in (c.partes_por_tex(eq, d) for d in paso.destacar)
+                            if ps
+                        ]
+                    )
+                else:
+                    marcos = VGroup(
+                        *[
+                            SurroundingRectangle(
+                                VGroup(*ps), color=self.col.acento, buff=0.09, corner_radius=0.1, stroke_width=5
+                            )
+                            for ps in (c.partes_por_tex(eq, d) for d in paso.destacar)
+                            if ps
+                        ]
+                    )
                 hizo_toma = False
                 if len(marcos):
-                    self.play(Create(marcos), run_time=0.4)
+                    self.play(FadeIn(marcos) if es_cuaderno else Create(marcos), run_time=0.4)
                     # Un paso con dibujo ya se gasta la voz dibujando: ahí no cabe una toma más.
                     if (
                         receta.primer_plano == "destacar"
@@ -3231,7 +3332,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                         self._primer_plano_de(marcos)
                         hizo_toma = True
 
-                if paso.error:
+                if not paso.error and i > 1 and not (self.tabs_gram is not None and self.tema.gramatica.micro):
+                    self._registrar_sfx("cambio_paso")
+
+                if paso.error or (i == 1 and getattr(self.guion, "tachado_error", False)):
+                    es_mito_pizarra = getattr(self.op, "tema_clave", "") == "pizarra_cuadriculada"
                     rayas_paso = _animar_cancelacion_en_voz(
                         self, tr, eq, _color_cancelacion(self.col), paso.cancelar or None
                     )
@@ -3241,12 +3346,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     if t_neg is not None and t_neg > (self.renderer.time - tr.start_t):
                         t_x = max(t_x, t_neg)
                     self.hasta(tr, min(t_x, max(0.0, tr.duration - 0.8)))
-                    cruz = c.tachado(eq, self.col.error)
-                    self.play(Create(cruz), run_time=0.45)
+                    es_fatal = bool(errores_total >= 3 and (errores_vistos + 1) == errores_total)
+                    self._registrar_sfx("error_fatal" if es_fatal else "alerta_error")
+                    cruz = c.tachado(eq, "#EF4444" if es_mito_pizarra else self.col.error)
+                    self.play(Create(cruz), run_time=0.26 if es_mito_pizarra else 0.45)
                     if not hizo_toma and receta.primer_plano == "destacar" and paso.visual is None:
                         self._primer_plano_de(cruz, tiempo_sostener=0.45)
                         hizo_toma = True
-                    if not hizo_toma:
+                    if not hizo_toma and not es_mito_pizarra:
                         # L40: vibración muy sutil solo en el componente tachado, sin sacudir la escena
                         temblor = {"scale_value": 1.025, "rotation_angle": 0.006 * TAU}
                         animaciones: list[Animation] = [Wiggle(eq, **temblor), Wiggle(cruz, **temblor)]
@@ -3394,6 +3501,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if emoji is not None:
                 self.play(self._rebote(emoji))
             self._da_lectura(tr, completa_desde, tex=r.tex)
+            if getattr(self.op, "tema_clave", "") == "consola_pasos" and not self.guion.resumen:
+                # Retención estática de 2 segundos en la regla de oro / resultado final
+                self.wait(2.0)
         self.bloque_resultado = (
             VGroup(cabeza, caja, cuerpo) if emoji is None else Group(cabeza, caja, cuerpo, emoji)
         )
@@ -3479,8 +3589,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         eq = c.ecuacion(r.tex, c.TAM_RESULTADO, self.col.formulas, ancho_max=c.ANCHO_UTIL - 1.0).set_z_index(
             1
         )
+        es_cuaderno = getattr(self.op, "tema_clave", "") == "cuaderno_del_profe"
         caja = RoundedRectangle(corner_radius=0.22, width=eq.width + 0.9, height=eq.height + 0.7)
-        caja.set_fill(self.col.acento, 0.12).set_stroke(self.col.acento, 5)
+        if es_cuaderno:
+            # Resaltador de fondo de baja opacidad detrás del resultado clave sin alterar el trazo negro #000000
+            caja.set_fill(self.col.acento, 0.22).set_stroke(width=0).set_z_index(0)
+        else:
+            caja.set_fill(self.col.acento, 0.12).set_stroke(self.col.acento, 5)
         eq.move_to(caja)
         cabeza = VGroup(
             c.visto(self.col.exito), c.texto("RESULTADO", c.TAM_ETIQUETA + 2, ULTRABOLD, self.col.exito)
@@ -3522,6 +3637,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if self._titulo_oculto:  # las mitades lo apagaron: el resultado se lee con su título
                 aparecer.append(FadeIn(self.titulo))
                 self._titulo_oculto = False
+            self._registrar_sfx("revelacion_resultado")
             self.play(*aparecer, run_time=0.6)
             # La cámara entra al resultado, pero nunca tanto como para cortar el recuadro ni su sticker.
             visible = Group(caja, *([emoji] if emoji is not None else []))
@@ -3561,6 +3677,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if emoji is not None:
                 self.play(self._rebote(emoji))
             self._da_lectura(tr, completa_desde, tex=r.tex)
+            if getattr(self.op, "tema_clave", "") == "consola_pasos" and not self.guion.resumen:
+                # Retención estática de 2 segundos en la regla de oro / resultado final
+                self.wait(2.0)
         # Sin emoji, el mismo grupo vectorial de siempre (idéntico al estilo original)
         base = VGroup(cabeza, caja, eq) if emoji is None else Group(cabeza, caja, eq, emoji)
         # El dibujo es parte del bloque: lo que se ancle debajo (la verificación) tiene que caer bajo él.
@@ -3587,6 +3706,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if emoji is not None:
                 emoji.next_to(etiqueta, RIGHT, buff=0.15)
                 self.play(self._rebote(emoji))
+            if getattr(self.op, "tema_clave", "") == "pizarra_acrilica":
+                self.wait(2.0)
 
     def _verificacion_bajo_resultado_grande(self, v: Bloque, etiqueta: Mobject, bloque: Mobject) -> None:
         """La verificación bajo un resultado que ocupa media hoja (conclusión en texto o con su figura):
@@ -3618,6 +3739,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             if emoji is not None:
                 emoji.next_to(etiqueta, RIGHT, buff=0.15)
                 self.play(self._rebote(emoji))
+            if getattr(self.op, "tema_clave", "") == "pizarra_acrilica":
+                self.wait(2.0)
 
     def _resumen(self) -> None:
         """Pantalla limpia de resumen final (1–3 tarjetas con fórmulas clave para guardar/pantallazo)."""
@@ -3746,15 +3869,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         return [] if cuenta is None else [FadeOut(cuenta[0]), FadeOut(cuenta[1])]
 
     def _barra_de_cuenta(self) -> tuple[Rectangle, VGroup] | None:
-        """El reloj que corre solo, sin voz, encima de los subtítulos: solo si el guion lo pidió.
-
-        Dura lo que declara ``cuenta_atras`` (la pareja verde pide cinco segundos). Sin perilla no hay
-        barra: el motor dejó de encender la cuenta en cualquier TikTok que tuviera respuesta.
-        """
-        segundos = self.guion.cuenta_atras
+        """Barra visual de cuenta regresiva (activable en cualquiera de los 7 temas; 5 s por defecto en consola_reto)."""
+        es_consola_reto = getattr(getattr(self, "op", None), "tema_clave", "") == "consola_reto"
+        segundos = self.guion.cuenta_atras or (5 if es_consola_reto else None)
         self.cuenta_atras = None
         if not segundos:
             return None
+        self._registrar_sfx("cuenta_atras")
         ancho = c.ANCHO_UTIL - 1.3
         base = Rectangle(width=ancho, height=0.16).set_fill(self.col.acento, 0.2).set_stroke(width=0)
         base.move_to([-0.65, Y_SOBRE_SUBTITULOS + 0.38, 0])
@@ -3858,12 +3979,16 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.wait(espera)
 
     def _reto(self) -> None:
-        if self.guion.red == "tiktok":
+        reto = self.guion.reto
+        if self.guion.red == "tiktok" or reto.respuesta is not None or reto.mito is not None:
             self._reto_tiktok()
             return
-        reto = self.guion.reto
         if reto.visual is not None:
             self._reto_con_diagrama(reto)
+            if getattr(self.op, "tema_clave", "") == "consola_reto" or self.guion.cuenta_atras:
+                cuenta = self._barra_de_cuenta()
+                if cuenta:
+                    self.play(*self._despedir_cuenta(cuenta), run_time=0.25)
             return
         etiqueta = c.texto("AHORA TÚ", 26, HEAVY, self.col.acento)
         cuerpo = c.parrafo(
@@ -3877,21 +4002,55 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         contenido = VGroup(etiqueta, cuerpo).arrange(DOWN, buff=0.3)
         tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.color_materia, margen=0.28)
         contenido.move_to(tarjeta[0][1].get_center())
-        tarjeta.move_to([0, c.CENTRO_ZONA + 0.8, 0])
+        es_consola_reto = getattr(self.op, "tema_clave", "") == "consola_reto"
+        opciones_raw = list(getattr(reto, "opciones", None) or ([] if not es_consola_reto else ["A", "B", "C"]))
+        tarjeta.move_to([0, c.CENTRO_ZONA + (1.25 if opciones_raw else 0.8), 0])
         emoji = self._emoji(reto.emoji, 1.0)
         if emoji is not None:  # sticker en la esquina de la tarjeta
             emoji.move_to(tarjeta.get_corner(UR) + LEFT * 0.3 + DOWN * 0.1).rotate(0.18)
+
+        bloque_opciones = None
+        if opciones_raw:
+            pills = []
+            for idx_op, op_txt in enumerate(opciones_raw[:3]):
+                letra = ("A", "B", "C")[idx_op]
+                txt_completo = op_txt if op_txt.upper().startswith(f"{letra})") or op_txt.upper() == letra else f"{letra}) {op_txt}"
+                lbl_op = c.texto(txt_completo, 24, ULTRABOLD, self.col.titulos)
+                box_op = RoundedRectangle(
+                    corner_radius=0.16,
+                    width=max(1.8, lbl_op.width + 0.55),
+                    height=0.68,
+                ).set_fill(self.col.panel, 0.96).set_stroke(self.col.acento, 2.5)
+                lbl_op.move_to(box_op)
+                pills.append(VGroup(box_op, lbl_op))
+            bloque_opciones = VGroup(*pills).arrange(
+                RIGHT if sum(p.width for p in pills) + 0.6 <= c.ANCHO_UTIL else DOWN,
+                buff=0.24,
+            )
+            if bloque_opciones.width > c.ANCHO_UTIL - 0.3:
+                bloque_opciones.scale_to_fit_width(c.ANCHO_UTIL - 0.3)
+            bloque_opciones.next_to(tarjeta, DOWN, buff=0.38)
+
         with self.hablar(reto.voz_final, "reto"):
             self.play(
                 *self._limpiar_tablero(), *self._volver_al_plano(), run_time=0.35
             )  # despejar sin superponer
             self.play(FadeIn(tarjeta, shift=UP * 0.2), run_time=0.45)
+            if bloque_opciones is not None:
+                self.play(FadeIn(bloque_opciones, shift=UP * 0.15), run_time=0.35)
             if emoji is not None:
                 self.play(self._rebote(emoji))
-            if getattr(self, "modo_camara", "suave") != "quieta":
+            if getattr(self, "modo_camara", "suave") != "quieta" and not es_consola_reto:
                 acercamiento = self._animaciones_camara(tarjeta.get_center()[1], 0.82, run_time=0.55)
                 if acercamiento:
                     self.play(*acercamiento)
+        if es_consola_reto or self.guion.cuenta_atras:
+            cuenta = self._barra_de_cuenta()
+            if cuenta:
+                self.play(*self._despedir_cuenta(cuenta), run_time=0.25)
+            if bloque_opciones is not None:
+                # Opciones A/B/C estáticas los últimos 2 segundos en la zona segura central
+                self.wait(2.0)
 
     def _reto_con_diagrama(self, reto: Reto) -> None:
         """El reto del reel: primero el planteamiento (pregunta + diagrama) y la tarjeta al cierre.
@@ -4002,6 +4161,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         # Solo para guiones que deciden algo propio: los renders heredados no reciben campos vacíos.
         if getattr(self, "cuenta_atras", None) is not None:
             datos["cuenta_atras"] = self.cuenta_atras
+        if getattr(self, "eventos_sfx", None):
+            datos["eventos_sfx"] = self.eventos_sfx
         if getattr(self.guion, "bucle", False):
             datos["bucle"] = True
         if self.guion.contenido is not None:

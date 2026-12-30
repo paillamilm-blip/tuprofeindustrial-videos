@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -81,6 +82,24 @@ def resolver_ruta_3d(ruta_relativa: str) -> Path:
     return en_raiz
 
 
+def huella_bloque_3d(
+    script_path: Path,
+    ancho: int,
+    alto: int,
+    fps: int,
+    blend_path: Path | None = None,
+    bloque_id: str = "",
+) -> str:
+    """Identificador determinista del bloque 3D (independiente de subtítulos o textos 2D del YAML)."""
+    h = hashlib.sha256()
+    h.update(script_path.read_bytes())
+    h.update(f"|{ancho}x{alto}@{fps}|{bloque_id}".encode("utf-8"))
+    if blend_path is not None and blend_path.exists():
+        st = blend_path.stat()
+        h.update(f"|{blend_path.name}:{st.st_size}:{int(st.st_mtime)}".encode("utf-8"))
+    return h.hexdigest()[:16]
+
+
 def renderizar_blender(
     script_escena: Path | str,
     salida_video: Path,
@@ -88,9 +107,10 @@ def renderizar_blender(
     alto: int = 1920,
     fps: int = 30,
     modelo_blend: Path | str | None = None,
+    bloque_id: str = "",
+    usar_cache: bool = True,
 ) -> ResultadoRender3D:
-    """Ejecuta Blender en modo headless para renderizar la escena 3D en vertical 9:16."""
-    blender_bin = exigir_blender()
+    """Ejecuta Blender en modo headless (o reutiliza la caché del bloque 3D si no cambió la escena)."""
     script_path = resolver_ruta_3d(str(script_escena))
     if not script_path.exists():
         raise ErrorMotor(
@@ -99,6 +119,17 @@ def renderizar_blender(
         )
     blend_path = resolver_ruta_3d(str(modelo_blend)) if modelo_blend else None
     salida_video.parent.mkdir(parents=True, exist_ok=True)
+
+    cache_dir = raiz_proyecto() / "salida" / "_cache" / "3d"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    key_3d = huella_bloque_3d(script_path, ancho, alto, fps, blend_path, bloque_id=bloque_id)
+    cache_mp4 = cache_dir / f"{script_path.stem}_{key_3d}.mp4"
+
+    if usar_cache and cache_mp4.exists() and cache_mp4.stat().st_size > 1024:
+        shutil.copy2(cache_mp4, salida_video)
+        return ResultadoRender3D(video=salida_video, comando=["cache_3d", str(cache_mp4)])
+
+    blender_bin = exigir_blender()
     cmd = construir_comando_blender(
         blender_bin=blender_bin,
         script_escena=script_path,
@@ -146,4 +177,6 @@ def renderizar_blender(
         )
         if enc.returncode != 0:
             raise ErrorMotor("No se pudo empaquetar la secuencia 3D de Blender con FFmpeg.", ayuda=enc.stderr)
+    if usar_cache and salida_video.exists() and salida_video.stat().st_size > 1024:
+        shutil.copy2(salida_video, cache_mp4)
     return ResultadoRender3D(video=salida_video, comando=cmd)

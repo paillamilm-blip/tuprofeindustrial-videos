@@ -205,30 +205,51 @@ PALETAS: dict[str, dict[str, Any]] = {
     },
     "cuaderno_del_profe": {
         "modo_claro": True,
+        "es_cuaderno": True,
         "fondo_claro": (251, 246, 234, 255),
         "cuadricula": True,
         "cuadricula_color": (203, 216, 229, 175),
-        "glow": (224, 62, 15, 25),
-        "badge_fill": (224, 62, 15, 255),
+        "glow": (37, 99, 235, 22),
+        "badge_fill": (37, 99, 235, 255),
         "badge_emoji": "alerta.png",
-        "titular_l1_fill": (18, 50, 79),
-        "titular_l2_fill": (220, 38, 38),
+        "titular_l1_fill": (0, 0, 0),
+        "titular_l2_fill": (37, 99, 235),
         "box_fill": (255, 255, 255, 245),
         "box_border": (203, 216, 229, 255),
-        "pregunta_fill": (18, 50, 79),
+        "pregunta_fill": (0, 0, 0),
         "alerta_fill": (254, 242, 242, 255),
-        "alerta_border": (220, 38, 38, 255),
-        "alerta_text": (185, 28, 28),
+        "alerta_border": (0, 0, 0, 255),
+        "alerta_text": (0, 0, 0),
+        "alerta_emoji": "alerta.png",
+        "detalle_fill": (0, 0, 0),
+        "pie_fill": (0, 0, 0),
+        "flecha_color": (0, 0, 0, 255),
+    },
+    "pizarra_cuadriculada": {
+        "modo_claro": True,
+        "fondo_claro": (244, 244, 240, 255),
+        "cuadricula": True,
+        "cuadricula_color": (223, 223, 230, 190),
+        "glow": (126, 34, 206, 28),
+        "badge_fill": (126, 34, 206, 255),
+        "badge_emoji": "rayo.png",
+        "titular_l1_fill": (15, 23, 42),
+        "titular_l2_fill": (126, 34, 206),
+        "box_fill": (255, 255, 255, 255),
+        "box_border": (203, 213, 225, 255),
+        "pregunta_fill": (30, 41, 59),
+        "alerta_fill": (250, 245, 255, 255),
+        "alerta_border": (126, 34, 206, 255),
+        "alerta_text": (126, 34, 206),
         "alerta_emoji": "alerta.png",
         "detalle_fill": (15, 23, 42),
         "pie_fill": (71, 85, 105),
-        "flecha_color": (224, 62, 15, 255),
+        "flecha_color": (126, 34, 206, 255),
     },
 }
 
-# Alias de temas para herencia visual automática y coherente:
+# Alias de temas oficiales para herencia visual 1 a 1:
 PALETAS["consola_error"] = PALETAS["rojo"]
-PALETAS["consola_mito"] = PALETAS["morado"]
 PALETAS["consola_reto"] = PALETAS["verde"]
 PALETAS["consola_pasos"] = PALETAS["cian"]
 
@@ -243,12 +264,18 @@ def inferir_paleta(guion: Guion) -> str:
         tema_clave = (guion.tema or "").lower().strip()
 
     t = (tema_clave or "").lower()
+    if t == "pizarra_cuadriculada":
+        return "pizarra_cuadriculada"
+    if t == "cuaderno_del_profe":
+        return "cuaderno_del_profe"
+    if t == "pizarra_acrilica":
+        return "pizarra_acrilica"
     if any(k in t for k in ["reto"]):
         return "verde"
     if any(k in t for k in ["error"]):
         return "rojo"
     if any(k in t for k in ["mito"]):
-        return "morado"
+        return "pizarra_cuadriculada"
     if any(k in t for k in ["pasos", "pov"]):
         return "cian"
     if any(k in t for k in ["noche", "nocturno", "blackprint"]):
@@ -608,12 +635,34 @@ def _crear_portada_tiktok_limpia(
         mitad = len(palabras) // 2
         return " ".join(palabras[:mitad]) + "\n" + " ".join(palabras[mitad:])
 
-    # El color de la portada: el que el guion pide prestado a su pareja de Instagram (§7.A) o, si no
-    # pide ninguno, el del propio estilo. Los dos ya en la versión que se lee sobre fondo blanco.
-    prestado = acento_heredado(guion, (guion.tema or "").strip() or None)
-    acento_color = _rgb(prestado) if prestado else paleta.get("badge_fill", (37, 99, 235, 255))[:3]
+    # El color de la portada: lee molde y color directamente del YAML único.
+    from .temas import COLOR_PILAR, TEMA_POR_MOLDE, familia_de_nombre
 
-    alerta = (cfg.alerta if cfg and cfg.alerta else "¿SABÍAS QUE...?").strip().upper()
+    es_cuaderno = bool(paleta.get("es_cuaderno")) or (guion.tema or "").strip().lower() == "cuaderno_del_profe"
+    prestado = acento_heredado(guion, (guion.tema or "").strip() or None)
+    if es_cuaderno:
+        fam_c = (
+            familia_de_nombre(cfg.estilo if cfg else None)
+            or familia_de_nombre(TEMA_POR_MOLDE.get(guion.molde or ""))
+            or "azul"
+        )
+        acento_color = _rgb(COLOR_PILAR.get(fam_c, "#2563EB"))
+    else:
+        acento_color = _rgb(prestado) if prestado else paleta.get("badge_fill", (37, 99, 235, 255))[:3]
+
+    rotulos_molde = {
+        "mito_realidad": "MITO VS REALIDAD",
+        "tres_errores": "3 ERRORES",
+        "pov": "PASO A PASO",
+        "reto": "RETO",
+        "dato_nocturno": "DATO CLAVE",
+        "nadie_te_enseno": "SÍNTESIS",
+    }
+    alerta = (
+        cfg.alerta
+        if cfg and cfg.alerta
+        else rotulos_molde.get(guion.molde or "", "¿SABÍAS QUE...?")
+    ).strip().upper()
     foco_txt = (
         cfg.pregunta
         if cfg and cfg.pregunta
@@ -621,7 +670,7 @@ def _crear_portada_tiktok_limpia(
     ).strip()
     titular = (cfg.titular or "").strip() if cfg else ""
     pie = (cfg.pie or "").strip() if cfg else ""
-    remate_txt = (titular or pie or "¿Cuál es el resultado exacto?").strip().upper()
+    remate_txt = (titular or pie or guion.gancho.texto or guion.titulo).strip().upper()
     if "\n" not in remate_txt:
         remate_txt = _dos_lineas(remate_txt)
 
@@ -643,23 +692,42 @@ def _crear_portada_tiktok_limpia(
     total = alto_textos + (54 + alto_curva if funcion is not None else 0)
     y = (CORTE_3A4[0] + CORTE_3A4[1]) // 2 - total // 2
 
-    # 1. Gancho en pastilla: dos palabras de contexto, blancas sobre el color del estilo
+    # 1. Gancho en pastilla: en cuaderno_del_profe lleva contorno negro #000000 sobre el color del pilar
     ancho_alerta = d.textlength(alerta, font=fuente_al)
     d.rounded_rectangle(
         [540 - ancho_alerta / 2 - 46, y, 540 + ancho_alerta / 2 + 46, y + alto_pil],
         radius=alto_pil // 2,
         fill=(*acento_color, 255),
+        outline=(0, 0, 0, 255) if es_cuaderno else None,
+        width=6 if es_cuaderno else 0,
     )
-    d.text((540, y + alto_pil / 2), alerta, font=fuente_al, fill=(255, 255, 255), anchor="mm")
+    d.text(
+        (540, y + alto_pil / 2),
+        alerta,
+        font=fuente_al,
+        fill=(255, 255, 255),
+        anchor="mm",
+        stroke_width=3 if es_cuaderno else 0,
+        stroke_fill=(0, 0, 0) if es_cuaderno else None,
+    )
     y += alto_pil + 36
 
-    # 2. La fórmula, como referencia: se lee entera, sin cortes
-    d.text((540, y + alto_foco / 2), foco_txt, font=fuente_foco, fill=(15, 23, 42), anchor="mm")
+    # 2. La fórmula/referencia: en cuaderno_del_profe va en tinta negra pura y nítida (#000000) sin contorno
+    color_foco = (0, 0, 0) if es_cuaderno else (15, 23, 42)
+    d.text((540, y + alto_foco / 2), foco_txt, font=fuente_foco, fill=color_foco, anchor="mm")
     y += alto_foco + 46
 
-    # 3. El remate: el protagonista de la portada
+    # 3. El remate protagonista: en cuaderno_del_profe hereda el color del pilar con contorno negro #000000
     for linea in lineas_rem:
-        d.text((540, y + salto_rem / 2), linea, font=fuente_rem, fill=acento_color, anchor="mm")
+        d.text(
+            (540, y + salto_rem / 2),
+            linea,
+            font=fuente_rem,
+            fill=acento_color,
+            anchor="mm",
+            stroke_width=6 if es_cuaderno else 0,
+            stroke_fill=(0, 0, 0) if es_cuaderno else None,
+        )
         y += salto_rem
 
     # 4. La curva del ejercicio, grande, dentro de la franja segura
@@ -751,8 +819,8 @@ def crear_portada(carpeta: Path, linea: dict[str, Any], guion: Guion) -> Path:
             nombre_paleta = "rojo"
         elif "noche" in t and estilo_req != "noche":
             nombre_paleta = "noche"
-        elif "mito" in t and estilo_req != "morado":
-            nombre_paleta = "morado"
+        elif "mito" in t and estilo_req not in ("morado", "pizarra_cuadriculada"):
+            nombre_paleta = "pizarra_cuadriculada"
         elif "pasos" in t and estilo_req not in ("cian", "consola_pasos"):
             nombre_paleta = "cian"
         elif estilo_req in PALETAS:

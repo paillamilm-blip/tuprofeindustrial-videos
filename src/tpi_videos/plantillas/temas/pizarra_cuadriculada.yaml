@@ -1,10 +1,8 @@
-# Tema propio (esta carpeta la ignora Git: actualizar el motor no lo toca).
-# La misma hoja cuadriculada #F4F4F0 de la pareja 3, pero con el ámbar oscurecido de la pareja 5.
-# Nace porque el guion pide acento #B45309 sobre papel claro: #B45309 sobre #F4F4F0 mide 4.55:1,
-# y el ámbar vivo #F59E0B sobre el mismo papel daría 2.05:1 (ilegible).
-nombre: "Pizarra cuadriculada ámbar"
-descripcion: 'Acrílico blanco hielo con hoja cuadriculada #F4F4F0: plumón ámbar oscurecido y subtítulos abajo del centro.'
-rotulo: DATO
+# Familia Consola · PIZARRA CUADRICULADA (Pilar 3 Morado · molde mito_realidad).
+# Tema oficial promovido a plantillas/temas/ como reemplazo definitivo de la variante oscura anterior.
+nombre: "Pizarra cuadriculada"
+descripcion: 'Acrílico blanco hielo con hoja cuadriculada #F4F4F0, plumón morado #7E22CE y tachado rojo del mito.'
+rotulo: MITO
 marco: hoja
 resplandor: false
 colores:
@@ -15,11 +13,11 @@ colores:
   texto: '#1E293B'
   formulas: '#0F172A'
   tenue: '#64748B'
-  acento: '#B45309'
+  acento: '#7E22CE'
   exito: '#16A34A'
   cuadricula: '#0284C7'
   error: '#DC2626'
-materias: {matematica: '#B45309', fisica: '#B45309', ingenieria: '#B45309'}
+materias: {matematica: '#7E22CE', fisica: '#7E22CE', ingenieria: '#7E22CE'}
 tipografia:
   titulos: {familia: Montserrat, grosor: HEAVY, mayusculas: true}
   texto: {familia: Montserrat, grosor: SEMIBOLD}
@@ -37,11 +35,11 @@ subtitulos:
   fuente: Montserrat Black
   tamano: 84
   color: '#FFFFFF'
-  color_activo: '#B45309'
+  color_activo: '#D8B4FE'
   color_borde: '#0F172A'
   borde: 8
   sombra: 4
-  posicion_y: 0.82
+  posicion_y: 0.74
   mayusculas: true
   max_palabras: 3
   max_caracteres: 18
@@ -53,7 +51,7 @@ gramatica:
   panel: false
   mapa_color: true
   micro: true
-  paleta_pasos: ['#B45309', '#DC2626', '#16A34A', '#D97706', '#2563EB', '#0284C7']
+  paleta_pasos: ['#7E22CE', '#DC2626', '#16A34A', '#D97706', '#2563EB', '#0284C7']
 
 musica:
   archivo: mis_ajustes/musica/academic_focus.mp3

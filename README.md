@@ -14,13 +14,13 @@ Convierte un ejercicio de **Matemática, Física o Ingeniería** escrito en un a
 - ✏️ **33 dibujos que se trazan solos**: gráficos con tangente y área en vivo, fuerzas, circuitos, péndulos y
   osciladores simulados, Mohr, vigas, engranajes, y piezas 3D que giran y se despiezan (tolva, tubería, eje).
   Se dibujan mientras suena ese paso. Lista completa: [docs/GUIA_GUIONES.md](docs/GUIA_GUIONES.md).
-- 🎨 **Una familia de estilos, una variante por forma de contenido**: hay **7 estilos activos**
-  (`src/tpi_videos/plantillas/temas/`), cada uno con su letra, su fondo y su acento: `consola_pasos` (azul abisal + cian),
-  `consola_error` (carbón + rojo), `consola_mito` (amatista + púrpura), `consola_reto` (grafito + verde
-  esmeralda), `consola_noche` (Blackprint negro + oro), `pizarra_acrilica` (pizarra blanca + azul) y
-  `cuaderno_del_profe` (hoja cuadriculada `#FBF6EA`, oficial en TikTok para errores, mitos y retos).
-  El motor elige el estilo solo según el molde y la red; se cambia en un solo lugar (QC). Los 24 estilos anteriores
-  quedan archivados en `src/tpi_videos/plantillas/temas/archivo/`: no se ofrecen, pero se pueden seguir pidiendo por su nombre.
+- 🎨 **Catálogo consolidado de 7 estilos oficiales**
+  (`src/tpi_videos/plantillas/temas/`): **6 temas 1 a 1 para Instagram** (`consola_pasos` cian/`pov`,
+  `consola_error` rojo/`tres_errores`, `pizarra_cuadriculada` morado/`mito_realidad`, `consola_reto` verde/`reto`,
+  `consola_noche` ámbar/`dato_nocturno` y `pizarra_acrilica` azul/`nadie_te_enseno`) + **1 tema universal para TikTok**
+  (`cuaderno_del_profe` en papel `#FBF6EA`, tinta negra `#000000`, herencia de pilar y `modo_tecnico: true`).
+  Todos soportan Manim 2D y `motor: blender` 3D (`zonas_3d.py`), subtítulos unificados en `y=0.74` (máx. 3 palabras),
+  `pausa_lectura: 1.5`, ducking `-20 dB`, `-14 LUFS`, efectos SFX por evento y render paralelo IG+TT (`--ambas-redes`).
 - 🎬 **Motor híbrido (Fases 1–4)**:
   - **Visuales modulares (`escena_custom`)** en `src/tpi_videos/dibujos_custom/`: `circulo_unitario_trig`,
     `determinante_cuadricula`, `tapa_alcantarilla` y `velocimetro_derivada` (soporte `sin_marco: true`).
@@ -389,7 +389,8 @@ una materia, toca **«Pedírselo a la IA»**, o completa todo desde la Terminal:
 | `./tpi revisar GUION.yaml` | Revisa el guion sin crear el video |
 | `./tpi crear GUION.yaml` | Crea el video final (1080×1920, 30 fps); admite `--asesorar`, `--kit`, `--carrusel`, `--musica` |
 | `./tpi crear GUION.yaml --borrador` | Versión rápida para revisar (540×960) |
-| `./tpi crear GUION.yaml --tema consola_mito` | Con otro estilo visual (ver `./tpi temas`) |
+| `./tpi crear GUION.yaml --tema pizarra_cuadriculada` | Con otro estilo visual oficial (ver `./tpi temas`) |
+| `./tpi crear GUION.yaml --ambas-redes` | Renderiza en paralelo Instagram y TikTok desde un único YAML |
 | `./tpi crear GUION.yaml --voz es-CL-CatalinaNeural` | Otra voz (ver `./tpi voces`) |
 | `./tpi crear GUION.yaml --voz silencio` | Sin voz y sin internet: para revisar el diseño |
 | `./tpi crear GUION.yaml --sin-subtitulos` | Sin subtítulos quemados |
@@ -412,7 +413,7 @@ Agrega `--abrir` a `crear` o `subtitular` para que el video se abra solo al term
   y en qué videos se sugiere.
 - **Estilo de cada video (un solo lugar):** en el panel, **Aprobación de Guiones (QC)** → la ficha del guion →
   **Estilo del video**. El motor sugiere uno de los 6 estilos oficiales, en este orden (`sugerir_tema` en
-  `src/tpi_videos/temas.py`): 1° el molde — Reto → `consola_reto`, Mito/realidad → `consola_mito`, 3 errores →
+  `src/tpi_videos/temas.py`): 1° el molde — Reto → `consola_reto`, Mito/realidad → `pizarra_cuadriculada`, 3 errores →
   `consola_error`, Dato Nocturno → `consola_noche`, «Nadie te enseñó esto» y POV → `pizarra_acrilica` /
   `consola_pasos`; 2° si el guion dibuja una pieza 3D → `pizarra_acrilica`; 3° si corrige un error sin molde →
   `consola_error`; 4° todo lo demás → `consola_pasos`. Elegir otro escribe `tema:` en el guion; volver al sugerido
@@ -480,7 +481,7 @@ tpi                   lanzador de comandos
   stickers y fondos; nunca tu clave. Hace un video a la vez: mientras trabaja, el resto del panel sigue
   respondiendo y puedes cancelar.
 - **Voz:** por defecto usa **Gemini TTS (`Charon`)** con entonación de profesor chileno cercano y respaldo automático entre modelos (`3.8-flash-tts` → `2.5-flash-preview-tts`); si no hay cuota, puedes usar `--voz edge` como respaldo temporal.
-- **Estilos activos (7):** `consola_pasos`, `consola_error`, `pizarra_acrilica`, `cuaderno_del_profe`, `consola_mito`, `consola_reto` y `consola_noche` (los 24 temas antiguos están archivados en `src/tpi_videos/plantillas/temas/archivo/`). Los carruseles de IG generan **9 láminas** (incluyendo el Formulario de Bolsillo, el Acertijo y el CTA por DM).
+- **Estilos oficiales (7):** `consola_pasos`, `consola_error`, `pizarra_cuadriculada`, `consola_reto`, `consola_noche`, `pizarra_acrilica` y `cuaderno_del_profe` (los estilos históricos están archivados en `src/tpi_videos/plantillas/temas/archivo/`). Los carruseles de IG generan **9 láminas** (incluyendo el Formulario de Bolsillo, el Acertijo y el CTA por DM).
 - **Música de fondo y entrega:** cama musical `motivado` al `0.12` por defecto (`marca.yaml`). La entrega oficial para publicación va en `~/Documents/tuprofeindustrial/Publicar/` (creada y validada con `scripts/generar_semana.py` y `scripts/sync_a_grilla.py`), nunca en el Escritorio.
 - **Whisper** se usa cuando la voz no trae marcas de tiempo (`--voz gtts`, `tpi subtitular`). La primera vez
   descarga su modelo (~140 MB).

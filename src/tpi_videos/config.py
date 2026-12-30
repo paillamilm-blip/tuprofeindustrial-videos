@@ -105,7 +105,7 @@ class EstiloSubtitulos(_Base):
     color_borde: str = "#000000"  # el contorno; en los temas de papel claro va el color del fondo
     borde: float = Field(default=7, ge=0, le=20)
     sombra: float = Field(default=3, ge=0, le=20)
-    posicion_y: float = Field(default=0.72, ge=0.3, le=0.9)  # fracción del alto (0 = arriba)
+    posicion_y: float = Field(default=0.74, ge=0.3, le=0.9)  # fracción del alto (validador exige <= 0.74)
     mayusculas: bool = True
     max_palabras: int = Field(default=3, ge=1, le=8)
     max_caracteres: int = Field(default=16, ge=6, le=40)

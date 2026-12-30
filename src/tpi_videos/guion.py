@@ -1722,6 +1722,7 @@ SEGUNDOS_ZOOM = 3.0
 class Reto(Bloque):
     visual: Visual | None = None
     pista: str | None = None  # pista opcional para el acertijo de la lámina 8 del carrusel
+    opciones: list[str] = Field(default_factory=list, max_length=4)  # opciones A/B/C estáticas en zona segura
     # La trampa que se escribe y se tacha en el mismo acertijo (el lenguaje de «Mito vs realidad»).
     mito: _ConTexto | None = None
     respuesta: _ConTexto | None = None
@@ -1765,13 +1766,24 @@ class Guion(_Base):
     # La lupa del formato «nadie te enseñó»: acerca el dibujo del paso sobre su propio centro. No mueve
     # ``camera.frame``, así que los subtítulos y el rótulo quedan quietos por construcción (Lección 42).
     zoom_continuo: bool = False
+    # Conductas visuales desacopladas activables por YAML en cualquiera de los 7 temas oficiales
+    optimizacion_en_vivo: bool = False
+    comparacion_ab: bool = False
+    carrera_ab: bool = False
+    tachado_error: bool = False
+    modo_tecnico: bool = False
+    # Pausa obligatoria de lectura (1.5 s) tras animar cada fórmula, gráfico o cifra clave
+    pausa_lectura: float | None = Field(default=None, ge=0.0, le=10.0)
+    # Campos globales de auditoría editorial (obligatorios en dato_nocturno, opcionales en el resto)
+    fuente: str | None = None
+    linea_base: str | None = None
     # Etapa 4 (opt-in): bucle visual de cierre a apertura para piezas cortas (P3, P4, P5)
     bucle: bool = False
     # Etapa 4 (opt-in): activa preentrenamiento visual en los pasos que tienen dibujo
     preentrenar: bool = False
-    # La barra de cuenta atrás del reto de TikTok: opt-in. Vacío = no hay cuenta (como en los guiones
-    # anteriores a la Fase 2); un número = cuántos segundos dura. Solo tiene efecto con ``reto.respuesta``.
+    # La barra de cuenta atrás del reto (alias cuenta_atras / cuenta_atras_segundos)
     cuenta_atras: int | None = Field(default=None, ge=1, le=60)
+    cuenta_atras_segundos: int | None = Field(default=None, ge=1, le=60)
     # La hora que sugiere el pilar (ámbar publica de noche). Es un dato del kit, no una automatización:
     # el motor la anota y la dice al publicar; nadie programa nada con ella.
     publicar_a_las: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -1803,14 +1815,19 @@ class Guion(_Base):
     recursos: RecursosDidacticos | None = None
 
     @model_validator(mode="after")
-    def _respuesta_del_reto(self) -> Guion:
-        if self.reto is not None:
-            if self.red == "tiktok" and self.reto.respuesta is None:
-                raise ValueError(
-                    "El reto de TikTok necesita respuesta para revelarla al cierre (o tras `cuenta_atras`)."
-                )
-            if self.red != "tiktok" and (self.reto.respuesta or self.reto.mito):
-                raise ValueError("El mito y la respuesta del reto requieren red: tiktok.")
+    def _sincronizar_conductas_y_reto(self) -> Guion:
+        if self.cuenta_atras_segundos is not None and self.cuenta_atras is None:
+            object.__setattr__(self, "cuenta_atras", self.cuenta_atras_segundos)
+        elif self.cuenta_atras is not None and self.cuenta_atras_segundos is None:
+            object.__setattr__(self, "cuenta_atras_segundos", self.cuenta_atras)
+        if self.carrera_ab and not self.comparacion_ab:
+            object.__setattr__(self, "comparacion_ab", True)
+        if self.reto is not None and self.red == "tiktok" and self.reto.respuesta is None:
+            raise ValueError("En TikTok un reto necesita el campo «respuesta».")
+        if self.reto is not None and self.red == "instagram" and (
+            self.reto.respuesta is not None or self.reto.mito is not None
+        ):
+            raise ValueError("En Instagram el reto no lleva «respuesta» ni «mito».")
         return self
 
     @model_validator(mode="after")
@@ -2438,6 +2455,17 @@ def a_yaml(guion: dict[str, Any], cabecera: list[str] | None = None) -> str:
         lineas.append(f"camara: {camara}")
     if guion.get("zoom_continuo"):
         lineas.append("zoom_continuo: true")
+    for flag in ("optimizacion_en_vivo", "comparacion_ab", "carrera_ab", "tachado_error", "modo_tecnico"):
+        if guion.get(flag):
+            lineas.append(f"{flag}: true")
+    if guion.get("pausa_lectura") is not None:
+        lineas.append(f"pausa_lectura: {guion['pausa_lectura']}")
+    if guion.get("cuenta_atras_segundos") is not None and guion.get("cuenta_atras_segundos") != guion.get("cuenta_atras"):
+        lineas.append(f"cuenta_atras_segundos: {guion['cuenta_atras_segundos']}")
+    if guion.get("fuente"):
+        lineas.append(f"fuente: {_dobles(guion['fuente'])}")
+    if guion.get("linea_base"):
+        lineas.append(f"linea_base: {_dobles(guion['linea_base'])}")
     if guion.get("bucle"):
         lineas.append("bucle: true")
     if guion.get("preentrenar"):

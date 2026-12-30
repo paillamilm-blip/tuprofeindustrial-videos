@@ -36,7 +36,7 @@ def datos_concepto():
 def datos_mito_cubo():
     """El mito del cubo sobre los datos reales de guiones/caben_ocho_cubos.yaml (solo lectura).
 
-    Mito + ejercicio: «duplicar la arista duplica el volumen». Variante consola_mito con el resumen
+    Mito + ejercicio: «duplicar la arista duplica el volumen». Variante pizarra_cuadriculada con el resumen
     de fórmulas encendido por elección (la variante sola no lo trae). La fórmula del guion real sigue
     siendo la pieza principal del cierre; la conclusión en texto la interpreta.
     """
@@ -47,7 +47,7 @@ def datos_mito_cubo():
     ruta = Path(__file__).resolve().parents[1] / "guiones" / "archivados" / "paes_2026-11-29" / "caben_ocho_cubos.yaml"
     datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))
     datos["titulo"] = "El mito del cubo: ¿doble arista, doble volumen?"
-    datos["tema"] = "consola_mito"
+    datos["tema"] = "pizarra_cuadriculada"
     datos["contenido"] = {
         "intenciones": ["mito", "ejercicio"],
         "objetivo": "Demostrar que duplicar la arista multiplica el volumen por ocho, no por dos.",

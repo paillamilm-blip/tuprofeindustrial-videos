@@ -63,7 +63,7 @@ class Fase1BaseTest(unittest.TestCase):
     def test_zonas_seguras_y_margen_portada(self):
         marca = cargar_marca()
         self.assertLessEqual(marca.subtitulos.posicion_y, 0.74)
-        for nombre in ("consola_mito", "consola_noche", "cuaderno_del_profe", "pizarra_acrilica"):
+        for nombre in ("pizarra_cuadriculada", "consola_noche", "cuaderno_del_profe", "pizarra_acrilica"):
             tema = cargar_tema(nombre, marca)
             self.assertLessEqual(tema.subtitulos.posicion_y, 0.74, nombre)
         self.assertGreaterEqual(ANCHO - ANCHO_LEIBLE, 160)

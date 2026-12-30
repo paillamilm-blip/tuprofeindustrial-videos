@@ -27,7 +27,7 @@ from tpi_videos.tex import corregir_decimales
 
 RAIZ = Path(__file__).resolve().parents[1]
 GUION = RAIZ / "guiones" / "archivados" / "paes_2026-11-29" / "caben_ocho_cubos.yaml"
-TEMAS = ("consola_pasos", "consola_error", "consola_mito", "consola_dato", "consola_reto")
+TEMAS = ("consola_pasos", "consola_error", "pizarra_cuadriculada", "consola_dato", "consola_reto")
 
 try:
     import manim  # noqa: F401

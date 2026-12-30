@@ -126,16 +126,12 @@ class ParametrosDeLaParejaTest(unittest.TestCase):
         self.assertEqual(llamadas[0]["parametros"], {})
         self.assertEqual(llamadas[1]["parametros"], {"zoom_continuo": (True, "a mano")})
 
-    def test_zoom_en_otra_pareja_o_sin_red_avisa_antes_de_redactar(self):
-        from tpi_videos.errores import ErrorMotor
-
-        for molde, parametros in (
-            ("reto", {"tiktok": {"zoom_continuo": True}}),
-            ("nadie_te_enseno", {"zoom_continuo": True}),
-            ("nadie_te_enseno", {"instagram": {"zoom_continuo": True}}),
-        ):
-            with self.subTest(molde=molde, parametros=parametros), self.assertRaises(ErrorMotor):
-                self.producir(molde=molde, parametros=parametros)
+    def test_conductas_desacopladas_se_pueden_activar_en_cualquier_red_y_pilar(self):
+        llamadas, _ = self.producir(
+            molde="reto", parametros={"instagram": {"zoom_continuo": True}, "tiktok": {"zoom_continuo": True}}
+        )
+        self.assertEqual(llamadas[0]["parametros"]["zoom_continuo"][0], True)
+        self.assertEqual(llamadas[1]["parametros"]["zoom_continuo"][0], True)
 
     def test_una_clave_que_el_motor_no_conoce_avisa_en_vez_de_escribirla(self):
         from tpi_videos.errores import ErrorMotor

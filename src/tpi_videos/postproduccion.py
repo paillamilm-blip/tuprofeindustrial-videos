@@ -35,28 +35,54 @@ def _codificacion(ffmpeg: str, calidad: Calidad, con_cama: bool = False) -> list
         *video,
         "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-        *audio,  # con cama el loudnorm va dentro del filter_complex (mezcla voz + cama)
+        *audio,  # con mezcla compleja el loudnorm -14 LUFS va dentro del filter_complex
         "-movflags", "+faststart",
     ]  # fmt: skip
 
 
-def _argumentos_cama(cama: Path, volumen: float, outro: float = 0.0) -> list[str]:
-    """Entrada en bucle + mezcla: la cama suena bajo la voz durante todo el video, sin aire muerto."""
-    # La voz «empuja» la música hacia abajo mientras habla (sidechain) y la deja volver en las pausas:
-    # se escucha la música sin que tape ni una palabra.
+def _argumentos_cama(
+    cama: Path | None,
+    volumen: float,
+    outro: float = 0.0,
+    sfx: Path | None = None,
+) -> list[str]:
+    """Mezcla con ducking automático a -20 dB bajo la voz, SFX por evento y normalización final a -14 LUFS."""
+    if cama is None and sfx is None:
+        return []
     formato = "aformat=sample_rates=48000:channel_layouts=stereo"
-    cadena = (
-        # outro: la voz se alarga con silencio para que la música cierre sola (ventana de consolidación)
-        f"[0:a]{formato}{f',apad=pad_dur={outro}' if outro else ''},asplit=2[voz][llave];"
-        f"[1:a]{formato},volume={volumen}[cama0];"
-        # suave: cuando hablas baja unos pocos dB (antes bajaba tanto que desaparecía)
-        "[cama0][llave]sidechaincompress=threshold=0.06:ratio=2:attack=60:release=450:makeup=1[cama];"
-        "[voz][cama]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[mezcla];"
-        "[mezcla]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+    entradas: list[str] = []
+    idx = 1
+    partes: list[str] = []
+    mix_ins = ["[voz]"]
+
+    if cama is not None:
+        entradas.extend(["-stream_loop", "-1", "-i", str(cama.resolve())])
+        idx_cama = idx
+        idx += 1
+        # Ducking estricto: durante la narración la cama baja a ~-20 dB respecto a la voz y vuelve suave en pausas
+        partes.append(f"[0:a]{formato}{f',apad=pad_dur={outro}' if outro else ''},asplit=2[voz][llave]")
+        partes.append(f"[{idx_cama}:a]{formato},volume={volumen}[cama0]")
+        partes.append(
+            "[cama0][llave]sidechaincompress=threshold=0.12:ratio=2.5:attack=25:release=380:makeup=1[cama]"
+        )
+        mix_ins.append("[cama]")
+    else:
+        partes.append(f"[0:a]{formato}[voz]")
+
+    if sfx is not None and sfx.exists():
+        entradas.extend(["-i", str(sfx.resolve())])
+        idx_sfx = idx
+        idx += 1
+        partes.append(f"[{idx_sfx}:a]{formato},volume=0.55[sfx]")
+        mix_ins.append("[sfx]")
+
+    partes.append(
+        f"{''.join(mix_ins)}amix=inputs={len(mix_ins)}:duration=first:dropout_transition=0:normalize=0[mezcla]"
     )
+    partes.append("[mezcla]loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
     return [
-        "-stream_loop", "-1", "-i", str(cama.resolve()),
-        "-filter_complex", cadena,
+        *entradas,
+        "-filter_complex", ";".join(partes),
         "-map", "0:v", "-map", "[aout]",
     ]  # fmt: skip
 
@@ -148,6 +174,7 @@ def _cadena_resplandor(ancho: int, alto: int) -> str:
 def quemar_subtitulos(
     video: Path, ass: Path, salida: Path, calidad: Calidad, resplandor: bool = False,
     cama: Path | None = None, volumen_cama: float = 0.18, outro: float = 0.0,
+    sfx: Path | None = None,
 ) -> Path:
     ffmpeg = entorno.ffmpeg_con_libass()
     if ffmpeg is None:
@@ -164,14 +191,15 @@ def quemar_subtitulos(
         filtro = f"{_cadena_resplandor(ancho, alto)},{filtro}"
     if outro and cama:  # el último cuadro se queda quieto mientras suena el outro musical
         filtro = f"tpad=stop_mode=clone:stop_duration={outro},{filtro}"
-    extra = _argumentos_cama(cama, volumen_cama, outro) if cama else []
+    tiene_mezcla = cama is not None or (sfx is not None and sfx.exists())
+    extra = _argumentos_cama(cama, volumen_cama, outro, sfx=sfx) if tiene_mezcla else []
     _ejecutar(
         [
             ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
             "-i", str(video.resolve()),
-            *extra,  # la entrada de la cama va antes de cualquier filtro de salida (-vf)
+            *extra,  # la entrada de la cama/sfx va antes de cualquier filtro de salida (-vf)
             "-vf", filtro,
-            *_codificacion(ffmpeg, calidad, con_cama=cama is not None),
+            *_codificacion(ffmpeg, calidad, con_cama=tiene_mezcla),
             str(salida.resolve()),
         ],
         cwd=carpeta,
@@ -183,15 +211,17 @@ def quemar_subtitulos(
 def recodificar(
     video: Path, salida: Path, calidad: Calidad, resplandor: bool = False,
     cama: Path | None = None, volumen_cama: float = 0.18, outro: float = 0.0,
+    sfx: Path | None = None,
 ) -> Path:
-    """Sin subtítulos: solo normaliza volumen y deja el formato listo para redes."""
+    """Sin subtítulos: solo normaliza volumen (-14 LUFS) y deja el formato listo para redes."""
     ffmpeg = entorno.ffmpeg_cualquiera()
     if ffmpeg is None:  # sin FFmpeg el video de Manim igual sirve
         shutil.copyfile(video, salida)
         return salida
     argumentos = ["-hide_banner", "-loglevel", "error", "-y", "-i", str(video.resolve())]
-    if cama:  # la entrada de la cama va antes de cualquier filtro de salida (-vf)
-        argumentos += _argumentos_cama(cama, volumen_cama, outro)
+    tiene_mezcla = cama is not None or (sfx is not None and sfx.exists())
+    if tiene_mezcla:  # la entrada de la cama/sfx va antes de cualquier filtro de salida (-vf)
+        argumentos += _argumentos_cama(cama, volumen_cama, outro, sfx=sfx)
     filtros = [f"tpad=stop_mode=clone:stop_duration={outro}"] if (outro and cama) else []
     if resplandor:
         ancho, alto = resolucion(video)
@@ -199,7 +229,7 @@ def recodificar(
     if filtros:
         argumentos += ["-vf", ",".join(filtros)]
     _ejecutar(
-        [ffmpeg, *argumentos, *_codificacion(ffmpeg, calidad, con_cama=cama is not None), str(salida.resolve())],
+        [ffmpeg, *argumentos, *_codificacion(ffmpeg, calidad, con_cama=tiene_mezcla), str(salida.resolve())],
         cwd=salida.parent,
         que="preparar el video final",
     )  # fmt: skip

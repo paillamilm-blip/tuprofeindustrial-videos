@@ -45,7 +45,7 @@ class QCDidacticaTest(ConRaiz):
 
     def test_conserva_lo_demas_del_guion(self):
         datos = datos_concepto()
-        datos |= {"voz": "es-CL-LorenzoNeural", "velocidad": "+5%", "tema": "consola_mito", "molde": "mito_realidad",
+        datos |= {"voz": "es-CL-LorenzoNeural", "velocidad": "+5%", "tema": "pizarra_cuadriculada", "molde": "mito_realidad",
                   "llamado": "¿Tú también lo creías?"}  # fmt: skip
         datos["pasos"][0]["mapa"] = [{"termino": "a", "concepto": "arista"}]
         datos["gancho_variantes"] = [{"texto": "Otro gancho", "voz": "Otro gancho"}]

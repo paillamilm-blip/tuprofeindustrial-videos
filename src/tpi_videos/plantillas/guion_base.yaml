@@ -20,10 +20,11 @@ materia: matematica          # matematica | fisica | ingenieria
 nivel: "1° medio / PAES"     # nivel académico o PAES
 molde: mito_realidad         # Modo Bestia: mito vs realidad de alta retención
 camara: suave                # Modo Bestia: cámara dinámica con seguimiento y zoom
+pausa_lectura: 1.5           # Pausa obligatoria tras cada fórmula o cifra clave
 
-# Los primeros 3 segundos: gancho de dolor o error típico
+# Los primeros 3 segundos: gancho de 3 a 7 palabras
 gancho:
-  texto: "¿Por qué casi todos se equivocan en este cálculo?"
+  texto: "¿Por qué casi todos fallan aquí?"
   voz: "¿Por qué casi todos cometen este grave error en la prueba?"
   emoji: "🚨"
   # tex: '...'

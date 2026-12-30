@@ -69,7 +69,7 @@ El motor separa el **molde narrativo** del **tema visual** para maximizar el alg
 - **Bio/Copy TikTok:** Prohibido poner números de WhatsApp o `@` de otras redes en la bio mientras la cuenta esté bajo 1.000 seguidores.
 
 ### B. Instagram Reels (Autoridad, Guardados y Conversión a Tutorías)
-- **Temas obligatorios:** Familia `consola_*` (`consola_pasos`, `consola_error`, `consola_mito`, `consola_reto`, `consola_noche` Blackprint).
+- **Temas oficiales Instagram (6, relación 1 a 1 con los moldes):** `consola_pasos` (`pov`), `consola_error` (`tres_errores`), `pizarra_cuadriculada` (`mito_realidad`), `consola_reto` (`reto`), `consola_noche` (`dato_nocturno`) y `pizarra_acrilica` (`nadie_te_enseno`). TikTok usa universalmente `cuaderno_del_profe`.
 - **Línea editorial:** Contenido técnico en profundidad (PAES M1/M2 y Universidad), carruseles de 9 láminas con Slide 7 Formulario de Bolsillo, Slide 8 Acertijo y Slide 9 CTA por DM con palabra clave hacia **Tutorías Personalizadas** y **Programas de Nivelación e Intensivo de Ingeniería**.
 
 

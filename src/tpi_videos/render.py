@@ -184,18 +184,65 @@ def renderizar_manim(
     return video, json.loads(linea.read_text(encoding="utf-8"))
 
 
+def _sincronizar_cache_voz(carpeta_manim: Path, hacia_cache: bool) -> None:
+    """Comparte los audios sintetizados por bloque entre renders (reutiliza voz si solo cambia texto/subtítulos)."""
+    import shutil
+
+    cache_voz = entorno.raiz_proyecto() / "salida" / "_cache" / "voz"
+    local_voz = carpeta_manim / "voiceovers"
+    cache_voz.mkdir(parents=True, exist_ok=True)
+    local_voz.mkdir(parents=True, exist_ok=True)
+    origen, destino = (local_voz, cache_voz) if hacia_cache else (cache_voz, local_voz)
+    if hacia_cache:
+        for ext in ("*.mp3", "*.wav", "*.json"):
+            for arch in origen.glob(ext):
+                if arch.name == "cache.json":
+                    # Mergear entradas de cache.json sin pisar otros bloques cacheados
+                    dest_json = destino / "cache.json"
+                    try:
+                        nuevos = json.loads(arch.read_text(encoding="utf-8"))
+                        existentes = json.loads(dest_json.read_text(encoding="utf-8")) if dest_json.exists() else []
+                        mapa = {json.dumps(e.get("input_data", {}), sort_keys=True): e for e in existentes if isinstance(e, dict)}
+                        for e in nuevos:
+                            if isinstance(e, dict):
+                                mapa[json.dumps(e.get("input_data", {}), sort_keys=True)] = e
+                        dest_json.write_text(json.dumps(list(mapa.values()), ensure_ascii=False, indent=2), encoding="utf-8")
+                    except Exception:
+                        shutil.copy2(arch, dest_json)
+                else:
+                    dest_f = destino / arch.name
+                    if not dest_f.exists():
+                        shutil.copy2(arch, dest_f)
+    else:
+        cache_idx = origen / "cache.json"
+        if not cache_idx.exists():
+            return
+        try:
+            entradas = json.loads(cache_idx.read_text(encoding="utf-8"))
+        except Exception:
+            return
+        copiadas = []
+        for e in entradas:
+            if not isinstance(e, dict):
+                continue
+            nombre_aud = e.get("original_audio")
+            if nombre_aud and (origen / nombre_aud).exists():
+                dest_aud = destino / nombre_aud
+                if not dest_aud.exists():
+                    shutil.copy2(origen / nombre_aud, dest_aud)
+                copiadas.append(e)
+        if copiadas and not (destino / "cache.json").exists():
+            (destino / "cache.json").write_text(json.dumps(copiadas, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def subtitulos_de(tema: Tema, *, es_3d: bool = False):
     estilo = tema.subtitulos
+    if estilo.max_palabras > 3:
+        estilo = estilo.model_copy(update={"max_palabras": 3})
     if es_3d:
-        from .zonas_3d import PALETA_REF, SUBTITULO_POS_Y_3D
+        from .zonas_3d import SUBTITULO_POS_Y_3D
 
-        estilo = estilo.model_copy(
-            update={
-                "posicion_y": SUBTITULO_POS_Y_3D,
-                "color": PALETA_REF.blanco,
-                "color_activo": PALETA_REF.amarillo,
-            }
-        )
+        estilo = estilo.model_copy(update={"posicion_y": min(SUBTITULO_POS_Y_3D, estilo.posicion_y)})
     if tema.gramatica.panel:
         banda = tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
         return estilo.model_copy(update={"posicion_y": max(0.3, estilo.posicion_y - banda / 16.0)})
@@ -230,16 +277,6 @@ def crear_video(
     if calidad not in CALIDADES:
         raise ErrorMotor(f"Calidad «{calidad}» no existe.", ayuda=f"Opciones: {', '.join(CALIDADES)}")
     guion = cargar_guion(ruta_guion)
-    from .regla_gancho import contar_palabras_gancho, validar_gancho_visual
-
-    check_gancho = validar_gancho_visual(guion.gancho.texto)
-    if not check_gancho.ok:
-        ayuda = (
-            f"Propuesta recortada ({contar_palabras_gancho(check_gancho.propuesta)} palabras): «{check_gancho.propuesta}»"
-            if check_gancho.propuesta
-            else "Escribe un gancho visual de entre 3 y 7 palabras."
-        )
-        raise ErrorMotor(check_gancho.motivo, ayuda=ayuda)
     marca = cargar_marca()
     tema_usado = resolver_tema(tema, guion, marca)
     # Una sola composición: el tema del estilo (con el color que el guion pide prestado a su pareja de
@@ -247,6 +284,14 @@ def crear_video(
     # recodificación; el tema cargado desde el archivo no se modifica.
     estilo_base = heredar_acento(cargar_tema(tema_usado, marca), guion, tema_usado)
     estilo_video = componer_tema(estilo_base, guion)
+    usa_blender_pre = getattr(guion, "motor", "manim") == "blender"
+    from .validador_render import validar_pre_render
+
+    validar_pre_render(
+        guion,
+        tema=estilo_base,
+        estilo_subtitulos=subtitulos_de(estilo_video, es_3d=usa_blender_pre),
+    )
     didactica = decisiones_para_registro(guion, estilo_base)
     verificar_requisitos(subtitulos)
     avisar("preparando", 0.02, estilo_video.nombre)
@@ -289,7 +334,7 @@ def crear_video(
         cal_obj = CALIDADES[calidad]
         script_3d = guion.escena_3d or "tuerca_hexagonal_3d.py"
         fondo_3d = carpeta / "fondo_3d.mp4"
-        avisar("animacion", 0.03, "renderizando 3D en Blender")
+        avisar("animacion", 0.03, "renderizando 3D en Blender (con caché de bloque)")
         render_3d.renderizar_blender(
             script_3d,
             fondo_3d,
@@ -297,13 +342,18 @@ def crear_video(
             alto=cal_obj.alto,
             fps=cal_obj.fps,
             modelo_blend=getattr(guion, "modelo_blend", None),
+            bloque_id=f"{script_3d}:{calidad}",
         )
 
+    if proveedor != "silencio":
+        _sincronizar_cache_voz(carpeta / "manim", hacia_cache=False)
     video_manim, linea = renderizar_manim(
         guion, marca, estilo_video, calidad, proveedor, voz, velocidad, carpeta,
         progreso=por_bloque if progreso else None, piso=piso, tono=tono, didactica=didactica,
         tema_clave=tema_usado, transparente=usa_blender or usa_fondo_broll,
     )  # fmt: skip
+    if proveedor != "silencio":
+        _sincronizar_cache_voz(carpeta / "manim", hacia_cache=True)
     volumen_cama = marca.cama.volumen
     outro = 0.0
     if usa_pista_tema:
@@ -357,6 +407,10 @@ def crear_video(
         video=final, carpeta=carpeta, duracion=0.0, segundos_proceso=0.0, tema=estilo_video.nombre
     )
 
+    from .efectos_sfx import generar_pista_sfx
+
+    sfx_wav = generar_pista_sfx(linea.get("eventos_sfx"), duracion(video_manim), carpeta / "sfx.wav")
+
     usa_compositor = usa_blender or broll_cfg is not None or avatar_cfg is not None
     if subtitulos:
         avisar("subtitulos", 0.86, "sincronizando palabras")
@@ -364,52 +418,59 @@ def crear_video(
             linea["bloques"], sincronizar, modelo_whisper
         )
         estilo = subtitulos_de(estilo_video, es_3d=(guion.motor == "blender"))
-        ass = escribir_ass(
-            agrupar(palabras, estilo.max_palabras, estilo.max_caracteres), carpeta / "subtitulos.ass", estilo
-        )
+        grupos_ass = agrupar(palabras, min(3, estilo.max_palabras), estilo.max_caracteres)
+        validar_pre_render(guion, tema=estilo_base, estilo_subtitulos=estilo, grupos_subtitulos=grupos_ass)
+        ass = escribir_ass(grupos_ass, carpeta / "subtitulos.ass", estilo)
         resultado.srt = escribir_srt(palabras, carpeta / f"{nombre}.srt")
-        avisar("video final", 0.9, "uniendo animación, voz y subtítulos")
+        avisar("video final", 0.9, "uniendo animación, voz, SFX y subtítulos")
         if usa_compositor:
             from .compositor import componer_capas
 
             componer_capas(
                 video_manim, final, CALIDADES[calidad],
                 fondo_3d=fondo_3d, broll=broll_cfg, avatar=avatar_cfg, ass=ass,
-                cama=cama, volumen_cama=volumen_cama, outro=outro,
+                cama=cama, volumen_cama=volumen_cama, outro=outro, sfx=sfx_wav,
             )
         else:
             quemar_subtitulos(
                 video_manim, ass, final, CALIDADES[calidad], estilo_video.resplandor,
-                cama=cama, volumen_cama=volumen_cama, outro=outro,
+                cama=cama, volumen_cama=volumen_cama, outro=outro, sfx=sfx_wav,
             )
     else:
-        avisar("video final", 0.9, "uniendo animación y voz")
+        avisar("video final", 0.9, "uniendo animación, voz y SFX")
         if usa_compositor:
             from .compositor import componer_capas
 
             componer_capas(
                 video_manim, final, CALIDADES[calidad],
                 fondo_3d=fondo_3d, broll=broll_cfg, avatar=avatar_cfg,
-                cama=cama, volumen_cama=volumen_cama, outro=outro,
+                cama=cama, volumen_cama=volumen_cama, outro=outro, sfx=sfx_wav,
             )
         else:
             recodificar(
                 video_manim, final, CALIDADES[calidad], estilo_video.resplandor,
-                cama=cama, volumen_cama=volumen_cama, outro=outro,
+                cama=cama, volumen_cama=volumen_cama, outro=outro, sfx=sfx_wav,
             )
 
     resultado.duracion = duracion(final)
     avisar("portada", 0.97, NOMBRE_PORTADA)
     resultado.portada = crear_miniatura(carpeta, linea, resultado.duracion)
-    if guion.portada is not None:
-        try:
-            from .portada import crear_portada as _crear_portada_disenada
+    try:
+        from .portada import crear_portada as _crear_portada_disenada
 
-            _crear_portada_disenada(carpeta, linea, guion)
-            if (carpeta / NOMBRE_PORTADA).exists():
-                resultado.portada = carpeta / NOMBRE_PORTADA
-        except Exception:
-            pass
+        guion_portada = guion if guion.tema else guion.model_copy(update={"tema": tema_usado})
+        _crear_portada_disenada(carpeta, linea, guion_portada)
+        if (carpeta / NOMBRE_PORTADA).exists():
+            resultado.portada = carpeta / NOMBRE_PORTADA
+    except Exception:
+        pass
+    # Exportación automática del copy (.txt) junto al video final con fuente: y linea_base: si existen
+    try:
+        from .publicar import exportar_copy_txt
+
+        exportar_copy_txt(guion, final.with_suffix(".txt"))
+    except Exception:
+        pass
     # Lección 25: la portada queda como cuadro 0 (sirve para las miniaturas al compartir).
     from .postproduccion import emparejar_audio
 
@@ -548,3 +609,97 @@ def crear_clip_gancho(
     if progreso:
         progreso("animacion", 1.0, "clip listo")
     return destino
+
+
+def crear_video_ambas_redes(
+    ruta_guion: str | Path,
+    calidad: str = "final",
+    proveedor: str | None = None,
+    voz: str | None = None,
+    velocidad: str | None = None,
+    subtitulos: bool = True,
+    sincronizar: str = "auto",
+    modelo_whisper: str = "base",
+    carpeta_salida: Path | None = None,
+    piso: float | None = None,
+    musica: str | None = None,
+) -> dict[str, Path]:
+    """Renderiza en paralelo Instagram (tema del molde) y TikTok (cuaderno_del_profe) desde un único YAML."""
+    from concurrent.futures import ThreadPoolExecutor
+    import subprocess
+    import sys
+
+    from .pilares import PIZARRA_TIKTOK
+    from .temas import TEMA_POR_MOLDE, familia_de_nombre
+
+    ruta = Path(ruta_guion).resolve()
+    guion = cargar_guion(ruta)
+    molde = guion.molde or "pov"
+    tema_ig = guion.tema if (guion.tema and guion.tema != PIZARRA_TIKTOK) else TEMA_POR_MOLDE.get(molde, "consola_pasos")
+    fam = familia_de_nombre(tema_ig) or "azul"
+
+    base_out = (carpeta_salida or entorno.raiz_proyecto() / "salida") / slug(ruta.stem)
+    dir_ig = base_out / "instagram"
+    dir_tt = base_out / "tiktok"
+    dir_ig.mkdir(parents=True, exist_ok=True)
+    dir_tt.mkdir(parents=True, exist_ok=True)
+
+    # Pre-calentar Blender 3D una sola vez en caché antes del fan-out paralelo si usa motor: blender
+    if getattr(guion, "motor", "manim") == "blender":
+        from . import render_3d
+
+        cal_obj = CALIDADES[calidad]
+        script_3d = guion.escena_3d or "tuerca_hexagonal_3d.py"
+        render_3d.renderizar_blender(
+            script_3d,
+            base_out / "_prewarm_3d.mp4",
+            ancho=cal_obj.ancho,
+            alto=cal_obj.alto,
+            fps=cal_obj.fps,
+            modelo_blend=getattr(guion, "modelo_blend", None),
+            bloque_id=f"{script_3d}:{calidad}",
+        )
+
+    # Escribir variantes efímeras derivadas del YAML único (IG con su tema, TT en cuaderno_del_profe con pilar)
+    import yaml
+
+    datos_base = yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}
+    datos_ig = dict(datos_base) | {"red": "instagram", "tema": tema_ig}
+    portada_tt = dict(datos_base.get("portada") or {}) | {"estilo": fam}
+    datos_tt = dict(datos_base) | {"red": "tiktok", "tema": PIZARRA_TIKTOK, "portada": portada_tt}
+
+    yaml_ig = dir_ig / ruta.name
+    yaml_tt = dir_tt / ruta.name
+    yaml_ig.write_text(yaml.safe_dump(datos_ig, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    yaml_tt.write_text(yaml.safe_dump(datos_tt, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+    def _correr_subproceso(yaml_red: Path, out_red: Path, tema_red: str) -> Path:
+        cmd = [
+            sys.executable, "-m", "tpi_videos", "crear", str(yaml_red),
+            "--tema", tema_red, "--salida", str(out_red), "--sincronizar", sincronizar,
+            "--modelo", modelo_whisper,
+        ]
+        if calidad == "borrador":
+            cmd.append("--borrador")
+        if not subtitulos:
+            cmd.append("--sin-subtitulos")
+        if voz or proveedor:
+            cmd.extend(["--voz", voz or proveedor or "silencio"])
+        if velocidad:
+            cmd.extend(["--velocidad", velocidad])
+        if piso is not None:
+            cmd.extend(["--piso-lectura", str(piso)])
+        if musica:
+            cmd.extend(["--musica", musica])
+        proc = subprocess.run(cmd, cwd=entorno.raiz_proyecto(), capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise ErrorMotor(
+                f"Falló el render paralelo de {tema_red}:\n{(proc.stderr or proc.stdout)[-600:]}"
+            )
+        suf = "_borrador.mp4" if calidad == "borrador" else ".mp4"
+        return out_red / slug(yaml_red.stem) / f"{slug(yaml_red.stem)}{suf}"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        fut_ig = pool.submit(_correr_subproceso, yaml_ig, dir_ig, tema_ig)
+        fut_tt = pool.submit(_correr_subproceso, yaml_tt, dir_tt, PIZARRA_TIKTOK)
+        return {"instagram": fut_ig.result(), "tiktok": fut_tt.result()}

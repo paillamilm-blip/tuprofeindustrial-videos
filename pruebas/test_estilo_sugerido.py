@@ -69,7 +69,7 @@ class FamiliaTest(unittest.TestCase):
         marca = cargar_marca()
         for clave in FAMILIA:
             t = cargar_tema(clave, marca)
-            self.assertEqual(t.marco, "pizarra", clave)
+            self.assertEqual(t.marco, "hoja" if clave == "pizarra_cuadriculada" else "pizarra", clave)
             self.assertFalse(t.resplandor, clave)  # versión sobria: sin brillo neón
             self.assertEqual(t.animacion.titulos, "plumon", clave)
             self.assertEqual(t.tipografia.titulos.familia, "Montserrat", clave)
@@ -108,7 +108,7 @@ class ReglaTest(unittest.TestCase):
         self.assertEqual(set(TEMA_POR_MOLDE), set(MOLDES))
         self.assertEqual(sugerir_tema(molde="pov").clave, "consola_pasos")
         self.assertEqual(sugerir_tema(molde="tres_errores").clave, "consola_error")
-        self.assertEqual(sugerir_tema(molde="mito_realidad").clave, "consola_mito")
+        self.assertEqual(sugerir_tema(molde="mito_realidad").clave, "pizarra_cuadriculada")
         self.assertEqual(sugerir_tema(molde="nadie_te_enseno").clave, "pizarra_acrilica")
         self.assertEqual(sugerir_tema(molde="reto").clave, "consola_reto")
         self.assertEqual(sugerir_tema(dibujos={"solido_3d"}).clave, "pizarra_acrilica")

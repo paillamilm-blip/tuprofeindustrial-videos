@@ -411,6 +411,12 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
         extras_yt.append("**Títulos A/B (`Test & Compare`):** " + " | ".join(titulos_ab))
     if video_rel:
         extras_yt.append(f"**Video relacionado (puente largo):** {video_rel}")
+    auditoria_lineas: list[str] = []
+    if getattr(guion, "fuente", None):
+        auditoria_lineas.append(f"📚 Fuente: {guion.fuente.strip()}")
+    if getattr(guion, "linea_base", None):
+        auditoria_lineas.append(f"📐 Línea base: {guion.linea_base.strip()}")
+    bloque_aud = ("\n" + "\n".join(auditoria_lineas)) if auditoria_lineas else ""
     aviso_sintetico = (
         "> 🤖 **Divulgación YouTube 2026:** marca «Contenido alterado o sintético» si el video usa voz sintética o IA."
         if aviso_de_ia(guion)
@@ -425,18 +431,18 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
             f"**Título:** {textos.titulo_youtube}",
             *extras_yt,
             "",
-            textos.descripcion_youtube,
+            f"{textos.descripcion_youtube}{bloque_aud}",
             "",
             etiquetas_yt,
             *(["" , aviso_sintetico] if aviso_sintetico else []),
             "",
             "## TikTok",
-            f"{textos.texto_tiktok} {etiquetas_tiktok}",
+            f"{textos.texto_tiktok}{bloque_aud} {etiquetas_tiktok}".strip(),
             "",
             "> 💡 **Tip TikTok 2026:** Marca siempre «Contenido generado por IA». Responde preguntas en comentarios durante la primera hora.",
             "",
             "## Instagram Reels",
-            textos.texto_instagram,
+            f"{textos.texto_instagram}{bloque_aud}",
             "",
             etiquetas_ig,
             "",
@@ -460,6 +466,49 @@ def _markdown(textos: TextosPublicacion, guion: Guion) -> str:
             "",
         ]
     )
+
+
+def exportar_copy_txt(guion: Guion, destino: Path) -> Path:
+    """Exporta automáticamente un archivo ``.txt`` junto al video con copy para YT, IG, FB y TikTok."""
+    base = textos_de_metadatos(guion) or textos_de_plantilla(guion)
+    textos = _limpiar(aplicar_redes(segun_contenido(base, guion), guion), aviso=aviso_de_ia(guion))
+    etiquetas_limpias = [h for h in textos.hashtags if h.lstrip("#").lower() not in HASHTAGS_GENERICOS]
+    tags_ig = " ".join(getattr(textos, "hashtags_instagram", None) or etiquetas_limpias[:5])
+    tags_tt = " ".join(getattr(textos, "hashtags_tiktok", None) or etiquetas_limpias[:5])
+    tags_yt = " ".join(getattr(textos, "hashtags_youtube", None) or etiquetas_limpias[:8])
+
+    auditoria: list[str] = []
+    if (guion.fuente or "").strip():
+        auditoria.append(f"Fuente: {guion.fuente.strip()}")
+    if (guion.linea_base or "").strip():
+        auditoria.append(f"Línea base: {guion.linea_base.strip()}")
+    bloque_aud = ("\n" + "\n".join(auditoria)) if auditoria else ""
+
+    lineas = [
+        f"TÍTULO CORTO: {textos.titulo_youtube}",
+        "",
+        "=== YOUTUBE SHORTS ===",
+        f"Título: {textos.titulo_youtube}",
+        f"{textos.descripcion_youtube}{bloque_aud}",
+        tags_yt,
+        "",
+        "=== INSTAGRAM REELS ===",
+        f"{textos.texto_instagram}{bloque_aud}",
+        tags_ig,
+        "",
+        "=== FACEBOOK REELS ===",
+        f"{textos.titulo_youtube}",
+        f"{textos.texto_instagram}{bloque_aud}",
+        tags_ig,
+        "",
+        "=== TIKTOK ===",
+        f"{textos.texto_tiktok}{bloque_aud}",
+        tags_tt,
+        "",
+    ]
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    escribir_atomico(destino, "\n".join(lineas))
+    return destino
 
 
 def crear_kit(

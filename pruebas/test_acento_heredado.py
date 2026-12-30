@@ -70,17 +70,17 @@ class HerenciaTest(unittest.TestCase):
         self.assertEqual(prestado.colores.fondo, base.colores.fondo)
         self.assertEqual(base.colores.acento, "#2563EB")
 
-    def test_el_reto_tiktok_usa_tinta_verde_sin_recolorear_instagram(self):
+    def test_el_reto_tiktok_mantiene_tinta_negra_y_hereda_color_del_pilar(self):
         base = cargar_tema("cuaderno_del_profe", cargar_marca())
         g = _guion(estilo="verde").model_copy(update={"red": "tiktok", "molde": "reto"})
         prestado = heredar_acento(base, g, "cuaderno_del_profe")
-        for campo in ("acento", "titulos", "texto", "formulas"):
-            self.assertEqual(getattr(prestado.colores, campo), "#15803D", campo)
+        for campo in ("titulos", "texto", "formulas"):
+            self.assertEqual(getattr(prestado.colores, campo), "#000000", campo)
+        self.assertEqual(prestado.colores.acento, "#22C55E")
+        self.assertEqual(prestado.subtitulos.color_activo, "#22C55E")
+        self.assertEqual(prestado.subtitulos.color_borde, "#000000")
         self.assertTrue(prestado.hoja.cuadricula)
         self.assertEqual(prestado.hoja, base.hoja)
-        ig = heredar_acento(base, g.model_copy(update={"red": "instagram"}), "cuaderno_del_profe")
-        self.assertEqual(ig.colores.texto, base.colores.texto)
-        self.assertEqual(ig.colores.formulas, base.colores.formulas)
 
     def test_sin_prestamo_devuelve_el_mismo_tema(self):
         base = cargar_tema("pizarra_acrilica", cargar_marca())
@@ -107,7 +107,7 @@ class LegibilidadTest(unittest.TestCase):
         self.assertLess(_contraste("#F59E0B", FONDO_CLARO), 3.0)
 
     def test_cada_estilo_oficial_tiene_familia(self):
-        for clave in ("consola_pasos", "consola_error", "consola_mito", "consola_reto", "consola_noche"):
+        for clave in ("consola_pasos", "consola_error", "pizarra_cuadriculada", "consola_reto", "consola_noche", "pizarra_acrilica"):
             self.assertIn(FAMILIA_DE_ESTILO[clave], ACENTO_CLARO, clave)
 
 

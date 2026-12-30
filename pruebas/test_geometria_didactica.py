@@ -104,7 +104,7 @@ class VerificacionTrasConclusionTest(unittest.TestCase):
 
         entorno.registrar_fuentes()  # las letras del estilo Consola (lo hace renderizar_manim)
         guion = Guion.model_validate(datos_mito_cubo())
-        tema = componer_tema(cargar_tema("consola_mito", cargar_marca()), guion)
+        tema = componer_tema(cargar_tema("pizarra_cuadriculada", cargar_marca()), guion)
         medidas = {}
 
         class Midiendo(escena.VideoEjercicio):
@@ -176,8 +176,8 @@ class GeometriaConclusionTest(unittest.TestCase):
             with self.subTest(n=n, camara=camara, formula=formula):
                 self._revisar(tema, _guion(n, camara, formula))
 
-    def test_consola_mito_con_resumen_por_eleccion(self):
-        tema = cargar_tema("consola_mito", cargar_marca())
+    def test_pizarra_cuadriculada_con_resumen_por_eleccion(self):
+        tema = cargar_tema("pizarra_cuadriculada", cargar_marca())
         for n, camara, formula in ((4, "fuerte", True), (30, "suave", False)):
             with self.subTest(n=n, camara=camara, formula=formula):
                 self._revisar(tema, _guion(n, camara, formula))

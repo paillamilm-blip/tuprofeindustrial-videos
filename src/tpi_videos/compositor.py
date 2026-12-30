@@ -66,6 +66,7 @@ def construir_plan_composicion(
     cama: Path | None = None,
     volumen_cama: float = 0.18,
     outro: float = 0.0,
+    sfx: Path | None = None,
 ) -> PlanComposicion:
     """Construye el comando FFmpeg con ``filter_complex`` para capas híbridas 9:16."""
     ancho, alto, fps = calidad.ancho, calidad.alto, calidad.fps
@@ -141,19 +142,37 @@ def construir_plan_composicion(
         cadenas.append(f"{stream_video}tpad=stop_mode=clone:stop_duration={outro}[v_pad]")
         stream_video = "[v_pad]"
 
-    # Audio: Charon del video Manim + cama opcional (sidechain + loudnorm en un único filter_complex)
-    if cama is not None:
-        idx_cama = idx_actual
-        entradas.extend(["-stream_loop", "-1", "-i", str(cama.resolve())])
+    # Audio: Charon del video Manim + cama con ducking a -20 dB + SFX por evento + normalización -14 LUFS
+    tiene_sfx = sfx is not None and sfx.exists()
+    tiene_mezcla_audio = cama is not None or tiene_sfx
+    if tiene_mezcla_audio:
         formato = "aformat=sample_rates=48000:channel_layouts=stereo"
-        pad = f",apad=pad_dur={outro}" if outro else ""
+        pad = f",apad=pad_dur={outro}" if (outro and cama is not None) else ""
+        mix_ins = ["[voz]"]
+        if cama is not None:
+            idx_cama = idx_actual
+            idx_actual += 1
+            entradas.extend(["-stream_loop", "-1", "-i", str(cama.resolve())])
+            cadenas.append(f"[{idx_manim}:a]{formato}{pad},asplit=2[voz][llave]")
+            cadenas.append(f"[{idx_cama}:a]{formato},volume={volumen_cama}[cama0]")
+            cadenas.append(
+                "[cama0][llave]sidechaincompress=threshold=0.12:ratio=2.5:attack=25:release=380:makeup=1[cama]"
+            )
+            mix_ins.append("[cama]")
+        else:
+            cadenas.append(f"[{idx_manim}:a]{formato}[voz]")
+
+        if tiene_sfx:
+            idx_sfx = idx_actual
+            idx_actual += 1
+            entradas.extend(["-i", str(sfx.resolve())])
+            cadenas.append(f"[{idx_sfx}:a]{formato},volume=0.55[sfx]")
+            mix_ins.append("[sfx]")
+
         cadenas.append(
-            f"[{idx_manim}:a]{formato}{pad},asplit=2[voz][llave];"
-            f"[{idx_cama}:a]{formato},volume={volumen_cama}[cama0];"
-            "[cama0][llave]sidechaincompress=threshold=0.06:ratio=2:attack=60:release=450:makeup=1[cama];"
-            "[voz][cama]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[mezcla];"
-            "[mezcla]loudnorm=I=-14:TP=-1.5:LRA=11[a_out]"
+            f"{''.join(mix_ins)}amix=inputs={len(mix_ins)}:duration=first:dropout_transition=0:normalize=0[mezcla]"
         )
+        cadenas.append("[mezcla]loudnorm=I=-14:TP=-1.5:LRA=11[a_out]")
         map_args = ["-map", stream_video, "-map", "[a_out]"]
     else:
         map_args = ["-map", stream_video, "-map", f"{idx_manim}:a?"]
@@ -162,7 +181,7 @@ def construir_plan_composicion(
     if filtro_complejo:
         entradas.extend(["-filter_complex", filtro_complejo])
     entradas.extend(map_args)
-    entradas.extend(_codificacion(ffmpeg, calidad, con_cama=cama is not None))
+    entradas.extend(_codificacion(ffmpeg, calidad, con_cama=tiene_mezcla_audio))
     entradas.append(str(salida.resolve()))
     return PlanComposicion(comando=entradas, filtro_complejo=filtro_complejo, salida=salida)
 
@@ -178,6 +197,7 @@ def componer_capas(
     cama: Path | None = None,
     volumen_cama: float = 0.18,
     outro: float = 0.0,
+    sfx: Path | None = None,
 ) -> Path:
     """Ejecuta la composición híbrida multicapa en FFmpeg."""
     ffmpeg = entorno.ffmpeg_con_libass() if ass is not None else entorno.ffmpeg_cualquiera()
@@ -198,6 +218,7 @@ def componer_capas(
         cama=cama,
         volumen_cama=volumen_cama,
         outro=outro,
+        sfx=sfx,
     )
     cwd = ass.parent if ass is not None else salida.parent
     _ejecutar(plan.comando, cwd=cwd, que="componer capas híbridas")

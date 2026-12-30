@@ -114,7 +114,7 @@ class MecanicaTikTokTest(unittest.TestCase):
                              ("dato_nocturno", "ambar"), ("nadie_te_enseno", "azul")):
             guion = SimpleNamespace(red="tiktok", molde=molde)
             self.assertEqual(resolver(guion, "pizarra_acrilica"), color)
-            self.assertIsNone(resolver(guion, "consola_mito"))
+            self.assertIsNone(resolver(guion, "pizarra_cuadriculada"))
             self.assertIsNone(resolver(SimpleNamespace(red="instagram", molde=molde), "pizarra_acrilica"))
 
 

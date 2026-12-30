@@ -46,7 +46,7 @@ def auditar_guion_blindaje(ruta: Path, *, salida_dir: Path | None = None) -> Res
     """Audita un guion YAML contra todas las reglas obligatorias del motor."""
     res = ResultadoGuion(ruta=ruta)
     try:
-        cargar_guion(ruta)
+        guion_obj = cargar_guion(ruta)
     except Exception as exc:
         primera = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
         res.errores.append(f"YAML inválido: {primera}")
@@ -57,19 +57,11 @@ def auditar_guion_blindaje(ruta: Path, *, salida_dir: Path | None = None) -> Res
         res.errores.append("YAML inválido: la raíz no es un diccionario.")
         return res
 
-    # 0. Regla estricta del gancho visual (3–7 palabras, nunca > 10)
-    from .regla_gancho import contar_palabras_gancho, validar_gancho_visual
+    # 0. Filtro estricto pre-render (gancho 3-7 palabras, pausa_lectura: 1.5, fuente/linea_base en dato_nocturno)
+    from .validador_render import detectar_faltas_pre_render
 
-    gancho_obj = datos.get("gancho")
-    if isinstance(gancho_obj, dict):
-        check_g = validar_gancho_visual(str(gancho_obj.get("texto", "") or ""))
-        if not check_g.ok:
-            if check_g.propuesta:
-                res.errores.append(
-                    f"gancho: {check_g.motivo} Propuesta ({contar_palabras_gancho(check_g.propuesta)} palabras): «{check_g.propuesta}»"
-                )
-            else:
-                res.errores.append(f"gancho: {check_g.motivo}")
+    for motivo, ayuda in detectar_faltas_pre_render(guion_obj):
+        res.errores.append(f"{motivo} {ayuda}".strip())
 
     # 1. Regla tex: y cero LaTeX crudo en texto plano (GEMINI.md §5)
     for sec in ("gancho", "enunciado", "resultado"):

@@ -16,6 +16,7 @@ red: instagram
 materia: matematica
 nivel: "Cálculo 1"
 tema: consola_pasos
+pausa_lectura: 1.5
 gancho:
   texto: "{gancho_texto}"
   voz: "{gancho_voz}"

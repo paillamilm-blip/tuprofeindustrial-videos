@@ -8,9 +8,9 @@ colores:
   fondo: "#04131F"
   panel: "#FFFFFF"       # tarjetas sobre el papel
   borde: "#CBD5E1"
-  titulos: "#0F172A"     # tinta negra azulada nítida
-  texto: "#1E293B"       # tinta oscura legible en celular
-  formulas: "#0F172A"
+  titulos: "#000000"     # tinta negra pura y nítida, sin contorno ni sombra
+  texto: "#000000"       # tinta negra pura legible en celular
+  formulas: "#000000"
   tenue: "#64748B"
   acento: "#2563EB"      # azul plumón base (hereda ACENTO_CLARO por pareja)
   exito: "#15803D"
@@ -35,15 +35,16 @@ hoja:
   cuadricula: true
 subtitulos:
   fuente: "Bangers"
-  tamano: 124
+  tamano: 108
   color: "#FFFFFF"
   color_activo: "#FFD60A"
+  color_borde: "#000000"
   borde: 8
-  sombra: 4
+  sombra: 0
   posicion_y: 0.74
   mayusculas: true
-  max_palabras: 4
-  max_caracteres: 22
+  max_palabras: 3
+  max_caracteres: 18
   resaltar: true
 animacion: {titulos: plumon}
 

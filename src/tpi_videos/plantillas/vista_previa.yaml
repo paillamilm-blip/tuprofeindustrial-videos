@@ -3,6 +3,7 @@
 # Las voces son largas a propósito: así cada animación termina mientras se ve un subtítulo.
 titulo: "Vista previa del estilo"
 materia: matematica
+pausa_lectura: 1.5
 
 gancho:
   texto: "¿Tú lo resuelves así?"
