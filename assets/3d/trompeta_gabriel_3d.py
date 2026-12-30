@@ -1,8 +1,11 @@
-"""Escena 3D nítida (EEVEE + Standard) para el motor tpi_videos: Trompeta de Gabriel (y = 1/x, x >= 1).
+"""Trompeta de Gabriel 3D fiel a ``referencia/trompeta_gabriel_ref.jpg`` (Blender 4.x / 5.x EEVEE).
 
-Se integra con `motor: blender` (`render_3d.py`). Lee `linea_de_tiempo.json` si existe para
-sincronizar la longitud de la trompeta, el llenado de volumen (finito) y la pintura exterior
-(infinita) exactamente con la narración.
+Incluye los elementos matemáticos clave de la referencia:
+  1. Grilla cartesiana 3D en perspectiva (plano de referencia con profundidad real).
+  2. Ejes 3D (X, Y, Z) con flechas atravesando la figura.
+  3. Trompeta de vidrio translúcido + malla wireframe fina (anillos + meridianos blanco/celeste).
+  4. Líquido / pintura cian brillante llenando el interior (V = π finito).
+  5. Sin partículas decorativas: cada elemento explica la paradoja.
 """
 
 from __future__ import annotations
@@ -25,127 +28,27 @@ def _parsear_args() -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _ease(t: float) -> float:
-    t = max(0.0, min(1.0, t))
-    return t * t * (3.0 - 2.0 * t)
+def _look_at(obj, target: tuple[float, float, float]) -> None:
+    from mathutils import Vector  # type: ignore[import-not-found]
+
+    direction = Vector(target) - obj.location
+    obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 
 
 def _cargar_tiempos(carpeta_salida: Path, defecto_dur: float) -> dict[str, float]:
-    tiempos = {
-        "gancho": 0.0,
-        "enunciado": 4.0,
-        "paso 1": 8.0,
-        "paso 2": 14.5,
-        "resultado": 21.0,
-        "duracion_total": defecto_dur,
-    }
+    tiempos = {"duracion_total": defecto_dur}
     ruta = carpeta_salida / "linea_de_tiempo.json"
-    if not ruta.exists():
-        return tiempos
-    try:
-        datos = json.loads(ruta.read_text(encoding="utf-8"))
-        if datos.get("duracion_total"):
-            tiempos["duracion_total"] = max(float(datos["duracion_total"]) + 0.3, 18.0)
-        for b in datos.get("bloques", []):
-            sec = str(b.get("seccion", "")).strip().lower()
-            if sec in tiempos and "inicio" in b:
-                tiempos[sec] = float(b["inicio"])
-    except Exception:
-        pass
+    if ruta.exists():
+        try:
+            datos = json.loads(ruta.read_text(encoding="utf-8"))
+            if datos.get("duracion_total"):
+                tiempos["duracion_total"] = max(float(datos["duracion_total"]) + 0.3, 18.0)
+        except Exception:
+            pass
     return tiempos
 
 
-def _crear_malla_trompeta(x_min: float = 1.0, x_max: float = 12.0, nx: int = 110, ntheta: int = 64, r_scale: float = 0.72):
-    import bmesh  # type: ignore[import-not-found]
-    import bpy  # type: ignore[import-not-found]
-
-    bm = bmesh.new()
-    rings = []
-    for i in range(nx + 1):
-        t = i / nx
-        x = x_min + (x_max - x_min) * (t ** 1.35)
-        r = r_scale / x
-        # Escala X compacta para lucir campana + cola infinita dentro de 9:16 vertical
-        x_world = (x - x_min) * 0.34 - 1.55
-        ring = []
-        for j in range(ntheta):
-            ang = (j / ntheta) * math.tau
-            v = bm.verts.new((x_world, r * math.cos(ang), r * math.sin(ang)))
-            ring.append(v)
-        rings.append(ring)
-
-    for i in range(nx):
-        r0, r1 = rings[i], rings[i + 1]
-        for j in range(ntheta):
-            jn = (j + 1) % ntheta
-            bm.faces.new((r0[j], r1[j], r1[jn], r0[jn]))
-
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    mesh = bpy.data.meshes.new("TrompetaGabrielMesh")
-    bm.to_mesh(mesh)
-    bm.free()
-    if hasattr(mesh, "shade_smooth"):
-        mesh.shade_smooth()
-    else:
-        for poly in mesh.polygons:
-            poly.use_smooth = True
-    mesh.update()
-    return mesh
-
-
-def _crear_material_trompeta():
-    """Shader Fresnel cian (#00E5FF) -> amarillo oro (#FFD600) con desvanecimiento infinito en X."""
-    import bpy  # type: ignore[import-not-found]
-
-    mat = bpy.data.materials.new("TrompetaInfinitaMat")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    nt.nodes.clear()
-
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    map_r = nt.nodes.new("ShaderNodeMapRange")
-    map_r.clamp = True
-    map_r.inputs["From Min"].default_value = -1.55
-    map_r.inputs["From Max"].default_value = 2.05
-    map_r.inputs["To Min"].default_value = 0.0
-    map_r.inputs["To Max"].default_value = 1.0
-
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (0.0, 0.898, 1.0, 1.0)    # #00E5FF
-    ramp.color_ramp.elements[1].position = 1.0
-    ramp.color_ramp.elements[1].color = (1.0, 0.839, 0.0, 1.0)    # #FFD600
-
-    lw = nt.nodes.new("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.42
-    pow_n = nt.nodes.new("ShaderNodeMath")
-    pow_n.operation = "POWER"
-    pow_n.inputs[1].default_value = 2.1
-
-    em_core = nt.nodes.new("ShaderNodeEmission")
-    em_core.inputs["Strength"].default_value = 0.32
-
-    em_rim = nt.nodes.new("ShaderNodeEmission")
-    em_rim.inputs["Strength"].default_value = 2.15
-
-    mix_sh = nt.nodes.new("ShaderNodeMixShader")
-
-    nt.links.new(tex_coord.outputs["Object"], sep.inputs["Vector"])
-    nt.links.new(sep.outputs["X"], map_r.inputs["Value"])
-    nt.links.new(map_r.outputs["Result"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], em_core.inputs["Color"])
-    nt.links.new(ramp.outputs["Color"], em_rim.inputs["Color"])
-    nt.links.new(lw.outputs["Facing"], pow_n.inputs[0])
-    nt.links.new(pow_n.outputs["Value"], mix_sh.inputs["Fac"])
-    nt.links.new(em_core.outputs["Emission"], mix_sh.inputs[1])
-    nt.links.new(em_rim.outputs["Emission"], mix_sh.inputs[2])
-    nt.links.new(mix_sh.outputs["Shader"], out.inputs["Surface"])
-    return mat
-
-
-def _crear_material_emision(nombre: str, color, fuerza: float = 2.2):
+def _crear_emision(nombre: str, color, fuerza: float = 1.0):
     import bpy  # type: ignore[import-not-found]
 
     mat = bpy.data.materials.new(nombre)
@@ -158,6 +61,228 @@ def _crear_material_emision(nombre: str, color, fuerza: float = 2.2):
     em.inputs["Strength"].default_value = fuerza
     nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
     return mat
+
+
+def _crear_vidrio_translucido(nombre: str):
+    """Vidrio fino translúcido azulado para ver el líquido interior con nitidez en EEVEE Standard."""
+    import bpy  # type: ignore[import-not-found]
+
+    mat = bpy.data.materials.new(nombre)
+    mat.use_nodes = True
+    if hasattr(mat, "blend_method"):
+        mat.blend_method = "BLEND"
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    transp = nt.nodes.new("ShaderNodeBsdfTransparent")
+    transp.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+
+    em_base = nt.nodes.new("ShaderNodeEmission")
+    em_base.inputs["Color"].default_value = (0.35, 0.72, 0.96, 1.0)
+    em_base.inputs["Strength"].default_value = 0.55
+
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.36
+    pow_n = nt.nodes.new("ShaderNodeMath")
+    pow_n.operation = "POWER"
+    pow_n.inputs[1].default_value = 1.9
+
+    # Transparencia controlada: centro muy claro (~0.10), borde brillante (~0.52)
+    map_r = nt.nodes.new("ShaderNodeMapRange")
+    map_r.clamp = True
+    map_r.inputs["From Min"].default_value = 0.0
+    map_r.inputs["From Max"].default_value = 1.0
+    map_r.inputs["To Min"].default_value = 0.08
+    map_r.inputs["To Max"].default_value = 0.52
+
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lw.outputs["Facing"], pow_n.inputs[0])
+    nt.links.new(pow_n.outputs["Value"], map_r.inputs["Value"])
+    nt.links.new(map_r.outputs["Result"], mix.inputs["Fac"])
+    nt.links.new(transp.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(em_base.outputs["Emission"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    return mat
+
+
+def _crear_material_liquido():
+    """Pintura/líquido cian luminoso con gradiente suave desde el fondo al borde superficial."""
+    import bpy  # type: ignore[import-not-found]
+
+    mat = bpy.data.materials.new("LiquidoCianMat")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.45
+    pow_n = nt.nodes.new("ShaderNodeMath")
+    pow_n.operation = "POWER"
+    pow_n.inputs[1].default_value = 1.7
+
+    em_core = nt.nodes.new("ShaderNodeEmission")
+    em_core.inputs["Color"].default_value = (0.02, 0.52, 0.88, 1.0)
+    em_core.inputs["Strength"].default_value = 0.95
+
+    em_rim = nt.nodes.new("ShaderNodeEmission")
+    em_rim.inputs["Color"].default_value = (0.18, 0.94, 1.0, 1.0)
+    em_rim.inputs["Strength"].default_value = 1.85
+
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lw.outputs["Facing"], pow_n.inputs[0])
+    nt.links.new(pow_n.outputs["Value"], mix.inputs["Fac"])
+    nt.links.new(em_core.outputs["Emission"], mix.inputs[1])
+    nt.links.new(em_rim.outputs["Emission"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    return mat
+
+
+def _x_world(x: float, x_min: float = 1.0) -> float:
+    return (x - x_min) * 0.46 - 1.55
+
+
+def _crear_malla_trompeta(x_min=1.0, x_max=13.0, nx=28, ntheta=36, r_scale=0.86):
+    import bmesh  # type: ignore[import-not-found]
+    import bpy  # type: ignore[import-not-found]
+
+    bm = bmesh.new()
+    rings = []
+    for i in range(nx + 1):
+        t = i / nx
+        x = x_min + (x_max - x_min) * (t ** 1.45)
+        r = r_scale / x
+        xw = _x_world(x, x_min)
+        ring = []
+        for j in range(ntheta):
+            ang = (j / ntheta) * math.tau
+            ring.append(bm.verts.new((xw, r * math.cos(ang), r * math.sin(ang))))
+        rings.append(ring)
+
+    for i in range(nx):
+        r0, r1 = rings[i], rings[i + 1]
+        for j in range(ntheta):
+            jn = (j + 1) % ntheta
+            bm.faces.new((r0[j], r1[j], r1[jn], r0[jn]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("TrompetaVidrioMesh")
+    bm.to_mesh(mesh)
+    bm.free()
+    if hasattr(mesh, "shade_smooth"):
+        mesh.shade_smooth()
+    mesh.update()
+    return mesh
+
+
+def _crear_malla_liquido(x_min=1.0, x_max=4.8, nx=48, ntheta=32, r_scale=0.81, z_nivel=-0.10):
+    """Volumen interior de pintura cian llenando la parte inferior de la campana con tapa suave."""
+    import bmesh  # type: ignore[import-not-found]
+    import bpy  # type: ignore[import-not-found]
+
+    bm = bmesh.new()
+    rings_liq = []
+    for i in range(nx + 1):
+        t = i / nx
+        x = x_min + (x_max - x_min) * (t ** 1.25)
+        r = r_scale / x
+        xw = _x_world(x, x_min)
+        ola = 0.028 * math.sin(t * math.pi * 3.0) * (1.0 - t)
+        nivel = max(-r * 0.65, min(z_nivel + ola, r * 0.72))
+        sin_lim = max(-0.98, min(0.98, nivel / max(r, 1e-5)))
+        ang_max = math.asin(sin_lim)
+        # Arco inferior desde pi - ang_max hasta 2*pi + ang_max
+        a_ini = math.pi - ang_max
+        a_fin = math.tau + ang_max
+        ring = []
+        for j in range(ntheta + 1):
+            ang = a_ini + (a_fin - a_ini) * (j / ntheta)
+            ring.append(bm.verts.new((xw, r * math.cos(ang), r * math.sin(ang))))
+        rings_liq.append(ring)
+
+    # Superficie curva inferior
+    for i in range(nx):
+        r0, r1 = rings_liq[i], rings_liq[i + 1]
+        for j in range(ntheta):
+            bm.faces.new((r0[j], r1[j], r1[j + 1], r0[j + 1]))
+
+    # Superficie libre superior (tapa de pintura ondulada)
+    for i in range(nx):
+        bm.faces.new((rings_liq[i][0], rings_liq[i][-1], rings_liq[i + 1][-1], rings_liq[i + 1][0]))
+
+    # Tapa frontal en x = 1 (menisco visible en la boca)
+    bm.faces.new(list(rings_liq[0]))
+    bm.faces.new(list(reversed(rings_liq[-1])))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("LiquidoInteriorMesh")
+    bm.to_mesh(mesh)
+    bm.free()
+    if hasattr(mesh, "shade_smooth"):
+        mesh.shade_smooth()
+    mesh.update()
+    return mesh
+
+
+def _crear_grilla_3d(z_plano: float = -1.15, x_min=-4.2, x_max=5.8, y_min=-4.2, y_max=4.2, paso=0.75):
+    """Plano cartesiano 3D fino debajo de la trompeta para dar suelo y profundidad real."""
+    import bmesh  # type: ignore[import-not-found]
+    import bpy  # type: ignore[import-not-found]
+
+    bm = bmesh.new()
+    x = x_min
+    while x <= x_max + 1e-4:
+        v0 = bm.verts.new((x, y_min, z_plano))
+        v1 = bm.verts.new((x, y_max, z_plano))
+        bm.edges.new((v0, v1))
+        x += paso
+    y = y_min
+    while y <= y_max + 1e-4:
+        v0 = bm.verts.new((x_min, y, z_plano))
+        v1 = bm.verts.new((x_max, y, z_plano))
+        bm.edges.new((v0, v1))
+        y += paso
+
+    mesh = bpy.data.meshes.new("Grilla3DMesh")
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new("Grilla3D", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    # Grosor visible en EEVEE mediante Skin/Convert a curva
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.convert(target="CURVE")
+    obj.data.bevel_depth = 0.008
+    obj.data.bevel_resolution = 1
+    obj.data.materials.append(_crear_emision("GrillaMat", (0.20, 0.34, 0.48, 1.0), fuerza=0.65))
+    return obj
+
+
+def _crear_eje_flecha(nombre: str, p0: tuple[float, float, float], p1: tuple[float, float, float], mat):
+    """Línea fina de eje 3D con punta de cono en p1."""
+    import bpy  # type: ignore[import-not-found]
+    from mathutils import Vector  # type: ignore[import-not-found]
+
+    v0 = Vector(p0)
+    v1 = Vector(p1)
+    d = v1 - v0
+    largo = d.length
+    mid = (v0 + v1) * 0.5
+
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.011, depth=largo, location=mid)
+    cil = bpy.context.active_object
+    cil.name = nombre
+    cil.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    cil.data.materials.append(mat)
+
+    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.045, radius2=0.0, depth=0.14, location=v1)
+    cono = bpy.context.active_object
+    cono.name = f"{nombre}_Punta"
+    cono.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    cono.data.materials.append(mat)
+    return cil, cono
 
 
 def construir_escena() -> None:
@@ -173,7 +298,7 @@ def construir_escena() -> None:
     motores = set(bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys())
     scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in motores else "CYCLES"
     if hasattr(scene, "eevee"):
-        for attr, val in (("taa_render_samples", 16), ("use_bloom", True)):
+        for attr, val in (("taa_render_samples", 24), ("use_bloom", True)):
             if hasattr(scene.eevee, attr):
                 setattr(scene.eevee, attr, val)
 
@@ -194,100 +319,82 @@ def construir_escena() -> None:
     scene.render.use_file_extension = True
     scene.render.filepath = str(frames_dir / "frame_")
 
-    # Fondo negro carbón puro #0B0D12
-    world = bpy.data.worlds.new("GabrielStudio")
+    # Fondo azul pizarra oscuro muy limpio (igual que referencia/trompeta_gabriel_ref.jpg)
+    world = bpy.data.worlds.new("GabrielRefWorld")
     scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     if bg is not None:
-        bg.inputs["Color"].default_value = (0.0033, 0.0040, 0.0060, 1.0)
+        bg.inputs["Color"].default_value = (0.008, 0.014, 0.022, 1.0)
         bg.inputs["Strength"].default_value = 1.0
 
-    # Trompeta de Gabriel en la franja media-baja despejada (debajo de tarjetas Manim y sobre subtítulos)
-    mesh = _crear_malla_trompeta()
-    horn = bpy.data.objects.new("TrompetaGabriel", mesh)
-    horn.data.materials.append(_crear_material_trompeta())
-    scene.collection.objects.link(horn)
+    # Contenedor raíz posicionado en la banda central 22%–58% vertical
+    raiz = bpy.data.objects.new("SistemaGabriel", None)
+    raiz.location = (0.0, 0.0, 0.72)
+    scene.collection.objects.link(raiz)
 
-    # Anillo boca en x = 1 para remarcar la apertura finita
+    # 1. Grilla cartesiana 3D en perspectiva
+    grilla = _crear_grilla_3d(z_plano=-1.05)
+    grilla.parent = raiz
+
+    # 2. Ejes 3D (X, Y, Z) con flechas
+    mat_eje = _crear_emision("EjeMat", (0.76, 0.85, 0.94, 1.0), fuerza=1.15)
+    for nom, p0, p1 in (
+        ("EjeX", (-2.6, 0.0, 0.0), (4.6, 0.0, 0.0)),
+        ("EjeY", (0.0, 0.0, -1.05), (0.0, 0.0, 1.55)),
+        ("EjeZ", (-1.55, -1.8, 0.0), (-1.55, 1.8, 0.0)),
+    ):
+        cil, cono = _crear_eje_flecha(nom, p0, p1, mat_eje)
+        cil.parent = raiz
+        cono.parent = raiz
+
+    # 3. Trompeta de vidrio translúcido + malla wireframe fina blanco/celeste
+    mesh_horn = _crear_malla_trompeta()
+    horn_glass = bpy.data.objects.new("TrompetaVidrio", mesh_horn)
+    horn_glass.data.materials.append(_crear_vidrio_translucido("VidrioHorn"))
+    horn_glass.parent = raiz
+    scene.collection.objects.link(horn_glass)
+
+    horn_wire = bpy.data.objects.new("TrompetaWireframe", mesh_horn.copy())
+    mod_w = horn_wire.modifiers.new(name="Wireframe", type="WIREFRAME")
+    mod_w.thickness = 0.0085
+    mod_w.use_replace = True
+    mod_w.use_even_offset = False
+    horn_wire.data.materials.append(_crear_emision("WireMat", (0.68, 0.86, 0.98, 1.0), fuerza=1.05))
+    horn_wire.parent = raiz
+    scene.collection.objects.link(horn_wire)
+
+    # Anillo frontal limpio en x = 1
     bpy.ops.mesh.primitive_torus_add(
-        major_segments=80, minor_segments=16, major_radius=0.72, minor_radius=0.018,
+        major_segments=72, minor_segments=14, major_radius=0.86, minor_radius=0.015,
         location=(-1.55, 0.0, 0.0), rotation=(0.0, math.radians(90), 0.0),
     )
-    anillo = bpy.context.active_object
-    anillo.data.materials.append(_crear_material_emision("AnilloBoca", (0.0, 0.898, 1.0, 1.0), fuerza=2.6))
-    anillo.parent = horn
+    boca = bpy.context.active_object
+    boca.data.materials.append(_crear_emision("BocaMat", (0.72, 0.90, 1.0, 1.0), fuerza=1.35))
+    boca.parent = raiz
 
-    # 84 partículas en espiral flotando anti-gravedad alrededor de la trompeta
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.025, location=(0, 0, -40))
-    proto = bpy.context.active_object
-    proto_mesh = proto.data
-    bpy.data.objects.remove(proto, do_unlink=True)
+    # 4. Líquido / pintura cian brillante adentro de la trompeta (V = π finito)
+    mesh_liq = _crear_malla_liquido()
+    liquido = bpy.data.objects.new("LiquidoInterior", mesh_liq)
+    liquido.data.materials.append(_crear_material_liquido())
+    liquido.parent = raiz
+    scene.collection.objects.link(liquido)
 
-    mat_p_cian = _crear_material_emision("PartCian", (0.0, 0.898, 1.0, 1.0), fuerza=2.2)
-    mat_p_oro = _crear_material_emision("PartOro", (1.0, 0.839, 0.0, 1.0), fuerza=2.2)
-
-    particulas = []
-    n_part = 84
-    for i in range(n_part):
-        arm = i % 2
-        obj = bpy.data.objects.new(f"GP_{i:03d}", proto_mesh.copy())
-        obj.data.materials.append(mat_p_cian if arm == 0 else mat_p_oro)
-        obj.parent = horn
-        scene.collection.objects.link(obj)
-        particulas.append((obj, i / n_part, arm))
-
-    t_enun = tiempos["enunciado"]
-    t_p1 = tiempos["paso 1"]
-    t_p2 = tiempos["paso 2"]
-    z_base = 0.62  # banda central 22%–58% vertical (referencia/trompeta_gabriel_ref.jpg)
-
-    pasos = sorted(set(list(range(1, total_frames + 1, 5)) + [total_frames]))
-    for f in pasos:
-        t = (f - 1) / args.fps
-        t_norm = t / max(dur_total, 1.0)
-
-        # Levitación sinusoidal anti-gravedad + suave rotación axial + ligera inclinación en 3D
-        lev = 0.08 * math.sin(t * 1.15)
-        rot_x = t * 0.55
-        rot_y = math.radians(-10.0) + math.radians(3.5) * math.cos(t * 0.9)
-        rot_z = math.radians(18.0) + math.radians(6.0) * math.sin(t * 0.55)
-
-        if t < t_enun:
-            esc = 0.86
-        elif t < t_p1:
-            u = _ease((t - t_enun) / 1.0)
-            esc = 0.86 + 0.08 * u
-        elif t < t_p2:
-            esc = 0.94
-        else:
-            esc = 0.90
-
-        horn.location = (-0.05, 0.0, z_base + lev)
-        horn.rotation_euler = (rot_x, rot_y, rot_z)
-        horn.scale = (esc, esc, esc)
-        horn.keyframe_insert(data_path="location", frame=f)
-        horn.keyframe_insert(data_path="rotation_euler", frame=f)
-        horn.keyframe_insert(data_path="scale", frame=f)
-
-        for obj, base_u, arm in particulas:
-            u = (base_u + t_norm * 1.5) % 1.0
-            x_val = 1.0 + 11.0 * (u ** 1.35)
-            x_local = (x_val - 1.0) * 0.34 - 1.55
-            r_orb = (0.72 / x_val) * 1.38 + 0.12
-            theta = u * math.tau * 3.0 + arm * math.pi + t * 0.9
-            obj.location = (x_local, r_orb * math.cos(theta), r_orb * math.sin(theta))
-            sc = max(0.05, 0.35 + 0.85 * math.sin(u * math.pi))
-            obj.scale = (sc, sc, sc)
-            obj.keyframe_insert(data_path="location", frame=f)
-            obj.keyframe_insert(data_path="scale", frame=f)
-
-    # Cámara vertical 9:16 (50 mm más atrás para encuadrar la campana completa con margen lateral)
-    bpy.ops.object.camera_add(location=(0.0, -9.8, 0.2), rotation=(math.radians(88.5), 0.0, 0.0))
+    # Animación sutil: respiración/órbita de cámara con campana completa visible en la banda 22–58 %
+    bpy.ops.object.camera_add(location=(-3.6, -10.8, 2.55))
     cam = bpy.context.active_object
-    cam.data.lens = 50.0
+    cam.data.lens = 46.0
     cam.data.dof.use_dof = False
     scene.camera = cam
+
+    pasos = sorted(set(list(range(1, total_frames + 1, 10)) + [total_frames]))
+    for f in pasos:
+        t = (f - 1) / args.fps
+        fase = math.sin(t * 0.45)
+        cam.location = (-3.6 + 0.30 * fase, -10.8 + 0.20 * math.cos(t * 0.45), 2.55 + 0.14 * fase)
+        _look_at(cam, (0.35, 0.0, 0.45))
+        cam.keyframe_insert(data_path="location", frame=f)
+        cam.keyframe_insert(data_path="rotation_euler", frame=f)
 
 
 if __name__ == "__main__":
