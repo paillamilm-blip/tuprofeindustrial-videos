@@ -36,16 +36,104 @@ def _look_at(obj, target: tuple[float, float, float]) -> None:
 
 
 def _cargar_tiempos(carpeta_salida: Path, defecto_dur: float) -> dict[str, float]:
-    tiempos = {"duracion_total": defecto_dur}
+    tiempos = {
+        "duracion_total": defecto_dur,
+        "paso1_ini": 10.333,
+        "paso1_fin": 13.367,
+        "paso2_ini": 13.367,
+        "paso2_fin": 17.800,
+    }
     ruta = carpeta_salida / "linea_de_tiempo.json"
     if ruta.exists():
         try:
             datos = json.loads(ruta.read_text(encoding="utf-8"))
             if datos.get("duracion_total"):
-                tiempos["duracion_total"] = max(float(datos["duracion_total"]) + 0.3, 18.0)
+                tiempos["duracion_total"] = max(float(datos["duracion_total"]), 18.0)
+            for b in datos.get("bloques", []):
+                sec = str(b.get("seccion", "")).lower()
+                ini = float(b.get("inicio", 0.0))
+                dur = float(b.get("duracion", 0.0))
+                if "paso 1" in sec:
+                    tiempos["paso1_ini"] = ini
+                    tiempos["paso1_fin"] = ini + dur
+                elif "paso 2" in sec:
+                    tiempos["paso2_ini"] = ini
+                    tiempos["paso2_fin"] = ini + dur
         except Exception:
             pass
     return tiempos
+
+
+def _crear_material_wireframe_animado():
+    """Wireframe blanco/celeste con onda luminosa viajera hacia +X (enfatiza área infinita)."""
+    import bpy  # type: ignore[import-not-found]
+
+    mat = bpy.data.materials.new("WireMat")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    tex = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+
+    # Fase de la onda viajera (se anima con keyframes en frame loop)
+    sub = nt.nodes.new("ShaderNodeMath")
+    sub.name = "OndaFase"
+    sub.operation = "SUBTRACT"
+    sub.inputs[1].default_value = -2.5
+
+    abs_n = nt.nodes.new("ShaderNodeMath")
+    abs_n.operation = "ABSOLUTE"
+
+    map_r = nt.nodes.new("ShaderNodeMapRange")
+    map_r.clamp = True
+    map_r.inputs["From Min"].default_value = 0.0
+    map_r.inputs["From Max"].default_value = 1.20
+    map_r.inputs["To Min"].default_value = 1.0
+    map_r.inputs["To Max"].default_value = 0.0
+
+    # Multiplicador de intensidad del pulso (alto durante paso 2 "superficie crece sin límite")
+    mult = nt.nodes.new("ShaderNodeMath")
+    mult.name = "OndaIntensidad"
+    mult.operation = "MULTIPLY"
+    mult.inputs[1].default_value = 0.25
+
+    em_base = nt.nodes.new("ShaderNodeEmission")
+    em_base.inputs["Color"].default_value = (0.68, 0.86, 0.98, 1.0)
+    em_base.inputs["Strength"].default_value = 1.05
+
+    em_pulso = nt.nodes.new("ShaderNodeEmission")
+    em_pulso.inputs["Color"].default_value = (1.0, 0.82, 0.0, 1.0)
+    em_pulso.inputs["Strength"].default_value = 1.65
+
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(tex.outputs["Object"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["X"], sub.inputs[0])
+    nt.links.new(sub.outputs["Value"], abs_n.inputs[0])
+    nt.links.new(abs_n.outputs["Value"], map_r.inputs["Value"])
+    nt.links.new(map_r.outputs["Result"], mult.inputs[0])
+    nt.links.new(mult.outputs["Value"], mix.inputs["Fac"])
+    nt.links.new(em_base.outputs["Emission"], mix.inputs[1])
+    nt.links.new(em_pulso.outputs["Emission"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    return mat, sub, mult
+
+
+def _crear_etiqueta_3d(nombre: str, texto: str, loc: tuple[float, float, float], mat, tam: float = 0.28):
+    """Texto 3D minimalista para ejes X, Y, Z y marca 1."""
+    import bpy  # type: ignore[import-not-found]
+
+    bpy.ops.object.text_add(location=loc)
+    obj = bpy.context.active_object
+    obj.name = nombre
+    obj.data.body = texto
+    obj.data.size = tam
+    obj.data.align_x = "CENTER"
+    obj.data.align_y = "CENTER"
+    obj.data.extrude = 0.008
+    obj.data.materials.append(mat)
+    return obj
 
 
 def _crear_emision(nombre: str, color, fuerza: float = 1.0):
@@ -298,7 +386,7 @@ def construir_escena() -> None:
     motores = set(bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys())
     scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in motores else "CYCLES"
     if hasattr(scene, "eevee"):
-        for attr, val in (("taa_render_samples", 24), ("use_bloom", True)):
+        for attr, val in (("taa_render_samples", 12), ("use_bloom", True)):
             if hasattr(scene.eevee, attr):
                 setattr(scene.eevee, attr, val)
 
@@ -337,64 +425,148 @@ def construir_escena() -> None:
     grilla = _crear_grilla_3d(z_plano=-1.05)
     grilla.parent = raiz
 
-    # 2. Ejes 3D (X, Y, Z) con flechas
+    # 2. Ejes 3D (X, Y, Z) con flechas — Y acortado para no rozar la tarjeta y = 1/x
     mat_eje = _crear_emision("EjeMat", (0.76, 0.85, 0.94, 1.0), fuerza=1.15)
     for nom, p0, p1 in (
         ("EjeX", (-2.6, 0.0, 0.0), (4.6, 0.0, 0.0)),
-        ("EjeY", (0.0, 0.0, -1.05), (0.0, 0.0, 1.55)),
+        ("EjeY", (0.0, 0.0, -1.05), (0.0, 0.0, 1.12)),
         ("EjeZ", (-1.55, -1.8, 0.0), (-1.55, 1.8, 0.0)),
     ):
         cil, cono = _crear_eje_flecha(nom, p0, p1, mat_eje)
         cil.parent = raiz
         cono.parent = raiz
 
-    # 3. Trompeta de vidrio translúcido + malla wireframe fina blanco/celeste
+    # Etiquetas 3D limpias (X, Y, Z, 1) orientadas a cámara en cada fotograma
+    mat_lbl = _crear_emision("LabelMat", (0.90, 0.96, 1.0, 1.0), fuerza=1.45)
+    etiquetas_3d = [
+        _crear_etiqueta_3d("LblX", "X", (2.38, 0.0, -0.26), mat_lbl, tam=0.28),
+        _crear_etiqueta_3d("LblY", "Y", (0.28, 0.0, 1.12), mat_lbl, tam=0.28),
+        _crear_etiqueta_3d("LblZ", "Z", (-1.82, 1.92, 0.22), mat_lbl, tam=0.26),
+        _crear_etiqueta_3d("Lbl1", "1", (-1.55, 0.0, -1.08), mat_lbl, tam=0.24),
+    ]
+    for lbl in etiquetas_3d:
+        lbl.parent = raiz
+
+    # 3. Trompeta de vidrio translúcido + malla wireframe fina blanco/celeste con onda viajera
     mesh_horn = _crear_malla_trompeta()
     horn_glass = bpy.data.objects.new("TrompetaVidrio", mesh_horn)
     horn_glass.data.materials.append(_crear_vidrio_translucido("VidrioHorn"))
     horn_glass.parent = raiz
     scene.collection.objects.link(horn_glass)
 
+    wire_mat, onda_fase, onda_intensidad = _crear_material_wireframe_animado()
     horn_wire = bpy.data.objects.new("TrompetaWireframe", mesh_horn.copy())
     mod_w = horn_wire.modifiers.new(name="Wireframe", type="WIREFRAME")
-    mod_w.thickness = 0.0085
+    mod_w.thickness = 0.012
     mod_w.use_replace = True
     mod_w.use_even_offset = False
-    horn_wire.data.materials.append(_crear_emision("WireMat", (0.68, 0.86, 0.98, 1.0), fuerza=1.05))
+    horn_wire.data.materials.append(wire_mat)
     horn_wire.parent = raiz
     scene.collection.objects.link(horn_wire)
 
     # Anillo frontal limpio en x = 1
     bpy.ops.mesh.primitive_torus_add(
-        major_segments=72, minor_segments=14, major_radius=0.86, minor_radius=0.015,
+        major_segments=72, minor_segments=14, major_radius=0.86, minor_radius=0.016,
         location=(-1.55, 0.0, 0.0), rotation=(0.0, math.radians(90), 0.0),
     )
     boca = bpy.context.active_object
     boca.data.materials.append(_crear_emision("BocaMat", (0.72, 0.90, 1.0, 1.0), fuerza=1.35))
     boca.parent = raiz
 
-    # 4. Líquido / pintura cian brillante adentro de la trompeta (V = π finito)
+    # Anillo luminoso amarillo que recorre la trompeta en paso 2 ("superficie crece sin límite")
+    bpy.ops.mesh.primitive_torus_add(
+        major_segments=64, minor_segments=12, major_radius=1.0, minor_radius=0.026,
+        location=(-1.55, 0.0, 0.0), rotation=(0.0, math.radians(90), 0.0),
+    )
+    pulso_ring = bpy.context.active_object
+    pulso_ring.name = "AnilloPulso"
+    pulso_ring.data.materials.append(_crear_emision("PulsoRingMat", (1.0, 0.84, 0.0, 1.0), fuerza=1.75))
+    pulso_ring.parent = raiz
+
+    # 4. Líquido / pintura cian brillante adentro de la trompeta (pivote en la boca x = 1)
     mesh_liq = _crear_malla_liquido()
+    for v in mesh_liq.vertices:
+        v.co.x += 1.55
+    mesh_liq.update()
     liquido = bpy.data.objects.new("LiquidoInterior", mesh_liq)
+    liquido.location = (-1.55, 0.0, 0.0)
     liquido.data.materials.append(_crear_material_liquido())
     liquido.parent = raiz
     scene.collection.objects.link(liquido)
 
-    # Animación sutil: respiración/órbita de cámara con campana completa visible en la banda 22–58 %
+    # Cámara 3D con órbita suave pero claramente perceptible
     bpy.ops.object.camera_add(location=(-3.6, -10.8, 2.55))
     cam = bpy.context.active_object
     cam.data.lens = 46.0
     cam.data.dof.use_dof = False
     scene.camera = cam
 
-    pasos = sorted(set(list(range(1, total_frames + 1, 10)) + [total_frames]))
+    t_p1_ini = tiempos["paso1_ini"]
+    t_p1_fin = tiempos["paso1_fin"]
+    t_p2_ini = tiempos["paso2_ini"]
+    t_p2_fin = tiempos["paso2_fin"]
+
+    def _smoothstep(u: float) -> float:
+        u = max(0.0, min(1.0, u))
+        return u * u * (3.0 - 2.0 * u)
+
+    pasos = sorted(set(list(range(1, total_frames + 1, 5)) + [total_frames]))
     for f in pasos:
         t = (f - 1) / args.fps
-        fase = math.sin(t * 0.45)
-        cam.location = (-3.6 + 0.30 * fase, -10.8 + 0.20 * math.cos(t * 0.45), 2.55 + 0.14 * fase)
-        _look_at(cam, (0.35, 0.0, 0.45))
+        fase = math.sin(t * 0.55)
+        cos_f = math.cos(t * 0.55)
+        cam.location = (
+            -3.6 + 0.72 * fase,
+            -10.7 + 0.45 * cos_f,
+            2.55 + 0.28 * math.sin(t * 0.42),
+        )
+        _look_at(cam, (0.32, 0.0, 0.46))
         cam.keyframe_insert(data_path="location", frame=f)
         cam.keyframe_insert(data_path="rotation_euler", frame=f)
+
+        # Orientar etiquetas 3D hacia la cámara
+        for lbl in etiquetas_3d:
+            loc_w = lbl.location + raiz.location
+            dx = cam.location.x - loc_w.x
+            dy = cam.location.y - loc_w.y
+            dz = cam.location.z - loc_w.z
+            from mathutils import Vector  # type: ignore[import-not-found]
+            lbl.rotation_euler = Vector((dx, dy, dz)).to_track_quat("Z", "Y").to_euler()
+            lbl.keyframe_insert(data_path="rotation_euler", frame=f)
+
+        # Animación del líquido: empieza lleno ~42% (hook visual potente), se llena al 100% en paso 1
+        if t < t_p1_ini:
+            s_liq = 0.42 + 0.04 * math.sin(t * 1.4)
+        elif t <= t_p1_fin:
+            u = _smoothstep((t - t_p1_ini) / max(0.2, t_p1_fin - t_p1_ini))
+            s_liq = 0.42 + 0.58 * u
+        else:
+            s_liq = 1.0 + 0.015 * math.sin((t - t_p1_fin) * 2.2)
+        liquido.scale = (s_liq, 1.0 + 0.012 * math.sin(t * 2.0), 1.0 + 0.018 * math.sin(t * 2.6))
+        liquido.keyframe_insert(data_path="scale", frame=f)
+
+        # Onda luminosa amarilla recorriendo el wireframe + anillo guía (activa en paso 2)
+        if t_p2_ini <= t <= t_p2_fin + 0.6:
+            ciclo = ((t - t_p2_ini) * 0.72) % 1.0
+            x_param = 1.0 + (7.5 * (ciclo ** 1.3))
+            xw_p = _x_world(x_param, 1.0)
+            r_p = (0.87 / x_param)
+            onda_fase.inputs[1].default_value = xw_p
+            onda_intensidad.inputs[1].default_value = 1.0
+            pulso_ring.location = (xw_p, 0.0, 0.0)
+            pulso_ring.scale = (r_p, r_p, 1.0)
+        else:
+            ciclo = (t * 0.25) % 1.0
+            x_param = 1.0 + (7.5 * (ciclo ** 1.3))
+            xw_p = _x_world(x_param, 1.0)
+            onda_fase.inputs[1].default_value = xw_p
+            onda_intensidad.inputs[1].default_value = 0.20
+            pulso_ring.location = (xw_p, 0.0, 0.0)
+            pulso_ring.scale = (0.001, 0.001, 0.001)
+        onda_fase.inputs[1].keyframe_insert(data_path="default_value", frame=f)
+        onda_intensidad.inputs[1].keyframe_insert(data_path="default_value", frame=f)
+        pulso_ring.keyframe_insert(data_path="location", frame=f)
+        pulso_ring.keyframe_insert(data_path="scale", frame=f)
 
 
 if __name__ == "__main__":
