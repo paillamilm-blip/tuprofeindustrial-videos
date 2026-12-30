@@ -3,9 +3,10 @@ red: instagram
 materia: ingenieria
 molde: dato_nocturno
 tema: consola_noche
+motor: blender
+escena_3d: los_bronces_3d.py
 perfil_duracion: desarrollo
 modo_tecnico: true
-zoom_continuo: true
 pausa_lectura: 1.5
 fuente: "2.º Tribunal Ambiental (S-87-2026) · SMA (D-310-2026) · Nerthus SpA"
 linea_base: "solución interna pH 5,2 · NCh 1333 Mn 0,2 mg/L"
@@ -17,29 +18,14 @@ gancho:
 enunciado:
   texto: "Diseño: 417 L/s (1.500 m³/h) · Operada: 611 L/s · Total: 778 L/s"
   tex: '1.500\text{ m}^3/\text{h}\ (417\text{ L/s})\ \rightarrow\ 2.800\text{ m}^3/\text{h}\ (778\text{ L/s})'
-  visual:
-    tipo: ilustracion
-    imagen: "referencia/los_bronces_3_escenas.jpg"
-    recorte: [0.02, 0.25, 0.34, 0.82]
-    alerta: "SOBRECARGA 147% · 340 L/s (19 DIC)"
-  voz: "La planta de neutralización fue diseñada para 1.500 metros cúbicos por hora. Durante el deshielo la llevaron al 147 por ciento de su capacidad, mientras el total registrado subió a 2.800. El 19 de diciembre se reportó por WhatsApp una nueva descarga de PLS —la solución ácida con la que se disuelve el cobre— sin neutralizar a 340 litros por segundo."
+  voz: "La planta de neutralización fue diseñada para 1.500 metros cúbicos por hora. Durante el deshielo la llevaron al 147 por ciento de su capacidad, mientras el total registrado subió a 2.800. El 19 de diciembre se reportó una nueva descarga de PLS —la solución ácida con la que se disuelve el cobre— sin neutralizar a 340 litros por segundo."
 
 pasos:
   - nota: "pH 5,2 → 3,6 (~40× más acidez)"
     tex: '10^{5{,}2 - 3{,}6} = 10^{1{,}6} \approx 39{,}8\times\ [\text{H}^+]'
-    visual:
-      tipo: ilustracion
-      imagen: "referencia/los_bronces_3_escenas.jpg"
-      recorte: [0.345, 0.25, 0.665, 0.82]
-      metricas: ["Fe: 215×", "Cu: 32×", "As: 16×"]
     voz: "Ojo con la línea base, porque aquí muchos se equivocan. El 19 de diciembre el pH bajó de 5,2 a 3,6: en escala logarítmica, casi 40 veces más acidez. Los excesos de 215 veces hierro, 32 veces cobre y 16 veces arsénico no se comparan con un río limpio, sino contra la solución tratada de la propia mina."
   - nota: "Mn: ~94× sobre NCh 1333 (0,2 mg/L)"
     tex: '\text{El Arrayán (4 dic): } \frac{18{,}772}{0{,}2} \approx 93{,}9\times'
-    visual:
-      tipo: ilustracion
-      imagen: "referencia/los_bronces_3_escenas.jpg"
-      recorte: [0.67, 0.25, 0.98, 0.82]
-      alerta: "Mn: ~94× NCh 1333 (18,772 mg/L)"
     voz: "Aguas abajo, el manganeso llegó a casi 94 veces el límite de riego en El Arrayán el 4 de diciembre. Por precaución se detuvieron seis de ocho plantas de agua potable y se cerraron 19 bocatomas agrícolas, aunque el informe de Achipia del 26 de diciembre catalogó el riesgo agronómico de corto plazo como muy bajo."
 
 resultado:
