@@ -990,7 +990,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.eventos_sfx.append({"tiempo": max(0.0, t), "tipo": tipo})
 
     def _pie_auditoria_2d(self) -> Mobject | None:
-        from manim import Text
+        from manim import DOWN, Text, VGroup
 
         fuente = str(getattr(self.guion, "fuente", "") or "").strip()
         base = str(getattr(self.guion, "linea_base", "") or "").strip()
@@ -999,12 +999,18 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             return None
         es_cuaderno = getattr(self.op, "tema_clave", "") == "cuaderno_del_profe"
         col = "#000000" if es_cuaderno else self.col.tenue
-        mob = Text(" · ".join(partes), font="Montserrat", font_size=14, color=col).set_z_index(28)
+        unido = " · ".join(partes)
+        if len(unido) > 55 and len(partes) == 2:
+            t1 = Text(partes[0], font="Montserrat", font_size=13, color=col)
+            t2 = Text(partes[1], font="Montserrat", font_size=13, color=col)
+            mob: Mobject = VGroup(t1, t2).arrange(DOWN, buff=0.05).set_z_index(28)
+        else:
+            mob = Text(unido, font="Montserrat", font_size=14, color=col).set_z_index(28)
         ancho_max = c.ANCHO_UTIL - 0.3
         if mob.width > ancho_max:
             mob.scale_to_fit_width(ancho_max)
-        # Estrictamente sobre y=0.74 (-3.84): al pie de la hoja (-3.50) o en la banda de tarjetas (-3.52)
-        y_pie = -3.50 if self.tema.marco == "hoja" else -3.52
+        # Estrictamente sobre y=0.74 (-3.84): al pie de la hoja (-3.45) o en la banda de tarjetas (-3.46)
+        y_pie = -3.45 if self.tema.marco == "hoja" else -3.46
         mob.move_to([0.0, y_pie, 0.0])
         return mob
 
@@ -2284,7 +2290,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 self.ancla_visual = ancla
                 self.ancla_franja = (round(centro_a, 3), round(alto_a, 3))
             else:
-                salida.add(ancla_mobs)
+                if not isinstance(ancla_mobs, VMobject):
+                    salida = Group(*salida, ancla_mobs)
+                else:
+                    salida.add(ancla_mobs)
         self._pendientes.append(FadeOut(salida, shift=UP * 0.3))
 
     def _datos(self) -> None:

@@ -5105,6 +5105,99 @@ def perfil_flujo(
     )
 
 
+def ilustracion(visual: Any, col: Any, ancho: float, alto: float, papel: bool) -> Dibujo:
+    """Renderiza una ilustración (PNG/JPG/SVG) con recorte opcional, badges de métricas y caja de alerta."""
+    import tempfile
+    from pathlib import Path
+    from PIL import Image as PILImage
+    from manim import BOLD, DOWN, FadeIn, Group, ImageMobject, RIGHT, RoundedRectangle, SVGMobject
+
+    ruta = Path(str(visual.imagen))
+    if not ruta.is_absolute():
+        ruta = Path(__file__).resolve().parents[2] / ruta
+    if not ruta.exists():
+        raise ErrorMotor(f"No encuentro la ilustración «{ruta}».")
+
+    piezas: list[Any] = []
+    alto_img = alto - (0.75 if visual.metricas else 0.0) - (0.75 if visual.alerta else 0.0)
+    alto_img = max(1.6, alto_img)
+
+    if ruta.suffix.lower() == ".svg":
+        img_mob: Any = SVGMobject(str(ruta))
+    else:
+        if visual.recorte:
+            im = PILImage.open(ruta).convert("RGBA")
+            rw, rh = im.size
+            x1, y1, x2, y2 = [float(v) for v in visual.recorte]
+            crop = im.crop((int(x1 * rw), int(y1 * rh), int(x2 * rw), int(y2 * rh)))
+            tmp = Path(tempfile.gettempdir()) / f"tpi_recorte_{abs(hash((str(ruta), tuple(visual.recorte))))}.png"
+            crop.save(tmp)
+            img_mob = ImageMobject(str(tmp))
+        else:
+            img_mob = ImageMobject(str(ruta))
+
+    if img_mob.width > ancho - 0.2:
+        img_mob.scale_to_fit_width(ancho - 0.2)
+    if img_mob.height > alto_img:
+        img_mob.scale_to_fit_height(alto_img)
+
+    marco = RoundedRectangle(
+        width=img_mob.width + 0.14,
+        height=img_mob.height + 0.14,
+        corner_radius=0.14,
+        stroke_color=col.acento if not papel else "#000000",
+        stroke_width=2.0,
+        fill_opacity=0.0,
+    ).move_to(img_mob.get_center())
+    bloque_img = Group(marco, img_mob)
+    piezas.append(bloque_img)
+
+    if visual.metricas:
+        badges = []
+        for met in visual.metricas[:4]:
+            t_m = c.texto(str(met), 19, BOLD, "#000000" if papel else col.texto)
+            b_m = RoundedRectangle(
+                width=t_m.width + 0.34,
+                height=0.46,
+                corner_radius=0.10,
+                stroke_color=col.acento,
+                stroke_width=1.8,
+                fill_color=col.panel,
+                fill_opacity=0.90,
+            )
+            t_m.move_to(b_m.get_center())
+            badges.append(Group(b_m, t_m))
+        fila_m = Group(*badges).arrange(RIGHT, buff=0.14)
+        if fila_m.width > ancho:
+            fila_m.scale_to_fit_width(ancho)
+        piezas.append(fila_m)
+
+    if visual.alerta:
+        t_a = c.texto(str(visual.alerta), 20, BOLD, "#FFFFFF" if not papel else "#000000")
+        if t_a.width > ancho - 0.5:
+            t_a.scale_to_fit_width(ancho - 0.5)
+        b_a = RoundedRectangle(
+            width=min(ancho, t_a.width + 0.45),
+            height=t_a.height + 0.24,
+            corner_radius=0.12,
+            stroke_color=col.error,
+            stroke_width=2.2,
+            fill_color=col.error,
+            fill_opacity=0.18,
+        )
+        t_a.move_to(b_a.get_center())
+        piezas.append(Group(b_a, t_a))
+
+    grupo = Group(*piezas).arrange(DOWN, buff=0.16)
+    extras = [p for p in piezas[1:]]
+    return Dibujo(
+        mobs=grupo,
+        trazo=[marco],
+        aparece=[img_mob, *extras],
+        partes={"imagen": bloque_img},
+    )
+
+
 def dibujar_visual(
     visual: Any, col: Any, ancho: float, alto: float, papel: str | None = None,
     *, mecanica: str | None = None,
@@ -5294,6 +5387,8 @@ def _dibujar_visual(visual: Any, col: Any, ancho: float, alto: float, papel: str
         return torta(visual.torta(), col, ancho, alto, papel)
     if visual.tipo == "barras":
         return barras(visual.barras(), col, ancho, alto, papel)
+    if visual.tipo == "ilustracion":
+        return ilustracion(visual, col, ancho, alto, papel)
     if visual.tipo == "tarjeta_de_movimientos":
         return tarjeta_de_movimientos(visual, col, ancho, alto, papel)
     if visual.tipo == "onda":

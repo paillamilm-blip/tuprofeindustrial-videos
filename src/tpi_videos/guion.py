@@ -255,6 +255,7 @@ class Visual(_Base):
         "gradiente_termico",
         "perfil_flujo",
         "copo_koch",
+        "ilustracion",
         "escena_custom",
         "simulacion_fisica",
     ]
@@ -438,6 +439,13 @@ class Visual(_Base):
     separacion: str | None = None  # entre las placas: '1 cm'
     viscosidad: str | None = None  # '0,001 Pa·s'; sin ella no se calcula el esfuerzo cortante
 
+    # ilustracion (imagen/SVG por escena, recorte normalizado [x1,y1,x2,y2], badges e infografía)
+    imagen: str | None = None
+    recorte: list[float] | None = None
+    metricas: list[str] = Field(default_factory=list)
+    alerta: str | None = None
+    zoom_ilustracion: list[float] | None = None
+
     # escena_custom (módulo en dibujos_custom/ y parámetros libres)
     modulo: str | None = None
     params: dict[str, Any] = Field(default_factory=dict)
@@ -453,6 +461,9 @@ class Visual(_Base):
         "categorias",
         "radios",
         "largos",
+        "recorte",
+        "metricas",
+        "zoom_ilustracion",
         mode="before",
     )(classmethod(lambda cls, v: None if v is None else _como_lista(v)))
 
@@ -818,6 +829,14 @@ class Visual(_Base):
         elif self.tipo == "copo_koch":
             if self.iteracion is not None and not (0 <= int(self.iteracion) <= 4):
                 raise ValueError("la iteración del copo de Koch debe estar entre 0 y 4")
+        elif self.tipo == "ilustracion":
+            if not (self.imagen or "").strip():
+                raise ValueError("la ilustración necesita la ruta en «imagen», ej. imagen: 'referencia/escena.jpg'")
+            if self.recorte is not None:
+                if len(self.recorte) != 4 or not all(0.0 <= float(v) <= 1.0 for v in self.recorte):
+                    raise ValueError("«recorte» debe tener 4 valores entre 0 y 1: [x1, y1, x2, y2]")
+                if self.recorte[0] >= self.recorte[2] or self.recorte[1] >= self.recorte[3]:
+                    raise ValueError("en «recorte» se debe cumplir x1 < x2 y y1 < y2")
         elif self.tipo == "escala":
             if not (self.lado or "").strip():
                 raise ValueError("la escala necesita el lado original con su unidad, ej. lado: '4 cm'")

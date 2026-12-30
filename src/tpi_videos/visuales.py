@@ -36,6 +36,7 @@ SEGUNDOS_VISUAL = {
     "escala": 3.5,  # las piezas entran de a una y se cuentan: es la demostración, no se apura
     "torta": 3.0,
     "barras": 2.5,
+    "ilustracion": 1.5,
     "tarjeta_de_movimientos": 2.5,  # se lee en el orden en que la voz lo dice: no se apura
     "onda": 3.0,
     "energia": 2.5,

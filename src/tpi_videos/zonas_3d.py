@@ -254,7 +254,7 @@ def tarjeta_titulo_superior(
 
 def pie_auditoria_3d(fuente: str | None, linea_base: str | None, *, tema: Any | None = None):
     """Imprime ``fuente:`` y ``linea_base:`` en texto pequeño dentro de la banda segura (y < 0.74)."""
-    from manim import Text  # type: ignore[import-not-found]
+    from manim import DOWN, Group, RoundedRectangle, Text  # type: ignore[import-not-found]
 
     partes = []
     if (fuente or "").strip():
@@ -264,10 +264,58 @@ def pie_auditoria_3d(fuente: str | None, linea_base: str | None, *, tema: Any | 
     if not partes:
         return None
     pal = paleta_3d_de_tema(tema)
-    col = "#000000" if (pal.es_claro and pal.tinta.upper() == "#000000") else pal.tenue
-    mob = Text(" · ".join(partes), font="Montserrat", font_size=15, color=col).set_z_index(12)
-    if mob.width > ANCHO_TARJETA_3D - 0.2:
-        mob.scale_to_fit_width(ANCHO_TARJETA_3D - 0.2)
-    # y = -3.52 queda estrictamente por encima del límite de subtítulos y=0.74 (-3.84)
-    mob.move_to([0.0, -3.52, 0.0])
-    return mob
+    col = "#000000" if (pal.es_claro and pal.tinta.upper() == "#000000") else pal.tinta
+    unido = " · ".join(partes)
+    if len(unido) > 55 and len(partes) == 2:
+        t1 = Text(partes[0], font="Montserrat", font_size=13, color=col).set_z_index(12)
+        t2 = Text(partes[1], font="Montserrat", font_size=13, color=col).set_z_index(12)
+        contenido = Group(t1, t2).arrange(DOWN, buff=0.04)
+    else:
+        contenido = Text(unido, font="Montserrat", font_size=14, color=col).set_z_index(12)
+    if contenido.width > ANCHO_TARJETA_3D - 0.35:
+        contenido.scale_to_fit_width(ANCHO_TARJETA_3D - 0.35)
+    fondo_pill = RoundedRectangle(
+        width=contenido.width + 0.30,
+        height=contenido.height + 0.14,
+        corner_radius=0.10,
+        stroke_color=pal.tenue,
+        stroke_width=1.0,
+        fill_color=pal.relleno_tarjeta,
+        fill_opacity=0.82,
+    ).set_z_index(11)
+    contenido.move_to(fondo_pill.get_center())
+    bloque = Group(fondo_pill, contenido)
+    # y = -3.46 queda estrictamente por encima del límite de subtítulos y=0.74 (-3.84)
+    bloque.move_to([0.0, -3.46, 0.0])
+    return bloque
+
+
+def callout_3d(
+    etiqueta: str,
+    punto_origen: tuple[float, float, float],
+    punto_caja: tuple[float, float, float],
+    *,
+    color: str = "cian",
+    tema: Any | None = None,
+):
+    """Etiqueta breve con flecha fina apuntando a una parte del sólido 3D dentro de la banda central."""
+    from manim import Arrow, Group, Text  # type: ignore[import-not-found]
+
+    pal = paleta_3d_de_tema(tema)
+    col_hex = color_borde_3d(color, pal)
+    txt = Text(etiqueta, font="Montserrat", weight="BOLD", font_size=19, color=pal.tinta).set_z_index(11)
+    caja = tarjeta_oscura_borde(txt, color_borde=col_hex, tema=tema, pad_x=0.22, pad_y=0.11, radio=0.12, grosor=1.8)
+    caja.move_to(punto_caja)
+    flecha = Arrow(caja.get_edge_center([punto_origen[0] - punto_caja[0], punto_origen[1] - punto_caja[1], 0]), punto_origen, buff=0.08, stroke_width=2.5, tip_length=0.16, color=col_hex).set_z_index(10)
+    return Group(flecha, caja)
+
+
+def tarjeta_minimapa_2d(grafico_2d: Any, *, tema: Any | None = None):
+    """Envuelve un gráfico 2D explicativo en una tarjeta semitransparente dentro de la banda media-baja."""
+    if grafico_2d.width > ANCHO_TARJETA_3D - 0.8:
+        grafico_2d.scale_to_fit_width(ANCHO_TARJETA_3D - 0.8)
+    if grafico_2d.height > 2.2:
+        grafico_2d.scale_to_fit_height(2.2)
+    caja = tarjeta_oscura_borde(grafico_2d, color_borde="cian", tema=tema, ancho_fijo=ANCHO_TARJETA_3D - 0.4, pad_x=0.24, pad_y=0.16, radio=0.18, grosor=2.0)
+    caja.move_to([0.0, -2.05, 0.0])
+    return caja
