@@ -126,7 +126,7 @@ pilares:
     molde: dato_nocturno
     tema: consola_noche
     instagram:
-      descripcion: Datos nocturnos a las 21:00 conectando escena cotidiana/industrial con la fórmula (duración flexible según IG o TikTok).
+      descripcion: Datos nocturnos a las 21:00 conectando escena cotidiana/industrial con la fórmula (soporta variante híbrida 3D Blender + 4 bandas zonas_3d).
       tema: consola_noche
       parametros:
         horario_sugerido: "21:00"

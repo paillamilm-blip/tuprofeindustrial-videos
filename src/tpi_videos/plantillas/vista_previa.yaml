@@ -5,7 +5,7 @@ titulo: "Vista previa del estilo"
 materia: matematica
 
 gancho:
-  texto: "¿Resuelves así?"
+  texto: "¿Tú lo resuelves así?"
   tex: '(a + b)^2 = a^2 + b^2'
   voz: "¿Tú también lo resuelves así? Mira bien, porque casi todos caen en este error."
   emoji: "🤔"

@@ -2,6 +2,7 @@
 # Letra a mano "Shadows Into Light Two", títulos escritos trazo a trazo y papel cálido sobre degradado profundo.
 nombre: "Cuaderno del profe"
 descripcion: "Papel cálido con letra a mano, títulos que se escriben con plumón y fondo degradado profundo."
+rotulo: "CLASE"
 marco: hoja
 colores:
   fondo: "#04131F"
@@ -27,7 +28,7 @@ formulas_negrita: false
 fondo: {tipo: degradado, degradado: ["#0B3B5C", "#04131F"]}
 hoja:
   encabezado: ""
-  etiqueta: "Clase"
+  etiqueta: ""
   fecha: ""
   color: "#FBF6EA"       # el color del PAPEL
   lineas: "#CBD8E5"      # cuadrícula azul muy tenue

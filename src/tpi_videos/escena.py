@@ -1470,6 +1470,10 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if not config.transparent:
             self.add(self.fondo)
 
+        if getattr(self.guion, "motor", "manim") == "blender":
+            self._construir_zonas_3d()
+            return
+
         if self.op.solo_gancho:
             self._gancho()
             # El clip es más corto que el video entero: se rellena hasta 4 s para que la vista previa
@@ -1478,8 +1482,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             self._guardar_linea_de_tiempo()
             return
 
-        self._iniciar_gramatica()
+        self.tabs_gram, self.panel_gram = None, None
+        self.cerrados_gram = []
         self._gancho()
+        self._iniciar_gramatica()
+        if self.tabs_gram is not None:
+            # Limpiar el gancho 0-3 s: las tabs nacen recién al pasar al enunciado/desarrollo.
+            self.remove(self.tabs_gram)
+            self._pendientes.append(FadeIn(self.tabs_gram))
         self._enunciado()
         if self.guion.datos:
             self._datos()
@@ -1578,11 +1588,213 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         if formulas is not None and len(formulas) and escribe:
             self.play(c.micro_movimiento("cursor", formulas[-1]), run_time=0.2)
 
+    def _construir_zonas_3d(self) -> None:
+        """Layout híbrido oficial de 4 bandas (zonas_3d.py) para guiones con ``motor: blender``.
+
+        Deja libre la banda central (22 % – 58 %) para el objeto 3D de Blender, fija el encabezado
+        institucional arriba (0 % – 22 %) y anima las tarjetas LaTeX/texto abajo (58 % – 78 %).
+        """
+        from manim import BOLD, Text
+
+        from .zonas_3d import (
+            ANCHO_TARJETA_3D,
+            CENTRO_FORMULAS,
+            PALETA_REF,
+            tarjeta_oscura_borde,
+            tarjeta_titulo_superior,
+        )
+
+        def _card_3d(tex_str: str | None, texto_str: str | None, borde: str = "cian", y_pos: float = CENTRO_FORMULAS):
+            piezas: list[Mobject] = []
+            if texto_str:
+                t_mob = Text(
+                    texto_str,
+                    font="Montserrat",
+                    weight=BOLD,
+                    font_size=26,
+                    color=PALETA_REF.blanco,
+                    line_spacing=1.05,
+                )
+                if t_mob.width > ANCHO_TARJETA_3D - 0.8:
+                    t_mob.scale_to_fit_width(ANCHO_TARJETA_3D - 0.8)
+                piezas.append(t_mob)
+            if tex_str:
+                eq_mob = c.ecuacion(tex_str, 38, PALETA_REF.blanco)
+                if eq_mob.width > ANCHO_TARJETA_3D - 0.8:
+                    eq_mob.scale_to_fit_width(ANCHO_TARJETA_3D - 0.8)
+                piezas.append(eq_mob)
+            if not piezas:
+                return None
+            interior = piezas[0] if len(piezas) == 1 else Group(*piezas).arrange(DOWN, buff=0.16)
+            card = tarjeta_oscura_borde(
+                interior,
+                color_borde=borde,
+                ancho_fijo=ANCHO_TARJETA_3D - 0.2,
+                pad_x=0.32,
+                pad_y=0.20,
+                radio=0.20,
+                grosor=2.3,
+            )
+            card.move_to([0.0, y_pos, 0.0])
+            return card
+
+        g = self.guion.gancho
+        header = tarjeta_titulo_superior(titulo=self.guion.titulo, subtitulo=g.texto)
+        pill_sup = None
+        e = self.guion.enunciado
+        if getattr(e, "tex", None):
+            eq_top = c.ecuacion(e.tex, 36, PALETA_REF.blanco)
+            if eq_top.width > 6.6:
+                eq_top.scale_to_fit_width(6.6)
+            pill_sup = tarjeta_oscura_borde(eq_top, color_borde="#3B5B78", pad_x=0.34, pad_y=0.16, radio=0.18, grosor=2.0)
+            pill_sup.move_to([0.0, 4.35, 0.0])
+
+        card_activa = _card_3d(getattr(g, "tex", None), None, borde="cian")
+        with self.hablar(g.voz_final, "gancho") as tr:
+            anims: list[Animation] = [FadeIn(header, shift=DOWN * 0.2)]
+            if card_activa is not None:
+                anims.append(FadeIn(card_activa, shift=UP * 0.18))
+            self.play(*anims, run_time=0.55)
+            self.wait(max(0.05, self._restante(tr)))
+
+        if self.op.solo_gancho:
+            self.wait(max(0.2, 4.0 - self.renderer.time))
+            self._guardar_linea_de_tiempo()
+            return
+
+        # Enunciado
+        nueva = _card_3d(None if pill_sup is not None else getattr(e, "tex", None), e.texto, borde="cian")
+        with self.hablar(e.voz_final, "enunciado") as tr:
+            anims = []
+            if pill_sup is not None:
+                anims.append(FadeIn(pill_sup, shift=DOWN * 0.12))
+            if card_activa is not None:
+                anims.append(FadeOut(card_activa))
+            if nueva is not None:
+                anims.append(FadeIn(nueva, shift=UP * 0.18))
+            card_activa = nueva
+            if anims:
+                self.play(*anims, run_time=0.5)
+            self.wait(max(0.05, self._restante(tr)))
+
+        # Pasos
+        colores_paso = ("verde", "amarillo", "cian")
+        for idx, paso in enumerate(self.guion.pasos, 1):
+            borde_p = "#EF4444" if paso.error else colores_paso[(idx - 1) % len(colores_paso)]
+            nueva = _card_3d(paso.tex, paso.nota, borde=borde_p)
+            with self.hablar(paso.voz, f"paso {idx}") as tr:
+                anims = []
+                if card_activa is not None:
+                    anims.append(FadeOut(card_activa))
+                if nueva is not None:
+                    anims.append(FadeIn(nueva, shift=UP * 0.18))
+                card_activa = nueva
+                if anims:
+                    self.play(*anims, run_time=0.45)
+                self.wait(max(0.05, self._restante(tr)))
+
+        # Resultado
+        res = self.guion.resultado
+        nueva = _card_3d(res.tex, getattr(res, "texto", None), borde="amarillo")
+        with self.hablar(res.voz, "resultado") as tr:
+            anims = []
+            if card_activa is not None:
+                anims.append(FadeOut(card_activa))
+            if nueva is not None:
+                anims.append(FadeIn(nueva, scale=0.96))
+            card_activa = nueva
+            if anims:
+                self.play(*anims, run_time=0.5)
+            self.wait(max(0.05, self._restante(tr)))
+
+        # Bloques opcionales finales (verificación, reto y cierre)
+        if self.guion.verificacion:
+            v = self.guion.verificacion
+            nueva = _card_3d(getattr(v, "tex", None), v.texto, borde="verde")
+            with self.hablar(v.voz_final, "verificacion") as tr:
+                anims = ([FadeOut(card_activa)] if card_activa is not None else []) + (
+                    [FadeIn(nueva, shift=UP * 0.15)] if nueva is not None else []
+                )
+                card_activa = nueva
+                if anims:
+                    self.play(*anims, run_time=0.45)
+                self.wait(max(0.05, self._restante(tr)))
+
+        if self.guion.reto:
+            rt = self.guion.reto
+            nueva = _card_3d(None, rt.texto, borde="cian")
+            with self.hablar(rt.voz_final, "reto") as tr:
+                anims = ([FadeOut(card_activa)] if card_activa is not None else []) + (
+                    [FadeIn(nueva, shift=UP * 0.15)] if nueva is not None else []
+                )
+                card_activa = nueva
+                if anims:
+                    self.play(*anims, run_time=0.45)
+                self.wait(max(0.05, self._restante(tr)))
+
+        voz_cierre = (self.guion.cierre.voz if self.guion.cierre and self.guion.cierre.voz else self.marca.cierre.voz)
+        txt_cierre = (self.guion.cierre.texto if self.guion.cierre and self.guion.cierre.texto else self.marca.usuario)
+        if voz_cierre:
+            nueva = _card_3d(None, txt_cierre, borde="amarillo")
+            with self.hablar(voz_cierre, "cierre") as tr:
+                anims = ([FadeOut(card_activa)] if card_activa is not None else []) + (
+                    [FadeIn(nueva, shift=UP * 0.15)] if nueva is not None else []
+                )
+                card_activa = nueva
+                if anims:
+                    self.play(*anims, run_time=0.4)
+                self.wait(max(0.05, self._restante(tr)))
+
+        self._guardar_linea_de_tiempo()
+
     def _cabecera(self) -> Group:
         if self.tema.marco == "hoja":
-            # "Notas" y "Fecha:" ya están en el marco de la hoja; arriba solo suma el logo, al centro.
-            logo = self._emoji(self.marca.cierre.emoji, 0.7, forzar=True)
-            return VGroup() if logo is None else Group(logo.move_to([0, c.Y_CABECERA, 0]))
+            if not hasattr(self.tema, "hoja"):
+                # Stub mínimo de pruebas unitarias sin hoja completa.
+                logo = self._emoji(self.marca.cierre.emoji, 0.7, forzar=True)
+                return VGroup() if logo is None else Group(logo.move_to([0, c.Y_CABECERA, 0]))
+            from manim import Text
+
+            from .temas import ACENTO_OSCURO, ROTULO_POR_MOLDE, TEMA_POR_MOLDE, familia_de_nombre
+
+            h = self.tema.hoja
+            molde_g = str(getattr(self.guion, "molde", "") or "").strip()
+            rotulo = str(
+                getattr(self.guion, "rotulo", "")
+                or ROTULO_POR_MOLDE.get(molde_g, "")
+                or getattr(self.tema, "rotulo", "")
+                or ""
+            ).strip()
+            estilo_portada = getattr(getattr(self.guion, "portada", None), "estilo", None)
+            fam = (
+                familia_de_nombre(estilo_portada)
+                or familia_de_nombre(TEMA_POR_MOLDE.get(molde_g))
+                or familia_de_nombre(getattr(getattr(self, "op", None), "tema_clave", None))
+            )
+            fondo_oscuro = c._luminancia(self.col.fondo) < 0.25
+            color_chip = ACENTO_OSCURO.get(fam or "", "#60A5FA") if fondo_oscuro else self.color_materia
+            color_nombre = c._legible_sobre(self.col.fondo, h.color, self.col.titulos)
+
+            logo = self._emoji(self.marca.cierre.emoji, 0.38, forzar=True)
+            icono = logo if logo is not None else c.engranaje(0.17, color_chip, self.col.fondo)
+            piezas_cab: list[Mobject] = []
+            if h.etiqueta.strip():
+                # Temas archivados con etiqueta propia a la izquierda: el icono queda al centro.
+                piezas_cab.append(icono.move_to([0, c.Y_CABECERA, 0]))
+            else:
+                nombre_h = Text(self.marca.nombre.upper(), font="Montserrat", weight=ULTRABOLD, font_size=19, color=color_nombre)
+                izquierda = Group(icono, nombre_h).arrange(RIGHT, buff=0.16)
+                izquierda.move_to([0, c.Y_CABECERA, 0]).to_edge(LEFT, buff=0.6)
+                piezas_cab.append(izquierda)
+
+            if not h.fecha.strip():
+                etiq_chip = Text(rotulo or self.guion.etiqueta_materia, font="Montserrat", weight=ULTRABOLD, font_size=19, color=color_chip)
+                caja_chip = RoundedRectangle(corner_radius=0.18, width=etiq_chip.width + 0.42, height=etiq_chip.height + 0.26)
+                caja_chip.set_fill(color_chip, 0.16).set_stroke(color_chip, 2, 0.92).set_z_index(c.CAPA_CAJA)
+                etiq_chip.move_to(caja_chip).set_z_index(c.CAPA_TEXTO)
+                chip_der = VGroup(caja_chip, etiq_chip).move_to([0, c.Y_CABECERA, 0]).to_edge(RIGHT, buff=0.6)
+                piezas_cab.append(chip_der)
+            return Group(*piezas_cab)
         # El logo subido en Ajustes manda también arriba; el engranaje dibujado queda de respaldo.
         logo = self._emoji(self.marca.cierre.emoji, 0.36, forzar=True)
         icono = logo if logo is not None else c.engranaje(0.17, self.col.acento, self.col.fondo)

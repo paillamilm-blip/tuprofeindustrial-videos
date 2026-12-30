@@ -109,6 +109,34 @@ ACENTO_CLARO: dict[str, str] = {
     "ambar": "#C2410C",
 }
 
+# Versión luminosa para chips/insignias sobre cabecera exterior oscura (ej. cuaderno_del_profe).
+ACENTO_OSCURO: dict[str, str] = {
+    "rojo": "#F87171",
+    "cian": "#38BDF8",
+    "azul": "#60A5FA",
+    "morado": "#C084FC",
+    "verde": "#4ADE80",
+    "ambar": "#FBBF24",
+}
+
+ROTULO_POR_FAMILIA: dict[str, str] = {
+    "cian": "PASO A PASO",
+    "rojo": "3 ERRORES",
+    "morado": "MITO",
+    "verde": "RETO",
+    "ambar": "DATO",
+    "azul": "SÍNTESIS",
+}
+
+ROTULO_POR_MOLDE: dict[str, str] = {
+    "pov": "PASO A PASO",
+    "tres_errores": "3 ERRORES",
+    "mito_realidad": "MITO",
+    "reto": "RETO",
+    "dato_nocturno": "DATO",
+    "nadie_te_enseno": "SÍNTESIS",
+}
+
 DEGRADADO_EXTERIOR_POR_FAMILIA: dict[str, list[str]] = {
     "verde": ["#0B3B24", "#041F12"],
     "rojo": ["#4A0D0D", "#1E0505"],
@@ -535,6 +563,8 @@ def heredar_acento(tema: Tema, guion: Any, clave: str | None) -> Tema:
     copia.colores = copia.colores.model_copy(update=tinta)
     copia.subtitulos = copia.subtitulos.model_copy(update={"color_activo": prestado})
     pedida = familia_de_nombre(getattr(getattr(guion, "portada", None), "estilo", None))
+    if pedida in ROTULO_POR_FAMILIA:
+        copia.rotulo = ROTULO_POR_FAMILIA[pedida]
     if copia.marco == "hoja" and copia.fondo.tipo == "degradado" and pedida in DEGRADADO_EXTERIOR_POR_FAMILIA:
         copia.fondo = copia.fondo.model_copy(update={"degradado": DEGRADADO_EXTERIOR_POR_FAMILIA[pedida]})
     materias = copia.materias.model_dump()
