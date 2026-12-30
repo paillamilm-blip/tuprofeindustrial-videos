@@ -184,8 +184,18 @@ def renderizar_manim(
     return video, json.loads(linea.read_text(encoding="utf-8"))
 
 
-def subtitulos_de(tema: Tema):
+def subtitulos_de(tema: Tema, *, es_3d: bool = False):
     estilo = tema.subtitulos
+    if es_3d:
+        from .zonas_3d import PALETA_REF, SUBTITULO_POS_Y_3D
+
+        estilo = estilo.model_copy(
+            update={
+                "posicion_y": SUBTITULO_POS_Y_3D,
+                "color": PALETA_REF.blanco,
+                "color_activo": PALETA_REF.amarillo,
+            }
+        )
     if tema.gramatica.panel:
         banda = tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
         return estilo.model_copy(update={"posicion_y": max(0.3, estilo.posicion_y - banda / 16.0)})
@@ -353,7 +363,7 @@ def crear_video(
         palabras, resultado.fuentes_tiempo = palabras_de_bloques(
             linea["bloques"], sincronizar, modelo_whisper
         )
-        estilo = subtitulos_de(estilo_video)
+        estilo = subtitulos_de(estilo_video, es_3d=(guion.motor == "blender"))
         ass = escribir_ass(
             agrupar(palabras, estilo.max_palabras, estilo.max_caracteres), carpeta / "subtitulos.ass", estilo
         )

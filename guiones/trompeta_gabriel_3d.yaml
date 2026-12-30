@@ -1,0 +1,55 @@
+titulo: "Trompeta de Gabriel"
+red: instagram
+perfil_duracion: corto
+motor: blender
+escena_3d: trompeta_gabriel_3d.py
+materia: matematica
+nivel: Dato Nocturno · Cálculo
+tema: consola_noche
+molde: dato_nocturno
+camara: quieta
+musica:
+  archivo: mis_ajustes/musica/curious_circuitry.mp3
+  volumen: 0.12
+portada:
+  estilo: cian
+  badge: "DATO NOCTURNO · 3D"
+  titular: "TROMPETA DE\nGABRIEL"
+  pregunta: "¿Volumen finito y pintura infinita?"
+  alerta: "PARADOJA DEL CÁLCULO"
+  detalle: "y = 1/x desde x = 1"
+  pie: "La paradoja del pintor"
+gancho:
+  texto: "¿Volumen finito y pintura infinita?"
+  voz: "¿Se puede llenar de pintura algo que jamás podrías pintar por fuera?"
+enunciado:
+  texto: "Gira la curva alrededor del eje X:"
+  tex: 'y = \frac{1}{x} \quad (x \ge 1)'
+  voz: "Toma uno partido en x desde uno al infinito y gíralo: nace la Trompeta de Gabriel."
+pasos:
+  - nota: "Su volumen es finito"
+    tex: 'V = \pi'
+    voz: "Su volumen total es apenas pi: cabe en una taza."
+  - nota: "Su área es infinita"
+    tex: 'A = \infty'
+    voz: "Pero su superficie crece sin límite: nunca terminarías de pintarla por fuera."
+resultado:
+  texto: "Puedes llenarla, pero no pintarla"
+  tex: 'V = \pi \quad \text{vs} \quad A = \infty'
+  voz: "Puedes llenarla con pi litros, pero necesitas pintura infinita."
+  destello: true
+reto:
+  texto: "¿Cómo es posible algo así?"
+  voz: "Guarda este dato si te voló la cabeza."
+cierre:
+  texto: "Guárdalo · @tuprofeindustrial"
+  voz: "Guarda este video."
+metadatos:
+  titulo: "La paradoja de la Trompeta de Gabriel en 30 segundos"
+  descripcion: "Una figura 3D con volumen finito (π) pero superficie infinita. La paradoja clásica del cálculo integral explicada en formato corto."
+  hashtags:
+    - '#calculo'
+    - '#trompetadegabriel'
+    - '#matematicas'
+    - '#paradoja'
+    - '#tuprofeindustrial'
