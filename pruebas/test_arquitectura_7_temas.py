@@ -91,12 +91,13 @@ class Arquitectura7TemasTest(unittest.TestCase):
         self.assertEqual(cuad.subtitulos.fuente, "Bangers")
         self.assertTrue(104 <= cuad.subtitulos.tamano <= 110)
         self.assertEqual(cuad.subtitulos.color_borde, "#000000")
-        self.assertEqual(cuad.subtitulos.borde, 8)
+        self.assertEqual(cuad.subtitulos.borde, 6)
 
         g_tec = _guion_valido(molde="tres_errores", modo_tecnico=True)
         cuad_tec = heredar_acento(cuad, g_tec, "cuaderno_del_profe")
         self.assertEqual(cuad_tec.subtitulos.fuente, "Montserrat Black")
         self.assertEqual(cuad_tec.subtitulos.tamano, 84)
+        self.assertFalse(cuad_tec.emojis)
         self.assertEqual(cuad_tec.colores.formulas, "#000000")
         self.assertEqual(cuad_tec.colores.acento, "#EF4444")
 

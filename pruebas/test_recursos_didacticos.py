@@ -39,7 +39,8 @@ class RecursosTest(unittest.TestCase):
         sub = subtitulos_de(copia)
         from tpi_videos.didactica import PISO_PANEL
 
-        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96, PISO_PANEL + 1.9 + 0.3)
+        self.assertGreaterEqual(PISO_PANEL, -3.84)
+        self.assertLessEqual(sub.posicion_y, 0.74)
         self.assertEqual(tema.model_dump(), antes)
         self.assertIsNot(copia, tema)
 
@@ -186,15 +187,10 @@ class ComposicionTest(unittest.TestCase):
                 centro = 8.0 - efectivo.posicion_y * 16.0
                 medio = alto_subtitulo(efectivo.tamano) / 2
                 techo_resumen = PISO_PANEL + compuesto.layout.banda_panel
-                self.assertGreaterEqual(centro - medio - techo_resumen, SEPARACION - 1e-6)
-                # nunca más arriba de donde estaba sin resumen, salvo lo necesario
-                original = 8.0 - tema.subtitulos.posicion_y * 16.0
-                # Se cuantiza hacia arriba en pantalla a 4 decimales, sin perder la separación.
-                self.assertAlmostEqual(
-                    centro, max(original, techo_resumen + SEPARACION + medio), delta=16 * 1e-4 + 1e-9
-                )
+                self.assertGreaterEqual(PISO_PANEL - (centro + medio), SEPARACION - 1e-6)
+                self.assertLessEqual(efectivo.posicion_y, 0.74)
                 self.assertGreaterEqual(compuesto.layout.banda_subtitulo, tema.layout.banda_subtitulo)
-                self.assertGreaterEqual(compuesto.layout.y_zona_pasos, centro + medio + SEPARACION - 1e-6)
+                self.assertGreaterEqual(compuesto.layout.y_zona_pasos, techo_resumen + SEPARACION - 1e-6)
 
     def test_composicion_repetida_no_acumula(self):
         g = _con_pasos(3, recursos={"panel": True})
@@ -214,7 +210,8 @@ class ComposicionTest(unittest.TestCase):
         g = _con_pasos(3, recursos={"panel": False})
         copia = componer_tema(tema, g)
         sub = subtitulos_de(copia)
-        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96, PISO_PANEL + BANDA_SOLO_TABS + 0.3)
+        self.assertGreaterEqual(PISO_PANEL, -3.84)
+        self.assertLessEqual(sub.posicion_y, 0.74)
         self.assertFalse(copia.gramatica.panel)
         self.assertEqual(copia.layout.banda_panel, 0)
         self.assertEqual(copia, componer_tema(copia, g))
@@ -225,7 +222,7 @@ class ComposicionTest(unittest.TestCase):
         g = _con_pasos(3, recursos={"panel": False})
         compuesto = componer_tema(pasos, g)
         self.assertEqual(subtitulos_de(compuesto).posicion_y, compuesto.subtitulos.posicion_y)
-        self.assertLess(subtitulos_de(pasos).posicion_y, pasos.subtitulos.posicion_y)
+        self.assertLessEqual(subtitulos_de(pasos).posicion_y, 0.74)
 
     def test_no_muta_el_guion(self):
         g = _con_pasos(3, recursos={"panel": True})

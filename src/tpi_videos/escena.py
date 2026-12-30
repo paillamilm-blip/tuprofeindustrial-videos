@@ -1445,7 +1445,9 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
     # --------------------------------------------------------------------------------------
 
     def _emoji(self, valor: str | None, alto: float, forzar: bool = False) -> Mobject | None:
-        if not valor or not (self.tema.emojis or forzar):
+        if not valor:
+            return None
+        if not forzar and (not self.tema.emojis or getattr(self.guion, "modo_tecnico", False)):
             return None
         return c.imagen_emoji(valor, alto)
 

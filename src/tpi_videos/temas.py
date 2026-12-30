@@ -589,13 +589,14 @@ def heredar_acento(tema: Tema, guion: Any, clave: str | None) -> Tema:
         sub_updates: dict[str, Any] = {
             "color_activo": color_pilar,
             "color_borde": "#000000",
-            "borde": 8,
+            "borde": 6,
             "sombra": 0,
             "posicion_y": 0.74,
             "max_palabras": 3,
         }
         if modo_tecnico:
             sub_updates.update({"fuente": "Montserrat Black", "tamano": 84, "max_caracteres": 18})
+            copia.emojis = False
         copia.subtitulos = copia.subtitulos.model_copy(update=sub_updates)
         return copia
 
@@ -604,6 +605,7 @@ def heredar_acento(tema: Tema, guion: Any, clave: str | None) -> Tema:
     if prestado is None or prestado.upper() == propio:
         if modo_tecnico:
             copia = tema.model_copy(deep=True)
+            copia.emojis = False
             copia.subtitulos = copia.subtitulos.model_copy(
                 update={"fuente": "Montserrat Black", "tamano": 84, "max_palabras": 3, "posicion_y": 0.74}
             )

@@ -27,7 +27,7 @@ formulas_negrita: true
 fondo: {tipo: degradado, degradado: ['#05070B', '#020305']}
 subtitulos:
   fuente: Montserrat Black
-  tamano: 80
+  tamano: 84
   color: '#FFFFFF'
   color_activo: '#F59E0B'
   color_borde: '#05070B'

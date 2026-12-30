@@ -244,8 +244,11 @@ def subtitulos_de(tema: Tema, *, es_3d: bool = False):
 
         estilo = estilo.model_copy(update={"posicion_y": min(SUBTITULO_POS_Y_3D, estilo.posicion_y)})
     if tema.gramatica.panel:
-        banda = tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
-        return estilo.model_copy(update={"posicion_y": max(0.3, estilo.posicion_y - banda / 16.0)})
+        from .didactica import PISO_PANEL
+
+        if PISO_PANEL < -3.0:
+            banda = tema.layout.banda_panel or BANDA_PANEL_POR_DEFECTO
+            return estilo.model_copy(update={"posicion_y": max(0.3, estilo.posicion_y - banda / 16.0)})
     return estilo
 
 

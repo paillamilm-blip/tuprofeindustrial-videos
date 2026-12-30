@@ -29,12 +29,12 @@ NOMBRES: dict[str, str] = {
 
 # Pisos del marco (los mismos de componentes._ZONAS) y el piso que deja aire al resumen fijo.
 _PISO_DEL_MARCO = {"pizarra": -2.4, "hoja": -3.55}
-_PISO_CON_PANEL = -2.2
+_PISO_CON_PANEL = -1.0
 # Aire mínimo (unidades de pantalla) entre lo escrito, el subtítulo y el resumen.
 SEPARACION = 0.3
 # Área común conservadora para fijos en Reels/TikTok (cuadro 9 × 16).
-# Respeta 15 % arriba, 25 % abajo (y >= -4.0) y ~20 % a la derecha para interacción.
-PISO_PANEL = -4.0
+# Barra/panel de progreso encima de los subtítulos (y <= 0.666, estrictamente sobre y=0.74 = -3.84).
+PISO_PANEL = -2.65
 BANDA_SOLO_TABS = 0.65
 ANCHO_FIJOS = 6.2
 CENTRO_X_FIJOS = -0.45
@@ -179,13 +179,10 @@ def _reservar_fijos(tema: Tema, copia: Tema) -> None:
     techo_resumen = PISO_PANEL + banda
     medio = alto_subtitulo(tema.subtitulos.tamano) / 2
     anterior = subtitulos_de(tema)
-    centro = max(8.0 - anterior.posicion_y * 16.0, techo_resumen + SEPARACION + medio)
-    offset = banda / 16.0 if copia.gramatica.panel else 0.0
-    posicion = min(0.9, (8.0 - centro) / 16.0 + offset)  # subtitulos_de descontará el panel
-    # Redondear hacia arriba en pantalla conserva el aire mínimo y evita deriva al recomponer.
-    posicion = floor(posicion * 10000 + 1e-9) / 10000
-    centro = 8.0 - (posicion - offset) * 16.0
+    posicion = min(0.74, anterior.posicion_y)
+    centro = 8.0 - posicion * 16.0
     techo_subtitulo = centro + medio + SEPARACION
+    piso_pasos = max(_PISO_CON_PANEL, techo_resumen + SEPARACION if banda > 0 else techo_subtitulo)
     y_actual = tema.layout.y_zona_pasos
     if y_actual is None:
         y_actual = _PISO_DEL_MARCO[tema.marco]
@@ -193,7 +190,7 @@ def _reservar_fijos(tema: Tema, copia: Tema) -> None:
     copia.layout = copia.layout.model_copy(
         update={
             "banda_panel": banda if copia.gramatica.panel else tema.layout.banda_panel,
-            "y_zona_pasos": max(y_actual, _PISO_CON_PANEL, techo_subtitulo),
+            "y_zona_pasos": max(y_actual, piso_pasos),
             # la cámara deja lo escrito por encima del subtítulo (fracción del alto, desde abajo)
             "banda_subtitulo": max(tema.layout.banda_subtitulo, round((techo_subtitulo + 8.0) / 16.0, 4)),
         }

@@ -44,10 +44,10 @@ class EscenaGramaticaTest(unittest.TestCase):
 
     def test_subtitulos_se_levantan_sin_mutar_el_tema(self):
         from tpi_videos.render import subtitulos_de
-        t = Tema(nombre="g", subtitulos={"posicion_y": 0.82},
-                 gramatica={"panel": True}, layout={"banda_panel": 1.6})
-        self.assertAlmostEqual(subtitulos_de(t).posicion_y, 0.72)
-        self.assertAlmostEqual(t.subtitulos.posicion_y, 0.82)
+        t = Tema(nombre="g", subtitulos={"posicion_y": 0.74},
+                 gramatica={"panel": True}, layout={"banda_panel": 1.45})
+        self.assertAlmostEqual(subtitulos_de(t).posicion_y, 0.74)
+        self.assertAlmostEqual(t.subtitulos.posicion_y, 0.74)
 
     def test_subtitulos_viejos_no_cambian(self):
         from tpi_videos.render import subtitulos_de
@@ -129,8 +129,8 @@ class PersistenciaEnEscenaTest(unittest.TestCase):
     def test_tabs_quedan_fuera_de_la_zona_de_formulas(self):
         self.video._iniciar_gramatica()
         tabs = self.video.tabs_gram
-        self.assertGreaterEqual(tabs.get_bottom()[1], -4.0)
-        self.assertLessEqual(tabs.get_top()[1], -2.15)  # cabecera del resumen de 1,6, no el título
+        self.assertGreaterEqual(tabs.get_bottom()[1], -3.84)
+        self.assertLessEqual(tabs.get_top()[1], -1.0)
 
     def test_panel_no_invade_la_banda_del_subtitulo(self):
         from tpi_videos.didactica import componer_tema
@@ -142,9 +142,10 @@ class PersistenciaEnEscenaTest(unittest.TestCase):
             self.video._cerrar_paso_gramatica(i, paso)
         panel = self.video.panel_gram
         self.assertLessEqual(panel.height, 1.6)
-        self.assertGreaterEqual(panel.get_bottom()[1], -4.0)
+        self.assertGreaterEqual(panel.get_bottom()[1], -3.84)
         sub = subtitulos_de(self.video.tema)
-        self.assertGreaterEqual(8 - 16 * sub.posicion_y - sub.tamano / 96 - panel.get_top()[1], 0.3)
+        sub_arriba = 8 - 16 * sub.posicion_y + sub.tamano * 1.25 / 120
+        self.assertGreaterEqual(panel.get_bottom()[1] - sub_arriba, 0.3 - 0.002)
 
     def test_panel_y_tabs_dentro_de_zonas_seguras_de_ambas_redes(self):
         from tpi_videos.didactica import componer_tema
@@ -157,16 +158,16 @@ class PersistenciaEnEscenaTest(unittest.TestCase):
                 self.video._iniciar_gramatica()
                 self.video._cerrar_paso_gramatica(1, self.video.guion.pasos[0])
                 for objeto in (self.video.tabs_gram, self.video.panel_gram):
-                    # Área común conservadora: top 15 %, bottom 25 %, botones derechos 15 %.
-                    self.assertGreaterEqual(objeto.get_bottom()[1], -4.0)
+                    # Área común conservadora: top 15 %, sobre y=0.74 (-3.84), botones derechos 15 %.
+                    self.assertGreaterEqual(objeto.get_bottom()[1], -3.84)
                     self.assertLessEqual(objeto.get_top()[1], 5.6)
                     self.assertGreaterEqual(objeto.get_left()[0], -3.6)
                     self.assertLessEqual(objeto.get_right()[0], 3.15)
                 sub = subtitulos_de(self.video.tema)
                 centro = 8 - 16 * sub.posicion_y
                 medio = sub.tamano * 1.25 / 120
-                self.assertGreaterEqual(centro - medio - self.video.panel_gram.get_top()[1], 0.3 - 0.002)
-                self.assertGreaterEqual(self.video.tema.layout.y_zona_pasos, centro + medio + 0.3 - 0.002)
+                self.assertGreaterEqual(self.video.panel_gram.get_bottom()[1] - (centro + medio), 0.3 - 0.002)
+                self.assertGreaterEqual(self.video.tema.layout.y_zona_pasos, self.video.panel_gram.get_top()[1] + 0.3 - 0.002)
 
     def test_tabs_no_tapan_titulo_y_comparten_la_cabecera_del_resumen(self):
         self.video._iniciar_gramatica()

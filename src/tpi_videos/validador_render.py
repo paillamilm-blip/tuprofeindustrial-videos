@@ -92,6 +92,23 @@ def detectar_faltas_pre_render(
                 f"La zona crítica de pasos baja hasta y={float(y_pasos):.2f} (invade la zona inferior y>0.74).",
                 "Sube «layout.y_zona_pasos» por encima de -3.84.",
             ))
+        gram = getattr(tema, "gramatica", None)
+        if gram is not None and (getattr(gram, "panel", False) or getattr(gram, "tabs", False)):
+            from .didactica import PISO_PANEL
+
+            if float(PISO_PANEL) < -3.84:
+                faltas.append((
+                    f"La barra/panel de progreso baja hasta y={float(PISO_PANEL):.2f} (debajo de y=0.74 = -3.84).",
+                    "Sube PISO_PANEL por encima de -3.84 para respetar la zona segura y<=0.74.",
+                ))
+
+    from .zonas_3d import SUBTITULO_POS_Y_3D
+
+    if float(SUBTITULO_POS_Y_3D) > MAX_POSICION_Y_SEGURA + 1e-6:
+        faltas.append((
+            f"SUBTITULO_POS_Y_3D={SUBTITULO_POS_Y_3D:.2f} excede y={MAX_POSICION_Y_SEGURA:.2f}.",
+            "Fija SUBTITULO_POS_Y_3D = 0.74.",
+        ))
 
     if grupos_subtitulos is not None:
         for idx, grupo in enumerate(grupos_subtitulos, 1):

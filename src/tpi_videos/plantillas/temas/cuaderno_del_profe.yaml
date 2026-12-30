@@ -39,7 +39,7 @@ subtitulos:
   color: "#FFFFFF"
   color_activo: "#FFD60A"
   color_borde: "#000000"
-  borde: 8
+  borde: 6
   sombra: 0
   posicion_y: 0.74
   mayusculas: true
