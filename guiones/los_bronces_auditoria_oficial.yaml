@@ -15,8 +15,8 @@ gancho:
   texto: "Paralizada hasta 2027"
   alerta: "PARALIZACIÓN TOTAL · ROL S-87-2026"
   callouts:
-    - {texto: "Estero San Francisco / Mapocho", origen: [-0.5, 0.6], destino: [-1.4, 2.2], color: "rojo"}
-    - {texto: "Captación cerrada", origen: [0.0, 1.3], destino: [1.5, 2.3], color: "ambar"}
+    - {texto: "Estero San Francisco", origen: [-0.8, 0.4], destino: [-1.85, 2.35], color: "rojo"}
+    - {texto: "Captación cerrada", origen: [0.6, 1.1], destino: [1.85, 2.35], color: "ambar"}
   voz: "Minera Los Bronces está paralizada hasta el 15 de enero de 2027. No por un solo accidente, sino por una cadena de fallas operacionales que descargó soluciones ácidas con metales al estero San Francisco y al río Mapocho."
 
 enunciado:
@@ -33,8 +33,8 @@ pasos:
     tex: '10^{5{,}2 - 3{,}6} = 10^{1{,}6} \approx 39{,}8\times\ [\text{H}^+]'
     metricas: ["Fe: 215×", "Cu: 32×", "As: 16×"]
     callouts:
-      - {texto: "Clarificador (pH 5,2)", origen: [0.0, 1.1], destino: [-1.5, 2.3], color: "cian"}
-      - {texto: "Descarga sin tratar (pH 3,6)", origen: [1.1, 0.5], destino: [1.4, 2.1], color: "rojo"}
+      - {texto: "Clarificador (pH 5,2)", origen: [-0.2, 1.2], destino: [-1.85, 2.35], color: "cian"}
+      - {texto: "Descarga (pH 3,6)", origen: [1.2, 0.5], destino: [1.85, 2.35], color: "rojo"}
     voz: "Ojo con la línea base, porque aquí muchos se equivocan. El 19 de diciembre el pH bajó de 5,2 a 3,6: en escala logarítmica, casi 40 veces más acidez. Los excesos de 215 veces hierro, 32 veces cobre y 16 veces arsénico no se comparan con un río limpio, sino contra la solución tratada de la propia mina."
   - nota: "Mn: ~94× sobre NCh 1333 (0,2 mg/L)"
     tex: '\text{El Arrayán (4 dic): } \frac{18{,}772}{0{,}2} \approx 93{,}9\times'
