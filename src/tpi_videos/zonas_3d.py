@@ -42,7 +42,7 @@ Y_SUB_BOT = pct_a_manim_y(PCT_SUBTITULOS[1])     # -8.00
 
 CENTRO_SUPERIOR = (Y_SUP_TOP + Y_SUP_BOT) * 0.5  # +6.24
 CENTRO_3D = (Y_3D_TOP + Y_3D_BOT) * 0.5          # +1.76
-CENTRO_FORMULAS = -2.35                          # holgura segura encima de subtítulos en y=0.74 (-3.84)
+CENTRO_FORMULAS = -2.05                          # holgura segura encima del pie y subtítulos en y=0.74 (-3.84)
 SUBTITULO_POS_Y_3D = 0.74                        # estándar global unificado en los 7 temas
 
 
@@ -132,6 +132,9 @@ def color_borde_3d(nombre_o_hex: str = "cian", pal: PaletaReferencia3D = PALETA_
         "cian": pal.cian,
         "verde": pal.verde,
         "amarillo": pal.amarillo,
+        "ambar": pal.amarillo,
+        "rojo": "#EF4444",
+        "error": "#EF4444",
     }
     return mapa.get(nombre_o_hex.lower(), BORDES_SEMANTICOS.get(nombre_o_hex.lower(), nombre_o_hex))
 
@@ -285,8 +288,8 @@ def pie_auditoria_3d(fuente: str | None, linea_base: str | None, *, tema: Any | 
     ).set_z_index(11)
     contenido.move_to(fondo_pill.get_center())
     bloque = Group(fondo_pill, contenido)
-    # y = -3.18 deja aire limpio (>= 0.3) sobre los subtítulos en y=0.74 (-3.84)
-    bloque.move_to([0.0, -3.18, 0.0])
+    # y = -3.22 deja aire limpio debajo de CENTRO_FORMULAS (-2.05) y sobre subtítulos y=0.74 (-3.84)
+    bloque.move_to([0.0, -3.22, 0.0])
     return bloque
 
 

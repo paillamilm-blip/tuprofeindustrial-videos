@@ -13,24 +13,40 @@ linea_base: "solución interna pH 5,2 · NCh 1333 Mn 0,2 mg/L"
 
 gancho:
   texto: "Paralizada hasta 2027"
+  alerta: "PARALIZACIÓN TOTAL · ROL S-87-2026"
+  callouts:
+    - {texto: "Estero San Francisco / Mapocho", origen: [-0.5, 0.6], destino: [-1.4, 2.2], color: "rojo"}
+    - {texto: "Captación cerrada", origen: [0.0, 1.3], destino: [1.5, 2.3], color: "ambar"}
   voz: "Minera Los Bronces está paralizada hasta el 15 de enero de 2027. No por un solo accidente, sino por una cadena de fallas operacionales que descargó soluciones ácidas con metales al estero San Francisco y al río Mapocho."
 
 enunciado:
   texto: "Diseño: 417 L/s (1.500 m³/h) · Operada: 611 L/s · Total: 778 L/s"
   tex: '1.500\text{ m}^3/\text{h}\ (417\text{ L/s})\ \rightarrow\ 2.800\text{ m}^3/\text{h}\ (778\text{ L/s})'
+  alerta: "DÉFICIT: +1.300 m³/h (361 L/s) · 147% carga"
+  callouts:
+    - {texto: "Deshielo: 2.800 m³/h", origen: [-1.4, 1.2], destino: [-1.5, 2.4], color: "ambar"}
+    - {texto: "Planta: 1.500 m³/h", origen: [1.2, 0.9], destino: [1.5, 2.3], color: "cian"}
   voz: "La planta de neutralización fue diseñada para 1.500 metros cúbicos por hora. Durante el deshielo la llevaron al 147 por ciento de su capacidad, mientras el total registrado subió a 2.800. El 19 de diciembre se reportó una nueva descarga de PLS —la solución ácida con la que se disuelve el cobre— sin neutralizar a 340 litros por segundo."
 
 pasos:
   - nota: "pH 5,2 → 3,6 (~40× más acidez)"
     tex: '10^{5{,}2 - 3{,}6} = 10^{1{,}6} \approx 39{,}8\times\ [\text{H}^+]'
+    metricas: ["Fe: 215×", "Cu: 32×", "As: 16×"]
+    callouts:
+      - {texto: "Clarificador (pH 5,2)", origen: [0.0, 1.1], destino: [-1.5, 2.3], color: "cian"}
+      - {texto: "Descarga sin tratar (pH 3,6)", origen: [1.1, 0.5], destino: [1.4, 2.1], color: "rojo"}
     voz: "Ojo con la línea base, porque aquí muchos se equivocan. El 19 de diciembre el pH bajó de 5,2 a 3,6: en escala logarítmica, casi 40 veces más acidez. Los excesos de 215 veces hierro, 32 veces cobre y 16 veces arsénico no se comparan con un río limpio, sino contra la solución tratada de la propia mina."
   - nota: "Mn: ~94× sobre NCh 1333 (0,2 mg/L)"
     tex: '\text{El Arrayán (4 dic): } \frac{18{,}772}{0{,}2} \approx 93{,}9\times'
+    alerta: "6/8 plantas detenidas · 19 bocatomas cerradas"
+    callouts:
+      - {texto: "El Arrayán: 18,772 mg/L Mn", origen: [0.4, 0.6], destino: [0.0, 2.2], color: "rojo"}
     voz: "Aguas abajo, el manganeso llegó a casi 94 veces el límite de riego en El Arrayán el 4 de diciembre. Por precaución se detuvieron seis de ocho plantas de agua potable y se cerraron 19 bocatomas agrícolas, aunque el informe de Achipia del 26 de diciembre catalogó el riesgo agronómico de corto plazo como muy bajo."
 
 resultado:
   texto: "Pendiente: mg/L del 19 dic y muestreo"
   tex: '\text{Filtración activa (29 dic)} \approx 1\text{ L/s}'
+  alerta: "Sin concentraciones publicadas del 19 dic"
   voz: "¿Qué sigue abierto? Anglo American no ha publicado las concentraciones exactas en miligramos por litro del derrame del 19 de diciembre, y al 29 de diciembre el Ministerio de Minería confirmó que persisten filtraciones ácidas cercanas a un litro por segundo."
 
 cierre:

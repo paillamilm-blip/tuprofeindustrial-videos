@@ -1636,12 +1636,13 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         central (22 % – 56 %) para Blender, adaptando tarjetas con opacidad 0.85 y mostrando
         ``fuente:`` y ``linea_base:`` encima de los subtítulos en ``y = 0.74``.
         """
-        from manim import BOLD, Text
+        from manim import BOLD, RoundedRectangle, Text
 
         from .temas import ROTULO_POR_MOLDE
         from .zonas_3d import (
             ANCHO_TARJETA_3D,
             CENTRO_FORMULAS,
+            callout_3d,
             paleta_3d_de_tema,
             pie_auditoria_3d,
             tarjeta_oscura_borde,
@@ -1658,14 +1659,21 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             or self.guion.etiqueta_materia
         ).strip()
 
-        def _card_3d(tex_str: str | None, texto_str: str | None, borde: str = "acento", y_pos: float = CENTRO_FORMULAS):
+        def _card_3d(
+            tex_str: str | None,
+            texto_str: str | None,
+            borde: str = "acento",
+            y_pos: float = CENTRO_FORMULAS,
+            metricas: list[str] | None = None,
+            alerta: str | None = None,
+        ):
             piezas: list[Mobject] = []
             if texto_str:
                 t_mob = Text(
                     texto_str,
                     font="Montserrat",
                     weight=BOLD,
-                    font_size=25,
+                    font_size=24,
                     color=pal.tinta,
                     line_spacing=1.05,
                 )
@@ -1673,25 +1681,68 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                     t_mob.scale_to_fit_width(ANCHO_TARJETA_3D - 0.8)
                 piezas.append(t_mob)
             if tex_str:
-                eq_mob = c.ecuacion(tex_str, 36, pal.tinta)
+                eq_mob = c.ecuacion(tex_str, 32, pal.tinta)
                 if eq_mob.width > ANCHO_TARJETA_3D - 0.8:
                     eq_mob.scale_to_fit_width(ANCHO_TARJETA_3D - 0.8)
                 piezas.append(eq_mob)
+            if metricas:
+                badges = []
+                for met in metricas[:4]:
+                    tm = Text(str(met), font="Montserrat", weight=BOLD, font_size=18, color=pal.tinta)
+                    bm = RoundedRectangle(
+                        width=tm.width + 0.30, height=0.38, corner_radius=0.09,
+                        stroke_color=pal.acento, stroke_width=1.6, fill_color=pal.relleno_tarjeta, fill_opacity=0.90,
+                    )
+                    tm.move_to(bm.get_center())
+                    badges.append(Group(bm, tm))
+                fila_m = Group(*badges).arrange(RIGHT, buff=0.12)
+                if fila_m.width > ANCHO_TARJETA_3D - 0.8:
+                    fila_m.scale_to_fit_width(ANCHO_TARJETA_3D - 0.8)
+                piezas.append(fila_m)
+            if alerta:
+                ta = Text(str(alerta), font="Montserrat", weight=BOLD, font_size=19, color="#FFFFFF" if not pal.es_claro else "#000000")
+                if ta.width > ANCHO_TARJETA_3D - 1.0:
+                    ta.scale_to_fit_width(ANCHO_TARJETA_3D - 1.0)
+                ba = RoundedRectangle(
+                    width=min(ANCHO_TARJETA_3D - 0.6, ta.width + 0.40), height=ta.height + 0.18, corner_radius=0.10,
+                    stroke_color="#EF4444", stroke_width=2.0, fill_color="#EF4444", fill_opacity=0.20,
+                )
+                ta.move_to(ba.get_center())
+                piezas.append(Group(ba, ta))
             if not piezas:
                 return None
-            interior = piezas[0] if len(piezas) == 1 else Group(*piezas).arrange(DOWN, buff=0.15)
+            interior = piezas[0] if len(piezas) == 1 else Group(*piezas).arrange(DOWN, buff=0.12)
             card = tarjeta_oscura_borde(
                 interior,
                 color_borde=borde,
                 tema=self.tema,
                 ancho_fijo=ANCHO_TARJETA_3D - 0.2,
-                pad_x=0.32,
-                pad_y=0.18,
+                pad_x=0.30,
+                pad_y=0.15,
                 radio=0.20,
                 grosor=2.4,
             )
             card.move_to([0.0, y_pos, 0.0])
             return card
+
+        def _callouts_de(bloque: Any) -> Group | None:
+            items = list(getattr(bloque, "callouts", []) or [])
+            if not items:
+                return None
+            mobs = []
+            for it in items[:3]:
+                ox, oy = (it.get("origen") or [0.0, 0.5])[:2]
+                dx, dy = (it.get("destino") or [0.0, 2.0])[:2]
+                mobs.append(
+                    callout_3d(
+                        str(it.get("texto", "")),
+                        (float(ox), float(oy), 0.0),
+                        (float(dx), float(dy), 0.0),
+                        color=str(it.get("color", "cian")),
+                        tema=self.tema,
+                    )
+                )
+            return Group(*mobs)
 
         g = self.guion.gancho
         header = tarjeta_titulo_superior(
@@ -1713,11 +1764,17 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             )
             pill_sup.move_to([0.0, 4.35, 0.0])
 
-        card_activa = _card_3d(getattr(g, "tex", None), None, borde="acento")
+        card_activa = _card_3d(
+            getattr(g, "tex", None), None, borde="acento",
+            metricas=getattr(g, "metricas", None), alerta=getattr(g, "alerta", None),
+        )
+        callouts_activos = _callouts_de(g)
         with self.hablar(g.voz_final, "gancho") as tr:
             anims: list[Animation] = [FadeIn(header, shift=DOWN * 0.2)]
             if card_activa is not None:
                 anims.append(FadeIn(card_activa, shift=UP * 0.18))
+            if callouts_activos is not None:
+                anims.append(FadeIn(callouts_activos))
             self.play(*anims, run_time=0.55)
             self.wait(max(0.05, self._restante(tr)))
 
@@ -1727,7 +1784,11 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             return
 
         # Enunciado + pie de auditoría si existe
-        nueva = _card_3d(None if pill_sup is not None else getattr(e, "tex", None), e.texto, borde="acento")
+        nueva = _card_3d(
+            None if pill_sup is not None else getattr(e, "tex", None), e.texto, borde="acento",
+            metricas=getattr(e, "metricas", None), alerta=getattr(e, "alerta", None),
+        )
+        nuevos_callouts = _callouts_de(e)
         with self.hablar(e.voz_final, "enunciado") as tr:
             anims = []
             if pill_sup is not None:
@@ -1736,9 +1797,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
                 anims.append(FadeIn(pie_aud))
             if card_activa is not None:
                 anims.append(FadeOut(card_activa))
+            if callouts_activos is not None:
+                anims.append(FadeOut(callouts_activos))
             if nueva is not None:
                 anims.append(FadeIn(nueva, shift=UP * 0.18))
+            if nuevos_callouts is not None:
+                anims.append(FadeIn(nuevos_callouts))
             card_activa = nueva
+            callouts_activos = nuevos_callouts
             if anims:
                 self.play(*anims, run_time=0.5)
             self.wait(max(pausa_min if getattr(e, "tex", None) else 0.05, self._restante(tr)))
@@ -1747,15 +1813,27 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         colores_paso = ("verde", "amarillo", "acento")
         for idx, paso in enumerate(self.guion.pasos, 1):
             borde_p = "#EF4444" if paso.error else colores_paso[(idx - 1) % len(colores_paso)]
-            nueva = _card_3d(paso.tex, paso.nota, borde=borde_p)
+            nueva = _card_3d(
+                paso.tex, paso.nota, borde=borde_p,
+                metricas=getattr(paso, "metricas", None), alerta=getattr(paso, "alerta", None),
+            )
+            nuevos_callouts = _callouts_de(paso)
             self._registrar_sfx("alerta_error" if paso.error else "cambio_paso")
             with self.hablar(paso.voz, f"paso {idx}") as tr:
                 anims = []
+                if pill_sup is not None and idx == 1:
+                    anims.append(FadeOut(pill_sup))
+                    pill_sup = None
                 if card_activa is not None:
                     anims.append(FadeOut(card_activa))
+                if callouts_activos is not None:
+                    anims.append(FadeOut(callouts_activos))
                 if nueva is not None:
                     anims.append(FadeIn(nueva, shift=UP * 0.18))
+                if nuevos_callouts is not None:
+                    anims.append(FadeIn(nuevos_callouts))
                 card_activa = nueva
+                callouts_activos = nuevos_callouts
                 if anims:
                     self.play(*anims, run_time=0.45)
                 if paso.error and nueva is not None:
@@ -1766,7 +1844,14 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
 
         # Resultado
         res = self.guion.resultado
-        nueva = _card_3d(res.tex, getattr(res, "texto", None), borde="amarillo")
+        nueva = _card_3d(
+            res.tex, getattr(res, "texto", None), borde="amarillo",
+            metricas=getattr(res, "metricas", None), alerta=getattr(res, "alerta", None),
+        )
+        nuevos_callouts = _callouts_de(res)
+        if callouts_activos is not None:
+            self._pendientes.append(FadeOut(callouts_activos))
+            callouts_activos = nuevos_callouts
         self._registrar_sfx("revelacion_resultado")
         with self.hablar(res.voz, "resultado") as tr:
             anims = []

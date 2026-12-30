@@ -179,7 +179,10 @@ class Gancho(_ConTexto):
     cancelar: list[str] = []  # términos que se cancelan con '/' al simplificar (sin marcar error)
     tex: str | None = None  # fórmula bajo la pregunta, ej. '(x+5)^2 = x^2 + 25'
     emoji: str | None = None  # ej. "🤯", "alerta" o un sticker propio
-    visual: Visual | None = None  # el dibujo que acompaña la promesa, para no hablar de lo que no se ve
+    visual: Visual | None = None
+    callouts: list[dict[str, Any]] = Field(default_factory=list)
+    metricas: list[str] = Field(default_factory=list)
+    alerta: str | None = None  # el dibujo que acompaña la promesa, para no hablar de lo que no se ve
 
     _lista = field_validator("destacar", "cancelar", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
@@ -192,6 +195,9 @@ class Enunciado(_ConTexto):
     # El dibujo que acompaña la tarjeta. Sin él, el motor usa el del primer paso (que casi siempre
     # es el objeto del ejercicio); con él, el enunciado muestra lo que el ejercicio pide derivar.
     visual: Visual | None = None
+    callouts: list[dict[str, Any]] = Field(default_factory=list)
+    metricas: list[str] = Field(default_factory=list)
+    alerta: str | None = None
 
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v) if v is not None else v))
     _lista = field_validator("destacar", mode="before")(classmethod(lambda cls, v: _como_lista(v)))
@@ -199,6 +205,9 @@ class Enunciado(_ConTexto):
 
 class Bloque(_ConTexto):
     emoji: str | None = None
+    callouts: list[dict[str, Any]] = Field(default_factory=list)
+    metricas: list[str] = Field(default_factory=list)
+    alerta: str | None = None
 
 
 class Dato(_Base):
@@ -1294,6 +1303,9 @@ class Paso(_Base):
     transformar: bool = True
     emoji: str | None = None
     visual: Visual | None = None
+    callouts: list[dict[str, Any]] = Field(default_factory=list)
+    metricas: list[str] = Field(default_factory=list)
+    alerta: str | None = None
     # Error típico: la fórmula (equivocada) se tacha con una ✗ roja; no cuenta como paso correcto
     error: bool = False
     # Álgebra viva (opcional): un resplandor sobre términos que se siguen paso a paso, y el cambio
@@ -1356,7 +1368,10 @@ class Resultado(_Base):
     texto: str | None = None
     voz: str = Field(min_length=1)
     emoji: str | None = None
-    visual: Visual | None = None  # la figura donde se ve la respuesta, no solo su fórmula
+    visual: Visual | None = None
+    callouts: list[dict[str, Any]] = Field(default_factory=list)
+    metricas: list[str] = Field(default_factory=list)
+    alerta: str | None = None  # la figura donde se ve la respuesta, no solo su fórmula
     destello: StrictBool = False  # un destello de confirmación sale del recuadro al cerrar la respuesta
 
     _tex = field_validator("tex")(classmethod(lambda cls, v: _validar_tex(v)))
@@ -1740,6 +1755,9 @@ SEGUNDOS_ZOOM = 3.0
 
 class Reto(Bloque):
     visual: Visual | None = None
+    callouts: list[dict[str, Any]] = Field(default_factory=list)
+    metricas: list[str] = Field(default_factory=list)
+    alerta: str | None = None
     pista: str | None = None  # pista opcional para el acertijo de la lámina 8 del carrusel
     opciones: list[str] = Field(default_factory=list, max_length=4)  # opciones A/B/C estáticas en zona segura
     # La trampa que se escribe y se tacha en el mismo acertijo (el lenguaje de «Mito vs realidad»).
