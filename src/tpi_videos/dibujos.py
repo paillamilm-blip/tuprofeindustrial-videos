@@ -5119,8 +5119,8 @@ def ilustracion(visual: Any, col: Any, ancho: float, alto: float, papel: bool) -
         raise ErrorMotor(f"No encuentro la ilustración «{ruta}».")
 
     piezas: list[Any] = []
-    alto_img = alto - (0.75 if visual.metricas else 0.0) - (0.75 if visual.alerta else 0.0)
-    alto_img = max(1.6, alto_img)
+    alto_img = alto - (0.55 if visual.metricas else 0.0) - (0.55 if visual.alerta else 0.0)
+    alto_img = max(3.2, alto_img)
 
     if ruta.suffix.lower() == ".svg":
         img_mob: Any = SVGMobject(str(ruta))
@@ -5136,8 +5136,8 @@ def ilustracion(visual: Any, col: Any, ancho: float, alto: float, papel: bool) -
         else:
             img_mob = ImageMobject(str(ruta))
 
-    if img_mob.width > ancho - 0.2:
-        img_mob.scale_to_fit_width(ancho - 0.2)
+    if img_mob.width > ancho:
+        img_mob.scale_to_fit_width(ancho)
     if img_mob.height > alto_img:
         img_mob.scale_to_fit_height(alto_img)
 
@@ -5188,12 +5188,12 @@ def ilustracion(visual: Any, col: Any, ancho: float, alto: float, papel: bool) -
         t_a.move_to(b_a.get_center())
         piezas.append(Group(b_a, t_a))
 
-    grupo = Group(*piezas).arrange(DOWN, buff=0.16)
+    grupo = Group(*piezas).arrange(DOWN, buff=0.12)
     extras = [p for p in piezas[1:]]
     return Dibujo(
         mobs=grupo,
-        trazo=[marco],
-        aparece=[img_mob, *extras],
+        trazo=[],
+        aparece=[bloque_img, *extras],
         partes={"imagen": bloque_img},
     )
 
