@@ -285,8 +285,8 @@ def pie_auditoria_3d(fuente: str | None, linea_base: str | None, *, tema: Any | 
     ).set_z_index(11)
     contenido.move_to(fondo_pill.get_center())
     bloque = Group(fondo_pill, contenido)
-    # y = -3.46 queda estrictamente por encima del límite de subtítulos y=0.74 (-3.84)
-    bloque.move_to([0.0, -3.46, 0.0])
+    # y = -3.18 deja aire limpio (>= 0.3) sobre los subtítulos en y=0.74 (-3.84)
+    bloque.move_to([0.0, -3.18, 0.0])
     return bloque
 
 
