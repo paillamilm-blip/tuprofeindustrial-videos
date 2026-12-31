@@ -20,8 +20,7 @@ gancho:
     de fallas operacionales que descargó soluciones ácidas con metales al estero San Francisco y al río Mapocho.
 
 enunciado:
-  texto: "Deshielo extremo (147%) + descarga ácida de PLS"
-  tex: '1.500\text{ m}^3/\text{h}\ \rightarrow\ 2.800\text{ m}^3/\text{h}'
+  texto: "Sobrecarga y descarga ácida de PLS"
   visual:
     tipo: ilustracion
     imagen: assets/ilustraciones/los_bronces/escena1_planta.jpg
