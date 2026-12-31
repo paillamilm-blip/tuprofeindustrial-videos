@@ -1,0 +1,108 @@
+titulo: 'Los Bronces: 3 escenas de la falla'
+red: instagram
+materia: ingenieria
+molde: dato_nocturno
+tema: consola_noche
+perfil_duracion: desarrollo
+modo_tecnico: true
+zoom_continuo: true
+pausa_lectura: 1.5
+fuente: MinMinería · 2.º Tribunal Ambiental (S-87-2026) · SMA · U. de Chile
+linea_base: diseño 1.500 m³/h vs operada 2.200 m³/h · agua neutralizada pH 5,2
+
+gancho:
+  texto: Los Bronces en 3 escenas
+  visual:
+    tipo: ilustracion
+    imagen: assets/ilustraciones/los_bronces/escena3_rios.jpg
+    alerta: PARALIZACIÓN TOTAL · CAUSA S-87-2026
+  voz: Así colapsó el sistema hidráulico de minera Los Bronces, explicado en tres escenas y con los números oficiales.
+
+enunciado:
+  texto: El deshielo y la sobrecarga
+  visual:
+    tipo: ilustracion
+    imagen: assets/ilustraciones/los_bronces/escena1_planta.jpg
+    metricas:
+    - 'Diseño: 1.500 m³/h'
+    - 'Flujo: 2.800 m³/h'
+    - 'Exceso: +86,7%'
+    alerta: 'DÉFICIT: +1.300 m³/h ≈ 361 L/s'
+    capas_animadas:
+    - tipo: flujo
+      puntos:
+      - - 0.21
+        - 0.28
+      - - 0.22
+        - 0.42
+      - - 0.24
+        - 0.54
+      color: agua
+      etiqueta: Deshielo 2.800 m³/h
+      velocidad: 1.2
+  voz: Escena uno, la sobrecarga. La planta de neutralización se diseñó para 1.500 metros cúbicos por hora, pero con los deshielos extremos el flujo total llegó a 2.800. Eso supera en 86,7 por ciento el diseño nominal y genera un déficit de 1.300 metros cúbicos por hora, unos 361 litros por segundo.
+
+pasos:
+- nota: pH 5,2 → 3,6 (~39,8× más acidez)
+  tex: 10^{5{,}2 - 3{,}6} = 10^{1{,}6} \approx 39{,}8\times\ [\text{H}^+]
+  visual:
+    tipo: ilustracion
+    imagen: assets/ilustraciones/los_bronces/escena2_clarificador.jpg
+    metricas:
+    - 'Fe: 215×'
+    - 'Cu: 32×'
+    - 'As: 16×'
+    capas_animadas:
+    - tipo: flujo
+      puntos:
+      - - 0.08
+        - 0.22
+      - - 0.32
+        - 0.28
+      - - 0.43
+        - 0.35
+      color: agua
+      etiqueta: Flujo entrante
+      velocidad: 1.3
+    - tipo: rebalse
+      centro:
+      - 0.72
+      - 0.46
+      color: alerta
+      etiqueta: pH 3,6
+  voz: Escena dos, la química. Con el clarificador superado por la sobrecarga, la descarga sin tratar cayó de pH 5,2 a 3,6. En escala logarítmica, diez elevado a 1,6 equivale a 39,8 veces más concentración de iones hidrógeno. Frente al agua neutralizada de la propia mina, eso significó 215 veces más hierro, 32 veces más cobre y 16 veces más arsénico.
+
+- nota: 'Impacto y clausura legal (S-87-2026)'
+  tex: \text{Paralización total hasta 15-ene-2027}
+  visual:
+    tipo: ilustracion
+    imagen: assets/ilustraciones/los_bronces/escena3_rios.jpg
+    alerta: Río Maipo activo · Mapocho cerrado
+    capas_animadas:
+    - tipo: flujo
+      puntos:
+      - - 0.56
+        - 0.36
+      - - 0.63
+        - 0.50
+      - - 0.68
+        - 0.64
+      color: agua
+      etiqueta: Maipo activo
+      velocidad: 1.2
+    - tipo: foco
+      centro:
+      - 0.34
+      - 0.54
+      color: alerta
+      etiqueta: Mapocho cerrado
+  voz: Escena tres, la consecuencia. La descarga de metales pesados en El Arrayán obligó a cerrar captaciones preventivas en el Mapocho mientras el Maipo sostuvo el agua potable. Hoy la causa S-87-2026 del Segundo Tribunal Ambiental mantiene paralizada la extracción y metalurgia hasta el 15 de enero de 2027, dejando solo las labores de control y seguridad.
+
+resultado:
+  texto: Paralizada hasta el 15 de enero de 2027
+  tex: \Delta Q = +1.300\text{ m}^3/\text{h} \approx 361\text{ L/s}
+  voz: Solo quedan activas las labores de control y seguridad ambiental.
+
+cierre:
+  texto: 3 escenas de la falla en Los Bronces
+  voz: 3 escenas de la falla en Los Bronces.
