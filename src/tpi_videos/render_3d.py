@@ -48,6 +48,7 @@ def construir_comando_blender(
     alto: int = 1920,
     fps: int = 30,
     modelo_blend: Path | None = None,
+    modelo_glb: Path | None = None,
 ) -> list[str]:
     """Arma el comando headless de Blender para renderizar animación 1080x1920 a 30 fps."""
     cmd = [str(blender_bin), "--background"]
@@ -67,6 +68,8 @@ def construir_comando_blender(
         "--fps",
         str(fps),
     ])
+    if modelo_glb is not None:
+        cmd.extend(["--modelo-glb", str(modelo_glb)])
     return cmd
 
 
@@ -88,41 +91,134 @@ def huella_bloque_3d(
     alto: int,
     fps: int,
     blend_path: Path | None = None,
+    glb_path: Path | None = None,
     bloque_id: str = "",
 ) -> str:
     """Identificador determinista del bloque 3D (independiente de subtítulos o textos 2D del YAML)."""
     h = hashlib.sha256()
     h.update(script_path.read_bytes())
     h.update(f"|{ancho}x{alto}@{fps}|{bloque_id}".encode("utf-8"))
-    if blend_path is not None and blend_path.exists():
-        st = blend_path.stat()
-        h.update(f"|{blend_path.name}:{st.st_size}:{int(st.st_mtime)}".encode("utf-8"))
+    for extra in (blend_path, glb_path):
+        if extra is not None and extra.exists():
+            st = extra.stat()
+            h.update(f"|{extra.name}:{st.st_size}:{int(st.st_mtime)}".encode("utf-8"))
     return h.hexdigest()[:16]
 
 
+def _script_visor_glb_por_defecto() -> Path:
+    """Crea (si no existe) un script Blender genérico para importar y orbitar un archivo ``.glb``."""
+    ruta = raiz_proyecto() / "salida" / "_cache" / "3d" / "_visor_glb_auto.py"
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    codigo = '''"""Visor automático de modelos .glb en Blender headless (generado por TPI)."""
+import argparse
+import math
+import sys
+import bpy
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+ap = argparse.ArgumentParser()
+ap.add_argument("--salida", required=True)
+ap.add_argument("--ancho", type=int, default=1080)
+ap.add_argument("--alto", type=int, default=1080)
+ap.add_argument("--fps", type=int, default=30)
+ap.add_argument("--modelo-glb", required=True)
+args = ap.parse_args(argv)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=args.modelo_glb)
+
+scene = bpy.context.scene
+scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
+scene.render.resolution_x = args.ancho
+scene.render.resolution_y = args.alto
+scene.render.fps = args.fps
+scene.frame_start = 1
+scene.frame_end = args.fps * 5
+
+# Encuadre automático del bounding box del .glb
+meshes = [o for o in scene.objects if o.type == "MESH"]
+if meshes:
+    coords = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+    centro = sum(coords, Vector()) / len(coords)
+    radio = max((c - centro).length for c in coords) or 1.0
+else:
+    centro = Vector((0, 0, 0))
+    radio = 2.0
+
+pivot = bpy.data.objects.new("Pivot", None)
+pivot.location = centro
+scene.collection.objects.link(pivot)
+
+cam_data = bpy.data.cameras.new("Cam")
+cam = bpy.data.objects.new("Cam", cam_data)
+scene.collection.objects.link(cam)
+scene.camera = cam
+cam.location = (0, -radio * 2.6, radio * 1.1)
+cam.parent = pivot
+
+track = cam.constraints.new(type="TRACK_TO")
+track.target = pivot
+track.track_axis = "TRACK_NEGATIVE_Z"
+track.up_axis = "UP_Y"
+
+pivot.rotation_euler = (0, 0, 0)
+pivot.keyframe_insert(data_path="rotation_euler", frame=1)
+pivot.rotation_euler = (0, 0, math.radians(35))
+pivot.keyframe_insert(data_path="rotation_euler", frame=scene.frame_end)
+
+for idx, (loc, energy) in enumerate([((4, -4, 5), 400), ((-4, 3, 3), 200), ((0, 5, 2), 150)]):
+    ld = bpy.data.lights.new(f"L{idx}", type="AREA")
+    ld.energy = energy
+    lo = bpy.data.objects.new(f"L{idx}", ld)
+    lo.location = loc
+    scene.collection.objects.link(lo)
+
+scene.render.image_settings.file_format = "FFMPEG"
+scene.render.ffmpeg.format = "MPEG4"
+scene.render.ffmpeg.codec = "H264"
+scene.render.filepath = args.salida
+'''
+    if not ruta.exists() or ruta.read_text(encoding="utf-8") != codigo:
+        ruta.write_text(codigo, encoding="utf-8")
+    return ruta
+
+
 def renderizar_blender(
-    script_escena: Path | str,
+    script_escena: Path | str | None,
     salida_video: Path,
     ancho: int = 1080,
     alto: int = 1920,
     fps: int = 30,
     modelo_blend: Path | str | None = None,
+    modelo_glb: Path | str | None = None,
     bloque_id: str = "",
     usar_cache: bool = True,
 ) -> ResultadoRender3D:
     """Ejecuta Blender en modo headless (o reutiliza la caché del bloque 3D si no cambió la escena)."""
-    script_path = resolver_ruta_3d(str(script_escena))
-    if not script_path.exists():
+    glb_path = resolver_ruta_3d(str(modelo_glb)) if modelo_glb else None
+    if glb_path is not None and not glb_path.exists():
         raise ErrorMotor(
-            f"No encuentro el script 3D «{script_path}».",
-            ayuda="Guarda el script de escena en `assets/3d/`.",
+            f"No encuentro el modelo .glb «{glb_path}».",
+            ayuda="Guarda el archivo .glb en `assets/3d/`.",
         )
+    if script_escena:
+        script_path = resolver_ruta_3d(str(script_escena))
+        if not script_path.exists():
+            raise ErrorMotor(
+                f"No encuentro el script 3D «{script_path}».",
+                ayuda="Guarda el script de escena en `assets/3d/`.",
+            )
+    elif glb_path is not None:
+        script_path = _script_visor_glb_por_defecto()
+    else:
+        raise ErrorMotor("Falta `escena_3d` o `modelo_glb` para renderizar en Blender.")
     blend_path = resolver_ruta_3d(str(modelo_blend)) if modelo_blend else None
     salida_video.parent.mkdir(parents=True, exist_ok=True)
 
     cache_dir = raiz_proyecto() / "salida" / "_cache" / "3d"
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key_3d = huella_bloque_3d(script_path, ancho, alto, fps, blend_path, bloque_id=bloque_id)
+    key_3d = huella_bloque_3d(script_path, ancho, alto, fps, blend_path, glb_path, bloque_id=bloque_id)
     cache_mp4 = cache_dir / f"{script_path.stem}_{key_3d}.mp4"
 
     if usar_cache and cache_mp4.exists() and cache_mp4.stat().st_size > 1024:
@@ -138,6 +234,7 @@ def renderizar_blender(
         alto=alto,
         fps=fps,
         modelo_blend=blend_path,
+        modelo_glb=glb_path,
     )
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:

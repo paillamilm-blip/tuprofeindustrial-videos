@@ -62,6 +62,7 @@ def construir_plan_composicion(
     fondo_3d: Path | None = None,
     broll: Any | None = None,
     avatar: Any | None = None,
+    clips_3d: list[dict[str, Any]] | None = None,
     ass: Path | None = None,
     cama: Path | None = None,
     volumen_cama: float = 0.18,
@@ -113,6 +114,26 @@ def construir_plan_composicion(
             cadenas.append(f"[{idx_manim}:v]scale={ancho}:{alto}:flags=lanczos[manim_ov]")
             cadenas.append("[broll_v][manim_ov]overlay=0:0:shortest=1[v_base]")
         stream_video = "[v_base]"
+
+    # Clips 3D por escena (encajados en su recuadro y ventana temporal)
+    for i, clip in enumerate(clips_3d or []):
+        ruta_c = Path(str(clip["video"]))
+        entradas.extend(["-stream_loop", "-1", "-i", str(ruta_c.resolve())])
+        idx_c = idx_actual
+        idx_actual += 1
+        cw, ch = int(clip["w"]), int(clip["h"])
+        cx, cy = int(clip["x"]), int(clip["y"])
+        t0, t1 = float(clip["inicio"]), float(clip["fin"])
+        etq_c = f"c3d_{i}"
+        etq_out = f"v_c3d_{i}"
+        cadenas.append(
+            f"[{idx_c}:v]scale={cw}:{ch}:force_original_aspect_ratio=increase,"
+            f"crop={cw}:{ch},fps={fps},setsar=1[{etq_c}]"
+        )
+        cadenas.append(
+            f"{stream_video}[{etq_c}]overlay={cx}:{cy}:enable='between(t,{t0:.3f},{t1:.3f})':shortest=1[{etq_out}]"
+        )
+        stream_video = f"[{etq_out}]"
 
     # Avatar con canal alfa en esquina segura
     if avatar is not None:
@@ -193,6 +214,7 @@ def componer_capas(
     fondo_3d: Path | None = None,
     broll: Any | None = None,
     avatar: Any | None = None,
+    clips_3d: list[dict[str, Any]] | None = None,
     ass: Path | None = None,
     cama: Path | None = None,
     volumen_cama: float = 0.18,
@@ -214,6 +236,7 @@ def componer_capas(
         fondo_3d=fondo_3d,
         broll=broll,
         avatar=avatar,
+        clips_3d=clips_3d,
         ass=ass,
         cama=cama,
         volumen_cama=volumen_cama,

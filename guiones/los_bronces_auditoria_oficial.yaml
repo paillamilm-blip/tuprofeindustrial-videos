@@ -81,8 +81,8 @@ pasos:
       velocidad: 1.3
     - tipo: rebalse
       centro:
-      - 0.68
-      - 0.52
+      - 0.72
+      - 0.46
       color: alerta
       etiqueta: pH 3.6
   voz: 'Ojo con la línea base, porque aquí muchos se equivocan. El 19 de diciembre el pH bajó de 5,2 a 3,6: en escala
@@ -97,19 +97,19 @@ pasos:
     capas_animadas:
     - tipo: flujo
       puntos:
-      - - 0.31
-        - 0.48
-      - - 0.39
-        - 0.58
-      - - 0.46
-        - 0.72
+      - - 0.52
+        - 0.38
+      - - 0.58
+        - 0.50
+      - - 0.65
+        - 0.64
       color: alerta
       etiqueta: Mn 94x
       velocidad: 1.2
     - tipo: foco
       centro:
-      - 0.38
-      - 0.53
+      - 0.36
+      - 0.54
       color: alerta
       etiqueta: Bocatomas cerradas
   voz: Aguas abajo, el manganeso llegó a casi 94 veces el límite de riego en El Arrayán el 4 de diciembre. Por precaución

@@ -414,7 +414,32 @@ def crear_video(
 
     sfx_wav = generar_pista_sfx(linea.get("eventos_sfx"), duracion(video_manim), carpeta / "sfx.wav")
 
-    usa_compositor = usa_blender or broll_cfg is not None or avatar_cfg is not None
+    clips_3d_resueltos: list[dict[str, Any]] = []
+    for idx_c, clip in enumerate(linea.get("clips_3d") or []):
+        if clip.get("video_3d"):
+            from . import render_3d
+            ruta_v = render_3d.resolver_ruta_3d(str(clip["video_3d"]))
+            if not ruta_v.exists():
+                raise ErrorMotor(f"No encuentro el video 3D «{ruta_v}».", ayuda="Guárdalo en `assets/3d/`.")
+            clips_3d_resueltos.append({**clip, "video": ruta_v})
+        else:
+            from . import render_3d
+            cal_obj = CALIDADES[calidad]
+            salida_c = carpeta / f"clip_3d_{idx_c}.mp4"
+            avisar("animacion", 0.82, f"renderizando clip 3D ({idx_c + 1}) en Blender")
+            res_c = render_3d.renderizar_blender(
+                clip.get("escena_3d"),
+                salida_c,
+                ancho=int(clip["w"]),
+                alto=int(clip["h"]),
+                fps=cal_obj.fps,
+                modelo_blend=clip.get("modelo_blend"),
+                modelo_glb=clip.get("modelo_glb"),
+                bloque_id=f"clip_{idx_c}_{clip['w']}x{clip['h']}",
+            )
+            clips_3d_resueltos.append({**clip, "video": res_c.video})
+
+    usa_compositor = usa_blender or broll_cfg is not None or avatar_cfg is not None or bool(clips_3d_resueltos)
     if subtitulos:
         avisar("subtitulos", 0.86, "sincronizando palabras")
         palabras, resultado.fuentes_tiempo = palabras_de_bloques(
@@ -431,7 +456,7 @@ def crear_video(
 
             componer_capas(
                 video_manim, final, CALIDADES[calidad],
-                fondo_3d=fondo_3d, broll=broll_cfg, avatar=avatar_cfg, ass=ass,
+                fondo_3d=fondo_3d, broll=broll_cfg, avatar=avatar_cfg, clips_3d=clips_3d_resueltos, ass=ass,
                 cama=cama, volumen_cama=volumen_cama, outro=outro, sfx=sfx_wav,
             )
         else:
@@ -446,7 +471,7 @@ def crear_video(
 
             componer_capas(
                 video_manim, final, CALIDADES[calidad],
-                fondo_3d=fondo_3d, broll=broll_cfg, avatar=avatar_cfg,
+                fondo_3d=fondo_3d, broll=broll_cfg, avatar=avatar_cfg, clips_3d=clips_3d_resueltos,
                 cama=cama, volumen_cama=volumen_cama, outro=outro, sfx=sfx_wav,
             )
         else:

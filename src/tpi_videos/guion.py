@@ -218,6 +218,52 @@ class Dato(_Base):
     _pausas = field_validator("voz")(classmethod(lambda cls, v: validar_pausas(v)))
 
 
+class CapaAnimada(_Base):
+    """Capa vectorial animada sobre una ``ilustracion`` o ``clip_3d`` usando coordenadas normalizadas [0..1]."""
+
+    tipo: Literal["flujo", "flecha", "rebalse", "trayectoria", "foco"]
+    puntos: list[list[float]] = Field(default_factory=list)
+    desde: list[float] | None = None
+    hasta: list[float] | None = None
+    centro: list[float] | None = None
+    zona: list[float] | None = None
+    color: str | None = None
+    etiqueta: str | None = None
+    velocidad: float = 1.0
+
+    @model_validator(mode="after")
+    def _validar_capa(self) -> CapaAnimada:
+        def _checar_uv(pt: list[float], nombre: str) -> None:
+            if len(pt) != 2 or not all(0.0 <= float(v) <= 1.0 for v in pt):
+                raise ValueError(f"«{nombre}» debe ser [x, y] normalizado entre 0 y 1")
+
+        if self.tipo in ("flujo", "trayectoria"):
+            if len(self.puntos) < 2:
+                raise ValueError(f"la capa «{self.tipo}» necesita al menos 2 puntos [x, y] en «puntos»")
+            for p in self.puntos:
+                _checar_uv(p, "puntos[]")
+        elif self.tipo == "flecha":
+            if not self.desde or not self.hasta:
+                raise ValueError("la capa «flecha» necesita «desde» y «hasta» en coordenadas [x, y]")
+            _checar_uv(self.desde, "desde")
+            _checar_uv(self.hasta, "hasta")
+        elif self.tipo == "rebalse":
+            if self.centro is None and self.zona is None:
+                raise ValueError("la capa «rebalse» necesita «centro: [x, y]» o «zona: [x1, y1, x2, y2]»")
+            if self.centro is not None:
+                _checar_uv(self.centro, "centro")
+            if self.zona is not None:
+                if len(self.zona) != 4 or not all(0.0 <= float(v) <= 1.0 for v in self.zona):
+                    raise ValueError("«zona» debe tener 4 valores [x1, y1, x2, y2] entre 0 y 1")
+        elif self.tipo == "foco":
+            if self.centro is None:
+                raise ValueError("la capa «foco» necesita «centro: [x, y]»")
+            _checar_uv(self.centro, "centro")
+        if self.velocidad <= 0:
+            raise ValueError("«velocidad» de capa animada debe ser > 0")
+        return self
+
+
 class Visual(_Base):
     """El dibujo de un paso: un gráfico de función, un diagrama de fuerzas, un circuito o un polígono.
 
@@ -265,6 +311,7 @@ class Visual(_Base):
         "perfil_flujo",
         "copo_koch",
         "ilustracion",
+        "clip_3d",
         "escena_custom",
         "simulacion_fisica",
     ]
@@ -454,6 +501,13 @@ class Visual(_Base):
     metricas: list[str] = Field(default_factory=list)
     alerta: str | None = None
     zoom_ilustracion: list[float] | None = None
+    capas_animadas: list[CapaAnimada] = Field(default_factory=list)
+
+    # clip_3d (escena 3D puntual en Blender/.glb/.blend o .mp4 dentro de un guion híbrido)
+    escena_3d: str | None = None
+    modelo_glb: str | None = None
+    modelo_blend: str | None = None
+    video_3d: str | None = None
 
     # escena_custom (módulo en dibujos_custom/ y parámetros libres)
     modulo: str | None = None
@@ -846,6 +900,11 @@ class Visual(_Base):
                     raise ValueError("«recorte» debe tener 4 valores entre 0 y 1: [x1, y1, x2, y2]")
                 if self.recorte[0] >= self.recorte[2] or self.recorte[1] >= self.recorte[3]:
                     raise ValueError("en «recorte» se debe cumplir x1 < x2 y y1 < y2")
+        elif self.tipo == "clip_3d":
+            if not any((self.escena_3d, self.modelo_glb, self.modelo_blend, self.video_3d)):
+                raise ValueError(
+                    "«clip_3d» necesita al menos uno de: «escena_3d», «modelo_glb», «modelo_blend» o «video_3d»"
+                )
         elif self.tipo == "escala":
             if not (self.lado or "").strip():
                 raise ValueError("la escala necesita el lado original con su unidad, ej. lado: '4 cm'")

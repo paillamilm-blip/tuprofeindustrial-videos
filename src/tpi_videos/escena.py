@@ -879,6 +879,7 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         self.plumon = tema.animacion.titulos == "plumon"
         self.mayus = tema.tipografia.titulos.mayusculas
         self.bloques_voz: list[dict[str, Any]] = []
+        self.clips_3d: list[dict[str, Any]] = []
         # Cuántos segundos esperó el piso de lectura en total: lo que el panel perdona de la promesa.
         self.silencio_de_lectura = 0.0
         self._dibujo_listo_en: float | None = None  # cuándo quedó completo el dibujo del paso en curso
@@ -2210,49 +2211,57 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         ancla = ancla_del_enunciado(self.guion.pasos, self.guion.gancho, self.guion.enunciado)
         ancla_mobs = None
         if ancla is not None:
-            (centro_t, alto_t), (centro_a, alto_a) = c.reparto_de_intro(
-                y_superior=c.Y_ZONA_SUPERIOR, y_inferior=c.Y_ZONA_INFERIOR,
-                con_ancla=True, aire=c.AIRE_DIBUJO,
-            )
-            margen_v = 0.28
-            alto_disp = alto_t - 2 * margen_v
-            tam_actual = c.TAM_CUERPO
-
-            def _armar_cuerpo(tam_fuente: float) -> Paragraph:
-                return c.parrafo(
-                    e.texto,
-                    tam_fuente,
-                    SEMIBOLD,
-                    self.col.texto,
-                    ancho_max=c.ANCHO_UTIL - 0.55,
-                    alineacion="center",
-                    destacar=e.destacar,
-                    color_destacado=self.col.acento,
+            es_ilustracion = getattr(ancla, "tipo", None) == "ilustracion"
+            if es_ilustracion:
+                tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.20)
+                contenido.move_to(tarjeta[0][1].get_center())
+                tarjeta.move_to([0, c.Y_ZONA_SUPERIOR - tarjeta.height / 2, 0])
+                alto_a = max(2.0, (tarjeta.get_bottom()[1] - c.AIRE_DIBUJO) - c.Y_ZONA_INFERIOR)
+                centro_a = c.Y_ZONA_INFERIOR + alto_a / 2
+            else:
+                (centro_t, alto_t), (centro_a, alto_a) = c.reparto_de_intro(
+                    y_superior=c.Y_ZONA_SUPERIOR, y_inferior=c.Y_ZONA_INFERIOR,
+                    con_ancla=True, aire=c.AIRE_DIBUJO,
                 )
+                margen_v = 0.28
+                alto_disp = alto_t - 2 * margen_v
+                tam_actual = c.TAM_CUERPO
 
-            def _armar_contenido(c_mob: Paragraph) -> VGroup:
-                items: list[Mobject] = [etiqueta, c_mob]
-                if eq_enun is not None:
-                    items.append(eq_enun)
-                return VGroup(*items).arrange(DOWN, buff=0.22)
+                def _armar_cuerpo(tam_fuente: float) -> Paragraph:
+                    return c.parrafo(
+                        e.texto,
+                        tam_fuente,
+                        SEMIBOLD,
+                        self.col.texto,
+                        ancho_max=c.ANCHO_UTIL - 0.55,
+                        alineacion="center",
+                        destacar=e.destacar,
+                        color_destacado=self.col.acento,
+                    )
 
-            while contenido.height > alto_disp and tam_actual * 0.93 >= c.TAM_CUERPO * 0.65:
-                tam_actual *= 0.93
-                cuerpo = _armar_cuerpo(tam_actual)
-                contenido = _armar_contenido(cuerpo)
-            while contenido.height < alto_disp * 0.80 and tam_actual * 1.07 <= c.TAM_CUERPO * 1.28:
-                cand_tam = tam_actual * 1.07
-                cand_cuerpo = _armar_cuerpo(cand_tam)
-                cand_cont = _armar_contenido(cand_cuerpo)
-                if cand_cont.height <= alto_disp and cand_cuerpo.width <= c.ANCHO_UTIL - 0.55:
-                    tam_actual, cuerpo, contenido = cand_tam, cand_cuerpo, cand_cont
-                else:
-                    break
-            if contenido.height > alto_disp:
-                contenido.scale_to_fit_height(alto_disp)
-            tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.28, alto_fijo=alto_t)
-            contenido.move_to(tarjeta[0][1].get_center())
-            tarjeta.move_to([0, centro_t, 0])
+                def _armar_contenido(c_mob: Paragraph) -> VGroup:
+                    items: list[Mobject] = [etiqueta, c_mob]
+                    if eq_enun is not None:
+                        items.append(eq_enun)
+                    return VGroup(*items).arrange(DOWN, buff=0.22)
+
+                while contenido.height > alto_disp and tam_actual * 0.93 >= c.TAM_CUERPO * 0.65:
+                    tam_actual *= 0.93
+                    cuerpo = _armar_cuerpo(tam_actual)
+                    contenido = _armar_contenido(cuerpo)
+                while contenido.height < alto_disp * 0.80 and tam_actual * 1.07 <= c.TAM_CUERPO * 1.28:
+                    cand_tam = tam_actual * 1.07
+                    cand_cuerpo = _armar_cuerpo(cand_tam)
+                    cand_cont = _armar_contenido(cand_cuerpo)
+                    if cand_cont.height <= alto_disp and cand_cuerpo.width <= c.ANCHO_UTIL - 0.55:
+                        tam_actual, cuerpo, contenido = cand_tam, cand_cuerpo, cand_cont
+                    else:
+                        break
+                if contenido.height > alto_disp:
+                    contenido.scale_to_fit_height(alto_disp)
+                tarjeta = c.tarjeta(contenido, c.ANCHO_UTIL, self.col.panel, self.col.borde, margen=0.28, alto_fijo=alto_t)
+                contenido.move_to(tarjeta[0][1].get_center())
+                tarjeta.move_to([0, centro_t, 0])
             hoja = self.tema.marco == "hoja"
             papel = self.tema.hoja.color if hoja else self.col.panel
             dibujo = d.dibujar_visual(ancla, self.col, c.ANCHO_UTIL, alto_a, papel)
@@ -2686,6 +2695,34 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
         )
         if self.mecanica == "azul" and self.guion.zoom_continuo:
             dibujo.foco_zoom = Group(*dibujo.mobs)  # tarjeta, cabecera y subtítulos quedan fuera de la lupa
+        if getattr(paso.visual, "tipo", "") == "clip_3d" and "clip_3d" in dibujo.partes_fijas:
+            ph = dibujo.partes_fijas["clip_3d"]
+            fw, fh = float(config.frame_width), float(config.frame_height)
+            pw, ph_px = int(config.pixel_width), int(config.pixel_height)
+            cx, cy = float(ph.get_center()[0]), float(ph.get_center()[1])
+            w_px = max(16, int(round((ph.width / fw) * pw)) & ~1)
+            h_px = max(16, int(round((ph.height / fh) * ph_px)) & ~1)
+            x_px = max(0, int(round(((cx - ph.width / 2.0 + fw / 2.0) / fw) * pw)))
+            y_px = max(0, int(round(((fh / 2.0 - (cy + ph.height / 2.0)) / fh) * ph_px)))
+            t_ini = round(float(self.renderer.time), 3)
+            if self.bloques_voz:
+                ult = self.bloques_voz[-1]
+                t_fin = round(float(ult["inicio"] + ult["duracion"]), 3)
+            else:
+                t_fin = round(t_ini + 4.0, 3)
+            if t_fin > t_ini:
+                self.clips_3d.append({
+                    "x": x_px,
+                    "y": y_px,
+                    "w": w_px,
+                    "h": h_px,
+                    "inicio": t_ini,
+                    "fin": t_fin,
+                    "escena_3d": getattr(paso.visual, "escena_3d", None),
+                    "modelo_glb": getattr(paso.visual, "modelo_glb", None),
+                    "modelo_blend": getattr(paso.visual, "modelo_blend", None),
+                    "video_3d": getattr(paso.visual, "video_3d", None),
+                })
         sin_marco = bool(
             paso.visual is not None
             and (
@@ -4259,6 +4296,8 @@ class VideoEjercicio(VoiceoverScene, MovingCameraScene):
             datos["cuenta_atras"] = self.cuenta_atras
         if getattr(self, "eventos_sfx", None):
             datos["eventos_sfx"] = self.eventos_sfx
+        if getattr(self, "clips_3d", None):
+            datos["clips_3d"] = self.clips_3d
         if getattr(self.guion, "bucle", False):
             datos["bucle"] = True
         if self.guion.contenido is not None:

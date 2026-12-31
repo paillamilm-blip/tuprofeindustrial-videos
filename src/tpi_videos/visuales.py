@@ -37,6 +37,7 @@ SEGUNDOS_VISUAL = {
     "torta": 3.0,
     "barras": 2.5,
     "ilustracion": 1.5,
+    "clip_3d": 2.5,
     "tarjeta_de_movimientos": 2.5,  # se lee en el orden en que la voz lo dice: no se apura
     "onda": 3.0,
     "energia": 2.5,

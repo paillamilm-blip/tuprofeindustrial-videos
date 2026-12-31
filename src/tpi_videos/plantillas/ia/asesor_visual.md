@@ -27,7 +27,18 @@ Evalúa con rigor estos 4 criterios y devuelve únicamente el JSON del esquema s
 - Ninguna expresión simbólica de matemática, física o ingeniería (`lim (...)`, `√(x²)`, `f(x) = ...`, fracciones `a/b`, integrales, ecuaciones) debe quedar escrita en texto plano dentro de `gancho.texto` o `enunciado.texto`.
 - Si detectas una fórmula en texto plano sin campo `tex`, usa `accion = "pasar_a_tex"`, deja en `nuevo_texto` solo la consigna limpia en palabras (ej. `"Calcula el límite:"`) y escribe en `nuevo_tex` el LaTeX puro sin `$` (ej. `\lim_{x\to\infty} \frac{3x^2 + 5}{2x^2 - 1}`).
 
+## 5. Ojo clínico híbrido (Ilustración fija vs Capas animadas vs Clip 3D)
+Cuando el guion use `tipo: ilustracion` o describa fenómenos físicos/industriales complejos (ríos, plantas, tuberías, rebalses, saltos o maquinaria):
+- **Qué queda fijo (`ilustracion`):** paisajes, cordilleras, plantas industriales, ríos de fondo y escenarios complejos. No sugieras modelarlos en 3D si la ilustración ya cumple.
+- **Qué DEBE animarse encima (`capas_animadas`):** si la `voz` habla de **caudal, corriente, descarga, dirección, flujo, rebalse, trayectoria o punto crítico**, NO dejes la ilustración congelada. Con `accion = "cambiar_visual"` y `tipo = "ilustracion"`, agrega `capas_animadas` mirando la ilustración adjunta para ubicar coordenadas normalizadas `[0..1]` exactas (origen `(0, 0)` arriba-izquierda, `(1, 1)` abajo-derecha):
+  - `flujo`: `puntos: [[x1, y1], [x2, y2], ...]` siguiendo la tubería o cauce del río (con `color: "agua"` o `"acido"` y `etiqueta` corta como `"340 L/s"`).
+  - `flecha`: `desde: [x1, y1]`, `hasta: [x2, y2]` para vectores de dirección, fuerza o velocidad.
+  - `rebalse`: `centro: [x, y]` (o `zona: [x1, y1, x2, y2]`) justo en el borde del tanque o clarificador que desborda (`color: "alerta"`).
+  - `trayectoria`: `puntos: [[x1, y1], [x2, y2], [x3, y3]]` para saltos o trayectorias parabólicas (ej. salto del gato).
+  - `foco`: `centro: [x, y]` para marcar puntos críticos o singularidades.
+- **Cuándo recomendar `clip_3d`:** solo si el relato exige ver volumen 3D real, corte transversal o rotación de una pieza/equipo (y existe `escena_3d` o `modelo_glb`).
+
 ## Reglas para `visual` sugerido
-- Solo propón tipos válidos del motor: `grafico_funcion`, `recta`, `diagrama_fuerzas`, `circuito`, `poligono_regular`, `proyectil`, `circulo_trig`, `solido`, `solido_3d`, `venn`, `probabilidad`, `torta`, `barras`, `onda`, `energia`, `optica`, `pendulo`, `resorte`, `polea`, `tanque`, `viga`, `cercha`, `bloques`, `engranaje`, `mohr`.
+- Solo propón tipos válidos del motor: `grafico_funcion`, `recta`, `diagrama_fuerzas`, `circuito`, `poligono_regular`, `proyectil`, `circulo_trig`, `solido`, `solido_3d`, `venn`, `probabilidad`, `torta`, `barras`, `onda`, `energia`, `optica`, `pendulo`, `resorte`, `polea`, `tanque`, `viga`, `cercha`, `bloques`, `engranaje`, `mohr`, `ilustracion`, `clip_3d`.
 - En `grafico_funcion`, `funcion` va en sintaxis Python/SymPy (`"abs(x)"`, `"x**2 - 4"`, `"(3*x**2 + 5)/(2*x**2 - 1)"`), `rango` como `[min, max]` numérico con `min < max`, y `eje_x` / `eje_y` cortos (`"x"`, `"f(x)"`).
 - Si una escena ya está bien enfocada y sincronizada, no inventes cambios innecesarios (omite la escena de `decisiones` o usa `accion = "mantener"`).
