@@ -5119,8 +5119,8 @@ def ilustracion(visual: Any, col: Any, ancho: float, alto: float, papel: bool) -
         raise ErrorMotor(f"No encuentro la ilustración «{ruta}».")
 
     piezas: list[Any] = []
-    alto_img = alto - (0.55 if visual.metricas else 0.0) - (0.55 if visual.alerta else 0.0)
-    alto_img = max(3.2, alto_img)
+    alto_img = alto - (0.45 if visual.metricas else 0.0) - (0.45 if visual.alerta else 0.0)
+    alto_img = max(3.6, alto_img)
 
     if ruta.suffix.lower() == ".svg":
         img_mob: Any = SVGMobject(str(ruta))
@@ -5152,50 +5152,267 @@ def ilustracion(visual: Any, col: Any, ancho: float, alto: float, papel: bool) -
     bloque_img = Group(marco, img_mob)
     piezas.append(bloque_img)
 
+    badges_aparece: list[Any] = []
     if visual.metricas:
         badges = []
         for met in visual.metricas[:4]:
-            t_m = c.texto(str(met), 19, BOLD, "#000000" if papel else col.texto)
+            t_m = c.texto(str(met), 17, BOLD, "#000000" if papel else col.texto)
             b_m = RoundedRectangle(
-                width=t_m.width + 0.34,
-                height=0.46,
-                corner_radius=0.10,
+                width=t_m.width + 0.26,
+                height=0.38,
+                corner_radius=0.09,
                 stroke_color=col.acento,
-                stroke_width=1.8,
+                stroke_width=1.6,
                 fill_color=col.panel,
                 fill_opacity=0.90,
             )
             t_m.move_to(b_m.get_center())
-            badges.append(Group(b_m, t_m))
-        fila_m = Group(*badges).arrange(RIGHT, buff=0.14)
+            bg_item = Group(b_m, t_m)
+            badges.append(bg_item)
+            badges_aparece.append(bg_item)
+        fila_m = Group(*badges).arrange(RIGHT, buff=0.10)
         if fila_m.width > ancho:
             fila_m.scale_to_fit_width(ancho)
         piezas.append(fila_m)
 
+    alerta_mob: Any = None
     if visual.alerta:
-        t_a = c.texto(str(visual.alerta), 20, BOLD, "#FFFFFF" if not papel else "#000000")
+        t_a = c.texto(str(visual.alerta), 18, BOLD, "#FFFFFF" if not papel else "#000000")
         if t_a.width > ancho - 0.5:
             t_a.scale_to_fit_width(ancho - 0.5)
         b_a = RoundedRectangle(
-            width=min(ancho, t_a.width + 0.45),
-            height=t_a.height + 0.24,
-            corner_radius=0.12,
+            width=min(ancho, t_a.width + 0.40),
+            height=t_a.height + 0.18,
+            corner_radius=0.10,
             stroke_color=col.error,
-            stroke_width=2.2,
+            stroke_width=2.0,
             fill_color=col.error,
             fill_opacity=0.18,
         )
         t_a.move_to(b_a.get_center())
-        piezas.append(Group(b_a, t_a))
+        alerta_mob = Group(b_a, t_a)
+        piezas.append(alerta_mob)
 
-    grupo = Group(*piezas).arrange(DOWN, buff=0.12)
-    extras = [p for p in piezas[1:]]
+    grupo = Group(*piezas).arrange(DOWN, buff=0.09)
+    extras = [*badges_aparece, *([alerta_mob] if alerta_mob is not None else [])]
+    capas = getattr(visual, "capas_animadas", None) or []
+    vivo_fn = None
+    if capas:
+        capa_mobs, vivo_fn = _construir_capas_animadas(capas, img_mob, col, papel)
+        bloque_img.add(*capa_mobs)
     return Dibujo(
         mobs=grupo,
         trazo=[],
         aparece=[bloque_img, *extras],
+        vivo=vivo_fn,
+        fisico=False,
         partes={"imagen": bloque_img},
     )
+
+
+def _resolver_color_capa(color: str | None, col: Any, defecto: str) -> str:
+    if not color:
+        return defecto
+    mapa = {
+        "acento": col.acento,
+        "alerta": col.error,
+        "error": col.error,
+        "exito": col.exito,
+        "agua": "#38BDF8",
+        "acido": "#F59E0B",
+        "texto": col.texto,
+    }
+    return mapa.get(color.strip().lower(), color)
+
+
+def _uv_a_manim(img_mob: Any, u: float, v: float) -> np.ndarray:
+    """Convierte coordenadas normalizadas [0..1] (origen arriba-izq) al espacio de ``img_mob``."""
+    x = img_mob.get_left()[0] + float(u) * img_mob.width
+    y = img_mob.get_top()[1] - float(v) * img_mob.height
+    return np.array([x, y, 0.0])
+
+
+def _punto_en_polilinea(pts: list[np.ndarray], t: float) -> tuple[np.ndarray, np.ndarray]:
+    """Interpola posición y tangente unitaria en una polilínea para ``t ∈ [0, 1]``."""
+    if len(pts) < 2:
+        return pts[0], np.array([1.0, 0.0, 0.0])
+    segs = [pts[i + 1] - pts[i] for i in range(len(pts) - 1)]
+    largos = [float(np.linalg.norm(s)) for s in segs]
+    total = sum(largos)
+    if total < 1e-6:
+        return pts[0], np.array([1.0, 0.0, 0.0])
+    objetivo = max(0.0, min(1.0, t)) * total
+    acum = 0.0
+    for s, L, p0 in zip(segs, largos, pts[:-1]):
+        if acum + L >= objetivo or L == largos[-1]:
+            local = (objetivo - acum) / max(L, 1e-6)
+            return p0 + s * max(0.0, min(1.0, local)), s / max(L, 1e-6)
+        acum += L
+    return pts[-1], segs[-1] / max(largos[-1], 1e-6)
+
+
+def _construir_capas_animadas(
+    capas: list[Any], img_mob: Any, col: Any, papel: Any
+) -> tuple[list[Any], Callable[[float], None]]:
+    """Construye capas vectoriales animadas (flujo, flecha, rebalse, trayectoria, foco) sobre ``img_mob``."""
+    from manim import Arrow, Circle, Dot, Line, Polygon, VGroup
+
+    mobs_capa: list[Any] = []
+    actualizadores: list[Callable[[float], None]] = []
+
+    for capa in capas:
+        tipo = getattr(capa, "tipo", "")
+        vel = float(getattr(capa, "velocidad", 1.0) or 1.0)
+        etiqueta_txt = getattr(capa, "etiqueta", None)
+
+        if tipo == "flujo":
+            color = _resolver_color_capa(getattr(capa, "color", None), col, "#38BDF8")
+            uvs = getattr(capa, "puntos", [])
+            pts_init = [_uv_a_manim(img_mob, u, v) for u, v in uvs]
+            trazo = VMobject().set_points_as_corners(pts_init).set_stroke(color=color, width=3.5, opacity=0.45)
+            gotas = VGroup(*[Dot(pts_init[0], radius=0.055, color=color) for _ in range(5)])
+            punta = Arrow(pts_init[-2], pts_init[-1], buff=0, stroke_width=4.0, color=color, max_tip_length_to_length_ratio=0.35)
+            mobs_capa.extend([trazo, gotas, punta])
+            if etiqueta_txt:
+                lbl = c.texto(str(etiqueta_txt), 16, BOLD, color)
+                lbl.move_to(pts_init[len(pts_init) // 2] + UP * 0.24)
+                mobs_capa.append(lbl)
+            else:
+                lbl = None
+
+            def _upd_flujo(p: float, _uvs=uvs, _tr=trazo, _gt=gotas, _pu=punta, _lb=lbl, _vel=vel) -> None:
+                pts = [_uv_a_manim(img_mob, u, v) for u, v in _uvs]
+                _tr.set_points_as_corners(pts)
+                for idx, g in enumerate(_gt):
+                    t = (p * _vel + idx / len(_gt)) % 1.0
+                    pos, _ = _punto_en_polilinea(pts, t)
+                    g.move_to(pos)
+                if len(pts) >= 2:
+                    dir_v = pts[-1] - pts[-2]
+                    nrm = float(np.linalg.norm(dir_v))
+                    if nrm > 1e-4:
+                        base = pts[-1] - (dir_v / nrm) * min(0.35, nrm)
+                        _pu.put_start_and_end_on(base, pts[-1])
+                if _lb is not None:
+                    _lb.move_to(pts[len(pts) // 2] + UP * 0.24)
+
+            actualizadores.append(_upd_flujo)
+
+        elif tipo == "flecha":
+            color = _resolver_color_capa(getattr(capa, "color", None), col, col.acento)
+            u1, v1 = capa.desde
+            u2, v2 = capa.hasta
+            p1, p2 = _uv_a_manim(img_mob, u1, v1), _uv_a_manim(img_mob, u2, v2)
+            fl = Arrow(p1, p2, buff=0, stroke_width=5.0, color=color, max_tip_length_to_length_ratio=0.25)
+            mobs_capa.append(fl)
+            lbl = None
+            if etiqueta_txt:
+                lbl = c.texto(str(etiqueta_txt), 16, BOLD, color)
+                lbl.move_to((p1 + p2) * 0.5 + UP * 0.24)
+                mobs_capa.append(lbl)
+
+            def _upd_flecha(p: float, _u1=u1, _v1=v1, _u2=u2, _v2=v2, _fl=fl, _lb=lbl, _vel=vel) -> None:
+                a = _uv_a_manim(img_mob, _u1, _v1)
+                b = _uv_a_manim(img_mob, _u2, _v2)
+                frac = min(1.0, max(0.08, (p * _vel) % 1.0 if p < 0.99 else 1.0))
+                b_cur = a + (b - a) * frac
+                if np.linalg.norm(b_cur - a) > 1e-4:
+                    _fl.put_start_and_end_on(a, b_cur)
+                if _lb is not None:
+                    _lb.move_to((a + b) * 0.5 + UP * 0.24)
+
+            actualizadores.append(_upd_flecha)
+
+        elif tipo == "rebalse":
+            color = _resolver_color_capa(getattr(capa, "color", None), col, col.error)
+            if capa.zona is not None:
+                x1, y1, x2, y2 = capa.zona
+                cu, cv = (x1 + x2) * 0.5, (y1 + y2) * 0.5
+            else:
+                cu, cv = capa.centro
+            c0 = _uv_a_manim(img_mob, cu, cv)
+            ondas = VGroup(*[Circle(radius=0.12, color=color, stroke_width=3.0) for _ in range(3)])
+            gotas_reb = VGroup(*[Dot(c0, radius=0.045, color=color) for _ in range(6)])
+            mobs_capa.extend([ondas, gotas_reb])
+            lbl = None
+            if etiqueta_txt:
+                lbl = c.texto(str(etiqueta_txt), 16, BOLD, color)
+                lbl.move_to(c0 + UP * 0.36)
+                mobs_capa.append(lbl)
+
+            def _upd_rebalse(p: float, _cu=cu, _cv=cv, _on=ondas, _gr=gotas_reb, _lb=lbl, _vel=vel) -> None:
+                ctr = _uv_a_manim(img_mob, _cu, _cv)
+                for idx, circ in enumerate(_on):
+                    t = (p * _vel + idx / len(_on)) % 1.0
+                    rad = 0.08 + t * 0.42 * img_mob.width * 0.25
+                    circ.set(width=max(0.05, 2 * rad))
+                    circ.move_to(ctr)
+                    circ.set_stroke(opacity=max(0.0, 1.0 - t))
+                for idx, gt in enumerate(_gr):
+                    t = (p * _vel * 1.2 + idx / len(_gr)) % 1.0
+                    lado = -1.0 if idx % 2 == 0 else 1.0
+                    dx = lado * (0.12 + 0.38 * t) * img_mob.width * 0.18
+                    dy = (0.15 * t - 0.55 * t * t) * img_mob.height * 0.25
+                    gt.move_to(ctr + np.array([dx, dy, 0.0]))
+                if _lb is not None:
+                    _lb.move_to(ctr + UP * 0.36)
+
+            actualizadores.append(_upd_rebalse)
+
+        elif tipo == "trayectoria":
+            color = _resolver_color_capa(getattr(capa, "color", None), col, col.acento)
+            uvs = getattr(capa, "puntos", [])
+            pts_init = [_uv_a_manim(img_mob, u, v) for u, v in uvs]
+            curva = VMobject().set_points_smoothly(pts_init).set_stroke(color=color, width=3.2, opacity=0.8)
+            movil = Dot(pts_init[0], radius=0.075, color=color)
+            mobs_capa.extend([curva, movil])
+            lbl = None
+            if etiqueta_txt:
+                lbl = c.texto(str(etiqueta_txt), 16, BOLD, color)
+                lbl.move_to(pts_init[len(pts_init) // 2] + UP * 0.26)
+                mobs_capa.append(lbl)
+
+            def _upd_trayectoria(p: float, _uvs=uvs, _cv=curva, _mv=movil, _lb=lbl, _vel=vel) -> None:
+                pts = [_uv_a_manim(img_mob, u, v) for u, v in _uvs]
+                _cv.set_points_smoothly(pts)
+                t = min(1.0, (p * _vel) % 1.0 if p < 0.99 else 1.0)
+                pos, _ = _punto_en_polilinea(pts, t)
+                _mv.move_to(pos)
+                if _lb is not None:
+                    _lb.move_to(pts[len(pts) // 2] + UP * 0.26)
+
+            actualizadores.append(_upd_trayectoria)
+
+        elif tipo == "foco":
+            color = _resolver_color_capa(getattr(capa, "color", None), col, col.acento)
+            cu, cv = capa.centro
+            c0 = _uv_a_manim(img_mob, cu, cv)
+            anillos = VGroup(*[Circle(radius=0.1, color=color, stroke_width=2.8) for _ in range(2)])
+            punto = Dot(c0, radius=0.06, color=color)
+            mobs_capa.extend([anillos, punto])
+            lbl = None
+            if etiqueta_txt:
+                lbl = c.texto(str(etiqueta_txt), 16, BOLD, color)
+                lbl.move_to(c0 + UP * 0.34)
+                mobs_capa.append(lbl)
+
+            def _upd_foco(p: float, _cu=cu, _cv=cv, _an=anillos, _pt=punto, _lb=lbl, _vel=vel) -> None:
+                ctr = _uv_a_manim(img_mob, _cu, _cv)
+                _pt.move_to(ctr)
+                for idx, circ in enumerate(_an):
+                    t = (p * _vel + idx * 0.5) % 1.0
+                    rad = 0.08 + t * 0.35
+                    circ.set(width=max(0.05, 2 * rad)).move_to(ctr).set_stroke(opacity=max(0.0, 1.0 - t))
+                if _lb is not None:
+                    _lb.move_to(ctr + UP * 0.34)
+
+            actualizadores.append(_upd_foco)
+
+    def _vivo(p: float) -> None:
+        for fn in actualizadores:
+            fn(p)
+
+    return mobs_capa, _vivo
 
 
 def dibujar_visual(
@@ -5247,6 +5464,87 @@ def registrar_dibujo(tipo: str):
         return fn
 
     return _decorador
+
+
+@registrar_dibujo("clip_3d")
+def _dibujar_clip_3d(visual: Any, col: Any, ancho: float, alto: float, papel: str) -> Dibujo:
+    """Reserva el marco 3D en Manim (badges, alerta y capas animadas); FFmpeg incrusta el .mp4 3D."""
+    from manim import BOLD, DOWN, Group, RIGHT, Rectangle, RoundedRectangle
+
+    alto_img = alto - (0.75 if visual.metricas else 0.0) - (0.75 if visual.alerta else 0.0)
+    alto_img = max(1.6, alto_img)
+    w_box = max(1.5, ancho - 0.2)
+    h_box = min(alto_img, w_box * 0.72)
+
+    placeholder = Rectangle(
+        width=w_box,
+        height=h_box,
+        stroke_opacity=0.0,
+        fill_opacity=0.0,
+    )
+    marco = RoundedRectangle(
+        width=w_box + 0.14,
+        height=h_box + 0.14,
+        corner_radius=0.14,
+        stroke_color=col.acento,
+        stroke_width=2.0,
+        fill_opacity=0.0,
+    ).move_to(placeholder.get_center())
+    bloque_img = Group(marco, placeholder)
+    piezas: list[Any] = [bloque_img]
+
+    if visual.metricas:
+        badges = []
+        for met in visual.metricas[:4]:
+            t_m = c.texto(str(met), 19, BOLD, col.texto)
+            b_m = RoundedRectangle(
+                width=t_m.width + 0.34,
+                height=0.46,
+                corner_radius=0.10,
+                stroke_color=col.acento,
+                stroke_width=1.8,
+                fill_color=col.panel,
+                fill_opacity=0.90,
+            )
+            t_m.move_to(b_m.get_center())
+            badges.append(Group(b_m, t_m))
+        fila_m = Group(*badges).arrange(RIGHT, buff=0.14)
+        if fila_m.width > ancho:
+            fila_m.scale_to_fit_width(ancho)
+        piezas.append(fila_m)
+
+    if visual.alerta:
+        t_a = c.texto(str(visual.alerta), 20, BOLD, "#FFFFFF")
+        if t_a.width > ancho - 0.5:
+            t_a.scale_to_fit_width(ancho - 0.5)
+        b_a = RoundedRectangle(
+            width=min(ancho, t_a.width + 0.45),
+            height=t_a.height + 0.24,
+            corner_radius=0.12,
+            stroke_color=col.error,
+            stroke_width=2.2,
+            fill_color=col.error,
+            fill_opacity=0.18,
+        )
+        t_a.move_to(b_a.get_center())
+        piezas.append(Group(b_a, t_a))
+
+    grupo = Group(*piezas).arrange(DOWN, buff=0.12)
+    extras = [p for p in piezas[1:]]
+    capas = getattr(visual, "capas_animadas", None) or []
+    vivo_fn = None
+    if capas:
+        capa_mobs, vivo_fn = _construir_capas_animadas(capas, placeholder, col, papel)
+        bloque_img.add(*capa_mobs)
+    return Dibujo(
+        mobs=grupo,
+        trazo=[],
+        aparece=[bloque_img, *extras],
+        vivo=vivo_fn,
+        fisico=False,
+        partes={"imagen": bloque_img},
+        partes_fijas={"clip_3d": placeholder},
+    )
 
 
 @registrar_dibujo("escena_custom")

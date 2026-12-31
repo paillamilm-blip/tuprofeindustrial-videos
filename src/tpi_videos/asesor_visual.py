@@ -72,6 +72,18 @@ _PATRON_COMPONENTES_FIS = re.compile(
 )
 
 
+class CapaAnimadaIA(BaseModel):
+    tipo: Literal["flujo", "flecha", "rebalse", "trayectoria", "foco"]
+    puntos: list[list[float]] = Field(default_factory=list, description="Lista de [x, y] en [0..1] para flujo/trayectoria")
+    desde: list[float] = Field(default_factory=list, description="[x, y] inicial en [0..1] para flecha")
+    hasta: list[float] = Field(default_factory=list, description="[x, y] final en [0..1] para flecha")
+    centro: list[float] = Field(default_factory=list, description="[x, y] en [0..1] para rebalse/foco")
+    zona: list[float] = Field(default_factory=list, description="[x1, y1, x2, y2] en [0..1] opcional para rebalse")
+    color: str = Field(default="", description="Semántico ('agua', 'acido', 'alerta', 'acento', 'exito') o hex")
+    etiqueta: str = Field(default="", description="Rótulo corto sobre la capa, ej. '340 L/s'")
+    velocidad: float = Field(default=1.0, description="Factor de velocidad (> 0)")
+
+
 class VisualSugeridoIA(BaseModel):
     tipo: str = Field(default="grafico_funcion", description="Tipo de visual del catálogo del motor")
     funcion: str = Field(default="", description="Expresión Python si tipo == grafico_funcion, ej. 'abs(x)'")
@@ -85,6 +97,16 @@ class VisualSugeridoIA(BaseModel):
     hueco: list[float] = Field(default_factory=list, description="Punto abierto [x, y] si hay discontinuidad")
     anotar: list[str] = Field(default_factory=list, description="Marcas activas del visual")
     descomponer: bool | None = Field(default=None, description="En diagrama_fuerzas con ángulo, descomponer peso")
+    estrategia_hibrida: str = Field(
+        default="",
+        description="Opcional: 'fijo_ilustracion', 'ilustracion_con_capas', o 'clip_3d'",
+    )
+    capas_animadas: list[CapaAnimadaIA] = Field(
+        default_factory=list,
+        description="Capas animadas sobre 'ilustracion' o 'clip_3d' con coordenadas normalizadas [0..1]",
+    )
+    escena_3d: str = Field(default="", description="Script Blender en assets/3d/ si tipo == clip_3d")
+    modelo_glb: str = Field(default="", description="Modelo .glb en assets/3d/ si tipo == clip_3d")
 
 
 class DecisionEscenaIA(BaseModel):
@@ -600,6 +622,40 @@ def _visual_a_dict(v: VisualSugeridoIA, previo: dict[str, Any] | None = None) ->
         d["descomponer"] = bool(v.descomponer)
     if v.anotar:
         d["anotar"] = list(v.anotar)
+    if v.tipo == "clip_3d":
+        if v.escena_3d:
+            d["escena_3d"] = v.escena_3d
+        if v.modelo_glb:
+            d["modelo_glb"] = v.modelo_glb
+    if v.capas_animadas and v.tipo in ("ilustracion", "clip_3d"):
+        capas_out: list[dict[str, Any]] = []
+        for c_ia in v.capas_animadas:
+            item: dict[str, Any] = {"tipo": c_ia.tipo}
+            if c_ia.tipo in ("flujo", "trayectoria") and len(c_ia.puntos) >= 2:
+                item["puntos"] = [[round(float(x), 3), round(float(y), 3)] for x, y in c_ia.puntos]
+            elif c_ia.tipo == "flecha" and len(c_ia.desde) == 2 and len(c_ia.hasta) == 2:
+                item["desde"] = [round(float(c_ia.desde[0]), 3), round(float(c_ia.desde[1]), 3)]
+                item["hasta"] = [round(float(c_ia.hasta[0]), 3), round(float(c_ia.hasta[1]), 3)]
+            elif c_ia.tipo == "rebalse":
+                if len(c_ia.centro) == 2:
+                    item["centro"] = [round(float(c_ia.centro[0]), 3), round(float(c_ia.centro[1]), 3)]
+                elif len(c_ia.zona) == 4:
+                    item["zona"] = [round(float(z), 3) for z in c_ia.zona]
+                else:
+                    continue
+            elif c_ia.tipo == "foco" and len(c_ia.centro) == 2:
+                item["centro"] = [round(float(c_ia.centro[0]), 3), round(float(c_ia.centro[1]), 3)]
+            else:
+                continue
+            if c_ia.color:
+                item["color"] = c_ia.color
+            if c_ia.etiqueta:
+                item["etiqueta"] = c_ia.etiqueta
+            if c_ia.velocidad and c_ia.velocidad != 1.0:
+                item["velocidad"] = float(c_ia.velocidad)
+            capas_out.append(item)
+        if capas_out:
+            d["capas_animadas"] = capas_out
     return d
 
 
@@ -724,6 +780,26 @@ def asesorar_guion(
     contenido: list[Any] = [
         f"GUION YAML ({ruta_guion.name}):\n```yaml\n{texto_yaml}\n```{pistas_previas}"
     ]
+    # Adjunta ilustraciones originales del guion para que Gemini Vision ubique coordenadas [0..1] exactas.
+    imagenes_vistas: set[str] = set()
+    bloques_con_visual: list[tuple[str, Any]] = [
+        ("gancho", datos.get("gancho") or {}),
+        ("enunciado", datos.get("enunciado") or {}),
+        *[(f"paso {i}", p) for i, p in enumerate(datos.get("pasos") or [], start=1) if isinstance(p, dict)],
+    ]
+    for etq_b, blq in bloques_con_visual:
+        vis = blq.get("visual") if isinstance(blq, dict) else getattr(blq, "visual", None)
+        ruta_img_str = (vis.get("imagen") if isinstance(vis, dict) else getattr(vis, "imagen", None)) if vis else None
+        if not ruta_img_str or ruta_img_str in imagenes_vistas:
+            continue
+        p_img = Path(str(ruta_img_str))
+        if not p_img.is_absolute():
+            p_img = raiz_proyecto() / p_img
+        if p_img.exists() and p_img.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+            imagenes_vistas.add(ruta_img_str)
+            mime = "image/png" if p_img.suffix.lower() == ".png" else "image/jpeg"
+            contenido.append(f"[Ilustración original de {etq_b}: {ruta_img_str}]")
+            contenido.append(types.Part.from_bytes(data=p_img.read_bytes(), mime_type=mime))
     if cuadros_escena:
         contenido.append(
             f"Adjunto {len(cuadros_escena)} cuadros reales extraídos de cada bloque de linea_de_tiempo.json "
